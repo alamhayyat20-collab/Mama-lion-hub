@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.11.30-2">
+<meta name="app-versi" content="2026.11.30-3">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,9 +174,9 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-2';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-3';
 bannerPelayarDalaman({nama: 'Lion Safari'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.30-2';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.30-3';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
@@ -195,15 +195,15 @@ function tandaSnapPutus(e){
   b.innerHTML = '⚠ Sambungan data terputus — paparan mungkin tidak terkini. <button style="margin-left:8px">🔄 Muat semula</button>';
   b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
 }
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.11.30-2';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.11.30-2';
-import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.11.30-2';
-import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.11.30-2';
-import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.11.30-2';
-import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.11.30-2';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.30-2';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-2';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.11.30-2';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.11.30-3';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.11.30-3';
+import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.11.30-3';
+import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.11.30-3';
+import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.11.30-3';
+import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.11.30-3';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.30-3';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-3';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.11.30-3';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
 
 // =====================================================================
@@ -906,7 +906,8 @@ async function semakPinLayak(pin, layak){
 
 // ---- 📺 CCTV (NVR di PC ANPR, WiFi kedai): butang di kepala. Terus bagi ID Akaun / Supervisor / Manager / Admin / kuasa 📺;
 // pekerja lain → PIN pekerja berkuasa. URL & kunci NVR: lionsafari/{c}/tetapan/cctv (dalaman sahaja, bukan tetapan/umum awam).
-const bolehCctv = x => !!x && (x.akaun || PELULUS.includes(x.peranan) || adaKuasa(x, 'cctv'));
+// 30 Nov 2026 (keputusan Dato'): hanya ID Akaun (Dato' / Datin) atau pekerja yang DIBERI kuasa 📺 oleh pemilik — tiada akses automatik bagi Supervisor / Manager / Admin
+const bolehCctv = x => !!x && (x.akaun || adaKuasa(x, 'cctv'));
 let CCTV, CCTV_MUAT = 0, CCTV_CAW = '';
 const urlCctv = () => CCTV?.url && CCTV?.kunci && CCTV.aktif !== false ? String(CCTV.url).trim().replace(/\/+$/, '') + '/?k=' + encodeURIComponent(CCTV.kunci) : '';
 async function muatCctv(){
@@ -958,7 +959,7 @@ function bukaCctv(){
     if(!w) return toast('⚠ Pelayar menyekat tetingkap baharu — benarkan pop-up untuk Kaunter');
     tvWin = w; };
   if(bolehCctv(staf)) return buka(staf.akaun ? `ID Akaun ${staf.nama}` : namaPin(staf));
-  openModal(`<div style="text-align:center"><h3>📺 Buka CCTV</h3><div class="muted">PIN pekerja berkuasa 📺 Lihat CCTV / Supervisor / Manager / Admin — nama & ID direkod</div><div id="kpTV"></div><button class="small" id="tvBatal">Batal</button></div>`);
+  openModal(`<div style="text-align:center"><h3>📺 Buka CCTV</h3><div class="muted">PIN pekerja yang diberi kuasa 📺 Lihat CCTV oleh Dato' / Datin — nama & ID direkod</div><div id="kpTV"></div><button class="small" id="tvBatal">Batal</button></div>`);
   $('#tvBatal').onclick = closeModal;
   keypad('#kpTV', async pin => {
     const x = await semakPinLayak(pin, bolehCctv);

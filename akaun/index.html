@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.11.30-2">
+<meta name="app-versi" content="2026.11.30-3">
 <meta name="theme-color" content="#1F3A68">
 <title>Akaun Petunjuk Pictures</title>
 <link rel="manifest" href="manifest.json">
@@ -154,20 +154,20 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-2';
-import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.11.30-2';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-3';
+import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.11.30-3';
 pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.30-2';
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.11.30-2';
-import { pasangSync } from '../sync-lib.js?v=2026.11.30-2';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.11.30-2';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-2';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.11.30-2';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.30-3';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.11.30-3';
+import { pasangSync } from '../sync-lib.js?v=2026.11.30-3';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.11.30-3';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-3';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.11.30-3';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.11.30-2';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.30-2';
-import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.11.30-2';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.11.30-3';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.30-3';
+import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.11.30-3';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
@@ -2230,7 +2230,7 @@ function borangPekerja(id){
     <div class="card" style="background:#eff6ff;box-shadow:none"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>🛠 Kuasa pengelola / HR</b>
       <button type="button" class="small ${p?.manager ? 'primary' : ''}" id="pManager" data-manager="${p?.manager ? '1' : ''}">${p?.manager ? '👔 Manager ✓ — batalkan lantikan' : '👔 Lantik sebagai Manager'}</button></div>
       <div class="muted" style="margin:2px 0 6px">Ditanda oleh Dato' / Datin / Admin Gaji. <b>👔 Manager</b> menanda sekali gus: lihat kehadiran, lulus OT & cuti, roster, <b>lulus advance (had RM200 sebulan setiap pekerja)</b>, <b>pinda jam kerja (7 hari terakhir)</b> & chat — setiap kelulusan disahkan dengan PIN manager & direkod. Pengelola <b>tidak boleh</b> masuk apps Akaun, melihat gaji atau meluluskan claim.</div>
-      ${KUASA.map(x => `<label class="row" style="font-weight:400;margin:6px 0;align-items:flex-start"><input type="checkbox" data-kuasa="${x.k}" ${p?.kuasa?.[x.k]?'checked':''} style="width:22px;height:22px;margin:0;flex:none"> <span><b>${x.ikon} ${esc(x.label)}</b><br><span class="muted">${esc(x.ket)}</span></span></label>`).join('')}</div>
+      ${KUASA.map(x => { const kunci = KUASA_PEMILIK.includes(x.k) && !isOwner; return `<label class="row" style="font-weight:400;margin:6px 0;align-items:flex-start${kunci ? ';opacity:.6' : ''}"><input type="checkbox" data-kuasa="${x.k}" ${p?.kuasa?.[x.k]?'checked':''} ${kunci ? 'disabled' : ''} style="width:22px;height:22px;margin:0;flex:none"> <span><b>${x.ikon} ${esc(x.label)}</b>${KUASA_PEMILIK.includes(x.k) ? ' <span class="tag">🔒 Dato\' / Datin sahaja</span>' : ''}<br><span class="muted">${esc(x.ket)}</span></span></label>`; }).join('')}</div>
     <label>Nama penuh</label><input id="pNama" value="${esc(p?.nama||'')}">
     <div class="two"><div><label>Jawatan</label><input id="pJawatan" value="${esc(i.jawatan||'')}" placeholder="cth: Pencuci, Juruwang"></div>
       <div><label>No. telefon</label><input id="pTel" type="tel" value="${esc(i.telefon||'')}"></div>
@@ -2295,8 +2295,10 @@ function borangPekerja(id){
     const adminLain = stafKaunter.filter(x => x.peranan === 'Admin' && x.aktif !== false && x.id !== p?.id).length;
     if(p && p.peranan === 'Admin' && (peranan !== 'Admin' || !aktifF) && !adminLain) return toast('Mesti ada sekurang-kurangnya seorang Admin aktif di kaunter');
     const ref = p ? doc(stafCol(), p.id) : doc(stafCol());
-    const kuasa = Object.fromEntries($$('[data-kuasa]').map(i => [i.dataset.kuasa, i.checked]));
+    const kuasa = Object.fromEntries($$('[data-kuasa]').map(i => [i.dataset.kuasa, KUASA_PEMILIK.includes(i.dataset.kuasa) && !isOwner ? !!p?.kuasa?.[i.dataset.kuasa] : i.checked]));
+    const kuasaPemilikUbah = isOwner && KUASA_PEMILIK.some(k => !!kuasa[k] !== !!p?.kuasa?.[k]);
     const k = {manager: $('#pManager')?.dataset.manager === '1', nama:nama_, idStaf, peranan, aktif:aktifF, mo: $('#pMO').checked, punchBebas: $('#pBebas').checked, kuasa, jenisPekerja: val('#pJenis'), telefon: val('#pTel'), jawatan: val('#pJawatan'), kaedahBayar: val('#pKaedahBayar'), kadarJamPT: val('#pJenis') === 'parttime' && $('#pKadarJam') ? num('#pKadarJam') : 0, dikemaskiniOleh:nama};
+    if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv};
     if(pin) k.pinHash = await hashPin(ref.id, pin);
     if(!p) k.dicipta = serverTimestamp();
     const jn = val('#pJenis'), harian = jn === 'harian';
@@ -2579,7 +2581,7 @@ const KATEGORI = [
     {t:'Pekerja', pk:'Laporan Duty', i:'🗒', l:'Laporan Duty'}, {t:'Pekerja', pk:'Info Pekerja', i:'📢', l:'Info & SOP'}, {t:'Pekerja', pk:'Kadar Komisen', i:'🏷', l:'Komisen'},
     {t:'Pekerja', pk:'Log Pengelola', i:'📜', l:'Log pengelola'}, {live:'pekerja', i:'📲', l:'Masuk Apps Pekerja'}]},
   {id:'ops', nama:'🦁 Operasi Kaunter', pendek:'🦁 Operasi', w:'hijau', item:[
-    {t:'Queue Kaunter', i:'🚗', l:'Queue kaunter', b:'badgeQueue'}, {live:'kaunter', i:'🦁', l:'Buka apps kaunter'}, {t:'Tetapan Apps', tk:'Kaunter', i:'⚙️', l:'Tetapan kaunter'}]},
+    {t:'Queue Kaunter', i:'🚗', l:'Queue kaunter', b:'badgeQueue'}, {live:'kaunter', i:'🦁', l:'Buka apps kaunter'}, {cctv:true, i:'📺', l:'CCTV (WiFi kedai)'}, {t:'Tetapan Apps', tk:'Kaunter', i:'⚙️', l:'Tetapan kaunter'}]},
   {id:'pel', nama:'⭐ Pelanggan & Pemasaran', pendek:'⭐ Pelanggan', w:'emas', item:[
     {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {live:'pelanggan', i:'👁', l:'Buka Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⚙️', l:'Tetapan pelanggan'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
@@ -2596,6 +2598,7 @@ function navKategori(){
 }
 function pergiItem(x){
   if(x.live) return bukaLive(x.live);
+  if(x.cctv) return bukaCctvAk();
   tab = x.t; if(x.pk) pkMod = x.pk; if(x.tk) tkSeg = x.tk; editing = null; renderShell(); window.scrollTo(0,0);
 }
 function pasangNavKategori(){
@@ -2935,9 +2938,20 @@ function kadLatihan(T){
 }
 // 📺 CCTV / NVR (PC ANPR) — lionsafari/{c}/tetapan/cctv {url, kunci, aktif}. Dibaca oleh kaunter sahaja (dalaman), bukan tetapan/umum awam.
 // Kunci yang sama diisi Dato' dalam nvr_rahsia.ini di PC NVR. Butang 📺 CCTV di kaunter: kuasa 📺 / Supervisor / Manager / Admin.
+// Kuasa yang hanya boleh diberi / ditarik oleh pemilik (Dato' / Datin) — bukan Admin Gaji
+const KUASA_PEMILIK = ['cctv'];
+async function bukaCctvAk(){
+  if(!isOwner) return toast('📺 CCTV untuk Dato\' / Datin sahaja');
+  const w = window.open('about:blank', 'nvr-mamalion');
+  try{ const sn = await getDoc(doc(store, 'lionsafari', CAW.some(c => c.id === cawangan) ? cawangan : BRANCH_ID, 'tetapan', 'cctv')); const d = sn.exists() ? sn.data() : {};
+    if(!d.url || !d.kunci){ w?.close(); return toast('📺 CCTV belum ditetapkan — Tetapan Apps → Kaunter → 📺 CCTV'); }
+    const u = String(d.url).trim().replace(/\/+$/, '') + '/?k=' + encodeURIComponent(d.kunci);
+    if(w) w.location.href = u; else window.open(u, 'nvr-mamalion');
+    toast('📺 CCTV hanya boleh dibuka dalam WiFi kedai'); }catch(e){ w?.close(); toast('⚠ ' + (e.code || e.message)); }
+}
 function kadCctv(){
   return `<div class="card" style="border:2px solid #1F3A68" id="cctvKad"><h3 style="margin-top:0">📺 CCTV / NVR — ${esc(namaCawangan())}</h3>
-    <p class="muted" style="margin-top:0">Butang <b>📺 CCTV</b> di kaunter membuka paparan CCTV & rekod plat dari PC NVR (WiFi kedai sahaja). Hanya pekerja berkuasa <b>📺 Lihat CCTV</b> (Akaun → Pekerja → borang) serta Supervisor / Manager / Admin — disahkan dengan PIN & direkod dalam log kaunter.</p>
+    <p class="muted" style="margin-top:0">Butang <b>📺 CCTV</b> di kaunter membuka paparan CCTV & rekod plat dari PC NVR (WiFi kedai sahaja). Hanya Dato' / Datin (ID Akaun) & pekerja yang <b>diberi kuasa 📺 Lihat CCTV oleh Dato' / Datin</b> (Akaun → Pekerja → borang; Admin Gaji tidak boleh menanda kuasa ini) — disahkan dengan PIN & direkod dalam log kaunter.</p>
     <label>Alamat NVR dalam WiFi kedai</label><input id="tvUrl" placeholder="http://192.168.0.174:8090">
     <label>Kunci NVR (min 16 aksara — sama seperti <code>kunci</code> dalam nvr_rahsia.ini di PC NVR)</label>
     <div class="row" style="gap:6px;flex-wrap:nowrap"><input id="tvKunci" type="password" autocomplete="off" style="flex:1"><button class="small" id="tvLihat" type="button">👁</button><button class="small" id="tvJana" type="button">🎲 Jana baharu</button><button class="small" id="tvSalin" type="button">📋 Salin</button></div>
