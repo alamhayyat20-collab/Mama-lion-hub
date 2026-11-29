@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.11.29-8">
+<meta name="app-versi" content="2026.11.29-9">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,22 +174,22 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.29-8';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.29-9';
 bannerPelayarDalaman({nama: 'Lion Safari'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.29-8';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.29-9';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
   getDocs, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, increment, runTransaction, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.11.29-8';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.11.29-8';
-import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.11.29-8';
-import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.11.29-8';
-import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.11.29-8';
-import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.11.29-8';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.29-8';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.11.29-8';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.11.29-8';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.11.29-9';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.11.29-9';
+import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.11.29-9';
+import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.11.29-9';
+import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.11.29-9';
+import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.11.29-9';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.29-9';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.11.29-9';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.11.29-9';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
 
 // =====================================================================
@@ -890,6 +890,35 @@ async function semakPinLayak(pin, layak){
   return null;
 }
 
+// ---- 📺 CCTV (NVR di PC ANPR, WiFi kedai): butang di kepala. Terus bagi ID Akaun / Supervisor / Manager / Admin / kuasa 📺;
+// pekerja lain → PIN pekerja berkuasa. URL & kunci NVR: lionsafari/{c}/tetapan/cctv (dalaman sahaja, bukan tetapan/umum awam).
+const bolehCctv = x => !!x && (x.akaun || PELULUS.includes(x.peranan) || adaKuasa(x, 'cctv'));
+let CCTV, CCTV_MUAT = 0, CCTV_CAW = '';
+const urlCctv = () => CCTV?.url && CCTV?.kunci && CCTV.aktif !== false ? String(CCTV.url).trim().replace(/\/+$/, '') + '/?k=' + encodeURIComponent(CCTV.kunci) : '';
+async function muatCctv(){
+  CCTV_MUAT = Date.now(); CCTV_CAW = cawangan;
+  try{ const sn = await getDoc(doc(store, 'lionsafari', cawangan, 'tetapan', 'cctv')); CCTV = sn.exists() ? sn.data() : null; }catch(e){ CCTV = null; }
+}
+function pasangBtnCctv(){
+  const el = $('#cctvBtn'); if(!el) return;
+  if(CCTV_CAW !== cawangan) CCTV = undefined;
+  if(CCTV === undefined || Date.now() - CCTV_MUAT > 10 * 60000){ if(CCTV === undefined) CCTV = null; muatCctv().then(() => pasangBtnCctv()); }
+  el.innerHTML = urlCctv() && !idLatihan(staf) ? '<button class="small" id="btnCctv" title="Paparan CCTV (WiFi kedai)">📺 CCTV</button>' : '';
+  if($('#btnCctv')) $('#btnCctv').onclick = bukaCctv;
+}
+function bukaCctv(){
+  const url = urlCctv(); if(!url) return toast('📺 CCTV belum ditetapkan di Akaun');
+  const buka = oleh => { logKaunter('Buka CCTV', oleh); const w = window.open(url, 'nvr-mamalion'); if(!w) toast('⚠ Pelayar menyekat tetingkap baharu — benarkan pop-up untuk Kaunter'); };
+  if(bolehCctv(staf)) return buka(staf.akaun ? `ID Akaun ${staf.nama}` : namaPin(staf));
+  openModal(`<div style="text-align:center"><h3>📺 Buka CCTV</h3><div class="muted">PIN pekerja berkuasa 📺 Lihat CCTV / Supervisor / Manager / Admin — nama & ID direkod</div><div id="kpTV"></div><button class="small" id="tvBatal">Batal</button></div>`);
+  $('#tvBatal').onclick = closeModal;
+  keypad('#kpTV', async pin => {
+    const x = await semakPinLayak(pin, bolehCctv);
+    if(!x) return 'PIN tidak sah / tiada kuasa 📺 CCTV';
+    closeModal(); buka(`PIN ${namaPin(x)}`);
+  });
+}
+
 // ---- Kunci automatik bila tiada pergerakan (ID latihan cth OFFICE). Admin dari Akaun tidak dikunci. ----
 ['pointerdown', 'keydown', 'touchstart', 'wheel', 'input'].forEach(ev => addEventListener(ev, () => { if(idleKunci) return; idleT = Date.now(); document.getElementById('idleAmaran')?.remove(); }, {capture: true, passive: true}));
 setInterval(() => {
@@ -968,8 +997,9 @@ function renderNav(){
 }
 function renderShell(){
   if(tab !== 'Safari Members') ahliBuka = null;
-  $('#who').innerHTML = `<button class="pill pill-id" id="btnKadId" title="Kad ID saya">${av(staf, 24)} ${esc(staf.nama)}${staf.idStaf?' ('+esc(staf.idStaf)+')':''} · ${esc(staf.peranan)}${ikonKuasa(staf) ? ' ' + ikonKuasa(staf) : ''}</button><button class="small" id="btnKunci">🔒 Kunci</button>`;
+  $('#who').innerHTML = `<button class="pill pill-id" id="btnKadId" title="Kad ID saya">${av(staf, 24)} ${esc(staf.nama)}${staf.idStaf?' ('+esc(staf.idStaf)+')':''} · ${esc(staf.peranan)}${ikonKuasa(staf) ? ' ' + ikonKuasa(staf) : ''}</button><span id="cctvBtn"></span><button class="small" id="btnKunci">🔒 Kunci</button>`;
   $('#btnKunci').onclick = kunci;
+  pasangBtnCctv();
   $('#btnKadId').onclick = bukaKadId;
   renderNav();
   const v = VIEWS[tab];

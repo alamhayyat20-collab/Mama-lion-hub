@@ -1,4 +1,4 @@
-import { bukaPaparan } from './paparan-lib.js?v=2026.11.29-8';
+import { bukaPaparan } from './paparan-lib.js?v=2026.11.29-9';
 // =====================================================================
 // pekerja-lib.js — modul kongsi untuk Apps Pekerja, Lion Safari V2 & Akaun
 // Data: kakitangan/{cawangan}/kehadiran        (punch in/out, tanpa gambar)
@@ -123,6 +123,7 @@ export const KUASA = [
   {k:'promosi', ikon:'🎁', label:'Promosi Apps Pelanggan', ket:'Urus promosi & iklan dalam Apps Pelanggan'},
   {k:'chat',    ikon:'💬', label:'Chat & arahan pemilik', ket:'Terima tugasan & chat terus dengan Dato\' / Datin'},
   {k:'ahli',    ikon:'⭐', label:'Safari Members di kaunter', ket:'Buka tab Safari Members dengan PIN: lihat rekod pelanggan & hantar jemputan keahlian'},
+  {k:'cctv',    ikon:'📺', label:'Lihat CCTV (NVR) di kaunter', ket:'Buka paparan CCTV & rekod plat dari butang 📺 CCTV dalam apps Kaunter (PC kaunter / tablet, WiFi kedai sahaja). Disahkan dengan PIN & direkod dalam log'},
   {k:'buka',    ikon:'🔓', label:'Buka kunci kaunter', ket:'Buka skrin kaunter yang dikunci automatik (ID latihan cth OFFICE) dengan PIN sendiri'}
 ];
 export const adaKuasa = (st, k) => !!st?.kuasa?.[k];
