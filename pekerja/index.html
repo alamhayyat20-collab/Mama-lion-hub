@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.11.30-1">
+<meta name="app-versi" content="2026.11.30-2">
 <meta name="theme-color" content="#1F3A68">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -122,22 +122,22 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-1';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-2';
 bannerPelayarDalaman({nama: 'Apps Pekerja'});
-import { firebaseConfig } from '../firebase-config.js?v=2026.11.30-1';
+import { firebaseConfig } from '../firebase-config.js?v=2026.11.30-2';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { JENIS_PEKERJA, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.11.30-1';
-import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.11.30-1';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.11.30-1';
-import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.11.30-1';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.11.30-1';
-import { pasangSync } from '../sync-lib.js?v=2026.11.30-1';
-import { ikB, pasangCssIkon } from '../ikon.js?v=2026.11.30-1';
+import { JENIS_PEKERJA, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.11.30-2';
+import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.11.30-2';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.11.30-2';
+import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.11.30-2';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.11.30-2';
+import { pasangSync } from '../sync-lib.js?v=2026.11.30-2';
+import { ikB, pasangCssIkon } from '../ikon.js?v=2026.11.30-2';
 pasangCssIkon();
-import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-1';
-import { KAMUS_UMUM, KAMUS_PEKERJA } from '../kamus-en.js?v=2026.11.30-1';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-2';
+import { KAMUS_UMUM, KAMUS_PEKERJA } from '../kamus-en.js?v=2026.11.30-2';
 pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA], kunci: 'bahasa', tempat: '#bahasaBox', ringkas: true});
 
 // Akaun Firebase khas untuk telefon pekerja (dicipta oleh pemilik di Firebase Console)
@@ -352,7 +352,7 @@ function langganMO(){
 }
 function onErr(e){ console.error(e); toast(e.code === 'permission-denied' ? '⚠ Akses ditolak — Firestore Rules belum dikemas kini' : '⚠ ' + e.message); }
 
-const TABS = () => [['Kehadiran','🕘'], ...(adaKuasa(saya,'chat') ? [['Arahan','💬']] : []), ...(saya?.mo ? [['Order','🧾']] : []), ...((adaKuasa(saya,'kaunter') || adaKuasa(saya,'diskaun') || adaKuasa(saya,'progress') || adaKuasa(saya,'edit') || adaKuasa(saya,'freewash')) ? [['Queue', adaKuasa(saya,'kaunter') ? '💳' : adaKuasa(saya,'progress') ? '🔧' : adaKuasa(saya,'edit') ? '✏️' : adaKuasa(saya,'freewash') ? '🎁' : '🎟']] : []), ...(adaKuasa(saya,'urus') ? [['Pekerja','👥']] : []), ...((adaKuasa(saya,'tutup') || adaKuasa(saya,'semak')) ? [['Tutup','🔐']] : []), ...(pengelola(saya) ? [['Pengelola','🛠']] : []), ['Harga','🏷'], ['Info','📢'], ['Mohon','📝'], ['Roster','📅'], ['Rekod','📊'], ['ID','🪪']];
+const TABS = () => [['Kehadiran','🕘'], ...(adaKuasa(saya,'chat') ? [['Arahan','💬']] : []), ...(saya?.mo ? [['Order','🧾']] : []), ...((adaKuasa(saya,'kaunter') || adaKuasa(saya,'diskaun') || adaKuasa(saya,'progress') || adaKuasa(saya,'edit') || adaKuasa(saya,'freewash')) ? [['Queue', adaKuasa(saya,'kaunter') ? '💳' : adaKuasa(saya,'progress') ? '🔧' : adaKuasa(saya,'edit') ? '✏️' : adaKuasa(saya,'freewash') ? '🎁' : '🎟']] : []), ...(adaKuasa(saya,'urus') ? [['Pekerja','👥']] : []), ...((adaKuasa(saya,'tutup') || adaKuasa(saya,'semak')) ? [['Tutup','🔐']] : []), ...(pengelola(saya) ? [['Pengelola','🛠']] : []), ...(adaKuasa(saya,'bankin') ? [['Bank-in','🏦']] : []), ['Harga','🏷'], ['Info','📢'], ['Mohon','📝'], ['Roster','📅'], ['Rekod','📊'], ['ID','🪪']];
 const arahanBaru = () => tugasSaya.filter(t => t.status === 'baru').length + mesejSaya.filter(m => m.dari === 'pemilik' && !m.dibaca).length;
 const memoBaru = () => infoList.filter(x => x.jenis === 'memo' && !bacaSaya.has(x.id)).length;
 function renderNav(){
@@ -368,7 +368,64 @@ function render(){
   const ae = document.activeElement;
   if(ae && ae.tagName === 'TEXTAREA' && $('#app').contains(ae)){ if(!ae._tangguh){ ae._tangguh = true; ae.addEventListener('blur', () => { ae._tangguh = false; setTimeout(render, 60); }, {once: true}); } return; }   // jangan ganggu semasa menaip
   if(!TABS().some(([t]) => t === tab)) tab = 'Kehadiran';
-  ({Tutup:viewTutup, Pekerja:viewPekerja, Queue:viewQueue, Kehadiran:viewKehadiran, Arahan:viewArahan, Pengelola:viewPengelola, Order:viewOrder, Harga:viewHarga, Info:viewInfo, Mohon:viewMohon, Roster:viewRoster, Rekod:viewRekod, ID:viewID})[tab]();
+  ({Tutup:viewTutup, Pekerja:viewPekerja, Queue:viewQueue, Kehadiran:viewKehadiran, Arahan:viewArahan, Pengelola:viewPengelola, Order:viewOrder, Harga:viewHarga, Info:viewInfo, Mohon:viewMohon, Roster:viewRoster, Rekod:viewRekod, ID:viewID, 'Bank-in':viewBankin})[tab]();
+}
+
+
+// ---------------- 🏦 BANK-IN TUNAI JUALAN (CDM) — pekerja berkuasa 🏦 ----------------
+// kakitangan/{c}/bankin/{id} {cawangan, tarikh, bulan, amaun, jualanDari, jualanHingga, bank, rujukan, catatan, oleh, olehId, idStaf, masa, status 'menunggu'}
+// kakitangan/{c}/bankin_resit/{id} {foto}  — disahkan / ditolak oleh Dato' / Datin di Akaun → Kewangan → 🏦 Bank-in Tunai
+let bkCaw = null, bkList = [], bkUnsub = null, bkFoto = '', bkBulan = '';
+function langganBankin(){
+  const c = bkCaw || infoCaw().id, b = hariIni().slice(0, 7);
+  if(bkUnsub && bkUnsub.c === c && bkUnsub.b === b) return;
+  bkUnsub?.f?.(); bkList = [];
+  bkUnsub = {c, b, f: onSnapshot(query(K(c, 'bankin'), where('bulan', '==', b)), s => { bkList = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.masa || 0) - (x.masa || 0)); if(tab === 'Bank-in') render(); }, e => console.warn('bankin', e))};
+}
+function viewBankin(){
+  if(!adaKuasa(saya, 'bankin')){ tab = 'Kehadiran'; return render(); }
+  bkCaw ||= infoCaw().id; langganBankin();
+  const ST = {menunggu: '⏳ Menunggu semakan', disahkan: '✅ Disahkan', ditolak: '❌ Ditolak'};
+  const jum = st => bkList.filter(x => x.status === st).reduce((t, x) => t + (Number(x.amaun) || 0), 0);
+  $('#app').innerHTML = `<div class="card"><h3 style="margin-top:0">🏦 Bank-in tunai jualan (CDM)</h3>
+    <p class="muted" style="margin-top:0">Rekod setiap kali wang tunai jualan dimasukkan ke bank melalui mesin CDM. <b>Gambar resit CDM wajib.</b> Rekod dihantar ke Akaun untuk disahkan oleh Dato' / Datin.</p>
+    <label>Cawangan (jualan dari)</label><div class="row" style="gap:6px">${CAWANGAN.map(c => `<button type="button" class="${c.id === bkCaw ? 'primary' : ''}" data-bkcaw="${c.id}">${esc(c.nama)}</button>`).join('')}</div>
+    <div class="grid2"><div><label>Tarikh bank-in</label><input id="bkTarikh" type="date" value="${hariIni()}"></div>
+      <div><label>Amaun dimasukkan (RM)</label><input id="bkAmaun" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div></div>
+    <div class="grid2"><div><label>Jualan tunai dari tarikh</label><input id="bkDari" type="date" value="${tambahHari(hariIni(), -1)}"></div>
+      <div><label>hingga tarikh</label><input id="bkHingga" type="date" value="${tambahHari(hariIni(), -1)}"></div></div>
+    <div class="grid2"><div><label>Bank / lokasi CDM</label><input id="bkBank" placeholder="cth: Maybank CDM Kuantan" value="${esc(bkList[0]?.bank || '')}"></div>
+      <div><label>No. rujukan / transaksi (jika ada)</label><input id="bkRuj" placeholder="pada resit"></div></div>
+    <label>Gambar resit CDM <b style="color:#b91c1c">*</b></label>
+    <input id="bkGambar" type="file" accept="image/*" capture="environment">
+    <img id="bkPrev" class="${bkFoto ? '' : 'hidden'}" src="${bkFoto}" alt="" style="max-width:100%;max-height:260px;border-radius:10px;margin-top:6px">
+    <label>Catatan</label><input id="bkCat" placeholder="cth: termasuk jualan Sabtu & Ahad">
+    <button class="primary" id="bkHantar" style="margin-top:10px;width:100%">🏦 Hantar rekod bank-in</button></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>Bulan ini — ${esc(CAWANGAN.find(c => c.id === bkCaw)?.nama || '')}</b><span class="muted">Disahkan ${RM(jum('disahkan'))} · Menunggu ${RM(jum('menunggu'))}</span></div>
+    ${bkList.length ? bkList.map(x => `<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><b>${RM(x.amaun)}</b><span>${ST[x.status] || esc(x.status || '')}</span></div>
+      <div class="muted">${esc(fTarikhPendek(x.tarikh))} · ${esc(x.bank || '')}${x.rujukan ? ' · ruj ' + esc(x.rujukan) : ''} · jualan ${esc(fTarikhPendek(x.jualanDari || ''))}${x.jualanHingga && x.jualanHingga !== x.jualanDari ? '–' + esc(fTarikhPendek(x.jualanHingga)) : ''}</div>
+      <div class="muted">Oleh ${esc(x.oleh || '')}${x.semak?.catatan ? ' · Akaun: ' + esc(x.semak.catatan) : ''}</div></div>`).join('') : '<p class="muted">Tiada rekod bank-in bulan ini.</p>'}</div>`;
+  const sibuk = () => { $('#app').dataset.sibuk = '1'; };
+  $$('#app input').forEach(i => i.addEventListener('input', sibuk));
+  $$('[data-bkcaw]').forEach(b => b.onclick = () => { bkCaw = b.dataset.bkcaw; $('#app').dataset.sibuk = ''; render(); });
+  $('#bkGambar').onchange = async e => { const f = e.target.files[0]; if(!f) return; sibuk();
+    try{ bkFoto = await capGambar(f, [`BANK-IN ${new Date().toLocaleString('en-GB')}`, `${saya.idStaf || ''} ${saya.nama}`], 1100, 0.66); $('#bkPrev').src = bkFoto; $('#bkPrev').classList.remove('hidden'); }catch(_){ toast('Gagal baca gambar'); } };
+  $('#bkHantar').onclick = async () => {
+    const amaun = num('#bkAmaun'), tarikh = val('#bkTarikh'), dari = val('#bkDari'), hingga = val('#bkHingga') || dari;
+    if(!(amaun > 0)) return toast('Isi amaun bank-in');
+    if(!tarikh) return toast('Isi tarikh bank-in');
+    if(!bkFoto) return toast('Gambar resit CDM wajib');
+    if(dari && hingga && hingga < dari) return toast('Tarikh jualan "hingga" mesti selepas "dari"');
+    if(!confirm(`Hantar rekod bank-in ${RM(amaun)} (${CAWANGAN.find(c => c.id === bkCaw)?.nama}) ke Akaun?`)) return;
+    const b = $('#bkHantar'); b.disabled = true; b.textContent = '⏳ Menghantar…';
+    const id = `${tarikh}_${saya.id}_${Date.now().toString(36)}`;
+    try{
+      await setDoc(doc(K(bkCaw, 'bankin_resit'), id), {foto: bkFoto, olehId: saya.id, masa: Date.now()});
+      await setDoc(doc(K(bkCaw, 'bankin'), id), {cawangan: bkCaw, tarikh, bulan: tarikh.slice(0, 7), amaun, jualanDari: dari, jualanHingga: hingga, bank: val('#bkBank'), rujukan: val('#bkRuj'), catatan: val('#bkCat'),
+        oleh: saya.nama, olehId: saya.id, idStaf: saya.idStaf || '', masa: Date.now(), status: 'menunggu', resit: true});
+      bkFoto = ''; $('#app').dataset.sibuk = ''; toast('✅ Rekod bank-in dihantar ke Akaun'); render();
+    }catch(e){ b.disabled = false; b.textContent = '🏦 Hantar rekod bank-in'; toast('⚠ ' + (e.code || e.message)); }
+  };
 }
 
 // ---------------- KAD ID STAF ----------------

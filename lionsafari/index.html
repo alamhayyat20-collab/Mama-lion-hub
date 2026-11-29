@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.11.30-1">
+<meta name="app-versi" content="2026.11.30-2">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,9 +174,9 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-1';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-2';
 bannerPelayarDalaman({nama: 'Lion Safari'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.30-1';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.30-2';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
@@ -195,15 +195,15 @@ function tandaSnapPutus(e){
   b.innerHTML = '⚠ Sambungan data terputus — paparan mungkin tidak terkini. <button style="margin-left:8px">🔄 Muat semula</button>';
   b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
 }
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.11.30-1';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.11.30-1';
-import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.11.30-1';
-import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.11.30-1';
-import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.11.30-1';
-import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.11.30-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.30-1';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-1';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.11.30-1';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.11.30-2';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.11.30-2';
+import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.11.30-2';
+import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.11.30-2';
+import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.11.30-2';
+import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.11.30-2';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.30-2';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-2';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.11.30-2';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
 
 // =====================================================================
@@ -917,12 +917,46 @@ function pasangBtnCctv(){
   const el = $('#cctvBtn'); if(!el) return;
   if(CCTV_CAW !== cawangan) CCTV = undefined;
   if(CCTV === undefined || Date.now() - CCTV_MUAT > 10 * 60000){ if(CCTV === undefined) CCTV = null; muatCctv().then(() => pasangBtnCctv()); }
-  el.innerHTML = urlCctv() && !idLatihan(staf) ? '<button class="small" id="btnCctv" title="Paparan CCTV (WiFi kedai)">📺 CCTV</button>' : '';
-  if($('#btnCctv')) $('#btnCctv').onclick = bukaCctv;
+  el.innerHTML = urlCctv() && !idLatihan(staf) ? '<span class="row" style="gap:2px;display:inline-flex"><button class="small" id="btnCctv" title="Paparan CCTV (WiFi kedai) — tetingkap terapung">📺 CCTV</button><button class="small" id="btnCctvSaiz" title="Saiz & kedudukan monitor CCTV">⚙</button></span>' : '';
+  if($('#btnCctv')) $('#btnCctv').onclick = () => bukaCctv();
+  if($('#btnCctvSaiz')) $('#btnCctvSaiz').onclick = pilihSaizCctv;
+}
+// Monitor CCTV = tetingkap terapung berasingan (PC: boleh diseret & diubah saiz dengan tetikus; tablet/telefon: tab biasa).
+// Kaunter HTTPS tidak boleh membenamkan video NVR HTTP rangkaian kedai, jadi monitor dibuka sebagai tetingkap pelayar sendiri.
+const SAIZ_CCTV = {
+  kecil:   {label: '▫ Kecil — penjuru kanan bawah', w: .30, h: .34, x: 'kanan', y: 'bawah'},
+  sederhana:{label: '◻ Sederhana — kanan bawah', w: .45, h: .50, x: 'kanan', y: 'bawah'},
+  separuh: {label: '◧ Separuh skrin kanan', w: .50, h: 1, x: 'kanan', y: 'atas'},
+  besar:   {label: '⬜ Besar — tengah', w: .80, h: .85, x: 'tengah', y: 'tengah'},
+  penuh:   {label: '⛶ Penuh skrin', w: 1, h: 1, x: 'kiri', y: 'atas'},
+  tab:     {label: '🗂 Tab biasa (bukan terapung)'}};
+const saizCctv = () => { try{ return localStorage.getItem('ls_cctvSaiz') || 'sederhana'; }catch(_){ return 'sederhana'; } };
+let tvWin = null;
+function ciriCctv(k){
+  const z = SAIZ_CCTV[k] || SAIZ_CCTV.sederhana; if(!z.w) return '';
+  const sw = screen.availWidth || 1280, sh = screen.availHeight || 800, ox = screen.availLeft || 0, oy = screen.availTop || 0;
+  const w = Math.max(360, Math.round(sw * z.w)), h = Math.max(240, Math.round(sh * z.h));
+  const x = ox + (z.x === 'kanan' ? sw - w : z.x === 'tengah' ? (sw - w) / 2 : 0), y = oy + (z.y === 'bawah' ? sh - h : z.y === 'tengah' ? (sh - h) / 2 : 0);
+  return `popup=yes,width=${w},height=${h},left=${Math.round(x)},top=${Math.round(y)}`;
+}
+function pilihSaizCctv(){
+  const k0 = saizCctv();
+  openModal(`<h3 style="margin-top:0">📺 Saiz & kedudukan monitor CCTV</h3>
+    <div class="muted" style="margin-bottom:8px">Di PC, monitor dibuka sebagai tetingkap terapung — seret tajuknya untuk alih, tarik bucunya untuk ubah saiz. Pilihan ini diingati di peranti ini.</div>
+    ${Object.entries(SAIZ_CCTV).map(([k, z]) => `<button class="${k === k0 ? 'btn-ok' : ''}" style="display:block;width:100%;text-align:left;margin:4px 0" data-tvsaiz="${k}">${z.label}${k === k0 ? ' ✓' : ''}</button>`).join('')}
+    <div class="row" style="margin-top:8px"><button class="small" id="tvSaizTutup">Tutup</button></div>`);
+  $('#tvSaizTutup').onclick = closeModal;
+  $$('[data-tvsaiz]').forEach(b => b.onclick = () => { try{ localStorage.setItem('ls_cctvSaiz', b.dataset.tvsaiz); }catch(_){}
+    closeModal(); try{ if(tvWin && !tvWin.closed) tvWin.close(); }catch(_){} tvWin = null; bukaCctv(); });
 }
 function bukaCctv(){
   const url = urlCctv(); if(!url) return toast('📺 CCTV belum ditetapkan di Akaun');
-  const buka = oleh => { logKaunter('Buka CCTV', oleh); const w = window.open(url, 'nvr-mamalion'); if(!w) toast('⚠ Pelayar menyekat tetingkap baharu — benarkan pop-up untuk Kaunter'); };
+  const buka = oleh => { logKaunter('Buka CCTV', oleh);
+    try{ if(tvWin && !tvWin.closed){ tvWin.focus(); return; } }catch(_){}
+    const ciri = ciriCctv(saizCctv());
+    const w = ciri ? window.open(url, 'nvr-mamalion', ciri) : window.open(url, 'nvr-mamalion');
+    if(!w) return toast('⚠ Pelayar menyekat tetingkap baharu — benarkan pop-up untuk Kaunter');
+    tvWin = w; };
   if(bolehCctv(staf)) return buka(staf.akaun ? `ID Akaun ${staf.nama}` : namaPin(staf));
   openModal(`<div style="text-align:center"><h3>📺 Buka CCTV</h3><div class="muted">PIN pekerja berkuasa 📺 Lihat CCTV / Supervisor / Manager / Admin — nama & ID direkod</div><div id="kpTV"></div><button class="small" id="tvBatal">Batal</button></div>`);
   $('#tvBatal').onclick = closeModal;

@@ -341,6 +341,20 @@ service cloud.firestore {
       allow create, update: if staffApp() && (olehKuasa(cawangan, 'roster') || olehKuasa(cawangan, 'lulus'));
     }
     // ⏱ Pindaan jam kerja oleh manager (kuasa pindaJam) — bukan jam sendiri, sebab wajib
+    // 🏦 Bank-in tunai jualan (CDM): pekerja berkuasa 'bankin' rekod + gambar resit (status menunggu); Akaun (dalaman) sahkan / tolak
+    match /kakitangan/{cawangan}/bankin/{id} {
+      allow read: if staffApp();
+      allow create: if staffApp()
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.amaun is number && request.resource.data.amaun > 0 && request.resource.data.amaun < 100000
+        && request.resource.data.cawangan == cawangan
+        && exists(/databases/$(database)/documents/kakitangan/$(cawangan)/bankin_resit/$(id))
+        && olehKuasa(cawangan, 'bankin');
+    }
+    match /kakitangan/{cawangan}/bankin_resit/{id} {
+      allow create: if staffApp() && request.resource.data.foto is string && request.resource.data.foto.size() < 900000
+        && olehKuasa(cawangan, 'bankin');
+    }
     match /kakitangan/{cawangan}/pinda_jam/{id} {
       allow read: if staffApp();
       allow create, update: if staffApp()
