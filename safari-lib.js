@@ -212,6 +212,7 @@ export function gunaFreeWash(a, fwId, {orderId, cawangan, oleh, kini = Date.now(
   const freeWash = (a.freeWash || []).map(f => ({...f}));
   const f = freeWash.find(x => x.id === fwId);
   if(!f) return {ok:false, sebab:'Free Wash tidak dijumpai'};
+  if(f.guna && orderId && f.guna.o === orderId) return {ok:true, sudah:true, data:null};   // cubaan semula bagi order yang sama (cth simpan order gagal sebelum ini)
   if(f.guna) return {ok:false, sebab:'Free Wash sudah digunakan'};
   if(f.tamat <= kini) return {ok:false, sebab:'Free Wash sudah luput'};
   f.guna = {t: kini, o: orderId, c: cawangan, oleh};

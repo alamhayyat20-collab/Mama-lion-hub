@@ -5,7 +5,7 @@
 // ctx = {store, fs:{collection, doc, query, where, getDoc, getDocs, setDoc, updateDoc, deleteDoc, runTransaction, serverTimestamp},
 //        pengguna: () => nama, tanda: () => ({olehId, olehCaw}) }   (tanda: Apps Pekerja sahaja)
 // =====================================================================
-import { tambahCop, gunaFreeWash, pulangFreeWash, dataStatus, KAD, dataAwam, normPlat, hariOperasi } from './safari-lib.js?v=2026.11.29-7';
+import { tambahCop, gunaFreeWash, pulangFreeWash, dataStatus, KAD, dataAwam, normPlat, hariOperasi } from './safari-lib.js?v=2026.11.29-8';
 
 const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
 const pad = (n, l = 2) => String(n).padStart(l, '0');
@@ -96,7 +96,7 @@ export function kaunter(ctx){
       const s = await tx.get(ref); if(!s.exists()) throw new Error('Ahli tidak dijumpai');
       const r = gunaFreeWash(s.data(), o.freeWash.fwId, {orderId: o.id, cawangan: c, oleh: lulus});
       if(!r.ok) throw new Error(r.sebab);
-      tx.update(ref, {...r.data, ...T()});
+      if(r.data) tx.update(ref, {...r.data, ...T()});
     });
     const t = hariIni(), jumlah = r2(Number(o.jumlahKasar) || 0);
     const data = {bayar: {kaedah, rujukan, bukti, diterima: kaedah === 'Tunai' ? (diterima || jumlah) : 0, baki: kaedah === 'Tunai' ? Math.max(0, r2((diterima || jumlah) - jumlah)) : 0},
