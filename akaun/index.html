@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.11.29-9">
+<meta name="app-versi" content="2026.11.30-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Akaun Petunjuk Pictures</title>
 <link rel="manifest" href="manifest.json">
@@ -154,23 +154,37 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.29-9';
-import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.11.29-9';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-1';
+import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.11.30-1';
 pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.29-9';
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.11.29-9';
-import { pasangSync } from '../sync-lib.js?v=2026.11.29-9';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.11.29-9';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.11.29-9';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.11.29-9';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.30-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.11.30-1';
+import { pasangSync } from '../sync-lib.js?v=2026.11.30-1';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.11.30-1';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-1';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.11.30-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.11.29-9';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.29-9';
-import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.11.29-9';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.11.30-1';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.30-1';
+import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.11.30-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
-import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+
+// Pendengar data (onSnapshot) yang terputus — cth kuota Firebase habis / rangkaian — tidak bersambung semula sendiri.
+// Papar banner supaya pengguna muat semula (paparan lama seperti "kaunter belum ditutup" tidak kekal tersilap).
+let snapPutus = false;
+function onSnapshot(ref, ok, err){
+  return onSnapshotAsal(ref, ok, e => { try{ err?.(e); }catch(_){} if(e?.code === 'permission-denied') return; tandaSnapPutus(e); });
+}
+function tandaSnapPutus(e){
+  if(snapPutus) return; snapPutus = true; console.warn('pendengar data putus', e);
+  const b = document.createElement('div'); b.id = 'snapPutus';
+  b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;background:#991b1b;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3);font-weight:600;max-width:92vw;font-size:14px';
+  b.innerHTML = '⚠ Sambungan data terputus — paparan mungkin tidak terkini. <button style="margin-left:8px">🔄 Muat semula</button>';
+  b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
+}
 
 // ---------- Senarai kategori (boleh ubah di sini) ----------
 const KAT_PEMBELIAN = ['Sabun & Kimia','Wax & Polish','Peralatan & Mesin','Tuala & Span','Barang Jualan (Minuman/Snek)','Alat Ganti','Lain-lain'];
@@ -678,7 +692,7 @@ function senaraiAmaranTutup(){
   const L = [], k = kelmarinOp(), t = hariOperasi(), d = new Date(), malam = lepasTengahMalam() || (d.getHours() === 23 && d.getMinutes() >= 30);
   CAW.forEach(c => { const x = tutupAk[c.id]; if(!x) return;
     if(x.jualanSemalam && !ditutupAk(x.semalam)) L.push({c, t: k, teruk: true, teks: `${c.nama} ${fmtTarikh(k)}: kaunter BELUM ditutup${x.semalam?.lewatSebab ? ` — diteruskan oleh ${x.semalam.lewatLulus || ''}: "${x.semalam.lewatSebab}"` : ''}`});
-    else if(x.semalam?.lewat) L.push({c, t: k, teruk: false, teks: `${c.nama} ${fmtTarikh(k)}: ditutup lewat${x.semalam.lewatSebab ? ` — "${x.semalam.lewatSebab}"` : ''}`});
+    else if(x.semalam?.lewat && x.semalam.status !== 'disahkan' && !fahamTA(c.id, k)) L.push({c, t: k, teruk: false, faham: true, teks: `${c.nama} ${fmtTarikh(k)}: ditutup lewat${x.semalam.lewatSebab ? ` — "${x.semalam.lewatSebab}"` : ''}`});
     if(malam && x.jualanKini && !ditutupAk(x.kini)) L.push({c, t, teruk: lepasTengahMalam(), teks: `${c.nama} ${fmtTarikh(t)}: ${lepasTengahMalam() ? 'sudah lepas 12 malam, kaunter belum ditutup' : 'kaunter belum ditutup (waktu tutup)'}`});
   });
   return L;
@@ -686,7 +700,7 @@ function senaraiAmaranTutup(){
 function htmlAmaranTutup(){
   const L = senaraiAmaranTutup(); if(!L.length) return '';
   return `<div class="card noprint" id="amaranTutup" style="border:2px solid ${L.some(x => x.teruk) ? '#dc2626' : '#d97706'}"><h3 style="margin-top:0">📋 Tutup kaunter</h3>
-    ${L.map(x => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span>${x.teruk ? '🔴' : '🟠'} ${esc(x.teks)}</span><button class="small" data-lihattutup="${x.c.id}|${x.t}">Lihat laporan</button></div>`).join('')}</div>`;
+    ${L.map(x => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span>${x.teruk ? '🔴' : '🟠'} ${esc(x.teks)}</span><span class="row" style="gap:6px">${x.faham ? `<button class="small" data-fahamtutup="${x.c.id}|${x.t}" title="Sorok notis ini">✓ Faham</button>` : ''}<button class="small" data-lihattutup="${x.c.id}|${x.t}">Lihat laporan</button></span></div>`).join('')}</div>`;
 }
 function refreshAmaranTutup(){ const el = document.getElementById('amaranTutup'), h = htmlAmaranTutup(); if(el) el.outerHTML = h || '<span id="amaranTutup"></span>'; else if(tab === 'Ringkasan') refresh(); }
 let maklumTA = {};
@@ -697,6 +711,8 @@ setInterval(() => {
   senaraiAmaranTutup().filter(x => x.teruk).forEach(x => { const kk = x.c.id + x.t + (lepasTengahMalam() ? 'm' : ''); if(!maklumTA[kk]){ maklumTA[kk] = 1; maklumAk('📋 Kaunter belum ditutup', x.teks); } });
   refreshAmaranTutup();
 }, 5000);
+function fahamTA(c, t){ try{ return localStorage.getItem('ak_fahamTutup_' + c + '_' + t) === '1'; }catch(_){ return false; } }
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-fahamtutup]'); if(!b) return; try{ localStorage.setItem('ak_fahamTutup_' + b.dataset.fahamtutup.replace('|', '_'), '1'); }catch(_){} refreshAmaranTutup(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-lihattutup]'); if(!b) return; const [c, t] = b.dataset.lihattutup.split('|'); bukaLaporanTutup(c, t); });
 
 function viewRingkasan(){
