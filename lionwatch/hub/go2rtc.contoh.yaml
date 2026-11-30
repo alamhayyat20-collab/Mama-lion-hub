@@ -28,5 +28,23 @@ streams:
   ml_bay1:        rtsp://admin:SAFETY_CODE@192.168.1.21:554/cam/realmonitor?channel=1&subtype=0
   ml_bay1_kecil:  rtsp://admin:SAFETY_CODE@192.168.1.21:554/cam/realmonitor?channel=1&subtype=1
 
+  # ---------- SriHome ----------
+  # Set kata laluan kamera dalam app SriHome dahulu. RTSP biasanya port 8554 (sesetengah model 554).
+  # profile0 = HD, profile1 = kualiti rendah
+  ml_srihome1:       rtsp://admin:KATALALUAN_SRIHOME@192.168.1.22:8554/profile0
+  ml_srihome1_kecil: rtsp://admin:KATALALUAN_SRIHOME@192.168.1.22:8554/profile1
+
+  # ---------- BuzzTech ----------
+  # BuzzTech ialah penjual (Kapar, Selangor) — semak APP yang digunakan kamera itu:
+  # (a) app XMEye / iCSee  → stream=0 HD, stream=1 kualiti rendah
+  ml_buzz1:          rtsp://192.168.1.23:554/user=admin&password=KATALALUAN&channel=1&stream=0.sdp?real_stream
+  ml_buzz1_kecil:    rtsp://192.168.1.23:554/user=admin&password=KATALALUAN&channel=1&stream=1.sdp?real_stream
+  # (b) Hikvision (app Hik-Connect) → 101 HD, 102 kualiti rendah
+  # ml_buzz2:        rtsp://admin:KATALALUAN@192.168.1.24:554/Streaming/Channels/101
+  # (c) app YCC365 → biasanya TIADA RTSP (cloud sahaja). Cuba ONVIF di halaman go2rtc; jika gagal, kamera perlu ditukar.
+
+  # Tidak pasti URL? Buka http://127.0.0.1:1984 di komputer hub → "Add" → "ONVIF":
+  # go2rtc akan cari kamera ONVIF dalam WiFi kedai dan tunjuk URL yang betul.
+
   # Jika kamera guna H.265 dan video tidak keluar di telefon, tukar kepada H.264 (guna CPU hub):
   # ml_bay1: ffmpeg:rtsp://admin:SAFETY_CODE@192.168.1.21:554/cam/realmonitor?channel=1&subtype=0#video=h264

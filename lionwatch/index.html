@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.01-1">
+<meta name="app-versi" content="2026.12.01-2">
 <meta name="theme-color" content="#0b1220">
 <title>Lion Watch — CCTV Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json">
@@ -460,7 +460,8 @@ function dlgKamera(k){
   const baru = !k.id;
   dialog(`<h3>${baru ? 'Tambah kamera' : 'Ubah kamera'} — ${esc(cawOf(k.cawangan).nama)}</h3>
     <label>Nama kamera</label><input id="fNama" placeholder="cth: Pintu masuk, Bay 1, Kaunter" value="${esc(k.nama||'')}">
-    <label>Jenama</label><select id="fJenama">${['Tapo','Imou','Lain-lain'].map(j=>`<option ${k.jenama===j?'selected':''}>${j}</option>`).join('')}</select>
+    <label>Jenama</label><select id="fJenama">${['Tapo','Imou','SriHome','BuzzTech (XMEye / iCSee)','BuzzTech (Hikvision)','BuzzTech (YCC365)','Lain-lain'].map(j=>`<option ${k.jenama===j?'selected':''}>${j}</option>`).join('')}</select>
+    <div class="notis sembunyi" id="fYcc">Kamera app <b>YCC365</b> biasanya <b>tiada RTSP</b> (video hanya melalui cloud YCC365), jadi selalunya tidak boleh masuk Lion Watch. Cuba tekan "Tambah → ONVIF" di halaman go2rtc hub dahulu; jika tidak dijumpai, kamera ini perlu ditukar.</div>
     <label>Nama stream utama (HD) dalam go2rtc</label><input id="fSrc" placeholder="cth: ml_pintu" value="${esc(k.src||'')}">
     <label>Nama stream kecil (pilihan, untuk grid jimat data)</label><input id="fSrcKecil" placeholder="cth: ml_pintu_kecil" value="${esc(k.srcKecil||'')}">
     <label>Susunan</label><input id="fSusun" type="number" value="${esc(k.susunan ?? (S.kamera.filter(x=>x.cawangan===k.cawangan).length + 1))}">
@@ -479,6 +480,7 @@ function dlgKamera(k){
     if(i >= 0) S.kamera[i] = rek; else S.kamera.push(rek);
     S.kamera.sort((a,b) => (S.cawangan.findIndex(c=>c.id===a.cawangan) - S.cawangan.findIndex(c=>c.id===b.cawangan)) || (a.susunan - b.susunan));
   });
+  const nyc = () => $('fYcc').classList.toggle('sembunyi', !/YCC365/.test($('fJenama').value)); $('fJenama').onchange = nyc; nyc();
   if(!baru) $('fPadam').onclick = async () => {
     if(!confirm(`Padam kamera "${k.nama}" dari apps? (Kamera sebenar tidak terjejas.)`)) return;
     await deleteDoc(doc(db, 'lionwatch', k.cawangan, 'kamera', k.id));

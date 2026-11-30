@@ -43,6 +43,18 @@ Rules sudah ditambah dalam `firestore.rules` (dipublish automatik oleh GitHub Ac
 - **Tapo:** app Tapo → kamera → ⚙️ → *Advanced Settings* → *Camera Account* → buat username & password.
 - **Imou:** username `admin`, kata laluan = *Safety Code* pada label kamera. Jika boleh, set encoding video ke **H.264** dalam app Imou.
 
+**Jenama kamera di kedai:**
+| Jenama / app | Boleh masuk Lion Watch? | Nota |
+|---|---|---|
+| Tapo | ✅ | Buat *Camera Account* dalam app Tapo. `stream1` HD, `stream2` rendah. Model bateri tiada RTSP |
+| Imou | ✅ | `admin` + Safety Code. Set H.264 jika boleh |
+| SriHome | ✅ biasanya | Set kata laluan dalam app SriHome. Port **8554**, `profile0` / `profile1` |
+| BuzzTech — app XMEye / iCSee | ✅ | URL `user=admin&password=…&channel=1&stream=0.sdp` |
+| BuzzTech — Hikvision | ✅ | `/Streaming/Channels/101` |
+| BuzzTech — app YCC365 | ❌ biasanya | Cloud sahaja. Cuba ONVIF; jika gagal, tukar kamera (cth Tapo C200/C310) |
+
+Contoh lengkap setiap jenama ada dalam `hub/go2rtc.contoh.yaml`. Cara paling mudah cari URL: halaman go2rtc hub → **Add → ONVIF**.
+
 ### 2. Pasang go2rtc
 - **Windows:** muat turun `go2rtc_win64.zip` dari github.com/AlexxIT/go2rtc/releases, dan **ffmpeg** (perlu untuk gambar grid). Letak `go2rtc.exe` + `go2rtc.yaml` dalam satu folder, jalankan. Tambah ke *Startup* supaya hidup sendiri.
 - **Raspberry Pi / Linux:** pasang Docker, kemudian `docker compose up -d` dengan `hub/docker-compose.yml`.
