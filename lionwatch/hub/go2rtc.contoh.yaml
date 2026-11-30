@@ -6,6 +6,10 @@ api:
   listen: "127.0.0.1:1984"   # hanya boleh dicapai melalui "tailscale serve" (HTTPS)
   origin: "*"                # benarkan apps Lion Watch semak status hub
 
+# Windows: letak ffmpeg.exe dalam folder yang sama (untuk gambar grid). Linux/Docker: padam 2 baris ini.
+ffmpeg:
+  bin: "C:/LionWatch/ffmpeg.exe"
+
 rtsp:
   listen: "127.0.0.1:8554"
 
