@@ -1,0 +1,10 @@
+# Lion Watch hub — untuk Raspberry Pi / mini PC Linux dengan Docker
+# Jalankan dalam folder yang sama dengan go2rtc.yaml:  docker compose up -d
+services:
+  go2rtc:
+    image: alexxit/go2rtc:latest
+    container_name: lionwatch-hub
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./go2rtc.yaml:/config/go2rtc.yaml

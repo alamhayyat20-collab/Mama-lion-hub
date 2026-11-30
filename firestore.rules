@@ -1,5 +1,5 @@
 rules_version = '2';
-// Dipublish automatik oleh GitHub Actions (.github/workflows/deploy-rules.yml) - dikemas kini 20 Nov 2026 (pendahuluan perjalanan, pegawai kewangan, unit Pejabat & Media, daftar aset)
+// Dipublish automatik oleh GitHub Actions (.github/workflows/deploy-rules.yml) - dikemas kini 1 Dis 2026 (Lion Watch CCTV, pendahuluan perjalanan, pegawai kewangan, unit Pejabat & Media, daftar aset)
 service cloud.firestore {
   match /databases/{database}/documents {
     // Akaun Firebase khas telefon pekerja (Apps Pekerja) - akses terhad
@@ -64,6 +64,41 @@ service cloud.firestore {
     // Memo perakaunan & audit (senarai semak dokumen, nota)
     match /akaun/syarikat/memo/{id} {
       allow read, write: if pemilikAkaun() || kewanganSyarikat();
+    }
+
+    // 🎥 Lion Watch (CCTV): pemilik urus semua; pemantau (lionwatch_akses/{emel}) lihat cawangan yang diberi sahaja
+    function aksesLW() {
+      return get(/databases/$(database)/documents/lionwatch_akses/$(request.auth.token.email.lower())).data;
+    }
+    function pemantauLW(caw) {
+      return request.auth != null && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/lionwatch_akses/$(request.auth.token.email.lower()))
+        && aksesLW().get('aktif', true) != false
+        && caw in aksesLW().get('cawangan', []);
+    }
+    function pemantauLWMana() {
+      return request.auth != null && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/lionwatch_akses/$(request.auth.token.email.lower()))
+        && aksesLW().get('aktif', true) != false;
+    }
+    match /lionwatch_akses/{emel} {
+      allow get: if request.auth != null && request.auth.token.email != null && request.auth.token.email.lower() == emel;
+      allow read, write: if pemilikAkaun();
+    }
+    match /lionwatch/{caw} {
+      allow read: if pemilikAkaun() || pemantauLW(caw);
+      allow write: if pemilikAkaun();
+      match /kamera/{id} {
+        allow read: if pemilikAkaun() || pemantauLW(caw);
+        allow write: if pemilikAkaun();
+      }
+    }
+    match /lionwatch_log/{id} {
+      allow read, delete: if pemilikAkaun();
+      allow create: if (pemilikAkaun() || pemantauLWMana())
+        && request.resource.data.emel == request.auth.token.email.lower()
+        && request.resource.data.masa == request.time
+        && request.resource.data.keys().hasOnly(['emel', 'cawangan', 'kameraId', 'kamera', 'masa']);
     }
 
     // Dokumen peribadi pekerja (IC, kontrak, sijil) — pemilik Akaun sahaja

@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-versi" content="2026.12.01-1">
+<meta name="theme-color" content="#0b1220">
+<title>Lion Watch — CCTV Mama Lion & Lion King</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lion Watch">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b1220;--panel:#121a2b;--panel2:#1a2438;--line:#26324a;--teks:#e5e7eb;--muted:#94a3b8;--emas:#C9A646;--emas2:#E5C97A;--hijau:#22c55e;--merah:#ef4444}
+html,body{margin:0;background:var(--bg);color:var(--teks);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#0b1220,#0b1220ee);border-bottom:2px solid var(--emas);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header img{width:34px;height:34px;border-radius:9px}
+header .t{flex:1;min-width:0}
+header b{font-size:18px;letter-spacing:.3px}
+header small{display:block;color:var(--emas2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{display:flex;gap:6px;padding:8px 12px;overflow:auto;background:var(--bg);position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:9}
+button{font:inherit;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;background:var(--panel2);color:var(--teks);font-size:14px;white-space:nowrap}
+button.aktif,.utama{background:var(--emas);color:#111;font-weight:650}
+.bahaya{background:#3b1215;color:#fecaca}
+.kecil{padding:6px 9px;font-size:12px}
+main{max-width:1400px;margin:auto;padding:4px 12px calc(24px + env(safe-area-inset-bottom))}
+.kad{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:13px}
+.baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ruang{flex:1}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:4px 0 10px;font-size:16px;background:#0e1626;color:var(--teks)}
+label{font-size:13px;font-weight:650;color:#cbd5e1}
+.ralat{color:#fca5a5;font-size:13px;min-height:18px}
+.notis{background:#2a2410;border:1px solid #5b4a17;color:#fde68a;border-radius:10px;padding:10px;font-size:13px;margin-bottom:10px}
+/* grid kamera */
+.grid{display:grid;gap:8px;grid-template-columns:repeat(var(--kol,2),minmax(0,1fr))}
+.tile{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line);cursor:pointer}
+.tile img,.tile iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;background:#000}
+.tile .label{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,#000c);font-size:12px;display:flex;gap:6px;align-items:center}
+.tile .label b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .kosong{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;text-align:center;padding:8px}
+.titik{width:8px;height:8px;border-radius:50%;background:#64748b;flex:none}
+.titik.on{background:var(--hijau);box-shadow:0 0 6px var(--hijau)}.titik.off{background:var(--merah)}
+.tag{padding:2px 7px;border-radius:999px;background:#ffffff1f;font-size:11px;white-space:nowrap}
+.hub{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.hub span{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px}
+h3{margin:0 0 10px;font-size:16px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;text-align:left;vertical-align:middle}
+/* paparan live */
+#live{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}
+#live.buka{display:flex}
+#live .atas{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#0b1220}
+#live .atas b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#live iframe{flex:1;width:100%;border:0;background:#000}
+#live .bawah{display:flex;gap:8px;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0b1220}
+dialog{background:var(--panel);color:var(--teks);border:1px solid var(--line);border-radius:14px;width:min(460px,94vw);padding:16px}
+dialog::backdrop{background:#000a}
+.cek{display:flex;gap:8px;align-items:center;margin:6px 0}
+.cek input{width:auto;margin:0}
+#login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+#login .logo{text-align:center;margin-bottom:18px}
+#login .logo img{width:84px;height:84px;border-radius:20px}
+.sembunyi{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="login" class="sembunyi">
+  <div class="logo"><img src="icon-192.png" alt=""><h2 style="margin:10px 0 2px">Lion Watch</h2><div class="muted">CCTV Mama Lion & Lion King</div></div>
+  <div class="kad">
+    <label>Emel</label><input id="lgEmel" type="email" autocomplete="username">
+    <label>Kata laluan</label><input id="lgKata" type="password" autocomplete="current-password">
+    <div class="ralat" id="lgRalat"></div>
+    <button class="utama" style="width:100%" id="lgBtn">Log masuk</button>
+    <p class="muted" style="margin-bottom:0">Guna akaun yang sama dengan apps Akaun. Akses CCTV diberi oleh pemilik.</p>
+  </div>
+</section>
+
+<section id="apps" class="sembunyi">
+  <header>
+    <img src="icon-192.png" alt="">
+    <div class="t"><b>Lion Watch</b><small id="siapa"></small></div>
+    <button class="kecil" id="btnKeluar">Keluar</button>
+  </header>
+  <nav id="tab"></nav>
+  <main id="isi"></main>
+</section>
+
+<div id="live">
+  <div class="atas"><button class="kecil" id="lvTutup">✕ Tutup</button><b id="lvNama"></b><button class="kecil" id="lvPenuh">⛶</button></div>
+  <div id="lvTempat" style="flex:1;display:flex"></div>
+  <div class="bawah"><button id="lvSebelum">◀ Sebelum</button><button id="lvMuat">⟳ Muat semula</button><button id="lvSeterus">Seterus ▶</button></div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import { firebaseConfig } from '../firebase-config.js?v=2026.12.01-1';
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const bersihHub = u => String(u || '').trim().replace(/\/+$/, '');
+const CAW_ASAL = [{id:'mama-lion', nama:'Mama Lion', susunan:1}, {id:'lion-king', nama:'Lion King', susunan:2}];
+const MOD_LIVE = 'mse,webrtc,hls,mjpeg';
+
+const S = {
+  user:null, pemilik:false, akses:null,
+  cawangan:[], kamera:[],          // kamera: {id, cawangan, nama, src, srcKecil, jenama, susunan, aktif}
+  tab:'pantau', tapis:'semua',
+  kol: Number(localStorage.getItem('lw-kol') || (innerWidth > 900 ? 3 : 2)),
+  liveSemua: false,
+  hubStatus:{},                     // cawanganId -> true/false/null
+  liveIdx:-1, senaraiLive:[],
+};
+
+// ---------- Log masuk ----------
+$('lgBtn').onclick = async () => {
+  $('lgRalat').textContent = '';
+  try{ await signInWithEmailAndPassword(auth, $('lgEmel').value.trim(), $('lgKata').value); }
+  catch(e){ $('lgRalat').textContent = 'Log masuk gagal: semak emel & kata laluan.'; }
+};
+$('lgKata').onkeydown = e => { if(e.key === 'Enter') $('lgBtn').click(); };
+$('btnKeluar').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async u => {
+  S.user = u;
+  S.tab = 'pantau'; S.tapis = 'semua'; S.hubStatus = {}; S.liveSemua = false;
+  if($('live').classList.contains('buka')) tutupLive();
+  if(!u){ $('apps').classList.add('sembunyi'); $('login').classList.remove('sembunyi'); return; }
+  $('login').classList.add('sembunyi'); $('apps').classList.remove('sembunyi');
+  $('isi').innerHTML = '<div class="kad muted">Memuatkan…</div>';
+  try{ await muatAkses(); await muatData(); }
+  catch(e){ console.error(e); $('isi').innerHTML = `<div class="kad">Tidak dapat memuatkan data.<div class="muted">${esc(e.message)}</div></div>`; return; }
+  render();
+  semakHub();
+});
+
+async function muatAkses(){
+  const emel = (S.user.email || '').toLowerCase();
+  S.pemilik = false; S.akses = null;
+  try{ S.pemilik = (await getDoc(doc(db, 'akaun', 'mama-lion', 'pemilik', S.user.uid))).exists(); }catch(_){}
+  if(!S.pemilik){
+    try{ const a = await getDoc(doc(db, 'lionwatch_akses', emel)); if(a.exists() && a.data().aktif !== false) S.akses = a.data(); }catch(_){}
+  }
+  $('siapa').textContent = (S.pemilik ? '👑 Pemilik · ' : S.akses ? '👁 Pemantau · ' : '') + emel;
+}
+
+async function muatData(){
+  S.cawangan = []; S.kamera = [];
+  if(!S.pemilik && !S.akses) return;
+  if(S.pemilik){
+    const snap = await getDocs(collection(db, 'lionwatch'));
+    snap.forEach(d => S.cawangan.push({id:d.id, ...d.data()}));
+    if(!S.cawangan.length){                       // kali pertama: cipta dua cawangan
+      for(const c of CAW_ASAL){ await setDoc(doc(db, 'lionwatch', c.id), {nama:c.nama, hub:'', susunan:c.susunan, aktif:true}); S.cawangan.push({...c, hub:'', aktif:true}); }
+    }
+  } else {
+    for(const id of (S.akses.cawangan || [])){
+      try{ const d = await getDoc(doc(db, 'lionwatch', id)); if(d.exists()) S.cawangan.push({id:d.id, ...d.data()}); }catch(_){}
+    }
+  }
+  S.cawangan.sort((a,b) => (a.susunan ?? 99) - (b.susunan ?? 99));
+  for(const c of S.cawangan){
+    const ks = await getDocs(collection(db, 'lionwatch', c.id, 'kamera'));
+    ks.forEach(d => S.kamera.push({id:d.id, cawangan:c.id, ...d.data()}));
+  }
+  S.kamera.sort((a,b) => (S.cawangan.findIndex(c=>c.id===a.cawangan) - S.cawangan.findIndex(c=>c.id===b.cawangan)) || ((a.susunan ?? 99) - (b.susunan ?? 99)) || a.nama.localeCompare(b.nama));
+}
+
+const cawOf = id => S.cawangan.find(c => c.id === id) || {};
+const hubOf = k => bersihHub(cawOf(k.cawangan).hub);
+const urlSnap = (k, besar) => `${hubOf(k)}/api/frame.jpeg?src=${encodeURIComponent(!besar && k.srcKecil ? k.srcKecil : k.src)}&t=${Date.now()}`;
+const urlLive = (k, kecil) => `${hubOf(k)}/stream.html?src=${encodeURIComponent(kecil && k.srcKecil ? k.srcKecil : k.src)}&mode=${MOD_LIVE}`;
+
+// ---------- Paparan ----------
+function render(){
+  const tabs = [['pantau','📺 Pantau']];
+  if(S.pemilik) tabs.push(['kamera','🎥 Kamera'], ['akses','👥 Akses'], ['log','📜 Log']);
+  $('tab').innerHTML = tabs.map(([k,t]) => `<button data-tab="${k}" class="${S.tab===k?'aktif':''}">${t}</button>`).join('');
+  $('tab').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+  if(!S.pemilik && !S.akses){
+    $('isi').innerHTML = `<div class="kad"><h3>Tiada akses CCTV</h3><p class="muted">Akaun <b>${esc(S.user.email)}</b> belum diberi akses. Minta pemilik tambah emel ini dalam Lion Watch → 👥 Akses.</p></div>`;
+    return;
+  }
+  if(!S.pemilik) S.tab = 'pantau';
+  Promise.resolve(({pantau:rPantau, kamera:rKamera, akses:rAkses, log:rLog})[S.tab]())
+    .catch(e => { $('isi').innerHTML = `<div class="kad">Tidak dapat memuatkan.<div class="muted">${esc(e.message)}</div></div>`; });
+}
+
+function kameraDitapis(){
+  return S.kamera.filter(k => k.aktif !== false && (S.tapis === 'semua' || k.cawangan === S.tapis));
+}
+
+function rPantau(){
+  const ks = kameraDitapis();
+  const tapis = [['semua','Semua'], ...S.cawangan.map(c => [c.id, c.nama])];
+  const tiadaHub = S.cawangan.filter(c => !c.hub);
+  $('isi').innerHTML = `
+    <div class="hub">${S.cawangan.map(c => `<span><i class="titik ${S.hubStatus[c.id]===true?'on':S.hubStatus[c.id]===false?'off':''}"></i>${esc(c.nama)} · ${S.hubStatus[c.id]===true?'online':S.hubStatus[c.id]===false?'offline':c.hub?'menyemak…':'hub belum diset'}</span>`).join('')}</div>
+    ${tiadaHub.length && S.pemilik ? `<div class="notis">Alamat hub belum diisi untuk: <b>${tiadaHub.map(c=>esc(c.nama)).join(', ')}</b>. Isi di tab 🎥 Kamera.</div>` : ''}
+    <div class="baris" style="margin-bottom:10px">
+      ${tapis.map(([k,t]) => `<button class="kecil ${S.tapis===k?'aktif':''}" data-tapis="${k}">${esc(t)}</button>`).join('')}
+      <span class="ruang"></span>
+      <select id="kol" style="width:auto;margin:0;padding:6px 8px;font-size:13px">${[1,2,3,4].map(n=>`<option value="${n}" ${S.kol===n?'selected':''}>${n} lajur</option>`).join('')}</select>
+      <button class="kecil ${S.liveSemua?'aktif':''}" id="btnLiveSemua" title="Video live untuk semua kamera (guna data lebih)">${S.liveSemua?'● Live semua':'○ Live semua'}</button>
+    </div>
+    ${ks.length ? `<div class="grid" style="--kol:${S.kol}">${ks.map((k,i) => tile(k,i)).join('')}</div>`
+      : `<div class="kad muted">Tiada kamera${S.pemilik ? ' lagi. Tambah kamera di tab 🎥 Kamera.' : ' untuk cawangan ini.'}</div>`}
+    <p class="muted" style="text-align:center;margin-top:14px">${S.liveSemua ? 'Mod live semua aktif — guna data internet lebih tinggi.' : 'Gambar dikemas kini setiap 5 saat. Tekan kamera untuk video live.'}</p>`;
+  $('isi').querySelectorAll('[data-tapis]').forEach(b => b.onclick = () => { S.tapis = b.dataset.tapis; rPantau(); });
+  $('kol').onchange = e => { S.kol = Number(e.target.value); localStorage.setItem('lw-kol', S.kol); rPantau(); };
+  $('btnLiveSemua').onclick = () => {
+    if(!S.liveSemua && ks.length > 6 && !confirm(`Buka video live untuk ${ks.length} kamera serentak? Ini guna banyak data & bateri.`)) return;
+    S.liveSemua = !S.liveSemua; rPantau();
+  };
+  $('isi').querySelectorAll('.tile').forEach(t => t.onclick = () => bukaLive(Number(t.dataset.i), ks));
+  $('isi').querySelectorAll('.tile img').forEach(img => {
+    img.onerror = () => { img.style.display = 'none'; img.nextElementSibling?.classList.remove('sembunyi'); };
+    img.onload = () => { img.style.display = ''; img.nextElementSibling?.classList.add('sembunyi'); };
+  });
+}
+
+function tile(k, i){
+  const c = cawOf(k.cawangan);
+  const label = `<div class="label"><i class="titik ${S.hubStatus[k.cawangan]===true?'on':S.hubStatus[k.cawangan]===false?'off':''}"></i><b>${esc(k.nama)}</b><span class="tag">${esc(c.nama||'')}</span></div>`;
+  if(!c.hub) return `<div class="tile" data-i="${i}"><div class="kosong">📷<span>Hub ${esc(c.nama||'')} belum diset</span></div>${label}</div>`;
+  if(S.liveSemua) return `<div class="tile" data-i="${i}"><iframe src="${esc(urlLive(k, true))}" allow="autoplay" style="pointer-events:none"></iframe>${label}</div>`;
+  return `<div class="tile" data-i="${i}"><img data-snap="${esc(k.id)}" src="${esc(urlSnap(k))}" alt="" loading="lazy"><div class="kosong sembunyi">📷<span>Tiada gambar<br>Tekan untuk cuba live</span></div>${label}</div>`;
+}
+
+// Kemas kini gambar setiap 5 saat (hanya bila apps dibuka & tab Pantau)
+setInterval(() => {
+  if(document.hidden || S.tab !== 'pantau' || S.liveSemua || $('live').classList.contains('buka')) return;
+  document.querySelectorAll('img[data-snap]').forEach(img => {
+    const k = S.kamera.find(x => x.id === img.dataset.snap);
+    if(!k) return;
+    const baru = new Image();                       // muat di belakang supaya tiada kelip
+    baru.onload = () => { img.src = baru.src; };
+    baru.src = urlSnap(k);
+  });
+}, 5000);
+setInterval(() => { if(!document.hidden) semakHub(); }, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) semakHub(); });
+
+async function semakHub(){
+  await Promise.all(S.cawangan.map(async c => {
+    if(!c.hub){ S.hubStatus[c.id] = null; return; }
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+    try{ const r = await fetch(bersihHub(c.hub) + '/api', {signal:ctl.signal, cache:'no-store'}); S.hubStatus[c.id] = r.ok; }
+    catch(_){ S.hubStatus[c.id] = false; }
+    finally{ clearTimeout(t); }
+  }));
+  if(S.tab === 'pantau' && !$('live').classList.contains('buka')){
+    document.querySelectorAll('.hub span').forEach((el, i) => {
+      const c = S.cawangan[i]; if(!c) return;
+      const st = S.hubStatus[c.id];
+      el.innerHTML = `<i class="titik ${st===true?'on':st===false?'off':''}"></i>${esc(c.nama)} · ${st===true?'online':st===false?'offline':c.hub?'menyemak…':'hub belum diset'}`;
+    });
+    document.querySelectorAll('.tile').forEach(t => {
+      const k = kameraDitapis()[Number(t.dataset.i)]; if(!k) return;
+      const st = S.hubStatus[k.cawangan];
+      const d = t.querySelector('.label .titik'); if(d) d.className = 'titik ' + (st===true?'on':st===false?'off':'');
+    });
+  }
+}
+
+// ---------- Live skrin penuh ----------
+function bukaLive(i, senarai){
+  S.senaraiLive = senarai; S.liveIdx = i;
+  const k = senarai[i]; if(!k) return;
+  if(!hubOf(k)){ alert('Alamat hub cawangan ini belum diset.'); return; }
+  $('lvNama').textContent = `${k.nama} · ${cawOf(k.cawangan).nama || ''}`;
+  pasangLive(urlLive(k));
+  $('live').classList.add('buka');
+  history.pushState({live:1}, '');
+  addDoc(collection(db, 'lionwatch_log'), {
+    emel:(S.user.email||'').toLowerCase(), cawangan:k.cawangan, kameraId:k.id, kamera:k.nama, masa:serverTimestamp()
+  }).catch(() => {});
+}
+// Cipta iframe baru setiap kali (tukar src iframe lama akan tambah sejarah browser & rosakkan butang Tutup/Back)
+function pasangLive(url){
+  const t = $('lvTempat'); t.innerHTML = '';
+  if(!url) return;
+  const f = document.createElement('iframe');
+  f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.src = url;
+  t.appendChild(f);
+}
+function tutupLive(){
+  pasangLive(null);
+  $('live').classList.remove('buka');
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+$('lvTutup').onclick = () => { tutupLive(); if(history.state?.live) history.back(); };
+addEventListener('popstate', () => { if($('live').classList.contains('buka')) tutupLive(); });
+$('lvSebelum').onclick = () => { const n = S.senaraiLive.length; if(n) bukaLiveGanti((S.liveIdx - 1 + n) % n); };
+$('lvSeterus').onclick = () => { const n = S.senaraiLive.length; if(n) bukaLiveGanti((S.liveIdx + 1) % n); };
+$('lvMuat').onclick = () => { const k = S.senaraiLive[S.liveIdx]; if(k) pasangLive(urlLive(k)); };
+$('lvPenuh').onclick = () => { const el = $('live'); (document.fullscreenElement ? document.exitFullscreen() : (el.requestFullscreen?.() || Promise.resolve())).catch(()=>{}); };
+function bukaLiveGanti(i){
+  const k = S.senaraiLive[i]; if(!k) return;
+  S.liveIdx = i;
+  $('lvNama').textContent = `${k.nama} · ${cawOf(k.cawangan).nama || ''}`;
+  pasangLive(urlLive(k));
+  history.replaceState({live:1}, '');
+  addDoc(collection(db, 'lionwatch_log'), {emel:(S.user.email||'').toLowerCase(), cawangan:k.cawangan, kameraId:k.id, kamera:k.nama, masa:serverTimestamp()}).catch(() => {});
+}
+
+// ---------- Tetapan kamera & hub (pemilik) ----------
+function rKamera(){
+  $('isi').innerHTML = S.cawangan.map(c => {
+    const ks = S.kamera.filter(k => k.cawangan === c.id);
+    return `<div class="kad">
+      <div class="baris" style="margin-bottom:8px"><h3 style="margin:0">${esc(c.nama)}</h3><span class="ruang"></span>
+        <button class="kecil" data-hub="${c.id}">🔗 Hub</button><button class="kecil utama" data-tambah="${c.id}">+ Kamera</button></div>
+      <div class="muted" style="margin-bottom:8px">Hub: ${c.hub ? `<code>${esc(c.hub)}</code> <i class="titik ${S.hubStatus[c.id]?'on':'off'}" style="display:inline-block"></i>` : '<b style="color:#fca5a5">belum diset</b>'}</div>
+      ${ks.length ? `<table>${ks.map(k => `<tr>
+        <td><b>${esc(k.nama)}</b>${k.aktif===false?' <span class="tag">tidak aktif</span>':''}<div class="muted">${esc(k.jenama||'')} · stream <code>${esc(k.src)}</code>${k.srcKecil?` / <code>${esc(k.srcKecil)}</code>`:''}</div></td>
+        <td style="text-align:right;white-space:nowrap"><button class="kecil" data-edit="${k.id}">Ubah</button></td></tr>`).join('')}</table>`
+        : '<div class="muted">Tiada kamera.</div>'}
+    </div>`;
+  }).join('') + `<div class="kad muted">Nama <b>stream</b> mesti sama dengan nama dalam fail <code>go2rtc.yaml</code> di hub kedai (rujuk panduan <code>lionwatch/README.md</code>). Kata laluan kamera <b>tidak</b> disimpan dalam apps ini.</div>`;
+  $('isi').querySelectorAll('[data-hub]').forEach(b => b.onclick = () => dlgHub(cawOf(b.dataset.hub)));
+  $('isi').querySelectorAll('[data-tambah]').forEach(b => b.onclick = () => dlgKamera({cawangan:b.dataset.tambah, jenama:'Tapo', aktif:true}));
+  $('isi').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => dlgKamera(S.kamera.find(k => k.id === b.dataset.edit)));
+}
+
+function dialog(html, simpan){
+  const f = $('dlgForm');
+  f.innerHTML = html + `<div class="ralat" id="dlgRalat"></div><div class="baris"><span class="ruang"></span><button value="batal" formnovalidate>Batal</button><button class="utama" id="dlgSimpan" value="ok">Simpan</button></div>`;
+  $('dlgSimpan').onclick = async e => {
+    e.preventDefault();
+    $('dlgRalat').textContent = '';
+    try{ await simpan(); $('dlg').close(); render(); }
+    catch(err){ $('dlgRalat').textContent = err.message || String(err); }
+  };
+  $('dlg').showModal();
+}
+
+function dlgHub(c){
+  dialog(`<h3>Hub ${esc(c.nama)}</h3>
+    <label>Alamat hub (HTTPS)</label><input id="fHub" placeholder="https://mamalion-hub.xxxx.ts.net" value="${esc(c.hub||'')}">
+    <p class="muted">Alamat Tailscale dari komputer kecil di kedai (arahan <code>tailscale serve</code>). Mesti bermula <b>https://</b>.</p>
+    <button class="kecil" id="fUji" type="button">Uji sambungan</button> <span id="fUjiHasil" class="muted"></span>`,
+  async () => {
+    const hub = bersihHub($('fHub').value);
+    if(hub && !hub.startsWith('https://')) throw new Error('Alamat mesti bermula dengan https:// (apps ini dibuka melalui HTTPS).');
+    await setDoc(doc(db, 'lionwatch', c.id), {nama:c.nama, hub, susunan:c.susunan ?? 99, aktif:c.aktif !== false});
+    c.hub = hub; semakHub();
+  });
+  $('fUji').onclick = async () => {
+    $('fUjiHasil').textContent = 'menyemak…';
+    try{ const r = await fetch(bersihHub($('fHub').value) + '/api', {cache:'no-store'}); const j = await r.json(); $('fUjiHasil').textContent = `✅ Berjaya (go2rtc ${j.version || ''})`; }
+    catch(_){ $('fUjiHasil').textContent = '❌ Gagal. Semak Tailscale aktif di telefon ini & hub dihidupkan.'; }
+  };
+}
+
+function dlgKamera(k){
+  const baru = !k.id;
+  dialog(`<h3>${baru ? 'Tambah kamera' : 'Ubah kamera'} — ${esc(cawOf(k.cawangan).nama)}</h3>
+    <label>Nama kamera</label><input id="fNama" placeholder="cth: Pintu masuk, Bay 1, Kaunter" value="${esc(k.nama||'')}">
+    <label>Jenama</label><select id="fJenama">${['Tapo','Imou','Lain-lain'].map(j=>`<option ${k.jenama===j?'selected':''}>${j}</option>`).join('')}</select>
+    <label>Nama stream utama (HD) dalam go2rtc</label><input id="fSrc" placeholder="cth: ml_pintu" value="${esc(k.src||'')}">
+    <label>Nama stream kecil (pilihan, untuk grid jimat data)</label><input id="fSrcKecil" placeholder="cth: ml_pintu_kecil" value="${esc(k.srcKecil||'')}">
+    <label>Susunan</label><input id="fSusun" type="number" value="${esc(k.susunan ?? (S.kamera.filter(x=>x.cawangan===k.cawangan).length + 1))}">
+    <div class="cek"><input type="checkbox" id="fAktif" ${k.aktif!==false?'checked':''}><label for="fAktif">Aktif (papar dalam Pantau)</label></div>
+    ${baru ? '' : '<button class="kecil bahaya" type="button" id="fPadam">🗑 Padam kamera</button>'}`,
+  async () => {
+    const nama = $('fNama').value.trim(), src = $('fSrc').value.trim();
+    if(!nama || !src) throw new Error('Nama kamera dan nama stream wajib diisi.');
+    if(!/^[A-Za-z0-9_\-]+$/.test(src) || ($('fSrcKecil').value.trim() && !/^[A-Za-z0-9_\-]+$/.test($('fSrcKecil').value.trim())))
+      throw new Error('Nama stream hanya huruf, nombor, _ atau - (tiada ruang).');
+    const id = k.id || (slug(nama) || 'kamera') + '-' + Date.now().toString(36);
+    const data = {nama, jenama:$('fJenama').value, src, srcKecil:$('fSrcKecil').value.trim(), susunan:Number($('fSusun').value) || 99, aktif:$('fAktif').checked};
+    await setDoc(doc(db, 'lionwatch', k.cawangan, 'kamera', id), data);
+    const i = S.kamera.findIndex(x => x.id === id);
+    const rek = {id, cawangan:k.cawangan, ...data};
+    if(i >= 0) S.kamera[i] = rek; else S.kamera.push(rek);
+    S.kamera.sort((a,b) => (S.cawangan.findIndex(c=>c.id===a.cawangan) - S.cawangan.findIndex(c=>c.id===b.cawangan)) || (a.susunan - b.susunan));
+  });
+  if(!baru) $('fPadam').onclick = async () => {
+    if(!confirm(`Padam kamera "${k.nama}" dari apps? (Kamera sebenar tidak terjejas.)`)) return;
+    await deleteDoc(doc(db, 'lionwatch', k.cawangan, 'kamera', k.id));
+    S.kamera = S.kamera.filter(x => x.id !== k.id);
+    $('dlg').close(); render();
+  };
+}
+
+// ---------- Akses pengguna (pemilik) ----------
+async function rAkses(){
+  $('isi').innerHTML = '<div class="kad muted">Memuatkan…</div>';
+  const snap = await getDocs(collection(db, 'lionwatch_akses'));
+  const senarai = []; snap.forEach(d => senarai.push({emel:d.id, ...d.data()}));
+  $('isi').innerHTML = `<div class="kad">
+    <div class="baris" style="margin-bottom:8px"><h3 style="margin:0">Siapa boleh lihat CCTV</h3><span class="ruang"></span><button class="kecil utama" id="aTambah">+ Tambah</button></div>
+    <p class="muted">Pemilik (Dato' & Datin) sentiasa boleh lihat semua. Tambah emel manager/supervisor dan pilih cawangan mereka. Mereka log masuk dengan akaun Firebase yang sama seperti apps Akaun.</p>
+    ${senarai.length ? `<table>${senarai.map(a => `<tr><td><b>${esc(a.nama||a.emel)}</b>${a.aktif===false?' <span class="tag">digantung</span>':''}<div class="muted">${esc(a.emel)} · ${(a.cawangan||[]).map(id=>esc(cawOf(id).nama||id)).join(', ')||'tiada cawangan'}</div></td>
+      <td style="text-align:right"><button class="kecil" data-e="${esc(a.emel)}">Ubah</button></td></tr>`).join('')}</table>` : '<div class="muted">Belum ada pemantau.</div>'}
+  </div>`;
+  $('aTambah').onclick = () => dlgAkses({aktif:true, cawangan:[]});
+  $('isi').querySelectorAll('[data-e]').forEach(b => b.onclick = () => dlgAkses(senarai.find(a => a.emel === b.dataset.e)));
+}
+
+function dlgAkses(a){
+  const baru = !a.emel;
+  dialog(`<h3>${baru ? 'Tambah pemantau' : 'Ubah akses'}</h3>
+    <label>Emel log masuk</label><input id="fEmel" type="email" value="${esc(a.emel||'')}" ${baru?'':'disabled'}>
+    <label>Nama</label><input id="fNamaA" value="${esc(a.nama||'')}" placeholder="cth: Manager Lion King">
+    <label>Cawangan yang boleh dilihat</label>
+    ${S.cawangan.map(c => `<div class="cek"><input type="checkbox" class="fCaw" value="${c.id}" id="c_${c.id}" ${(a.cawangan||[]).includes(c.id)?'checked':''}><label for="c_${c.id}">${esc(c.nama)}</label></div>`).join('')}
+    <div class="cek"><input type="checkbox" id="fAktifA" ${a.aktif!==false?'checked':''}><label for="fAktifA">Akses aktif</label></div>
+    ${baru ? '' : '<button class="kecil bahaya" type="button" id="fBuang">🗑 Buang akses</button>'}`,
+  async () => {
+    const emel = $('fEmel').value.trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emel)) throw new Error('Emel tidak sah.');
+    const cawangan = [...document.querySelectorAll('.fCaw:checked')].map(x => x.value);
+    await setDoc(doc(db, 'lionwatch_akses', emel), {nama:$('fNamaA').value.trim(), cawangan, aktif:$('fAktifA').checked, dikemaskini:serverTimestamp()});
+  });
+  if(!baru) $('fBuang').onclick = async () => {
+    if(!confirm(`Buang akses CCTV untuk ${a.emel}?`)) return;
+    await deleteDoc(doc(db, 'lionwatch_akses', a.emel));
+    $('dlg').close(); render();
+  };
+}
+
+// ---------- Log tontonan (pemilik) ----------
+async function rLog(){
+  $('isi').innerHTML = '<div class="kad muted">Memuatkan…</div>';
+  const snap = await getDocs(query(collection(db, 'lionwatch_log'), orderBy('masa', 'desc'), limit(150)));
+  const rows = []; snap.forEach(d => rows.push(d.data()));
+  const fmt = t => t?.toDate ? t.toDate().toLocaleString('ms-MY', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+  $('isi').innerHTML = `<div class="kad"><h3>Log tontonan live (150 terkini)</h3>
+    ${rows.length ? `<table><tr><th>Masa</th><th>Siapa</th><th>Kamera</th></tr>${rows.map(r => `<tr><td>${fmt(r.masa)}</td><td>${esc(r.emel)}</td><td>${esc(r.kamera)}<div class="muted">${esc(cawOf(r.cawangan).nama||r.cawangan)}</div></td></tr>`).join('')}</table>` : '<div class="muted">Tiada rekod.</div>'}
+  </div>`;
+}
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
