@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.11.30-3">
+<meta name="app-versi" content="2026.12.01-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Akaun Petunjuk Pictures</title>
 <link rel="manifest" href="manifest.json">
@@ -154,20 +154,20 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.11.30-3';
-import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.11.30-3';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.01-1';
+import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.01-1';
 pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.11.30-3';
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.11.30-3';
-import { pasangSync } from '../sync-lib.js?v=2026.11.30-3';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.11.30-3';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.11.30-3';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.11.30-3';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.01-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.01-1';
+import { pasangSync } from '../sync-lib.js?v=2026.12.01-1';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.01-1';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.12.01-1';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.01-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.11.30-3';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.11.30-3';
-import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.11.30-3';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.12.01-1';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.01-1';
+import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.01-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
@@ -2298,7 +2298,7 @@ function borangPekerja(id){
     const kuasa = Object.fromEntries($$('[data-kuasa]').map(i => [i.dataset.kuasa, KUASA_PEMILIK.includes(i.dataset.kuasa) && !isOwner ? !!p?.kuasa?.[i.dataset.kuasa] : i.checked]));
     const kuasaPemilikUbah = isOwner && KUASA_PEMILIK.some(k => !!kuasa[k] !== !!p?.kuasa?.[k]);
     const k = {manager: $('#pManager')?.dataset.manager === '1', nama:nama_, idStaf, peranan, aktif:aktifF, mo: $('#pMO').checked, punchBebas: $('#pBebas').checked, kuasa, jenisPekerja: val('#pJenis'), telefon: val('#pTel'), jawatan: val('#pJawatan'), kaedahBayar: val('#pKaedahBayar'), kadarJamPT: val('#pJenis') === 'parttime' && $('#pKadarJam') ? num('#pKadarJam') : 0, dikemaskiniOleh:nama};
-    if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv};
+    if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv, lionwatch: !!kuasa.lionwatch};
     if(pin) k.pinHash = await hashPin(ref.id, pin);
     if(!p) k.dicipta = serverTimestamp();
     const jn = val('#pJenis'), harian = jn === 'harian';
@@ -2581,7 +2581,7 @@ const KATEGORI = [
     {t:'Pekerja', pk:'Laporan Duty', i:'🗒', l:'Laporan Duty'}, {t:'Pekerja', pk:'Info Pekerja', i:'📢', l:'Info & SOP'}, {t:'Pekerja', pk:'Kadar Komisen', i:'🏷', l:'Komisen'},
     {t:'Pekerja', pk:'Log Pengelola', i:'📜', l:'Log pengelola'}, {live:'pekerja', i:'📲', l:'Masuk Apps Pekerja'}]},
   {id:'ops', nama:'🦁 Operasi Kaunter', pendek:'🦁 Operasi', w:'hijau', item:[
-    {t:'Queue Kaunter', i:'🚗', l:'Queue kaunter', b:'badgeQueue'}, {live:'kaunter', i:'🦁', l:'Buka apps kaunter'}, {cctv:true, i:'📺', l:'CCTV (WiFi kedai)'}, {t:'Tetapan Apps', tk:'Kaunter', i:'⚙️', l:'Tetapan kaunter'}]},
+    {t:'Queue Kaunter', i:'🚗', l:'Queue kaunter', b:'badgeQueue'}, {live:'kaunter', i:'🦁', l:'Buka apps kaunter'}, {cctv:true, i:'📺', l:'CCTV (WiFi kedai)'}, {live:'lionwatch', i:'🎥', l:'Lion Watch (CCTV)'}, {t:'Tetapan Apps', tk:'Kaunter', i:'⚙️', l:'Tetapan kaunter'}]},
   {id:'pel', nama:'⭐ Pelanggan & Pemasaran', pendek:'⭐ Pelanggan', w:'emas', item:[
     {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {live:'pelanggan', i:'👁', l:'Buka Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⚙️', l:'Tetapan pelanggan'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
@@ -2614,10 +2614,11 @@ function menuUtama(){
 // ================================================================
 // APPS LIVE dalam Akaun (← Kembali ke Akaun) — pemilik guna akaun & PIN sendiri
 // ================================================================
-const APPS_LIVE = {kaunter: {url: '../lionsafari/', nama: '🦁 Lion Safari V2 — Kaunter'}, pekerja: {url: '../pekerja/?admin=1', nama: '👷 Apps Pekerja (Admin)'}, pelanggan: {url: '../pelanggan/?pelawat=1', nama: '⭐ Apps Pelanggan'}};
+const APPS_LIVE = {kaunter: {url: '../lionsafari/', nama: '🦁 Lion Safari V2 — Kaunter'}, pekerja: {url: '../pekerja/?admin=1', nama: '👷 Apps Pekerja (Admin)'}, pelanggan: {url: '../pelanggan/?pelawat=1', nama: '⭐ Apps Pelanggan'}, lionwatch: {url: '../lionwatch/?dari=akaun', nama: '🎥 Lion Watch — CCTV'}};
 let liveSaiz = (() => { try{ return localStorage.getItem('ak_liveSaiz') || 'telefon'; }catch(_){ return 'telefon'; } })();
 function bukaLive(app, {lihat = '', tajuk = ''} = {}){
   const A = APPS_LIVE[app]; if(!A) return;
+  if(app === 'lionwatch' && !isOwner) return toast('🎥 Lion Watch untuk Dato\' / Datin sahaja');
   const url = app === 'pelanggan' && lihat ? `../pelanggan/?lihat=${encodeURIComponent(lihat)}` : A.url;
   $('#liveAk')?.remove();
   const w = document.createElement('div'); w.id = 'liveAk';
@@ -2644,10 +2645,10 @@ function bukaLive(app, {lihat = '', tajuk = ''} = {}){
 // PELANCAR APPS (Ringkasan)
 // ================================================================
 function kadPelancar(){
-  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan']];
+  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King','']];
   return `<div class="card noprint"><div class="section-title"><h3>🚀 Semua apps Mama Lion & Lion King</h3><span class="muted" style="font-size:12px">Tekan kad untuk tetapan · 👁 untuk lihat live</span></div>
-    <div class="grid">${L.map(([a,i,n,k,seg]) => `<div class="appkad" data-appkad="${seg}" role="button" tabindex="0"><div style="font-size:26px">${i}</div><b>${n}</b><div class="muted">${k}</div>
-      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' ? 'Masuk (ID & PIN)' : 'Lihat live'}</button><button class="small" data-appkad="${seg}">⚙️ Tetapan</button></div></div>`).join('')}</div></div>`;
+    <div class="grid">${L.map(([a,i,n,k,seg]) => `<div class="appkad" ${seg ? `data-appkad="${seg}"` : `data-live="${a}"`} role="button" tabindex="0"><div style="font-size:26px">${i}</div><b>${n}</b><div class="muted">${k}</div>
+      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ Tetapan</button>` : ''}</div></div>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => {
   const lv = e.target.closest?.('[data-live]'); if(lv){ e.stopPropagation(); bukaLive(lv.dataset.live); return; }
@@ -2939,7 +2940,7 @@ function kadLatihan(T){
 // 📺 CCTV / NVR (PC ANPR) — lionsafari/{c}/tetapan/cctv {url, kunci, aktif}. Dibaca oleh kaunter sahaja (dalaman), bukan tetapan/umum awam.
 // Kunci yang sama diisi Dato' dalam nvr_rahsia.ini di PC NVR. Butang 📺 CCTV di kaunter: kuasa 📺 / Supervisor / Manager / Admin.
 // Kuasa yang hanya boleh diberi / ditarik oleh pemilik (Dato' / Datin) — bukan Admin Gaji
-const KUASA_PEMILIK = ['cctv'];
+const KUASA_PEMILIK = ['cctv', 'lionwatch'];
 async function bukaCctvAk(){
   if(!isOwner) return toast('📺 CCTV untuk Dato\' / Datin sahaja');
   const w = window.open('about:blank', 'nvr-mamalion');

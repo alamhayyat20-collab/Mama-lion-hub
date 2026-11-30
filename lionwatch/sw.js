@@ -1,5 +1,5 @@
 // Lion Watch — simpan fail apps sahaja. Video & gambar CCTV TIDAK disimpan dalam cache.
-const V = 'lionwatch-v1';
+const V = 'lionwatch-v2';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', '../firebase-config.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('lionwatch-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

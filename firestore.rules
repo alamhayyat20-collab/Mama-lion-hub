@@ -66,39 +66,32 @@ service cloud.firestore {
       allow read, write: if pemilikAkaun() || kewanganSyarikat();
     }
 
-    // 🎥 Lion Watch (CCTV): pemilik urus semua; pemantau (lionwatch_akses/{emel}) lihat cawangan yang diberi sahaja
-    function aksesLW() {
-      return get(/databases/$(database)/documents/lionwatch_akses/$(request.auth.token.email.lower())).data;
-    }
-    function pemantauLW(caw) {
-      return request.auth != null && request.auth.token.email != null
-        && exists(/databases/$(database)/documents/lionwatch_akses/$(request.auth.token.email.lower()))
-        && aksesLW().get('aktif', true) != false
-        && caw in aksesLW().get('cawangan', []);
-    }
-    function pemantauLWMana() {
-      return request.auth != null && request.auth.token.email != null
-        && exists(/databases/$(database)/documents/lionwatch_akses/$(request.auth.token.email.lower()))
-        && aksesLW().get('aktif', true) != false;
-    }
-    match /lionwatch_akses/{emel} {
-      allow get: if request.auth != null && request.auth.token.email != null && request.auth.token.email.lower() == emel;
-      allow read, write: if pemilikAkaun();
+    // 🎥 Lion Watch (CCTV): pemilik urus semua. Pekerja: akaun telefon Apps Pekerja + ID & PIN, kuasa 🎥 (lionwatch) diberi Dato'/Datin di Akaun → Pekerja.
+    // Video sendiri dilindungi Tailscale (hanya peranti dalam tailnet syarikat); Firestore hanya simpan senarai kamera & alamat hub.
+    function stafLW(caw, stafId) {
+      let st = get(/databases/$(database)/documents/lionsafari/$(caw)/staf/$(stafId)).data;
+      return st.get('kuasa', {}).get('lionwatch', false) == true && st.get('aktif', true) != false;
     }
     match /lionwatch/{caw} {
-      allow read: if pemilikAkaun() || pemantauLW(caw);
+      allow read: if pemilikAkaun() || (staffApp() && caw in ['mama-lion', 'lion-king']);
       allow write: if pemilikAkaun();
       match /kamera/{id} {
-        allow read: if pemilikAkaun() || pemantauLW(caw);
+        allow read: if pemilikAkaun() || (staffApp() && caw in ['mama-lion', 'lion-king']);
         allow write: if pemilikAkaun();
       }
     }
     match /lionwatch_log/{id} {
       allow read, delete: if pemilikAkaun();
-      allow create: if (pemilikAkaun() || pemantauLWMana())
+      allow create: if pemilikAkaun()
         && request.resource.data.emel == request.auth.token.email.lower()
         && request.resource.data.masa == request.time
         && request.resource.data.keys().hasOnly(['emel', 'cawangan', 'kameraId', 'kamera', 'masa']);
+      allow create: if staffApp()
+        && request.resource.data.cawangan in ['mama-lion', 'lion-king']
+        && request.resource.data.stafId is string
+        && stafLW(request.resource.data.cawangan, request.resource.data.stafId)
+        && request.resource.data.masa == request.time
+        && request.resource.data.keys().hasOnly(['stafId', 'idStaf', 'nama', 'cawangan', 'kameraId', 'kamera', 'masa']);
     }
 
     // Dokumen peribadi pekerja (IC, kontrak, sijil) — pemilik Akaun sahaja

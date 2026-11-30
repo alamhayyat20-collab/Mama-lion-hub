@@ -78,7 +78,7 @@ dialog::backdrop{background:#000a}
     <label>Kata laluan</label><input id="lgKata" type="password" autocomplete="current-password">
     <div class="ralat" id="lgRalat"></div>
     <button class="utama" style="width:100%" id="lgBtn">Log masuk</button>
-    <p class="muted" style="margin-bottom:0">Guna akaun yang sama dengan apps Akaun. Akses CCTV diberi oleh pemilik.</p>
+    <p class="muted" style="margin-bottom:0"><b>Dato' / Datin:</b> akaun apps Akaun.<br><b>Pekerja:</b> pengurus sediakan telefon dengan akaun Apps Pekerja, kemudian masuk dengan ID & PIN. Kuasa 🎥 diberi di Akaun → Pekerja.</p>
   </div>
 </section>
 
@@ -86,7 +86,7 @@ dialog::backdrop{background:#000a}
   <header>
     <img src="icon-192.png" alt="">
     <div class="t"><b>Lion Watch</b><small id="siapa"></small></div>
-    <button class="kecil" id="btnKeluar">Keluar</button>
+    <span id="hKanan" class="baris" style="gap:6px;flex-wrap:nowrap"></span>
   </header>
   <nav id="tab"></nav>
   <main id="isi"></main>
@@ -118,7 +118,7 @@ const CAW_ASAL = [{id:'mama-lion', nama:'Mama Lion', susunan:1}, {id:'lion-king'
 const MOD_LIVE = 'mse,webrtc,hls,mjpeg';
 
 const S = {
-  user:null, pemilik:false, akses:null,
+  user:null, pemilik:false, modStaf:false, staf:null, stafSemua:[],
   cawangan:[], kamera:[],          // kamera: {id, cawangan, nama, src, srcKecil, jenama, susunan, aktif}
   tab:'pantau', tapis:'semua',
   kol: Number(localStorage.getItem('lw-kol') || (innerWidth > 900 ? 3 : 2)),
@@ -134,7 +134,78 @@ $('lgBtn').onclick = async () => {
   catch(e){ $('lgRalat').textContent = 'Log masuk gagal: semak emel & kata laluan.'; }
 };
 $('lgKata').onkeydown = e => { if(e.key === 'Enter') $('lgBtn').click(); };
-$('btnKeluar').onclick = () => signOut(auth);
+
+// Dibuka dari Apps Akaun (iframe "← Kembali ke Akaun")
+const dalamAkaun = (() => { try{ return window.top !== window; }catch(_){ return true; } })();
+const keAkaun = () => { if(dalamAkaun) window.parent.postMessage('tutupLiveAk', location.origin); else location.href = '../akaun/'; };
+function pasangKepala(){
+  const b = [];
+  if(S.pemilik) b.push(`<button class="kecil" id="btnAkaun" style="background:var(--emas);color:#111;font-weight:700">← Akaun</button>`);
+  if(S.modStaf && S.staf) b.push(`<button class="kecil" id="btnKeluarStaf">Keluar</button>`);
+  if(!dalamAkaun && !S.modStaf) b.push(`<button class="kecil" id="btnKeluar">Log keluar</button>`);
+  $('hKanan').innerHTML = b.join('');
+  if($('btnAkaun')) $('btnAkaun').onclick = keAkaun;
+  if($('btnKeluar')) $('btnKeluar').onclick = () => signOut(auth);
+  if($('btnKeluarStaf')) $('btnKeluarStaf').onclick = () => { simpanSesi(null); S.staf = null; muatData().then(render); };
+}
+
+// ---------- Pekerja: akaun telefon Apps Pekerja + ID & PIN (kuasa 🎥 dari Akaun) ----------
+const EMAIL_STAF = ['alamhayyat20+pekerja@gmail.com', 'pekerja@mamalion.app'];
+const SESI_JAM = 12;
+const simpanSesi = v => { try{ v ? localStorage.setItem('lw_sesi', JSON.stringify(v)) : localStorage.removeItem('lw_sesi'); }catch(_){} };
+const bacaSesi = () => { try{ return JSON.parse(localStorage.getItem('lw_sesi') || 'null'); }catch(_){ return null; } };
+async function hashPin(id, pin){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`lionsafari:${id}:${pin}`));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const bolehLW = st => !!st && st.aktif !== false && !!st.kuasa?.lionwatch;
+
+function skrinId(msg = ''){
+  $('tab').innerHTML = '';
+  $('isi').innerHTML = `<div class="kad" style="max-width:420px;margin:20px auto">
+    <h3>🔑 Log masuk pekerja</h3>
+    <label>ID Staf</label><input id="sId" autocapitalize="characters" autocomplete="off" placeholder="cth ML001 / LK001" style="text-transform:uppercase;font-size:22px;font-weight:800;letter-spacing:1px">
+    <div class="ralat">${esc(msg)}</div>
+    <button class="utama" style="width:100%" id="sNext">SETERUSNYA → PIN</button>
+    <p class="muted">Hanya pekerja yang diberi kuasa <b>🎥 Lion Watch</b> oleh Dato' / Datin (Akaun → Pekerja) boleh masuk.</p>
+    <div style="text-align:center"><button class="kecil" id="sTelOut">Tetapan telefon: log keluar akaun pekerja</button></div></div>`;
+  const cari = () => {
+    const id = $('sId').value.toUpperCase().replace(/\s+/g, ''); if(!id) return;
+    const st = S.stafSemua.find(x => String(x.idStaf || '').toUpperCase() === id && x.aktif !== false);
+    if(!st) return skrinId(`ID ${id} tidak dijumpai atau tidak aktif.`);
+    if(!bolehLW(st)) return skrinId(`${st.nama} belum diberi kuasa 🎥 Lion Watch. Minta Dato' / Datin tanda di Akaun → Pekerja.`);
+    skrinPin(st);
+  };
+  $('sNext').onclick = cari; $('sId').onkeydown = e => { if(e.key === 'Enter') cari(); };
+  $('sTelOut').onclick = () => { if(confirm('Log keluar akaun pekerja dari telefon ini? (Apps Pekerja di telefon ini juga akan log keluar.)')){ simpanSesi(null); signOut(auth); } };
+  setTimeout(() => $('sId')?.focus(), 50);
+}
+function skrinPin(st){
+  let pin = '';
+  const draw = (m = '') => {
+    $('isi').innerHTML = `<div class="kad" style="max-width:360px;margin:20px auto;text-align:center">
+      <h3 style="margin-bottom:2px">${esc(st.nama)}</h3><div class="muted">${esc(st.idStaf)} · ${esc(CAW_ASAL.find(c => c.id === st.c)?.nama || st.c)}</div>
+      <div style="font-size:28px;letter-spacing:10px;margin:14px 0">${[0,1,2,3,4,5].map(i => i < pin.length ? '●' : '○').join('')}</div>
+      <div class="ralat">${esc(m)}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}" style="font-size:22px;padding:14px">${n}</button>`).join('')}<button data-k="del" style="font-size:22px">⌫</button><button data-k="0" style="font-size:22px">0</button><button data-k="ok" class="utama" style="font-size:18px">OK</button></div>
+      <button class="kecil" id="sBalik" style="margin-top:12px">← Tukar ID</button></div>`;
+    $('sBalik').onclick = () => skrinId();
+    document.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.k;
+      if(k === 'del') pin = pin.slice(0, -1);
+      else if(k === 'ok'){
+        if(pin.length < 4) return draw('PIN 4–6 digit');
+        const p = pin; pin = '';
+        if(await hashPin(st.id, p) !== st.pinHash) return draw('PIN salah');
+        simpanSesi({c: st.c, id: st.id, t: Date.now()});
+        S.staf = st; await muatData(); render(); semakHub(); return;
+      }
+      else if(pin.length < 6) pin += k;
+      draw();
+    });
+  };
+  draw();
+}
 
 onAuthStateChanged(auth, async u => {
   S.user = u;
@@ -151,17 +222,29 @@ onAuthStateChanged(auth, async u => {
 
 async function muatAkses(){
   const emel = (S.user.email || '').toLowerCase();
-  S.pemilik = false; S.akses = null;
-  try{ S.pemilik = (await getDoc(doc(db, 'akaun', 'mama-lion', 'pemilik', S.user.uid))).exists(); }catch(_){}
-  if(!S.pemilik){
-    try{ const a = await getDoc(doc(db, 'lionwatch_akses', emel)); if(a.exists() && a.data().aktif !== false) S.akses = a.data(); }catch(_){}
+  S.pemilik = false; S.modStaf = EMAIL_STAF.includes(emel); S.staf = null; S.stafSemua = [];
+  if(S.modStaf){
+    for(const c of CAW_ASAL){
+      const sn = await getDocs(collection(db, 'lionsafari', c.id, 'staf'));
+      sn.forEach(d => S.stafSemua.push({id: d.id, c: c.id, ...d.data()}));
+    }
+    const ss = bacaSesi();
+    if(ss && Date.now() - ss.t < SESI_JAM * 3600e3){
+      const st = S.stafSemua.find(x => x.c === ss.c && x.id === ss.id);
+      if(bolehLW(st)) S.staf = st; else simpanSesi(null);   // kuasa ditarik balik → terus keluar
+    }
+  } else {
+    try{ S.pemilik = (await getDoc(doc(db, 'akaun', 'mama-lion', 'pemilik', S.user.uid))).exists(); }catch(_){}
   }
-  $('siapa').textContent = (S.pemilik ? '👑 Pemilik · ' : S.akses ? '👁 Pemantau · ' : '') + emel;
+}
+function pasangSiapa(){
+  const emel = (S.user?.email || '').toLowerCase();
+  $('siapa').textContent = S.pemilik ? `👑 Pemilik · ${emel}` : S.staf ? `🎥 ${S.staf.nama} · ${S.staf.idStaf}` : S.modStaf ? 'Telefon pekerja' : emel;
 }
 
 async function muatData(){
   S.cawangan = []; S.kamera = [];
-  if(!S.pemilik && !S.akses) return;
+  if(!S.pemilik && !S.staf) return;
   if(S.pemilik){
     const snap = await getDocs(collection(db, 'lionwatch'));
     snap.forEach(d => S.cawangan.push({id:d.id, ...d.data()}));
@@ -169,9 +252,8 @@ async function muatData(){
       for(const c of CAW_ASAL){ await setDoc(doc(db, 'lionwatch', c.id), {nama:c.nama, hub:'', susunan:c.susunan, aktif:true}); S.cawangan.push({...c, hub:'', aktif:true}); }
     }
   } else {
-    for(const id of (S.akses.cawangan || [])){
-      try{ const d = await getDoc(doc(db, 'lionwatch', id)); if(d.exists()) S.cawangan.push({id:d.id, ...d.data()}); }catch(_){}
-    }
+    // Pekerja: cawangan sendiri sahaja
+    try{ const d = await getDoc(doc(db, 'lionwatch', S.staf.c)); if(d.exists()) S.cawangan.push({id:d.id, ...d.data()}); }catch(_){}
   }
   S.cawangan.sort((a,b) => (a.susunan ?? 99) - (b.susunan ?? 99));
   for(const c of S.cawangan){
@@ -188,16 +270,18 @@ const urlLive = (k, kecil) => `${hubOf(k)}/stream.html?src=${encodeURIComponent(
 
 // ---------- Paparan ----------
 function render(){
+  pasangSiapa(); pasangKepala();
+  if(S.modStaf && !S.staf) return skrinId();
   const tabs = [['pantau','📺 Pantau']];
-  if(S.pemilik) tabs.push(['kamera','🎥 Kamera'], ['akses','👥 Akses'], ['log','📜 Log']);
+  if(S.pemilik) tabs.push(['kamera','🎥 Kamera'], ['log','📜 Log']);
   $('tab').innerHTML = tabs.map(([k,t]) => `<button data-tab="${k}" class="${S.tab===k?'aktif':''}">${t}</button>`).join('');
   $('tab').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
-  if(!S.pemilik && !S.akses){
-    $('isi').innerHTML = `<div class="kad"><h3>Tiada akses CCTV</h3><p class="muted">Akaun <b>${esc(S.user.email)}</b> belum diberi akses. Minta pemilik tambah emel ini dalam Lion Watch → 👥 Akses.</p></div>`;
+  if(!S.pemilik && !S.staf){
+    $('isi').innerHTML = `<div class="kad"><h3>Tiada akses CCTV</h3><p class="muted">Akaun <b>${esc(S.user.email)}</b> bukan akaun pemilik atau akaun telefon pekerja. Lion Watch untuk Dato' / Datin, dan pekerja yang diberi kuasa 🎥 di Akaun → Pekerja.</p></div>`;
     return;
   }
   if(!S.pemilik) S.tab = 'pantau';
-  Promise.resolve(({pantau:rPantau, kamera:rKamera, akses:rAkses, log:rLog})[S.tab]())
+  Promise.resolve(({pantau:rPantau, kamera:rKamera, log:rLog})[S.tab]())
     .catch(e => { $('isi').innerHTML = `<div class="kad">Tidak dapat memuatkan.<div class="muted">${esc(e.message)}</div></div>`; });
 }
 
@@ -287,9 +371,7 @@ function bukaLive(i, senarai){
   pasangLive(urlLive(k));
   $('live').classList.add('buka');
   history.pushState({live:1}, '');
-  addDoc(collection(db, 'lionwatch_log'), {
-    emel:(S.user.email||'').toLowerCase(), cawangan:k.cawangan, kameraId:k.id, kamera:k.nama, masa:serverTimestamp()
-  }).catch(() => {});
+  logTonton(k);
 }
 // Cipta iframe baru setiap kali (tukar src iframe lama akan tambah sejarah browser & rosakkan butang Tutup/Back)
 function pasangLive(url){
@@ -298,6 +380,12 @@ function pasangLive(url){
   const f = document.createElement('iframe');
   f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.src = url;
   t.appendChild(f);
+}
+function logTonton(k){
+  const r = {cawangan:k.cawangan, kameraId:k.id, kamera:k.nama, masa:serverTimestamp()};
+  if(S.staf) Object.assign(r, {stafId:S.staf.id, idStaf:S.staf.idStaf || '', nama:S.staf.nama || ''});
+  else r.emel = (S.user.email || '').toLowerCase();
+  addDoc(collection(db, 'lionwatch_log'), r).catch(() => {});
 }
 function tutupLive(){
   pasangLive(null);
@@ -316,7 +404,7 @@ function bukaLiveGanti(i){
   $('lvNama').textContent = `${k.nama} · ${cawOf(k.cawangan).nama || ''}`;
   pasangLive(urlLive(k));
   history.replaceState({live:1}, '');
-  addDoc(collection(db, 'lionwatch_log'), {emel:(S.user.email||'').toLowerCase(), cawangan:k.cawangan, kameraId:k.id, kamera:k.nama, masa:serverTimestamp()}).catch(() => {});
+  logTonton(k);
 }
 
 // ---------- Tetapan kamera & hub (pemilik) ----------
@@ -399,43 +487,6 @@ function dlgKamera(k){
   };
 }
 
-// ---------- Akses pengguna (pemilik) ----------
-async function rAkses(){
-  $('isi').innerHTML = '<div class="kad muted">Memuatkan…</div>';
-  const snap = await getDocs(collection(db, 'lionwatch_akses'));
-  const senarai = []; snap.forEach(d => senarai.push({emel:d.id, ...d.data()}));
-  $('isi').innerHTML = `<div class="kad">
-    <div class="baris" style="margin-bottom:8px"><h3 style="margin:0">Siapa boleh lihat CCTV</h3><span class="ruang"></span><button class="kecil utama" id="aTambah">+ Tambah</button></div>
-    <p class="muted">Pemilik (Dato' & Datin) sentiasa boleh lihat semua. Tambah emel manager/supervisor dan pilih cawangan mereka. Mereka log masuk dengan akaun Firebase yang sama seperti apps Akaun.</p>
-    ${senarai.length ? `<table>${senarai.map(a => `<tr><td><b>${esc(a.nama||a.emel)}</b>${a.aktif===false?' <span class="tag">digantung</span>':''}<div class="muted">${esc(a.emel)} · ${(a.cawangan||[]).map(id=>esc(cawOf(id).nama||id)).join(', ')||'tiada cawangan'}</div></td>
-      <td style="text-align:right"><button class="kecil" data-e="${esc(a.emel)}">Ubah</button></td></tr>`).join('')}</table>` : '<div class="muted">Belum ada pemantau.</div>'}
-  </div>`;
-  $('aTambah').onclick = () => dlgAkses({aktif:true, cawangan:[]});
-  $('isi').querySelectorAll('[data-e]').forEach(b => b.onclick = () => dlgAkses(senarai.find(a => a.emel === b.dataset.e)));
-}
-
-function dlgAkses(a){
-  const baru = !a.emel;
-  dialog(`<h3>${baru ? 'Tambah pemantau' : 'Ubah akses'}</h3>
-    <label>Emel log masuk</label><input id="fEmel" type="email" value="${esc(a.emel||'')}" ${baru?'':'disabled'}>
-    <label>Nama</label><input id="fNamaA" value="${esc(a.nama||'')}" placeholder="cth: Manager Lion King">
-    <label>Cawangan yang boleh dilihat</label>
-    ${S.cawangan.map(c => `<div class="cek"><input type="checkbox" class="fCaw" value="${c.id}" id="c_${c.id}" ${(a.cawangan||[]).includes(c.id)?'checked':''}><label for="c_${c.id}">${esc(c.nama)}</label></div>`).join('')}
-    <div class="cek"><input type="checkbox" id="fAktifA" ${a.aktif!==false?'checked':''}><label for="fAktifA">Akses aktif</label></div>
-    ${baru ? '' : '<button class="kecil bahaya" type="button" id="fBuang">🗑 Buang akses</button>'}`,
-  async () => {
-    const emel = $('fEmel').value.trim().toLowerCase();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emel)) throw new Error('Emel tidak sah.');
-    const cawangan = [...document.querySelectorAll('.fCaw:checked')].map(x => x.value);
-    await setDoc(doc(db, 'lionwatch_akses', emel), {nama:$('fNamaA').value.trim(), cawangan, aktif:$('fAktifA').checked, dikemaskini:serverTimestamp()});
-  });
-  if(!baru) $('fBuang').onclick = async () => {
-    if(!confirm(`Buang akses CCTV untuk ${a.emel}?`)) return;
-    await deleteDoc(doc(db, 'lionwatch_akses', a.emel));
-    $('dlg').close(); render();
-  };
-}
-
 // ---------- Log tontonan (pemilik) ----------
 async function rLog(){
   $('isi').innerHTML = '<div class="kad muted">Memuatkan…</div>';
@@ -443,7 +494,7 @@ async function rLog(){
   const rows = []; snap.forEach(d => rows.push(d.data()));
   const fmt = t => t?.toDate ? t.toDate().toLocaleString('ms-MY', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
   $('isi').innerHTML = `<div class="kad"><h3>Log tontonan live (150 terkini)</h3>
-    ${rows.length ? `<table><tr><th>Masa</th><th>Siapa</th><th>Kamera</th></tr>${rows.map(r => `<tr><td>${fmt(r.masa)}</td><td>${esc(r.emel)}</td><td>${esc(r.kamera)}<div class="muted">${esc(cawOf(r.cawangan).nama||r.cawangan)}</div></td></tr>`).join('')}</table>` : '<div class="muted">Tiada rekod.</div>'}
+    ${rows.length ? `<table><tr><th>Masa</th><th>Siapa</th><th>Kamera</th></tr>${rows.map(r => `<tr><td>${fmt(r.masa)}</td><td>${r.stafId ? `${esc(r.nama)}<div class="muted">${esc(r.idStaf)}</div>` : esc(r.emel)}</td><td>${esc(r.kamera)}<div class="muted">${esc(cawOf(r.cawangan).nama||r.cawangan)}</div></td></tr>`).join('')}</table>` : '<div class="muted">Tiada rekod.</div>'}
   </div>`;
 }
 

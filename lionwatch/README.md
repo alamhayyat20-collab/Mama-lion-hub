@@ -15,17 +15,20 @@ Kamera Tapo/Imou ──RTSP──► Hub kedai (go2rtc) ──Tailscale HTTPS─
 ## Fungsi apps
 | Tab | Siapa | Kegunaan |
 |---|---|---|
-| 📺 Pantau | Semua | Grid semua kamera (gambar dikemas kini setiap 5 saat), tapis cawangan, 1–4 lajur, mod *Live semua*, tekan kamera → video live skrin penuh + butang Sebelum/Seterus |
+| 📺 Pantau | Semua | Grid kamera (gambar dikemas kini setiap 5 saat), tapis cawangan, 1–4 lajur, mod *Live semua*, tekan kamera → video live skrin penuh + Sebelum/Seterus |
 | 🎥 Kamera | Pemilik | Alamat hub setiap cawangan + uji sambungan, tambah/ubah/padam kamera |
-| 👥 Akses | Pemilik | Beri emel manager/supervisor akses ikut cawangan, gantung/buang akses |
-| 📜 Log | Pemilik | Siapa buka video live kamera mana & bila |
+| 📜 Log | Pemilik | Siapa buka video live kamera mana & bila (emel pemilik / ID pekerja) |
 
-Pemilik = akaun yang berdaftar dalam `akaun/mama-lion/pemilik` (sama seperti apps Akaun).
+## Dihubungkan dengan apps lain (sama seperti Kaunter, Pekerja, Pelanggan)
+- **Akaun (Dato' & Datin):** 🦁 Operasi → **🎥 Lion Watch (CCTV)**, atau kad 🎥 dalam *Semua apps* di Ringkasan. Dibuka dalam Akaun dengan butang **← Kembali ke Akaun**, tanpa log masuk semula.
+- **Pekerja:** Dato' / Datin tanda kuasa **🎥 Lion Watch** di Akaun → Pekerja → borang pekerja (dikunci kepada pemilik, direkod siapa beri). Pekerja buka Lion Watch di telefon yang disediakan dengan akaun Apps Pekerja → masuk **ID + PIN** yang sama. Mereka hanya nampak kamera **cawangan sendiri**. Tarik balik kuasa → terus tidak boleh masuk.
+- Kuasa 📺 CCTV (NVR kaunter, WiFi kedai) dan 🎥 Lion Watch (dari mana-mana) adalah **berasingan**.
+- Telefon pekerja juga perlu app **Tailscale** (dijemput oleh pemilik) untuk menonton video.
 
 ## Data Firestore
 - `lionwatch/{mama-lion|lion-king}` — nama cawangan, `hub` (alamat https Tailscale)
 - `lionwatch/{cawangan}/kamera/{id}` — nama, jenama, `src` (nama stream go2rtc), `srcKecil`, susunan, aktif
-- `lionwatch_akses/{emel}` — nama, `cawangan: [...]`, aktif
+- Kuasa pekerja: `lionsafari/{cawangan}/staf/{id}.kuasa.lionwatch`
 - `lionwatch_log/{id}` — log tontonan live
 
 Rules sudah ditambah dalam `firestore.rules` (dipublish automatik oleh GitHub Actions).
