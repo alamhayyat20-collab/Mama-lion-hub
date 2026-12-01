@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.01-1">
+<meta name="app-versi" content="2026.12.02-1">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,9 +174,9 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.01-1';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.02-1';
 bannerPelayarDalaman({nama: 'Lion Safari'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.01-1';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.02-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
@@ -195,15 +195,16 @@ function tandaSnapPutus(e){
   b.innerHTML = '⚠ Sambungan data terputus — paparan mungkin tidak terkini. <button style="margin-left:8px">🔄 Muat semula</button>';
   b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
 }
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.01-1';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.01-1';
-import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.01-1';
-import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.01-1';
-import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.01-1';
-import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.01-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.01-1';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.12.01-1';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.01-1';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.02-1';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.02-1';
+import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.02-1';
+import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.02-1';
+import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.02-1';
+import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.02-1';
+import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.02-1';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.02-1';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.12.02-1';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.02-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
 
 // =====================================================================
@@ -1127,6 +1128,33 @@ function cetakResit(o){
   const img = $('#resit img'), go = () => { document.body.classList.add('cetak-resit'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('cetak-resit'), 500); }, 80); };
   if(img && !img.complete){ img.onload = img.onerror = go; setTimeout(() => { if(!document.body.classList.contains('cetak-resit')) go(); }, 1500); } else go();
 }
+// Resit 58mm untuk printer thermal Bluetooth (ESC/POS)
+async function escResit(o){
+  const b = o.bayar || {}, f = n => (+n || 0).toFixed(2), L = L_(), e = new ESC();
+  const logo = await logoCanvas(logoResit(), 200); if(logo) e.gambar(logo);
+  e.tengah(true).tebal(true).balut(T.namaKedai).tebal(false); if(T.alamat) e.balut(T.alamat); if(T.telefon) e.balut(L.tel + ': ' + T.telefon);
+  e.tengah(false).garis().baris(`${L.no}: ${o.no || ''}`).baris(`${fTarikhR(o.tarikhBayar||o.tarikh)} ${fMasa(o.masaBayar||o.masaDibuat)}`)
+    .tebal(true).balut(`${L.plat}: ${o.plat} (${o.kenderaan||''})`).tebal(false);
+  if(o.nama) e.balut(L.pel + ': ' + o.nama); if(o.ahli?.kod) e.baris(L.ahli + ': ' + o.ahli.kod);
+  e.garis(); barisItem(o).forEach(([n, h]) => e.dua(n, f(h)));
+  if(o.freeWash) e.dua(L.fw, '0.00'); if(o.diskaun) e.dua(L.disk, '-' + f(o.diskaun));
+  e.garis().tebal(true).dua(L.jum, 'RM ' + f(o.jumlah)).tebal(false).dua(kaedahR(b.kaedah), b.diterima ? f(b.diterima) : '');
+  if(b.baki) e.dua(L.baki, f(b.baki)); if(b.rujukan) e.balut(L.ruj + ': ' + b.rujukan);
+  e.garis().baris(L.cashier + ': ' + (o.dibayarOleh || '')).tengah(true).baris().balut(notaR()).tengah(false).suap(4);
+  return e.hasil();
+}
+async function cetakResitBT(o, {pilih = true, btn = null} = {}){
+  const t = btn?.textContent; if(btn){ btn.disabled = true; btn.textContent = '⏳ Mencetak…'; }
+  try{ const nama = await cetakBait(await escResit(o), {pilih}); toast('🖨 Resit dihantar ke ' + (nama || 'printer')); kemasBT(); return true; }
+  catch(e){ if(e.name !== 'NotFoundError') toast('⚠ Printer: ' + (e.message || e)); kemasBT(e); return false; }
+  finally{ if(btn){ btn.disabled = false; btn.textContent = t; } }
+}
+function kemasBT(galat){
+  const el = $('#rBtInfo'); if(!el) return;
+  const mod = tetapanBT.mod, nama = tetapanBT.nama;
+  el.innerHTML = (mod === 'rawbt' ? '🖨 Mod <b>RawBT</b> (apps Android)' : nama ? `🖨 Printer: <b>${esc(nama)}</b> ${sudahSambung() ? '<span class="tag ok">disambung</span>' : ''}` : '🖨 Printer Bluetooth belum dipilih')
+    + (galat && mod !== 'rawbt' ? `<br><span style="color:#b91c1c">Gagal sambung. Pastikan printer hidup & Bluetooth tablet ON, atau guna RawBT.</span>` : '');
+}
 function teksResit(o){
   const b = o.bayar || {}, f = n => 'RM' + (+n || 0).toFixed(2), L = L_();
   return [`*${T.namaKedai}*`, `${L.resitNo}: ${o.no}`, `${fTarikhR(o.tarikhBayar||o.tarikh)} ${fMasa(o.masaBayar||o.masaDibuat)}`, `${L.plat}: ${o.plat} (${o.kenderaan||''})`, '',
@@ -1155,19 +1183,36 @@ async function pdfResit(o){
   const d = new jsPDF({unit:'mm', format:[W, H]}); lukis(d);
   return new File([d.output('blob')], `${L.fail}-${(o.no || o.plat || '').replace(/[^\w-]/g, '')}.pdf`, {type: 'application/pdf'});
 }
-function lihatResit(o){
+function lihatResit(o, {auto = false} = {}){
   if(!o) return;
   openModal(`<div class="between"><h3 style="margin:0">🧾 Resit — ${esc(o.plat)}</h3><button class="small" id="mTutup">✕</button></div>
     <div class="row" style="align-items:center;gap:8px;margin:6px 0"><span class="muted" style="font-size:13px">Bahasa resit:</span>
       <button class="small ${bahasaResit === 'ms' ? 'btn-gold' : ''}" data-rbhs="ms">BM</button><button class="small ${bahasaResit === 'en' ? 'btn-gold' : ''}" data-rbhs="en">English</button></div>
     <div class="resitkertas" id="rKertas">${htmlResit(o)}</div>
-    <div class="row" style="margin-top:8px"><button class="btn-gold big" style="flex:1" id="rCetak">🖨 CETAK</button><button class="big" style="flex:1" id="rPdf">📄 PDF</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn-gold big" style="flex:2" id="rCetakBT">🖨 CETAK BLUETOOTH</button><button class="big" style="flex:1" id="rCetak">🖨 Biasa</button><button class="big" style="flex:1" id="rPdf">📄 PDF</button></div>
+    <div style="font-size:12px;margin-top:6px;padding:6px 8px;border:1px dashed #cbd5e1;border-radius:8px"><span id="rBtInfo"></span>
+      <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><button class="small" id="rBtPilih">🔗 Pilih / tukar printer</button><button class="small" id="rBtMod"></button><button class="small" id="rBtUji">🧪 Uji cetak</button>
+      <label class="row" style="gap:6px;align-items:center;margin:0"><input type="checkbox" id="rBtAuto" style="width:18px;height:18px;margin:0"> Auto-cetak selepas bayar</label></div></div>
     <label>No. WhatsApp pelanggan</label><div class="row" style="flex-wrap:nowrap"><input id="rTel" inputmode="tel" value="${esc(paparTelefon(o.telefon || ''))}" placeholder="cth: 012-345 6789" style="margin:0;flex:1"></div>
     <div class="row" style="margin-top:8px"><button class="btn-ok big" style="flex:1" id="rKongsi">📄 PDF ke WhatsApp pelanggan</button><button class="big" style="flex:1" id="rWa">💬 Resit teks sahaja</button></div>
     <p class="muted" style="font-size:12px;margin-bottom:0"><b>PDF ke WhatsApp pelanggan</b> membuka chat WhatsApp nombor di atas dengan resit & pautan PDF resit (pelanggan tekan untuk buka / simpan PDF). Tidak perlu simpan nombor dalam contacts.</p>`);
   $('#mTutup').onclick = closeModal;
   $$('[data-rbhs]').forEach(b => b.onclick = () => { bahasaResit = b.dataset.rbhs; $$('[data-rbhs]').forEach(x => x.classList.toggle('btn-gold', x === b)); $('#rKertas').innerHTML = htmlResit(o); });
   $('#rCetak').onclick = () => cetakResit(o);
+  const modLbl = () => { $('#rBtMod').textContent = tetapanBT.mod === 'rawbt' ? '↩ Guna Bluetooth terus' : '📲 Guna apps RawBT'; };
+  modLbl(); kemasBT(); $('#rBtAuto').checked = tetapanBT.auto;
+  $('#rBtAuto').onchange = e => { tetapanBT.auto = e.target.checked; toast(e.target.checked ? 'Auto-cetak Bluetooth: ON (peranti ini)' : 'Auto-cetak: OFF'); };
+  $('#rCetakBT').onclick = () => cetakResitBT(o, {btn: $('#rCetakBT')});
+  $('#rBtPilih').onclick = async () => { if(!adaWebBT()) return toast('Pelayar ini tiada Bluetooth — guna Chrome, atau tekan 📲 Guna apps RawBT');
+    tetapanBT.mod = 'bt'; modLbl(); lupaPrinter();
+    try{ const n = await pilihPrinter(); toast('✅ Disambung: ' + n); kemasBT(); }catch(e){ if(e.name !== 'NotFoundError') toast('⚠ ' + (e.message || e)); kemasBT(e); } };
+  $('#rBtMod').onclick = () => {
+    if(tetapanBT.mod !== 'rawbt' && !confirm('Guna apps RawBT untuk mencetak?\n\nPastikan apps "RawBT" SUDAH dipasang dari Play Store & printer dipilih di dalamnya. Jika belum dipasang, tablet akan dibawa ke Play Store.')) return;
+    tetapanBT.mod = tetapanBT.mod === 'rawbt' ? 'bt' : 'rawbt'; modLbl(); kemasBT(); };
+  $('#rBtUji').onclick = async () => { const e = new ESC(); e.tengah(true).tebal(true).baris(T.namaKedai).tebal(false).baris('Ujian printer OK').baris(new Date().toLocaleString('ms-MY')).suap(4);
+    try{ const n = await cetakBait(e.hasil()); toast('🧪 Ujian dihantar ke ' + (n || 'printer')); kemasBT(); }catch(err){ if(err.name !== 'NotFoundError') toast('⚠ ' + (err.message || err)); kemasBT(err); } };
+  // RawBT perlukan tekanan butang (Chrome sekat buka apps lain secara automatik) — auto-cetak hanya untuk Bluetooth terus
+  if(auto && tetapanBT.auto){ if(tetapanBT.mod === 'rawbt') toast('🖨 Mod RawBT — tekan CETAK BLUETOOTH untuk mencetak'); else sambungSemula().then(ok => ok ? cetakResitBT(o, {pilih: false}) : toast('🖨 Printer belum disambung — tekan CETAK BLUETOOTH')); }
   const buatPdf = async btn => { const t = btn.textContent; btn.disabled = true; btn.textContent = 'Menjana…'; try{ return await pdfResit(o); }catch(e){ toast('⚠ ' + e.message); return null; } finally{ btn.disabled = false; btn.textContent = t; } };
   const muatTurun = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   $('#rPdf').onclick = async () => { const f = await buatPdf($('#rPdf')); if(f){ muatTurun(f); toast('📄 PDF dimuat turun'); } };
@@ -2043,7 +2088,7 @@ function bukaBayar(o, pra = null){
       if(pra?.id) updateDoc(doc(col('bayar_pelanggan'), pra.id), {status: 'disahkan', disahkanOleh: staf.nama, masaSah: Date.now(), jumlahSah: praSemak ? praSemak.diterimaSebenar : j, no: o.no || ''}).catch(console.error);
       kemasBayar = null; closeModal();
       toast(`✅ ${o.plat} dibayar ${RM(j)}${baki ? ' — baki ' + RM(baki) : ''}`);
-      if(cetak) lihatResit({...cur, ...data});
+      if(cetak) lihatResit({...cur, ...data}, {auto: true});
       kemaskiniAkaunHari(t);
       if(o.ahli && !o.freeWash) beriCop({...o, ...data}).then(m => m && toast(m));
       if(o.freeWash) setDoc(doc(collection(store, 'ahli', o.ahli.id, 'sejarah'), o.id), {tarikh: t, cawangan, plat: o.plat, pakej: o.pakej, jumlah: j, freeWash: true, masa: Date.now()}).catch(console.error);
