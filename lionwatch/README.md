@@ -39,6 +39,13 @@ Rules sudah ditambah dalam `firestore.rules` (dipublish automatik oleh GitHub Ac
 
 **Perlu:** satu komputer kecil yang sentiasa hidup dalam WiFi kedai yang sama dengan kamera — mini PC Windows, Raspberry Pi 4/5, atau laptop lama. Set router supaya setiap kamera dapat **IP tetap** (DHCP reservation).
 
+### ⚡ Cara pantas (Windows — PC kaunter)
+Tekan **Windows + R**, tampal baris ini, tekan Enter:
+```
+powershell -ExecutionPolicy Bypass -Command "iex (irm https://alamhayyat20-collab.github.io/Mama-lion-hub/lionwatch/hub/pasang-hub.ps1)"
+```
+Skrip `hub/pasang-hub.ps1` akan: cipta `C:\LionWatch`, muat turun go2rtc + ffmpeg, salin contoh tetapan, set hub hidup sendiri bila PC dibuka, matikan sleep, dan jalankan `tailscale serve` jika Tailscale sudah log masuk. Selepas itu hanya isi IP & kata laluan kamera dalam Notepad. Jalankan semula skrip yang sama untuk naik taraf (go2rtc.yaml tidak ditimpa).
+
 ### 1. Aktifkan RTSP pada kamera
 - **Tapo:** app Tapo → kamera → ⚙️ → *Advanced Settings* → *Camera Account* → buat username & password.
 - **Imou:** username `admin`, kata laluan = *Safety Code* pada label kamera. Jika boleh, set encoding video ke **H.264** dalam app Imou.

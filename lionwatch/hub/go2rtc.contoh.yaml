@@ -16,7 +16,7 @@ rtsp:
 webrtc:
   listen: ":8555"
   candidates:
-    - 100.x.y.z:8555         # tukar kepada IP Tailscale hub ini (lihat: tailscale ip -4)
+    # - 100.x.y.z:8555       # buang '#' dan tukar kepada IP Tailscale hub ini (lihat: tailscale ip -4)
     - stun:8555
 
 streams:
