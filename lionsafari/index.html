@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.02-1">
+<meta name="app-versi" content="2026.12.02-2">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,9 +174,9 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.02-1';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.02-2';
 bannerPelayarDalaman({nama: 'Lion Safari'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.02-1';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.02-2';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
@@ -195,16 +195,16 @@ function tandaSnapPutus(e){
   b.innerHTML = '⚠ Sambungan data terputus — paparan mungkin tidak terkini. <button style="margin-left:8px">🔄 Muat semula</button>';
   b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
 }
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.02-1';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.02-1';
-import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.02-1';
-import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.02-1';
-import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.02-1';
-import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.02-1';
-import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.02-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.02-1';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.12.02-1';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.02-1';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.02-2';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.02-2';
+import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.02-2';
+import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.02-2';
+import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.02-2';
+import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.02-2';
+import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.02-2';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.02-2';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.12.02-2';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.02-2';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
 
 // =====================================================================
@@ -1112,7 +1112,7 @@ const notaR = () => bahasaResit === 'en' ? (T.notaResitEN || ({'Terima kasih! Ju
 const logoResit = () => new URL(infoCaw().logo || 'logo-mamalion.jpg', location.href).href;
 function htmlResit(o){
   const b = o.bayar || {}, f = n => (+n || 0).toFixed(2), L = L_();
-  return `<div data-tiada-terjemah><div class="c"><img class="rlogo" src="${logoResit()}" alt=""><b>${esc(T.namaKedai)}</b>${T.alamat?`<br>${esc(T.alamat)}`:''}${T.telefon?`<br>${L.tel}: ${esc(T.telefon)}`:''}</div><hr>
+  return `<div data-tiada-terjemah>${o._pendua ? `<div class="c" style="font-weight:700;letter-spacing:1px;margin-bottom:4px">*** ${bahasaResit === 'en' ? 'DUPLICATE RECEIPT' : 'SALINAN RESIT'} ***</div>` : ''}<div class="c"><img class="rlogo" src="${logoResit()}" alt=""><b>${esc(T.namaKedai)}</b>${T.alamat?`<br>${esc(T.alamat)}`:''}${T.telefon?`<br>${L.tel}: ${esc(T.telefon)}`:''}</div><hr>
     <div>${L.no}: ${esc(o.no)}<br>${fTarikhR(o.tarikhBayar||o.tarikh)} ${fMasa(o.masaBayar||o.masaDibuat)}<br>${L.plat}: <b>${esc(o.plat)}</b> (${esc(o.kenderaan||'')})${o.nama ? `<br>${L.pel}: ${esc(o.nama)}` : ''}${o.ahli?.kod ? `<br>${L.ahli}: ${esc(o.ahli.kod)}` : ''}</div><hr>
     <table>${barisItem(o).map(([n,h]) => `<tr><td>${esc(n)}</td><td style="text-align:right;white-space:nowrap">${f(h)}</td></tr>`).join('')}
     ${o.freeWash ? `<tr><td>${L.fw}</td><td style="text-align:right">0.00</td></tr>` : ''}
@@ -1128,10 +1128,48 @@ function cetakResit(o){
   const img = $('#resit img'), go = () => { document.body.classList.add('cetak-resit'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('cetak-resit'), 500); }, 80); };
   if(img && !img.complete){ img.onload = img.onerror = go; setTimeout(() => { if(!document.body.classList.contains('cetak-resit')) go(); }, 1500); } else go();
 }
+
+// ---------- 🧾 Resit pendua: cari order dibayar ikut no. kereta / tarikh cucian ----------
+// Plat disimpan seperti ditaip (paparPlat) → cari beberapa bentuk (JUT4001 / JUT 4001) atau ikut tarikh bayar, tapis di peranti.
+function bentukPlat(t){
+  const n = normPlat(t), g = n.match(/[A-Z]+|\d+/g) || [];
+  return [...new Set([paparPlat(t), n, g.join(' '), g.length > 2 ? g.slice(0, 2).join(' ') + g.slice(2).join('') : '', g.length > 2 ? g[0] + ' ' + g.slice(1).join('') : ''].filter(Boolean))].slice(0, 10);
+}
+function cariResit(){
+  openModal(`<div class="between"><h3 style="margin:0">🔍 Cari resit pendua</h3><button class="small" id="crTutup">✕</button></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+      <div style="flex:2;min-width:160px"><label>No. kereta</label><input id="crPlat" placeholder="cth: JUT 4001" style="text-transform:uppercase"></div>
+      <div style="flex:1;min-width:140px"><label>Tarikh cucian</label><input id="crTarikh" type="date" max="${hariOperasi()}"></div></div>
+    <button class="btn-gold big" id="crCari" style="width:100%;margin-top:8px">🔍 Cari</button>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Isi no. kereta, tarikh, atau kedua-duanya. Tanpa tarikh: 30 cucian terakhir kereta itu.</p>
+    <div id="crHasil" style="margin-top:8px"></div>`);
+  $('#crTutup').onclick = closeModal;
+  const cari = async () => {
+    const t = val('#crPlat'), tk = val('#crTarikh'), np = normPlat(t), el = $('#crHasil');
+    if(!np && !tk) return toast('Isi no. kereta atau tarikh');
+    el.innerHTML = '<p class="muted">⏳ Mencari…</p>';
+    try{
+      const s = await getDocs(tk ? query(col('order'), where('tarikhBayar', '==', tk)) : query(col('order'), where('plat', 'in', bentukPlat(t))));
+      const L = s.docs.map(d => ({id: d.id, ...d.data()}))
+        .filter(o => o.tarikhBayar && o.status !== 'Batal' && (!np || normPlat(o.plat).includes(np)) && (!tk || o.tarikhBayar === tk))
+        .sort((a, b) => (b.masaBayar || 0) - (a.masaBayar || 0)).slice(0, 30);
+      if(!L.length){ el.innerHTML = `<p class="muted">Tiada resit dijumpai${np && !tk ? ' — cuba isi tarikh cucian juga (no. kereta mungkin ditaip lain)' : ''}.</p>`; return; }
+      el.innerHTML = `<table>${L.map(o => `<tr><td>${esc(fTarikhR(o.tarikhBayar))}<br><span class="muted">${fMasa(o.masaBayar)} · ${esc(o.no || '')}</span></td>
+        <td><b>${esc(o.plat)}</b><br><span class="muted">${esc(o.pakej || '')}</span>${o.freeWash ? ' <span class="tag ok">🎁 FW</span>' : ''}</td>
+        <td class="r"><b>${RM(o.jumlah)}</b><br><span class="tag">${esc(o.bayar?.kaedah || '')}</span><br><button class="small btn-gold" data-crresit="${o.id}" style="margin-top:4px">🧾 Resit</button></td></tr>`).join('')}</table>`;
+      $$('[data-crresit]').forEach(b => b.onclick = () => { const o = L.find(x => x.id === b.dataset.crresit); if(!o) return;
+        logKaunter('Resit pendua', `${o.plat} · ${o.no || ''} · ${o.tarikhBayar}`); lihatResit({...o, _pendua: true}); });
+    }catch(e){ el.innerHTML = `<p style="color:#b91c1c">⚠ ${esc(e.code || e.message)}</p>`; }
+  };
+  $('#crCari').onclick = cari; [$('#crPlat'), $('#crTarikh')].forEach(i => i.addEventListener('keydown', e => { if(e.key === 'Enter') cari(); }));
+  setTimeout(() => $('#crPlat')?.focus(), 50);
+}
+
 // Resit 58mm untuk printer thermal Bluetooth (ESC/POS)
 async function escResit(o){
   const b = o.bayar || {}, f = n => (+n || 0).toFixed(2), L = L_(), e = new ESC();
   const logo = await logoCanvas(logoResit(), 200); if(logo) e.gambar(logo);
+  if(o._pendua) e.tengah(true).tebal(true).baris(bahasaResit === 'en' ? '*** DUPLICATE RECEIPT ***' : '*** SALINAN RESIT ***').tebal(false);
   e.tengah(true).tebal(true).balut(T.namaKedai).tebal(false); if(T.alamat) e.balut(T.alamat); if(T.telefon) e.balut(L.tel + ': ' + T.telefon);
   e.tengah(false).garis().baris(`${L.no}: ${o.no || ''}`).baris(`${fTarikhR(o.tarikhBayar||o.tarikh)} ${fMasa(o.masaBayar||o.masaDibuat)}`)
     .tebal(true).balut(`${L.plat}: ${o.plat} (${o.kenderaan||''})`).tebal(false);
@@ -1866,6 +1904,8 @@ VIEWS['Bayaran'] = {
     const notif = 'Notification' in window && Notification.permission === 'default' ? `<div class="notice">🔔 Hidupkan notifikasi supaya kaunter dimaklumkan bila pelanggan bayar melalui apps. <button class="small" id="kNotif">Hidupkan</button></div>` : '';
     return notif + htmlBayarPel() + `<div class="card"><h3>💳 Belum dibayar (${l.length})</h3>${l.length ? `<table>${l.map(o => `<tr><td><div style="display:flex;gap:8px;align-items:center">${ogThumb(o)}<div><b>${esc(o.plat)}</b><br><span class="muted">${esc(o.pakej)}</span><br>${tagAhli(o)}</div></div></td>
         <td><span class="tag ${o.status==='Siap'?'ok':'gold'}">${esc(o.status)}</span></td><td class="r"><b>${RM(o.jumlah)}</b><br><button class="${o.freeWash ? 'btn-gold' : 'btn-ok'} small" data-bayar="${o.id}" style="margin-top:4px">${o.freeWash ? '🎁 Tebus' : 'Bayar'}</button></td></tr>`).join('')}</table>` : '<p class="muted">Tiada bayaran tertunggak.</p>'}</div>
+      <div class="card"><div class="between"><h3 style="margin:0">🧾 Resit pendua</h3><button class="btn-gold" id="kCariResit">🔍 Cari resit (no. kereta / tarikh)</button></div>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">Untuk pelanggan yang minta salinan resit cucian lepas — cetak Bluetooth, PDF atau WhatsApp.</p></div>
       <div class="card"><h3>✅ Dibayar hari ini (${bayarHari.filter(o=>o.status!=='Batal').length})</h3>${bayarHari.length ? `<table>${bayarHari.map(o => `<tr><td>${fMasa(o.masaBayar)}<br><span class="muted">${esc(o.no)}</span></td>
         <td><b>${esc(o.plat)}</b><br>${o.status==='Batal'?`<span class="tag bad">Batal: ${esc(o.batal?.sebab||'')}</span>`:`<span class="tag">${esc(o.bayar?.kaedah)}</span>`}${o.diskaun?` <span class="tag gold">Diskaun ${RM(o.diskaun)}</span>`:''}${tagAhli(o)}${o.copInfo ? `<br><span class="muted">${esc(o.copInfo)}</span>` : ''}${o.copGagal && o.status !== 'Batal' ? `<br><button class="small" data-copsemula="${o.id}">⚠ Cop belum diberi — cuba lagi</button>` : ''}</td>
         <td class="r"><b>${RM(o.jumlah)}</b><br>${o.status!=='Batal'?`<button class="small" data-resit="${o.id}">🧾 Resit</button> <button class="small btn-bad" data-batalb="${o.id}">Batal</button>`:''}</td></tr>`).join('')}</table>` : '<p class="muted">Belum ada.</p>'}</div>`;
@@ -1874,6 +1914,7 @@ VIEWS['Bayaran'] = {
     $$('[data-bayar]').forEach(b => b.onclick = () => bukaBayar(aktif.find(o => o.id === b.dataset.bayar))); pasangBayarPel();
     if($('#kNotif')) $('#kNotif').onclick = async () => { try{ await Notification.requestPermission(); }catch(_){} refreshLive(); };
     $$('[data-resit]').forEach(b => b.onclick = () => lihatResit(bayarHari.find(o => o.id === b.dataset.resit)));
+    if($('#kCariResit')) $('#kCariResit').onclick = () => cariResit();
     $$('[data-batalb]').forEach(b => b.onclick = () => batalOrder(bayarHari.find(o => o.id === b.dataset.batalb)));
     $$('[data-copsemula]').forEach(b => b.onclick = async () => { b.disabled = true; const o = bayarHari.find(x => x.id === b.dataset.copsemula); const r = await beriCop(o); toast(r); });
     muatGambarOrder();
