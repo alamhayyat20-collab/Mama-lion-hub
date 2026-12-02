@@ -72,16 +72,23 @@ service cloud.firestore {
       let st = get(/databases/$(database)/documents/lionsafari/$(caw)/staf/$(stafId)).data;
       return st.get('kuasa', {}).get('lionwatch', false) == true && st.get('aktif', true) != false;
     }
+    // 📺 Mod Kaunter: akaun peranti kaunter (dalaman) baca senarai kamera cawangan — kuasa 📺 / PIN disemak dalam apps Kaunter.
     match /lionwatch/{caw} {
-      allow read: if pemilikAkaun() || (staffApp() && caw in ['mama-lion', 'lion-king']);
+      allow read: if pemilikAkaun() || ((staffApp() || dalaman()) && caw in ['mama-lion', 'lion-king']);
       allow write: if pemilikAkaun();
       match /kamera/{id} {
-        allow read: if pemilikAkaun() || (staffApp() && caw in ['mama-lion', 'lion-king']);
+        allow read: if pemilikAkaun() || ((staffApp() || dalaman()) && caw in ['mama-lion', 'lion-king']);
         allow write: if pemilikAkaun();
       }
     }
     match /lionwatch_log/{id} {
       allow read, delete: if pemilikAkaun();
+      allow create: if dalaman()
+        && request.resource.data.kaunter == true
+        && request.resource.data.cawangan in ['mama-lion', 'lion-king']
+        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 90
+        && request.resource.data.masa == request.time
+        && request.resource.data.keys().hasOnly(['kaunter', 'oleh', 'cawangan', 'kameraId', 'kamera', 'masa']);
       allow create: if pemilikAkaun()
         && request.resource.data.emel == request.auth.token.email.lower()
         && request.resource.data.masa == request.time

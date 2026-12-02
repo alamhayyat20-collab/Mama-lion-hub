@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.01-2">
+<meta name="app-versi" content="2026.12.02-3">
 <meta name="theme-color" content="#0b1220">
 <title>Lion Watch — CCTV Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json">
@@ -104,7 +104,7 @@ dialog::backdrop{background:#000a}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { firebaseConfig } from '../firebase-config.js?v=2026.12.02-2';
+import { firebaseConfig } from '../firebase-config.js?v=2026.12.02-3';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -116,9 +116,21 @@ const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const bersihHub = u => String(u || '').trim().replace(/\/+$/, '');
 const CAW_ASAL = [{id:'mama-lion', nama:'Mama Lion', susunan:1}, {id:'lion-king', nama:'Lion King', susunan:2}];
 const MOD_LIVE = 'mse,webrtc,hls,mjpeg';
+// 📺 Mod Kaunter: dibuka dari butang 📺 CCTV apps Kaunter (akaun peranti kaunter). Kaunter sudah semak kuasa 📺 / PIN
+// dan menulis tiket dalam sessionStorage sebelum window.open (tetingkap baharu mewarisi sessionStorage). Lihat sahaja, cawangan kaunter sahaja.
+const DARI_KAUNTER = new URLSearchParams(location.search).get('dari') === 'kaunter';
+const TIKET_KAUNTER_JAM = 12;
+function bacaTiketKaunter(){
+  if(!DARI_KAUNTER) return null;
+  try{
+    const t = JSON.parse(sessionStorage.getItem('lw_kaunter') || 'null');
+    if(t && CAW_ASAL.some(c => c.id === t.c) && Date.now() - Number(t.t) < TIKET_KAUNTER_JAM * 3600e3) return t;
+  }catch(_){}
+  return null;
+}
 
 const S = {
-  user:null, pemilik:false, modStaf:false, staf:null, stafSemua:[],
+  user:null, pemilik:false, modStaf:false, staf:null, stafSemua:[], kaunter:null,
   cawangan:[], kamera:[],          // kamera: {id, cawangan, nama, src, srcKecil, jenama, susunan, aktif}
   tab:'pantau', tapis:'semua',
   kol: Number(localStorage.getItem('lw-kol') || (innerWidth > 900 ? 3 : 2)),
@@ -142,10 +154,12 @@ function pasangKepala(){
   const b = [];
   if(S.pemilik) b.push(`<button class="kecil" id="btnAkaun" style="background:var(--emas);color:#111;font-weight:700">← Akaun</button>`);
   if(S.modStaf && S.staf) b.push(`<button class="kecil" id="btnKeluarStaf">Keluar</button>`);
-  if(!dalamAkaun && !S.modStaf) b.push(`<button class="kecil" id="btnKeluar">Log keluar</button>`);
+  if(S.kaunter) b.push(`<button class="kecil" id="btnTutupTv">✕ Tutup</button>`);
+  else if(!dalamAkaun && !S.modStaf) b.push(`<button class="kecil" id="btnKeluar">Log keluar</button>`);
   $('hKanan').innerHTML = b.join('');
   if($('btnAkaun')) $('btnAkaun').onclick = keAkaun;
   if($('btnKeluar')) $('btnKeluar').onclick = () => signOut(auth);
+  if($('btnTutupTv')) $('btnTutupTv').onclick = () => window.close();
   if($('btnKeluarStaf')) $('btnKeluarStaf').onclick = () => { simpanSesi(null); S.staf = null; muatData().then(render); };
 }
 
@@ -222,7 +236,11 @@ onAuthStateChanged(auth, async u => {
 
 async function muatAkses(){
   const emel = (S.user.email || '').toLowerCase();
-  S.pemilik = false; S.modStaf = EMAIL_STAF.includes(emel); S.staf = null; S.stafSemua = [];
+  S.pemilik = false; S.modStaf = EMAIL_STAF.includes(emel); S.staf = null; S.stafSemua = []; S.kaunter = null;
+  if(!S.modStaf && DARI_KAUNTER){          // akaun peranti kaunter → mod kaunter (lihat sahaja), walaupun akaun pemilik
+    S.kaunter = bacaTiketKaunter();
+    return;
+  }
   if(S.modStaf){
     for(const c of CAW_ASAL){
       const sn = await getDocs(collection(db, 'lionsafari', c.id, 'staf'));
@@ -239,13 +257,15 @@ async function muatAkses(){
 }
 function pasangSiapa(){
   const emel = (S.user?.email || '').toLowerCase();
-  $('siapa').textContent = S.pemilik ? `👑 Pemilik · ${emel}` : S.staf ? `🎥 ${S.staf.nama} · ${S.staf.idStaf}` : S.modStaf ? 'Telefon pekerja' : emel;
+  $('siapa').textContent = S.kaunter ? `📺 Mod Kaunter · ${CAW_ASAL.find(c => c.id === S.kaunter.c)?.nama || ''} · dibuka oleh ${S.kaunter.oleh || '-'}` : S.pemilik ? `👑 Pemilik · ${emel}` : S.staf ? `🎥 ${S.staf.nama} · ${S.staf.idStaf}` : S.modStaf ? 'Telefon pekerja' : emel;
 }
 
 async function muatData(){
   S.cawangan = []; S.kamera = [];
-  if(!S.pemilik && !S.staf) return;
-  if(S.pemilik){
+  if(!S.pemilik && !S.staf && !S.kaunter) return;
+  if(S.kaunter){
+    const d = await getDoc(doc(db, 'lionwatch', S.kaunter.c)); if(d.exists()) S.cawangan.push({id:d.id, ...d.data()});
+  } else if(S.pemilik){
     const snap = await getDocs(collection(db, 'lionwatch'));
     snap.forEach(d => S.cawangan.push({id:d.id, ...d.data()}));
     if(!S.cawangan.length){                       // kali pertama: cipta dua cawangan
@@ -276,7 +296,11 @@ function render(){
   if(S.pemilik) tabs.push(['kamera','🎥 Kamera'], ['log','📜 Log']);
   $('tab').innerHTML = tabs.map(([k,t]) => `<button data-tab="${k}" class="${S.tab===k?'aktif':''}">${t}</button>`).join('');
   $('tab').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
-  if(!S.pemilik && !S.staf){
+  if(DARI_KAUNTER && !S.modStaf && !S.kaunter){
+    $('isi').innerHTML = `<div class="kad"><h3>📺 Buka melalui apps Kaunter</h3><p class="muted">Paparan CCTV kaunter hanya boleh dibuka dari butang <b>📺 CCTV</b> dalam apps Kaunter (ID Akaun atau PIN pekerja berkuasa 📺). Sesi tamat selepas ${TIKET_KAUNTER_JAM} jam.</p><button class="kecil" onclick="window.close()">✕ Tutup</button></div>`;
+    return;
+  }
+  if(!S.pemilik && !S.staf && !S.kaunter){
     $('isi').innerHTML = `<div class="kad"><h3>Tiada akses CCTV</h3><p class="muted">Akaun <b>${esc(S.user.email)}</b> bukan akaun pemilik atau akaun telefon pekerja. Lion Watch untuk Dato' / Datin, dan pekerja yang diberi kuasa 🎥 di Akaun → Pekerja.</p></div>`;
     return;
   }
@@ -383,7 +407,8 @@ function pasangLive(url){
 }
 function logTonton(k){
   const r = {cawangan:k.cawangan, kameraId:k.id, kamera:k.nama, masa:serverTimestamp()};
-  if(S.staf) Object.assign(r, {stafId:S.staf.id, idStaf:S.staf.idStaf || '', nama:S.staf.nama || ''});
+  if(S.kaunter) Object.assign(r, {kaunter:true, oleh:String(S.kaunter.oleh || '-').slice(0, 90)});
+  else if(S.staf) Object.assign(r, {stafId:S.staf.id, idStaf:S.staf.idStaf || '', nama:S.staf.nama || ''});
   else r.emel = (S.user.email || '').toLowerCase();
   addDoc(collection(db, 'lionwatch_log'), r).catch(() => {});
 }
@@ -496,7 +521,7 @@ async function rLog(){
   const rows = []; snap.forEach(d => rows.push(d.data()));
   const fmt = t => t?.toDate ? t.toDate().toLocaleString('ms-MY', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
   $('isi').innerHTML = `<div class="kad"><h3>Log tontonan live (150 terkini)</h3>
-    ${rows.length ? `<table><tr><th>Masa</th><th>Siapa</th><th>Kamera</th></tr>${rows.map(r => `<tr><td>${fmt(r.masa)}</td><td>${r.stafId ? `${esc(r.nama)}<div class="muted">${esc(r.idStaf)}</div>` : esc(r.emel)}</td><td>${esc(r.kamera)}<div class="muted">${esc(cawOf(r.cawangan).nama||r.cawangan)}</div></td></tr>`).join('')}</table>` : '<div class="muted">Tiada rekod.</div>'}
+    ${rows.length ? `<table><tr><th>Masa</th><th>Siapa</th><th>Kamera</th></tr>${rows.map(r => `<tr><td>${fmt(r.masa)}</td><td>${r.kaunter ? `📺 Kaunter<div class="muted">${esc(r.oleh)}</div>` : r.stafId ? `${esc(r.nama)}<div class="muted">${esc(r.idStaf)}</div>` : esc(r.emel)}</td><td>${esc(r.kamera)}<div class="muted">${esc(cawOf(r.cawangan).nama||r.cawangan)}</div></td></tr>`).join('')}</table>` : '<div class="muted">Tiada rekod.</div>'}
   </div>`;
 }
 
