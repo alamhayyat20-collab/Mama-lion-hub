@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.03-1">
+<meta name="app-versi" content="2026.12.03-2">
 <meta name="theme-color" content="#0b1220">
 <title>Lion Watch — CCTV Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json">
@@ -104,7 +104,7 @@ dialog::backdrop{background:#000a}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { firebaseConfig } from '../firebase-config.js?v=2026.12.03-1';
+import { firebaseConfig } from '../firebase-config.js?v=2026.12.03-2';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -120,8 +120,15 @@ const MOD_LIVE = 'mse,webrtc,hls,mjpeg';
 // dan menulis tiket dalam sessionStorage sebelum window.open (tetingkap baharu mewarisi sessionStorage). Lihat sahaja, cawangan kaunter sahaja.
 const DARI_KAUNTER = new URLSearchParams(location.search).get('dari') === 'kaunter';
 const TIKET_KAUNTER_JAM = 12;
+// Tiket dihantar 2 cara: (1) sessionStorage diwarisi daripada window.open; (2) localStorage sekali guna ≤ 60 s
+// (Chrome Android / tablet kadang-kadang buka tab baharu tanpa mewarisi sessionStorage). Tiket dipindah ke sessionStorage tetingkap ini.
 function bacaTiketKaunter(){
   if(!DARI_KAUNTER) return null;
+  try{
+    const h = JSON.parse(localStorage.getItem('lw_kaunter_hantar') || 'null');
+    localStorage.removeItem('lw_kaunter_hantar');
+    if(h && Date.now() - Number(h.t) < 60e3) sessionStorage.setItem('lw_kaunter', JSON.stringify(h));
+  }catch(_){}
   try{
     const t = JSON.parse(sessionStorage.getItem('lw_kaunter') || 'null');
     if(t && CAW_ASAL.some(c => c.id === t.c) && Date.now() - Number(t.t) < TIKET_KAUNTER_JAM * 3600e3) return t;
@@ -237,9 +244,9 @@ onAuthStateChanged(auth, async u => {
 async function muatAkses(){
   const emel = (S.user.email || '').toLowerCase();
   S.pemilik = false; S.modStaf = EMAIL_STAF.includes(emel); S.staf = null; S.stafSemua = []; S.kaunter = null;
-  if(!S.modStaf && DARI_KAUNTER){          // akaun peranti kaunter → mod kaunter (lihat sahaja), walaupun akaun pemilik
+  if(!S.modStaf && DARI_KAUNTER){          // akaun peranti kaunter + tiket sah → mod kaunter (lihat sahaja), walaupun akaun pemilik
     S.kaunter = bacaTiketKaunter();
-    return;
+    if(S.kaunter) return;                   // tiada tiket → teruskan semakan biasa (pemilik tetap boleh lihat semua)
   }
   if(S.modStaf){
     for(const c of CAW_ASAL){
@@ -296,7 +303,7 @@ function render(){
   if(S.pemilik) tabs.push(['kamera','🎥 Kamera'], ['log','📜 Log']);
   $('tab').innerHTML = tabs.map(([k,t]) => `<button data-tab="${k}" class="${S.tab===k?'aktif':''}">${t}</button>`).join('');
   $('tab').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
-  if(DARI_KAUNTER && !S.modStaf && !S.kaunter){
+  if(DARI_KAUNTER && !S.modStaf && !S.kaunter && !S.pemilik){
     $('isi').innerHTML = `<div class="kad"><h3>📺 Buka melalui apps Kaunter</h3><p class="muted">Paparan CCTV kaunter hanya boleh dibuka dari butang <b>📺 CCTV</b> dalam apps Kaunter (ID Akaun atau PIN pekerja berkuasa 📺). Sesi tamat selepas ${TIKET_KAUNTER_JAM} jam.</p><button class="kecil" onclick="window.close()">✕ Tutup</button></div>`;
     return;
   }
