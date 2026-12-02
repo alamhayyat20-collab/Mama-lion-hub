@@ -8,7 +8,11 @@ service cloud.firestore {
     }
     // Akaun dalaman: peranti kaunter & pengurusan (bukan akaun Apps Pekerja)
     function dalaman() {
-      return request.auth != null && !staffApp();
+      return request.auth != null && !staffApp() && !cctvAkaun();
+    }
+    // Akaun CCTV kedai (Lion Watch sahaja — PC/tablet kaunter & telefon pekerja terpilih). TIADA akses data lain.
+    function cctvAkaun() {
+      return request.auth != null && request.auth.token.email == 'mamalion.cctv@gmail.com';
     }
     function pemilikAkaun() {
       return request.auth != null
@@ -72,23 +76,40 @@ service cloud.firestore {
       let st = get(/databases/$(database)/documents/lionsafari/$(caw)/staf/$(stafId)).data;
       return st.get('kuasa', {}).get('lionwatch', false) == true && st.get('aktif', true) != false;
     }
-    // 📺 Mod Kaunter: akaun peranti kaunter (dalaman) baca senarai kamera cawangan — kuasa 📺 / PIN disemak dalam apps Kaunter.
     match /lionwatch/{caw} {
-      allow read: if pemilikAkaun() || ((staffApp() || dalaman()) && caw in ['mama-lion', 'lion-king']);
+      allow read: if pemilikAkaun() || ((staffApp() || cctvAkaun()) && caw in ['mama-lion', 'lion-king']);
       allow write: if pemilikAkaun();
       match /kamera/{id} {
-        allow read: if pemilikAkaun() || ((staffApp() || dalaman()) && caw in ['mama-lion', 'lion-king']);
+        allow read: if pemilikAkaun() || ((staffApp() || cctvAkaun()) && caw in ['mama-lion', 'lion-king']);
         allow write: if pemilikAkaun();
       }
     }
+    // 📱 Peranti CCTV: daftar sekali oleh akaun CCTV; pemilik lihat / batal / aktifkan / tukar cawangan / padam.
+    match /lionwatch_peranti/{pid} {
+      allow get: if pemilikAkaun() || cctvAkaun();
+      allow list, delete: if pemilikAkaun();
+      allow create: if cctvAkaun()
+        && request.resource.data.aktif == true
+        && request.resource.data.nama is string && request.resource.data.nama.size() >= 3 && request.resource.data.nama.size() <= 60
+        && request.resource.data.jenis in ['kaunter', 'pekerja']
+        && request.resource.data.cawangan in ['mama-lion', 'lion-king']
+        && request.resource.data.emel == request.auth.token.email.lower()
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 150
+        && request.resource.data.mula == request.time && request.resource.data.terakhir == request.time
+        && request.resource.data.keys().hasOnly(['nama', 'jenis', 'cawangan', 'emel', 'ua', 'aktif', 'mula', 'terakhir']);
+      allow update: if pemilikAkaun()
+        || (cctvAkaun() && resource.data.aktif == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['terakhir'])
+            && request.resource.data.terakhir == request.time);
+    }
     match /lionwatch_log/{id} {
       allow read, delete: if pemilikAkaun();
-      allow create: if dalaman()
-        && request.resource.data.kaunter == true
+      allow create: if cctvAkaun()
+        && request.resource.data.peranti is string && request.resource.data.peranti.size() <= 64
+        && request.resource.data.namaPeranti is string && request.resource.data.namaPeranti.size() <= 60
         && request.resource.data.cawangan in ['mama-lion', 'lion-king']
-        && request.resource.data.oleh is string && request.resource.data.oleh.size() <= 90
         && request.resource.data.masa == request.time
-        && request.resource.data.keys().hasOnly(['kaunter', 'oleh', 'cawangan', 'kameraId', 'kamera', 'masa']);
+        && request.resource.data.keys().hasOnly(['peranti', 'namaPeranti', 'cawangan', 'kameraId', 'kamera', 'masa']);
       allow create: if pemilikAkaun()
         && request.resource.data.emel == request.auth.token.email.lower()
         && request.resource.data.masa == request.time
