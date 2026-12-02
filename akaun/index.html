@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.02-3">
+<meta name="app-versi" content="2026.12.03-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Akaun Petunjuk Pictures</title>
 <link rel="manifest" href="manifest.json">
@@ -154,20 +154,21 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.02-3';
-import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.02-3';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.03-1';
+import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.03-1';
 pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.02-3';
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.02-3';
-import { pasangSync } from '../sync-lib.js?v=2026.12.02-3';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.02-3';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.12.02-3';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.02-3';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.03-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.03-1';
+import { pasangSync } from '../sync-lib.js?v=2026.12.03-1';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.03-1';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.12.03-1';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.03-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.12.02-3';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.02-3';
-import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.02-3';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.12.03-1';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.03-1';
+import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.03-1';
+import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.03-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
@@ -194,7 +195,7 @@ const CARA_BAYAR    = ['Tunai','Bank / Transfer','Petty Cash','Kredit (Hutang)']
 const CARA_BAYAR_B  = ['Tunai','Bank / Transfer','Petty Cash'];
 const KAEDAH_JUALAN = [['tunai','Tunai'],['qr','QR / DuitNow'],['kad','Kad Debit/Kredit'],['ewallet','e-Wallet (TNG/Grab)'],['lain','Lain-lain']];
 const TABS = ['Jualan','Pembelian','Belanja','Petty Cash','Import'];
-const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun'];
+const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun'];
 
 // ---------- Utiliti ----------
 const $ = s => document.querySelector(s);
@@ -488,11 +489,12 @@ function refresh(){
   $('#errBox').innerHTML = dataError ? `<div class="notice">⚠ ${esc(dataError)}</div>` : '';
   const ae = document.activeElement;
   if(ae && $('#dataBox').contains(ae) && ((ae.dataset && ae.dataset.kekal) || ae.tagName === 'TEXTAREA')){ tangguhSegar(ae, refresh); return; }   // jangan ganggu semasa menaip
-  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps})[tab];
+  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps})[tab];
   $('#dataBox').innerHTML = r();
   if(tab === 'Pekerja') pasangPekerja();
   if(tab === 'Pelanggan') pasangPelanggan();
   if(tab === 'Promosi') pasangPromosi();
+  if(tab === 'Hebahan' && isOwner) HBA.pasang();
   if(tab === 'Arahan') pasangArahanAk();
   if(tab === 'Queue Kaunter') pasangQueueAk();
   if(tab === 'Laporan Harian') pasangTutupAk();
@@ -2583,7 +2585,7 @@ const KATEGORI = [
   {id:'ops', nama:'🦁 Operasi Kaunter', pendek:'🦁 Operasi', w:'hijau', item:[
     {t:'Queue Kaunter', i:'🚗', l:'Queue kaunter', b:'badgeQueue'}, {live:'kaunter', i:'🦁', l:'Buka apps kaunter'}, {cctv:true, i:'📺', l:'CCTV (WiFi kedai)'}, {live:'lionwatch', i:'🎥', l:'Lion Watch (CCTV)'}, {t:'Tetapan Apps', tk:'Kaunter', i:'⚙️', l:'Tetapan kaunter'}]},
   {id:'pel', nama:'⭐ Pelanggan & Pemasaran', pendek:'⭐ Pelanggan', w:'emas', item:[
-    {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {live:'pelanggan', i:'👁', l:'Buka Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⚙️', l:'Tetapan pelanggan'}]},
+    {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {t:'Hebahan', i:'📲', l:'Hebahan WhatsApp'}, {live:'pelanggan', i:'👁', l:'Buka Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⚙️', l:'Tetapan pelanggan'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
     {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}]}];
 // Kategori ikut akses: pemilik semua; Admin Gaji / lain hanya tab yang dibenarkan (kategori Pekerja penuh)
@@ -3590,6 +3592,9 @@ const hariIni = () => { const d = new Date(); return `${d.getFullYear()}-${Strin
 // PROMOSI & IKLAN untuk Apps Pelanggan  (koleksi: promosi)
 // ================================================================
 let promoSemua = null, unsubPromo = null;
+// 📲 Hebahan WhatsApp — kempen promosi / jemputan, dihantar berturut dari kaunter (hebahan-lib.js)
+const HBA = modulHebahanAkaun({store, fs: {collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where, onSnapshot, writeBatch},
+  buka: bukaModal, tutup: tutupModal, toast: m => toast(m), refresh: () => { if(tab === 'Hebahan') refresh(); }, pengguna: () => nama});
 function viewPromosi(){
   if(!isOwner) return '';
   if(!unsubPromo) unsubPromo = onSnapshot(collection(store, 'promosi'), s => { promoSemua = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (a.susunan||0) - (b.susunan||0)); refresh(); }, e => { promoSemua = []; toast('⚠ ' + e.message); });

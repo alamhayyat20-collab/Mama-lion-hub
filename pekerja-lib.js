@@ -1,4 +1,4 @@
-import { bukaPaparan } from './paparan-lib.js?v=2026.12.02-3';
+import { bukaPaparan } from './paparan-lib.js?v=2026.12.03-1';
 // =====================================================================
 // pekerja-lib.js — modul kongsi untuk Apps Pekerja, Lion Safari V2 & Akaun
 // Data: kakitangan/{cawangan}/kehadiran        (punch in/out, tanpa gambar)
@@ -123,6 +123,7 @@ export const KUASA = [
   {k:'promosi', ikon:'🎁', label:'Promosi Apps Pelanggan', ket:'Urus promosi & iklan dalam Apps Pelanggan'},
   {k:'chat',    ikon:'💬', label:'Chat & arahan pemilik', ket:'Terima tugasan & chat terus dengan Dato\' / Datin'},
   {k:'ahli',    ikon:'⭐', label:'Safari Members di kaunter', ket:'Buka tab Safari Members dengan PIN: lihat rekod pelanggan & hantar jemputan keahlian'},
+  {k:'hebahan', ikon:'📲', label:'Hantar hebahan WhatsApp', ket:'Hantar kempen promosi & jemputan Safari Members dari kaunter (Safari Members → Hebahan) menggunakan WhatsApp kedai, satu demi satu. Kempen dicipta oleh Dato\' / Datin di Apps Akaun'},
   {k:'cctv',    ikon:'📺', label:'Lihat CCTV di kaunter', ket:'Buka paparan CCTV (Lion Watch, cawangan sendiri, lihat sahaja) dari butang 📺 CCTV dalam apps Kaunter (PC kaunter / tablet kaunter dengan Tailscale). Disahkan dengan PIN & direkod dalam log'},
   {k:'lionwatch', ikon:'🎥', label:'Lion Watch — pantau CCTV dari telefon', ket:'Buka apps Lion Watch dengan ID & PIN sendiri untuk lihat CCTV cawangan sendiri dari mana-mana (telefon perlu app Tailscale syarikat). Hanya Dato\' / Datin boleh beri. Setiap tontonan live direkod dalam log'},
   {k:'bankin',  ikon:'🏦', label:'Bank-in tunai jualan (CDM)', ket:'Rekod wang tunai jualan yang dimasukkan ke bank melalui mesin CDM — gambar resit wajib; disahkan oleh Dato\' / Datin di Akaun'},

@@ -1,5 +1,5 @@
 rules_version = '2';
-// Dipublish automatik oleh GitHub Actions (.github/workflows/deploy-rules.yml) - dikemas kini 1 Dis 2026 (Lion Watch CCTV, pendahuluan perjalanan, pegawai kewangan, unit Pejabat & Media, daftar aset)
+// Dipublish automatik oleh GitHub Actions (.github/workflows/deploy-rules.yml) - dikemas kini 3 Dis 2026 (Hebahan WhatsApp, Lion Watch CCTV, pendahuluan perjalanan, pegawai kewangan, unit Pejabat & Media, daftar aset)
 service cloud.firestore {
   match /databases/{database}/documents {
     // Akaun Firebase khas telefon pekerja (Apps Pekerja) - akses terhad
@@ -528,6 +528,17 @@ service cloud.firestore {
     match /tetapan_ahli/{id} {
       allow read: if true;
       allow write: if dalaman();
+    }
+    // 📲 Hebahan WhatsApp — kempen dicipta di Akaun, dihantar dari kaunter (dalaman sahaja; Apps Pekerja & awam tiada akses)
+    match /hebahan/{id} {
+      allow read, write: if dalaman();
+      match /penerima/{tel} {
+        allow read, write: if dalaman();
+      }
+    }
+    // Nombor minta BERHENTI / sudah dijemput
+    match /hebahan_tel/{tel} {
+      allow read, write: if dalaman();
     }
     match /promosi/{id} {
       allow read: if true;
