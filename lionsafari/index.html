@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.03-5">
+<meta name="app-versi" content="2026.12.03-6">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,9 +174,9 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.03-5';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.03-6';
 bannerPelayarDalaman({nama: 'Lion Safari'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.03-5';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.03-6';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
@@ -195,17 +195,17 @@ function tandaSnapPutus(e){
   b.innerHTML = '⚠ Sambungan data terputus — paparan mungkin tidak terkini. <button style="margin-left:8px">🔄 Muat semula</button>';
   b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
 }
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.03-5';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.03-5';
-import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.03-5';
-import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.03-5';
-import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.03-5';
-import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.03-5';
-import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.03-5';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.03-5';
-import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.03-5';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.12.03-5';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.03-5';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.03-6';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.03-6';
+import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.03-6';
+import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.03-6';
+import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.03-6';
+import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.03-6';
+import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.03-6';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.03-6';
+import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.03-6';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.12.03-6';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.03-6';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
 
 // =====================================================================
@@ -820,7 +820,39 @@ function langganHari(){
     if(lama.size || tempahan.length) tempahan.filter(t => !lama.has(t.id)).forEach(t => { if(lama.size) toast(`📲 Tempahan baru: ${t.plat} — ${t.pakej}`); });
     refreshLive(); renderNav(); }, () => {}));
   unsubHari.push(onSnapshot(col('petty'), s => { petty = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (b.masa||0)-(a.masa||0)); refreshLive(); }, onErr));
+  // 🖥 Lion Watch TV rumah: kehadiran pekerja hari ini (untuk ringkasan sahaja)
+  hadirLW = [];
+  unsubHari.push(onSnapshot(query(collection(store, 'kakitangan', cawangan, 'kehadiran'), where('tarikh','==',today())), s => { hadirLW = s.docs.map(d => d.data()); jadualLW(); }, () => {}));
 }
+
+// =====================================================================
+// 🖥 RINGKASAN LIVE UNTUK LION WATCH (TV rumah Dato') — 3 Dis 2026
+// Kaunter menulis lionwatch_ringkas/{cawangan}: jualan RM, kiraan, queue (plat, pakej, status, bay, masa, pekerja ambil order / kemas kini),
+// pekerja bertugas (punch hari ini). TIADA nama / no. telefon pelanggan. Ditulis hanya bila berubah (tangguh 4 s).
+let hadirLW = [], tLW = null, lwTerakhir = '', lwMasa = 0;
+const msLW = v => v?.toMillis ? v.toMillis() : (v?.seconds ? v.seconds * 1000 : (typeof v === 'number' ? v : 0));
+function jadualLW(){ clearTimeout(tLW); tLW = setTimeout(terbitLW, 4000); }
+async function terbitLW(){
+  if(!cawangan || hari !== today()) return;
+  const sahB = bayarHari.filter(o => o.status !== 'Batal' && !o.latihan);
+  const dibuat = dibuatHari.filter(o => o.status !== 'Batal' && !o.latihan);
+  const q = aktif.filter(o => !o.latihan).slice(0, 40).map(o => ({no: o.no || '', plat: o.plat || '', pakej: o.pakej || '', kenderaan: o.kenderaan || '',
+    status: o.status || '', bay: o.bay || '', masuk: o.masaDibuat || 0, masaStatus: o['masa' + o.status] || o.masaDibuat || 0,
+    oleh: o.dibuatOleh || '', mo: o.mo?.nama || '', kemaskini: o.dikemaskiniOleh || '', jumlah: Number(o.jumlah) || 0}));
+  const ikut = {};
+  hadirLW.slice().sort((a, b) => msLW(a.masa) - msLW(b.masa)).forEach(h => {
+    const k = h.stafId || h.nama; if(!k) return;
+    const x = ikut[k] || (ikut[k] = {nama: h.nama || '-', masuk: 0, keluar: 0, ada: false});
+    if(h.jenis === 'masuk'){ if(!x.masuk) x.masuk = msLW(h.masa); x.ada = true; } else if(h.jenis === 'keluar'){ x.keluar = msLW(h.masa); x.ada = false; }
+  });
+  const data = {tarikh: hari, cawangan, jualan: r2(sum(sahB, o => o.jumlah)), kenderaan: dibuat.length, dibayar: sahB.length,
+    dalamQueue: q.length, siap: q.filter(o => o.status === 'Siap').length, queue: q,
+    pekerja: Object.values(ikut).sort((a, b) => (b.ada - a.ada) || (a.masuk - b.masuk)).slice(0, 40)};
+  const tanda = JSON.stringify(data);
+  if(tanda === lwTerakhir && Date.now() - lwMasa < 10 * 60e3) return;   // denyut setiap 10 minit → TV tahu kaunter masih dalam talian
+  try{ await setDoc(doc(store, 'lionwatch_ringkas', cawangan), {...data, dikemaskini: serverTimestamp()}); lwTerakhir = tanda; lwMasa = Date.now(); }catch(e){ console.warn('Ringkasan Lion Watch:', e.message); }
+}
+setInterval(jadualLW, 10 * 60e3 + 5000);
 
 // =====================================================================
 // KELULUSAN PENGURUS (PIN)
@@ -1066,6 +1098,7 @@ function renderShell(){
   refreshLive();
 }
 function refreshLive(){
+  jadualLW();
   if(!staf || !$('#live')) return;
   renderNav();
   kemasBanner();

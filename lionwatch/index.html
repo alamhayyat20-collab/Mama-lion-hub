@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.03-5">
+<meta name="app-versi" content="2026.12.03-6">
 <meta name="theme-color" content="#0b1220">
 <title>Lion Watch — CCTV Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json">
@@ -39,6 +39,25 @@ label{font-size:13px;font-weight:650;color:#cbd5e1}
 .notis{background:#2a2410;border:1px solid #5b4a17;color:#fde68a;border-radius:10px;padding:10px;font-size:13px;margin-bottom:10px}
 /* grid kamera */
 .grid{display:grid;gap:8px;grid-template-columns:repeat(var(--kol,2),minmax(0,1fr))}
+/* 🖥 TV rumah: panel operasi kaunter di sebelah kanan */
+.tvbalut{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,34%);gap:12px;align-items:start}
+@media (max-width:900px){.tvbalut{grid-template-columns:1fr}}
+.ops{background:#111a2e;border:1px solid #2a3654;border-radius:14px;padding:12px;margin-bottom:12px}
+.ops h3{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ops .kecilk{font-size:12px;color:#8c9ab5;font-weight:400}
+.ops .met{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.ops .met div{background:#0b1222;border-radius:10px;padding:6px 4px;text-align:center}
+.ops .met b{display:block;font-size:22px;color:#e5c97a}
+.ops .met span{font-size:11px;color:#8c9ab5}
+.ops .q{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:7px 4px;border-top:1px solid #1f2a44;align-items:center}
+.ops .plat{font-size:19px;font-weight:800;letter-spacing:.5px}
+.ops .st{font-size:12px;padding:2px 8px;border-radius:999px;background:#2a3654;white-space:nowrap}
+.ops .st.Siap{background:#1f6f43}.ops .st.Menunggu{background:#6b4e12}.ops .st.Cuci,.ops .st.Kering,.ops .st.QC{background:#1d4e89}
+.ops .min{font-size:15px;font-weight:700;text-align:right}.ops .min.lama{color:#ff8a7a}
+.ops .ket{grid-column:1/-1;font-size:12px;color:#8c9ab5}
+.ops .pk{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ops .pk span{font-size:12px;background:#0b1222;border-radius:999px;padding:3px 9px}
+.ops .pk span.ada{border:1px solid #2e8b57}.ops .pk span.keluar{opacity:.5}
 .tile{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line);cursor:pointer}
 .tile img,.tile iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;background:#000}
 .tile .label{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,#000c);font-size:12px;display:flex;gap:6px;align-items:center}
@@ -103,8 +122,8 @@ dialog::backdrop{background:#000a}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { firebaseConfig } from '../firebase-config.js?v=2026.12.03-5';
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import { firebaseConfig } from '../firebase-config.js?v=2026.12.03-6';
 
 // Log masuk Lion Watch BERASINGAN daripada Kaunter / Akaun (app Firebase bernama 'lionwatch' = sesi sendiri di setiap peranti).
 const app = initializeApp(firebaseConfig, 'lionwatch');
@@ -133,7 +152,7 @@ const KUNCI_PERANTI = 'lw_peranti';
 const idPeranti = () => { try{ return localStorage.getItem(KUNCI_PERANTI) || ''; }catch(_){ return ''; } };
 
 const S = {
-  user:null, pemilik:false, modStaf:false, staf:null, stafSemua:[], modCctv:false, peranti:null,
+  user:null, pemilik:false, modStaf:false, staf:null, stafSemua:[], modCctv:false, peranti:null, ops:{}, unsubOps:[],
   cawangan:[], kamera:[],          // kamera: {id, cawangan, nama, src, srcKecil, jenama, susunan, aktif}
   tab:'pantau', tapis:'semua',
   kol: Number(localStorage.getItem('lw-kol') || (innerWidth > 900 ? 3 : 2)),
@@ -283,6 +302,10 @@ async function muatData(){
   if(S.peranti){
     const ids = S.peranti.cawangan === 'semua' ? CAW_ASAL.map(c => c.id) : [S.peranti.cawangan];
     for(const id of ids){ const d = await getDoc(doc(db, 'lionwatch', id)); if(d.exists()) S.cawangan.push({id:d.id, ...d.data()}); }
+    // 🖥 TV rumah sahaja: dengar ringkasan live kaunter (queue, jualan, pekerja)
+    S.unsubOps.forEach(u => u()); S.unsubOps = []; S.ops = {};
+    if(S.peranti.jenis === 'tv') ids.forEach(id => S.unsubOps.push(onSnapshot(doc(db, 'lionwatch_ringkas', id),
+      d => { S.ops[id] = d.exists() ? d.data() : null; lukisOps(); }, e => console.warn('ringkasan', e.message))));
   } else if(S.pemilik){
     const snap = await getDocs(collection(db, 'lionwatch'));
     snap.forEach(d => S.cawangan.push({id:d.id, ...d.data()}));
@@ -342,9 +365,12 @@ function rPantau(){
       <select id="kol" style="width:auto;margin:0;padding:6px 8px;font-size:13px">${[1,2,3,4].map(n=>`<option value="${n}" ${S.kol===n?'selected':''}>${n} lajur</option>`).join('')}</select>
       <button class="kecil ${S.liveSemua?'aktif':''}" id="btnLiveSemua" title="Video live untuk semua kamera (guna data lebih)">${S.liveSemua?'● Live semua':'○ Live semua'}</button>
     </div>
+    ${S.peranti?.jenis === 'tv' ? '<div class="tvbalut"><div>' : ''}
     ${ks.length ? `<div class="grid" style="--kol:${S.kol}">${ks.map((k,i) => tile(k,i)).join('')}</div>`
       : `<div class="kad muted">Tiada kamera${S.pemilik ? ' lagi. Tambah kamera di tab 🎥 Kamera.' : ' untuk cawangan ini.'}</div>`}
+    ${S.peranti?.jenis === 'tv' ? '</div><div id="panelOps"></div></div>' : ''}
     <p class="muted" style="text-align:center;margin-top:14px">${S.liveSemua ? 'Mod live semua aktif — guna data internet lebih tinggi.' : 'Gambar dikemas kini setiap 5 saat. Tekan kamera untuk video live.'}</p>`;
+  lukisOps();
   $('isi').querySelectorAll('[data-tapis]').forEach(b => b.onclick = () => { S.tapis = b.dataset.tapis; rPantau(); });
   $('kol').onchange = e => { S.kol = Number(e.target.value); localStorage.setItem('lw-kol', S.kol); rPantau(); };
   $('btnLiveSemua').onclick = () => {
@@ -357,6 +383,32 @@ function rPantau(){
     img.onload = () => { img.style.display = ''; img.nextElementSibling?.classList.add('sembunyi'); };
   });
 }
+
+// 🖥 Panel operasi kaunter (TV rumah): jualan, kiraan, queue live & pekerja bertugas
+const RMf = n => 'RM' + (Number(n) || 0).toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2});
+const jamf = ms => ms ? new Date(ms).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) : '-';
+function lukisOps(){
+  const el = $('panelOps'); if(!el) return;
+  const ids = (S.peranti?.cawangan === 'semua' ? CAW_ASAL.map(c => c.id) : [S.peranti?.cawangan]).filter(id => S.tapis === 'semua' || S.tapis === id);
+  const tarikhKini = new Date(Date.now() + 8 * 3600e3 - 4 * 3600e3).toISOString().slice(0, 10);   // hari operasi MY (mula 4 pagi)
+  el.innerHTML = ids.map(id => {
+    const o = S.ops[id], nama = CAW_ASAL.find(c => c.id === id)?.nama || id;
+    if(!o) return `<div class="ops"><h3>${esc(nama)}</h3><div class="muted">Belum ada data dari apps Kaunter.</div></div>`;
+    const kemas = o.dikemaskini?.toMillis?.() || 0, lapuk = Date.now() - kemas > 25 * 60e3;
+    const lama = o.tarikh !== tarikhKini;
+    const q = lama ? [] : (o.queue || []);
+    const pk = lama ? [] : (o.pekerja || []);
+    return `<div class="ops"><h3>${esc(nama)} <span class="kecilk">${lapuk ? '⚠ kaunter tidak aktif · ' : ''}dikemas kini ${jamf(kemas)}</span></h3>
+      <div class="met"><div><b>${lama ? 0 : o.kenderaan || 0}</b><span>🚗 Kenderaan</span></div><div><b>${q.length}</b><span>🫧 Queue</span></div><div><b>${lama ? 0 : o.dibayar || 0}</b><span>💳 Dibayar</span></div><div><b style="font-size:16px;padding-top:4px">${RMf(lama ? 0 : o.jualan)}</b><span>💰 Jualan</span></div></div>
+      ${q.length ? q.map(x => { const m = Math.max(0, Math.round((Date.now() - (x.masuk || 0)) / 60e3));
+        return `<div class="q"><span class="plat">${esc(x.plat)}</span><span><span class="st ${esc(x.status)}">${esc(x.status)}</span>${x.bay ? ` <span class="kecilk">${esc(x.bay)}</span>` : ''}</span><span class="min ${m >= 60 ? 'lama' : ''}">${m} min</span>
+          <span class="ket">${esc(x.pakej)}${x.kenderaan ? ' · ' + esc(x.kenderaan) : ''} · masuk ${jamf(x.masuk)} · 🧾 ${esc(x.oleh || '-')}${x.mo && x.mo !== x.oleh ? ' · MO ' + esc(x.mo) : ''}${x.kemaskini && x.kemaskini !== x.oleh ? ' · ✋ ' + esc(x.kemaskini) : ''}</span></div>`; }).join('')
+        : '<div class="muted" style="padding:6px 0">Tiada kenderaan dalam queue.</div>'}
+      <div style="margin-top:8px;font-weight:700">👷 Pekerja bertugas (${pk.filter(p => p.ada).length})</div>
+      <div class="pk">${pk.length ? pk.map(p => `<span class="${p.ada ? 'ada' : 'keluar'}">${p.ada ? '🟢' : '⚪'} ${esc(p.nama)} <span class="kecilk">${jamf(p.masuk)}${!p.ada && p.keluar ? '–' + jamf(p.keluar) : ''}</span></span>`).join('') : '<span class="muted">Belum ada punch in hari ini</span>'}</div></div>`;
+  }).join('');
+}
+setInterval(() => { if(!document.hidden && S.tab === 'pantau') lukisOps(); }, 30e3);   // kemas kini minit menunggu
 
 function tile(k, i){
   const c = cawOf(k.cawangan);

@@ -84,6 +84,11 @@ service cloud.firestore {
         allow write: if pemilikAkaun();
       }
     }
+    // 🖥 Ringkasan live untuk Lion Watch (TV rumah): ditulis oleh apps Kaunter; dibaca pemilik & akaun CCTV (dipapar di peranti jenis TV sahaja).
+    match /lionwatch_ringkas/{caw} {
+      allow read: if pemilikAkaun() || (cctvAkaun() && caw in ['mama-lion', 'lion-king']);
+      allow write: if dalaman() && caw in ['mama-lion', 'lion-king'];
+    }
     // 📱 Peranti CCTV: daftar sekali oleh akaun CCTV; pemilik lihat / batal / aktifkan / tukar cawangan / padam.
     match /lionwatch_peranti/{pid} {
       allow get: if pemilikAkaun() || cctvAkaun();
