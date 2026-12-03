@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.03-4">
+<meta name="app-versi" content="2026.12.03-5">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,9 +174,9 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.03-4';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.03-5';
 bannerPelayarDalaman({nama: 'Lion Safari'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.03-4';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.03-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
@@ -195,17 +195,17 @@ function tandaSnapPutus(e){
   b.innerHTML = '⚠ Sambungan data terputus — paparan mungkin tidak terkini. <button style="margin-left:8px">🔄 Muat semula</button>';
   b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
 }
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.03-4';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.03-4';
-import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.03-4';
-import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.03-4';
-import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.03-4';
-import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.03-4';
-import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.03-4';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.03-4';
-import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.03-4';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.12.03-4';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.03-4';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.03-5';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.03-5';
+import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.03-5';
+import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.03-5';
+import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.03-5';
+import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.03-5';
+import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.03-5';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.03-5';
+import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.03-5';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.12.03-5';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.03-5';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
 
 // =====================================================================
@@ -1328,6 +1328,10 @@ VIEWS['Ringkasan'] = {
       <div class="card"><div class="muted">Purata / kenderaan</div><div class="metric">${RM(sah.length ? jum/sah.length : 0)}</div></div>
       <div class="card"><div class="muted">Baki petty cash</div><div class="metric ${baki<0?'neg':''}">${RM(baki)}</div></div>
     </div>
+    ${staf && !idLatihan(staf) ? `<div class="card" id="kadCctvLW" role="button" tabindex="0" style="cursor:pointer;display:flex;align-items:center;gap:14px;border:1px solid rgba(201,166,70,.6)">
+      <img src="../lionwatch/icon-192.png" alt="" style="width:52px;height:52px;border-radius:12px">
+      <div style="flex:1"><b style="font-size:17px">📺 CCTV — Lion Watch</b><div class="muted">Pantau kamera kedai. Kali pertama di peranti ini perlu log masuk emel CCTV.</div></div>
+      <span style="font-size:22px">›</span></div>` : ''}
     ${kadMenu()}
     <div class="card"><h3>Ikut cara bayar — ${fTarikh(hari)}</h3><table>${ikut.map(([k,v]) => `<tr><td>${k}</td><td class="r">${RM(v)}</td></tr>`).join('')}<tr class="tot"><td>Jumlah</td><td class="r">${RM(jum)}</td></tr></table>
       <div class="muted" style="margin-top:6px">✅ Jualan ini masuk terus ke apps Akaun.</div></div>
@@ -1335,6 +1339,7 @@ VIEWS['Ringkasan'] = {
     <div class="card"><h3>Bayaran terkini</h3>${bayarHari.length ? `<table>${bayarHari.slice(0,8).map(o => `<tr><td>${fMasa(o.masaBayar)}</td><td><b>${esc(o.plat)}</b><br><span class="muted">${esc(o.pakej)}</span></td><td>${o.status==='Batal'?'<span class="tag bad">Batal</span>':`<span class="tag">${esc(o.bayar?.kaedah)}</span>`}</td><td class="r">${RM(o.jumlah)}</td></tr>`).join('')}</table>` : '<p class="muted">Belum ada bayaran hari ini.</p>'}</div>`;
   },
   pasangLive(){
+    if($('#kadCctvLW')){ $('#kadCctvLW').onclick = () => bukaCctv(); $('#kadCctvLW').onkeydown = e => { if(e.key === 'Enter') bukaCctv(); }; }
     $$('[data-menu]').forEach(b => b.onclick = () => {
       if(!tabsStaf(staf).includes('Order Baru')) return;
       pilihPakejAwal = b.dataset.menu; tab = 'Order Baru'; renderShell(); window.scrollTo(0,0);

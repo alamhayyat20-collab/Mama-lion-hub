@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.03-4">
+<meta name="app-versi" content="2026.12.03-5">
 <meta name="theme-color" content="#0b1220">
 <title>Lion Watch — CCTV Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json">
@@ -104,7 +104,7 @@ dialog::backdrop{background:#000a}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { firebaseConfig } from '../firebase-config.js?v=2026.12.03-4';
+import { firebaseConfig } from '../firebase-config.js?v=2026.12.03-5';
 
 // Log masuk Lion Watch BERASINGAN daripada Kaunter / Akaun (app Firebase bernama 'lionwatch' = sesi sendiri di setiap peranti).
 const app = initializeApp(firebaseConfig, 'lionwatch');
@@ -116,6 +116,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const bersihHub = u => String(u || '').trim().replace(/\/+$/, '');
 const CAW_ASAL = [{id:'mama-lion', nama:'Mama Lion', susunan:1}, {id:'lion-king', nama:'Lion King', susunan:2}];
+// Pilihan cawangan peranti CCTV: satu cawangan, atau 'semua' (cth 📺 TV rumah)
+const CAW_PERANTI = [...CAW_ASAL.map(c => ({id:c.id, nama:c.nama})), {id:'semua', nama:'Semua cawangan'}];
+const namaCawP = id => CAW_PERANTI.find(c => c.id === id)?.nama || id || '';
+const IKON_JENIS = {kaunter:'📺', pekerja:'📱', tv:'🖥'};
 const MOD_LIVE = 'mse,webrtc,hls,mjpeg';
 // 📺 Dibuka dari butang 📺 CCTV apps Kaunter (?dari=kaunter&c=cawangan) — nilai lalai semasa daftar peranti sahaja.
 const QS = new URLSearchParams(location.search);
@@ -270,14 +274,15 @@ async function muatAkses(){
 }
 function pasangSiapa(){
   const emel = (S.user?.email || '').toLowerCase();
-  $('siapa').textContent = S.peranti ? `${S.peranti.jenis === 'kaunter' ? '📺' : '📱'} ${S.peranti.nama} · ${CAW_ASAL.find(c => c.id === S.peranti.cawangan)?.nama || ''}` : S.modCctv ? 'Daftar peranti' : S.pemilik ? `👑 Pemilik · ${emel}` : S.staf ? `🎥 ${S.staf.nama} · ${S.staf.idStaf}` : S.modStaf ? 'Telefon pekerja' : emel;
+  $('siapa').textContent = S.peranti ? `${IKON_JENIS[S.peranti.jenis] || '📱'} ${S.peranti.nama} · ${namaCawP(S.peranti.cawangan)}` : S.modCctv ? 'Daftar peranti' : S.pemilik ? `👑 Pemilik · ${emel}` : S.staf ? `🎥 ${S.staf.nama} · ${S.staf.idStaf}` : S.modStaf ? 'Telefon pekerja' : emel;
 }
 
 async function muatData(){
   S.cawangan = []; S.kamera = [];
   if(!S.pemilik && !S.staf && !S.peranti) return;
   if(S.peranti){
-    const d = await getDoc(doc(db, 'lionwatch', S.peranti.cawangan)); if(d.exists()) S.cawangan.push({id:d.id, ...d.data()});
+    const ids = S.peranti.cawangan === 'semua' ? CAW_ASAL.map(c => c.id) : [S.peranti.cawangan];
+    for(const id of ids){ const d = await getDoc(doc(db, 'lionwatch', id)); if(d.exists()) S.cawangan.push({id:d.id, ...d.data()}); }
   } else if(S.pemilik){
     const snap = await getDocs(collection(db, 'lionwatch'));
     snap.forEach(d => S.cawangan.push({id:d.id, ...d.data()}));
@@ -557,12 +562,13 @@ function skrinDaftar(msg = ''){
     <h3>📱 Daftar peranti ini</h3>
     <p class="muted">Sekali sahaja. Selepas ini peranti kekal log masuk sehingga Dato' / Datin tekan 🚫 Batal di Lion Watch → 📱 Peranti.</p>
     <label>Nama peranti</label><input id="dNama" maxlength="60" placeholder="cth PC Kaunter Mama Lion / Telefon Ali" value="${DARI_KAUNTER ? esc('PC Kaunter ' + caw.nama) : ''}">
-    <label>Jenis</label><select id="dJenis"><option value="kaunter" ${DARI_KAUNTER ? 'selected' : ''}>📺 Kaunter (PC / tablet kedai)</option><option value="pekerja" ${DARI_KAUNTER ? '' : 'selected'}>📱 Telefon pekerja</option></select>
-    <label>Cawangan</label><select id="dCaw">${CAW_ASAL.map(c => `<option value="${c.id}" ${c.id === C_URL ? 'selected' : ''}>${c.nama}</option>`).join('')}</select>
+    <label>Jenis</label><select id="dJenis"><option value="kaunter" ${DARI_KAUNTER ? 'selected' : ''}>📺 Kaunter (PC / tablet kedai)</option><option value="pekerja" ${DARI_KAUNTER ? '' : 'selected'}>📱 Telefon pekerja</option><option value="tv">🖥 TV / skrin rumah</option></select>
+    <label>Cawangan</label><select id="dCaw">${CAW_PERANTI.map(c => `<option value="${c.id}" ${c.id === C_URL ? 'selected' : ''}>${c.nama}</option>`).join('')}</select>
     <div class="ralat">${esc(msg)}</div>
     <button class="utama" style="width:100%" id="dSimpan">DAFTAR & BUKA CCTV</button>
     <div style="text-align:center;margin-top:10px"><button class="kecil" id="dKeluar">Batal & log keluar</button></div></div>`;
   $('dKeluar').onclick = () => signOut(auth);
+  $('dJenis').onchange = () => { if($('dJenis').value === 'tv'){ $('dCaw').value = 'semua'; if(!$('dNama').value.trim() || $('dNama').value.startsWith('PC Kaunter')) $('dNama').value = 'TV Rumah'; } };
   $('dSimpan').onclick = async () => {
     const nama = $('dNama').value.trim().slice(0, 60);
     if(nama.length < 3) return skrinDaftar('Isi nama peranti (sekurang-kurangnya 3 aksara).');
@@ -590,8 +596,8 @@ async function rPeranti(){
   $('isi').innerHTML = `<div class="kad"><h3>📱 Peranti CCTV (${rows.filter(x => x.aktif !== false).length} aktif)</h3>
     <p class="muted">Peranti yang log masuk dengan emel CCTV kedai (${EMAIL_CCTV.join(', ')}). 🚫 Batal = peranti terus terkeluar & perlu log masuk semula. Untuk sekat video sepenuhnya (cth telefon hilang), buang juga peranti itu di Tailscale.</p>
     ${rows.length ? `<table><tr><th>Peranti</th><th>Cawangan</th><th>Log masuk</th><th>Terakhir</th><th></th></tr>${rows.map(x => `<tr style="${x.aktif === false ? 'opacity:.5' : ''}">
-      <td>${x.jenis === 'kaunter' ? '📺' : '📱'} <b>${esc(x.nama)}</b>${x.aktif === false ? ' <span class="muted">(dibatalkan)</span>' : ''}<div class="muted">${esc(x.emel || '')}</div></td>
-      <td><select data-caw="${x.id}" style="width:auto;margin:0;padding:4px 6px;font-size:13px">${CAW_ASAL.map(c => `<option value="${c.id}" ${c.id === x.cawangan ? 'selected' : ''}>${c.nama}</option>`).join('')}</select></td>
+      <td>${IKON_JENIS[x.jenis] || '📱'} <b>${esc(x.nama)}</b>${x.aktif === false ? ' <span class="muted">(dibatalkan)</span>' : ''}<div class="muted">${esc(x.emel || '')}</div></td>
+      <td><select data-caw="${x.id}" style="width:auto;margin:0;padding:4px 6px;font-size:13px">${CAW_PERANTI.map(c => `<option value="${c.id}" ${c.id === x.cawangan ? 'selected' : ''}>${c.nama}</option>`).join('')}</select></td>
       <td>${fmt(x.mula)}</td><td>${lalu(x.terakhir)}</td>
       <td style="white-space:nowrap">${x.aktif === false ? `<button class="kecil" data-aktif="${x.id}">✅ Aktifkan</button> <button class="kecil" data-padam="${x.id}">🗑</button>` : `<button class="kecil" data-batal="${x.id}" style="background:#7a1d1d;color:#fff">🚫 Batal</button>`}</td></tr>`).join('')}</table>`
       : '<div class="muted">Belum ada peranti. Log masuk Lion Watch dengan emel CCTV di PC kaunter / telefon pekerja untuk mendaftar.</div>'}</div>`;

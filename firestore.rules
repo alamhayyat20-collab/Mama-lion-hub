@@ -91,8 +91,8 @@ service cloud.firestore {
       allow create: if cctvAkaun()
         && request.resource.data.aktif == true
         && request.resource.data.nama is string && request.resource.data.nama.size() >= 3 && request.resource.data.nama.size() <= 60
-        && request.resource.data.jenis in ['kaunter', 'pekerja']
-        && request.resource.data.cawangan in ['mama-lion', 'lion-king']
+        && request.resource.data.jenis in ['kaunter', 'pekerja', 'tv']
+        && request.resource.data.cawangan in ['mama-lion', 'lion-king', 'semua']
         && request.resource.data.emel == request.auth.token.email.lower()
         && request.resource.data.ua is string && request.resource.data.ua.size() <= 150
         && request.resource.data.mula == request.time && request.resource.data.terakhir == request.time
