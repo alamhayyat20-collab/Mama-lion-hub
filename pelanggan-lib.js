@@ -456,14 +456,16 @@ export function modulPelanggan(ctx){
     const baris = a => { const ok = siap.has(a.id);
       return `<div class="cp-kad" style="cursor:default${ok ? ';opacity:.55' : ''}"><span class="cp-av" style="background:${warna(a.id)}">${esc(inisial(a.nama))}</span><span style="flex:1;min-width:0">
         <b>${esc(a.nama || '—')} · ${esc(telP(a.telefon))}</b><small>🚗 ${(a.plat || []).map(esc).join(', ') || '—'} · daftar ${esc(fT(a.daftarMasa))}</small>
-        <span class="cp-tag cp-ahli">${esc(a.kod || '')}</span>${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">Rekod lama</span>' : '<span class="cp-tag cp-belum">Daftar di kaunter</span>'}</span>
+        <span class="cp-tag cp-ahli">${esc(a.kod || '')}</span>${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">Rekod lama</span>' : '<span class="cp-tag cp-belum">Daftar di kaunter</span>'}${ok ? '' : '<span class="cp-tag" style="background:#fef3c7;color:#92400e">⏳ Kad belum dihantar</span>'}</span>
         ${ok ? '<b style="color:#15803d;white-space:nowrap">✅ Dihantar</b>' : `<span style="display:flex;flex-direction:column;gap:4px"><button class="lt-btn" data-bk-hantar="${esc(a.id)}" style="background:#16a34a;color:#fff;border:0;border-radius:10px;padding:10px 12px;font-weight:700;white-space:nowrap;cursor:pointer">📤 Hantar kad</button>
-        <button data-bk-sudah="${esc(a.id)}" style="background:#e2e8f0;border:0;border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer">✓ Sudah dihantar</button></span>`}</div>`; };
+        <button data-bk-sudah="${esc(a.id)}" title="Hanya jika kad PERNAH dihantar sebelum ini (cth WhatsApp manual) — tiada mesej dihantar" style="background:transparent;border:1px dashed #94a3b8;color:#475569;border-radius:10px;padding:5px 8px;font-size:11px;cursor:pointer;white-space:nowrap">☐ Tanda: pernah dihantar</button></span>`}</div>`; };
     const lukis = () => {
       const t = tapis.trim().toLowerCase(), papar = L.filter(a => !t || (a.nama || '').toLowerCase().includes(t) || (a.plat || []).some(p => p.toLowerCase().includes(t.replace(/\s+/g, ''))));
       const baki = L.filter(a => !siap.has(a.id)).length;
       ctx.buka(`<div class="cp-p"><div class="section-title between"><h3>📋 Belum terima kad (${baki})</h3><button class="small" data-cp-tutup>✕</button></div>
-        <p class="muted" style="font-size:13px;margin:4px 0 8px">Ahli yang didaftar di kaunter / dari rekod lama tetapi kad digital Safari Members belum dihantar. Tekan <b>📤 Hantar kad</b> — WhatsApp dibuka dengan pautan kad. Hantar seorang demi seorang.</p>
+        <p class="muted" style="font-size:13px;margin:4px 0 8px">Semua ahli dalam senarai ini <b>BELUM menerima</b> kad digital Safari Members.<br>
+        <b>📤 Hantar kad</b> (hijau) = hantar sekarang — WhatsApp dibuka dengan pautan kad. Hantar seorang demi seorang.<br>
+        <b>☐ Tanda: pernah dihantar</b> = <u>tiada mesej dihantar</u>; guna hanya jika kad sudah dihantar sebelum ini secara manual. Ahli yang sudah ditanda / dihantar akan hilang dari senarai.</p>
         <input data-bk-cari placeholder="Tapis nama atau plat" value="${esc(tapis)}" autocomplete="off">
         <div class="cp-hasil">${papar.map(baris).join('') || '<div class="muted">🎉 Semua ahli sudah menerima kad.</div>'}</div></div>`);
       const box = document.querySelector('[data-bk-cari]')?.closest('.cp-p'); if(!box) return;
@@ -473,7 +475,7 @@ export function modulPelanggan(ctx){
         if(ctx.jemput) ctx.jemput({jenis: 'kad', nama: a.nama, telefon: a.telefon, kod: a.kod, pautan: ctx.pautanKad(a.id)});
         else window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(`Salam ${a.nama}, ini kad digital Safari Members anda (${a.kod}) — Mama Lion & Lion King Premium Car Wash.\nBuka & pasang apps: ${ctx.pautanKad(a.id)}\n\nSetiap cucian berbayar = 1 cop. Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = FREE WASH!`)}`, '_blank');
         log(a, 'Hantar kad', 'WhatsApp (senarai belum terima kad)'); tandaKad(a); siap.add(a.id); lukis(); });
-      box.querySelectorAll('[data-bk-sudah]').forEach(b => b.onclick = () => { const a = L.find(x => x.id === b.dataset.bkSudah); if(!a || !confirm(`Tanda kad ${a.nama} sudah dihantar (tanpa buka WhatsApp)?`)) return;
+      box.querySelectorAll('[data-bk-sudah]').forEach(b => b.onclick = () => { const a = L.find(x => x.id === b.dataset.bkSudah); if(!a || !confirm(`Tanda kad ${a.nama} SUDAH PERNAH dihantar?\n\nTiada WhatsApp akan dihantar. Guna hanya jika pelanggan sudah menerima pautan kad sebelum ini. Jika belum, tekan Batal dan guna 📤 Hantar kad.`)) return;
         log(a, 'Tanda kad sudah dihantar'); tandaKad(a); siap.add(a.id); lukis(); });
     };
     lukis();
