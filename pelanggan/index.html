@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.03-6">
+<meta name="app-versi" content="2026.12.04-1">
 <meta name="theme-color" content="#0d2a20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -182,6 +182,7 @@ h2{font-size:19px;margin:28px 0 12px}
 .promo .isi b{display:block;font-size:17px;color:var(--zamrud)}
 .promo .isi p{margin:6px 0 0;color:var(--kelabu);font-size:14px;white-space:pre-line}
 .promo .isi .btn{margin-top:12px;padding:12px}
+.promo .gbr.kadwrap{aspect-ratio:auto;background:none}
 .kosong{text-align:center;color:var(--kelabu);padding:24px 10px}
 
 /* ---------- Pakej ---------- */
@@ -269,15 +270,16 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.03-6';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.04-1';
 bannerPelayarDalaman({nama: 'Safari Members'});
-import { firebaseConfig } from '../firebase-config.js?v=2026.12.03-6';
+import { firebaseConfig } from '../firebase-config.js?v=2026.12.04-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getFirestore, collection, doc, getDoc, getDocs, onSnapshot, updateDoc, setDoc, addDoc, writeBatch, query, orderBy, limit, arrayUnion, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { pasangSync } from '../sync-lib.js?v=2026.12.03-6';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.12.03-6';
-import { KAMUS, POLA } from './kamus-en.js?v=2026.12.03-6';
-import { KAD, keadaanKad, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, hargaPakejK, hargaAddonK, HARGA_RASMI, STATUS_ORDER, gambarAsal, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, MEDAN_PROFIL, peringkatAhli, kemajuanPeringkat, PERINGKAT, SUSUNAN_PERINGKAT, layakCop, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.03-6';
+import { pasangSync } from '../sync-lib.js?v=2026.12.04-1';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.12.04-1';
+import { kadPromoHtml, pasangCssKad } from '../promo-kad.js?v=2026.12.04-1';
+import { KAMUS, POLA } from './kamus-en.js?v=2026.12.04-1';
+import { KAD, keadaanKad, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, hargaPakejK, hargaAddonK, HARGA_RASMI, STATUS_ORDER, gambarAsal, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, MEDAN_PROFIL, peringkatAhli, kemajuanPeringkat, PERINGKAT, SUSUNAN_PERINGKAT, layakCop, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.04-1';
 
 const CAWANGAN = [
   {id:'mama-lion', nama:'Mama Lion', logo:'logo-mamalion.jpg'},
@@ -320,6 +322,8 @@ const lihatSahaja = () => { if(!LIHAT) return false; toast('👁 Mod lihat (Admi
 const _LSset = LS.set; LS.set = (k, v) => { if(MOD_ADMIN && (k === 'sm_token' || k === 'sm_bayar')) return; _LSset(k, v); };
 // Pautan / QR umum: ?c=mama-lion|lion-king  &buka=bayar|daftar|masuk
 const QS = new URLSearchParams(location.search), bukaQS = QS.get('buka');
+let promoQS = QS.get('p');
+pasangCssKad();
 if(['mama-lion', 'lion-king'].includes(QS.get('c'))){ cawPakej = QS.get('c'); }
 
 // ---------- Ikon navigasi ----------
@@ -554,8 +558,11 @@ function baucarHtml(){
 }
 function promoHtml(p){
   const c = CAWANGAN.find(x => x.id === p.cawangan);
-  return `<article class="promo"><div class="gbr" style="${p.gambar ? `background-image:url('${p.gambar}')` : ''}"><span>${p.jenis === 'iklan' ? 'Iklan' : 'Promosi'}${c ? ' · ' + esc(c.nama) : ''}</span></div>
-    <div class="isi"><b>${esc(p.tajuk)}</b>${p.ket ? `<p>${esc(p.ket)}</p>` : ''}${p.tamat ? `<p class="muted">Sehingga ${tarikhBM(p.tamat + 'T12:00:00')}</p>` : ''}
+  const kad = p.kad?.aktif;   // 🎴 kad promosi animasi (promo-kad.js) — perkataan ditaip di Akaun
+  const butang = p.butangTeks && urlSelamat(p.butangUrl);
+  if(kad && !p.ket && !p.tamat && !butang) return `<article class="promo" id="promo-${esc(p.id)}"><div class="gbr kadwrap">${kadPromoHtml(p.kad, (c ? [c] : CAWANGAN).map(x => x.logo))}</div></article>`;
+  return `<article class="promo" id="promo-${esc(p.id)}">${kad ? `<div class="gbr kadwrap">${kadPromoHtml(p.kad, (c ? [c] : CAWANGAN).map(x => x.logo))}</div>` : `<div class="gbr anim" style="${p.gambar ? `background-image:url('${p.gambar}')` : ''}"><span>${p.jenis === 'iklan' ? 'Iklan' : 'Promosi'}${c ? ' · ' + esc(c.nama) : ''}</span></div>`}
+    <div class="isi">${kad ? '' : `<b>${esc(p.tajuk)}</b>`}${p.ket ? `<p>${esc(p.ket)}</p>` : ''}${p.tamat ? `<p class="muted">Sehingga ${tarikhBM(p.tamat + 'T12:00:00')}</p>` : ''}
     ${p.butangTeks && urlSelamat(p.butangUrl) ? `<a class="btn btn-emas" href="${esc(urlSelamat(p.butangUrl))}" target="_blank" rel="noopener">${esc(p.butangTeks)}</a>` : ''}</div></article>`;
 }
 
@@ -796,6 +803,9 @@ function viewKad(){
 function viewPromosi(){
   $('#app').innerHTML = `<h1 style="margin-top:12px">Promosi</h1><p class="lead">Tawaran terkini di Mama Lion & Lion King.</p>
     <div class="senarai-promo" style="margin-top:16px">${promosi.length ? promosi.map(promoHtml).join('') : '<div class="panel kosong">Tiada promosi buat masa ini. Semak semula tidak lama lagi.</div>'}</div>`;
+  // Pautan Hebahan WhatsApp (?buka=promosi&p=ID) → tatal & sorot kad promosi itu
+  const sasar = promoQS && document.getElementById('promo-' + promoQS);
+  if(sasar){ promoQS = null; setTimeout(() => { sasar.scrollIntoView({behavior: 'smooth', block: 'center'}); sasar.classList.add('sorot'); }, 250); }
 }
 
 // ---------- Pakej ----------

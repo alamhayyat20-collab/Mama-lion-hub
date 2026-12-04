@@ -11,7 +11,7 @@
 //   hebahan_tel/{tel}            {henti:true, masaHenti, olehHenti} · {dijemput: masa} — senarai berhenti & sudah dijemput
 // Tiada nombor telefon disimpan dalam repo — semua dalam Firestore.
 // =====================================================================
-import { normTelefon, telefonSah, paparTelefon, normPlat } from './safari-lib.js?v=2026.12.03-6';
+import { normTelefon, telefonSah, paparTelefon, normPlat } from './safari-lib.js?v=2026.12.04-1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hariMY = (t = Date.now()) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);   // tarikh waktu Malaysia
@@ -31,7 +31,7 @@ export const TEMPLAT_HB = {
     mesej: 'Salam {nama} 🦁\n\n*CUCIAN AKHIR TAHUN* di {kedai}!\n✨ [isi tawaran — cth: Promo A RM45 sahaja]\n\nSambut tahun baru dengan kereta berkilat. Tawaran sah hingga 31 Dis.\n\nLihat promosi: {pautan}' + BERHENTI}
 };
 // Pautan Apps Pelanggan (relatif kepada folder apps: /akaun/ atau /lionsafari/)
-export const pautanHB = k => new URL(`../pelanggan/?c=${k.cawangan}&buka=${k.jenis === 'jemputan' ? 'daftar' : 'promosi'}`, location.href).href;
+export const pautanHB = k => new URL(`../pelanggan/?c=${k.cawangan}&buka=${k.jenis === 'jemputan' ? 'daftar' : 'promosi'}${k.promoId && k.jenis !== 'jemputan' ? '&p=' + encodeURIComponent(k.promoId) : ''}`, location.href).href;
 export function isiMesej(k, p){
   const nama = (p.nama || '').trim();
   return String(k.mesej || '')
@@ -101,7 +101,7 @@ export function modulHebahanAkaun(ctx){
     document.querySelectorAll('[data-hbpadam]').forEach(b => b.onclick = () => padam(b.dataset.hbpadam));
   }
   function borang(id, templat){
-    const k = id ? senarai.find(x => x.id === id) : {...(TEMPLAT_HB[templat] || {tajuk: '', jenis: 'promosi', sasaran: 'ahli', mesej: 'Salam {nama} 🦁\n\n' + BERHENTI.trim()}), cawangan: 'mama-lion', had: 50, hariLama: 60};
+    const k = id ? senarai.find(x => x.id === id) : {cawangan: 'mama-lion', had: 50, hariLama: 60, ...(typeof templat === 'object' ? templat : TEMPLAT_HB[templat] || {tajuk: '', jenis: 'promosi', sasaran: 'ahli', mesej: 'Salam {nama} 🦁\n\n' + BERHENTI.trim()})};
     const dikunci = id && k.dijana;   // selepas jana: sasaran & cawangan tidak boleh diubah
     ctx.buka(`<div class="section-title"><h3>${id ? '✏️ Ubah kempen' : '📲 Kempen baru'}</h3><button class="small" id="hbTutup">✕</button></div>
       <label>Tajuk kempen</label><input id="hbTajuk" value="${esc(k.tajuk)}" placeholder="cth: Cucian Akhir Tahun 2026">
@@ -116,7 +116,7 @@ export function modulHebahanAkaun(ctx){
       <div class="muted" style="font-size:12px;margin-bottom:4px">Contoh:</div><div id="hbPrev" style="white-space:pre-wrap;background:#e7f7e3;border-radius:10px;padding:10px 12px;font-size:14px"></div>
       ${dikunci ? '<p class="muted" style="font-size:12px">Senarai sudah dijana — jenis, cawangan & sasaran dikunci. Padam & cipta semula jika perlu tukar.</p>' : ''}
       <button class="primary" style="width:100%;padding:14px;margin-top:10px" id="hbSimpan">SIMPAN${id ? '' : ' DRAF'}</button>`);
-    const prev = () => { const d = {mesej: $m('#hbMesej').value, cawangan: $m('#hbCaw').value, jenis: $m('#hbJenis').value};
+    const prev = () => { const d = {mesej: $m('#hbMesej').value, cawangan: $m('#hbCaw').value, jenis: $m('#hbJenis').value, promoId: k.promoId};
       $m('#hbPrev').textContent = isiMesej(d, {nama: 'Ahmad', plat: 'WXY 1234'}); $m('#hbLamaBox').style.display = $m('#hbSasaran').value === 'ahli-lama' ? '' : 'none'; };
     ['#hbMesej', '#hbCaw', '#hbJenis', '#hbSasaran'].forEach(s => $m(s).addEventListener('input', prev)); prev();
     $m('#hbJenis').onchange = () => { if($m('#hbJenis').value === 'jemputan') $m('#hbSasaran').value = 'jemput'; else if($m('#hbSasaran').value === 'jemput') $m('#hbSasaran').value = 'ahli'; prev(); };
@@ -124,7 +124,7 @@ export function modulHebahanAkaun(ctx){
     $m('#hbSimpan').onclick = async () => {
       const d = {tajuk: $m('#hbTajuk').value.trim(), jenis: $m('#hbJenis').value, cawangan: $m('#hbCaw').value, sasaran: $m('#hbSasaran').value,
         hariLama: Math.max(7, parseInt($m('#hbLama').value) || 60), had: Math.min(250, Math.max(5, parseInt($m('#hbHad').value) || 50)),
-        tamat: $m('#hbTamat').value, mesej: $m('#hbMesej').value.trim(), dikemaskini: Date.now(), dikemaskiniOleh: ctx.pengguna()};
+        tamat: $m('#hbTamat').value, mesej: $m('#hbMesej').value.trim(), dikemaskini: Date.now(), dikemaskiniOleh: ctx.pengguna(), ...(k.promoId ? {promoId: k.promoId} : {})};
       if(!d.tajuk) return ctx.toast('Sila isi tajuk');
       if(d.mesej.length < 20) return ctx.toast('Mesej terlalu pendek');
       if(d.jenis === 'jemputan' && d.sasaran !== 'jemput') return ctx.toast('Jemputan ahli → sasaran mesti pelanggan bukan ahli');
@@ -240,7 +240,7 @@ export function modulHebahanAkaun(ctx){
       $m('#hbHasil').classList.remove('muted');
     }catch(e){ $m('#hbHasil').textContent = '⚠ ' + (e.code || e.message); }
   }
-  return {html, pasang, henti(){ if(unsub){ unsub(); unsub = null; } senarai = null; }};
+  return {html, pasang, baru: t => borang(null, t), henti(){ if(unsub){ unsub(); unsub = null; } senarai = null; }};
 }
 
 // =====================================================================

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.03-6">
+<meta name="app-versi" content="2026.12.04-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Akaun Petunjuk Pictures</title>
 <link rel="manifest" href="manifest.json">
@@ -154,21 +154,22 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.03-6';
-import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.03-6';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.04-1';
+import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.04-1';
 pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
-import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.03-6';
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.03-6';
-import { pasangSync } from '../sync-lib.js?v=2026.12.03-6';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.03-6';
-import { pasangBahasa } from '../i18n-lib.js?v=2026.12.03-6';
-import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.03-6';
+import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.04-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.04-1';
+import { pasangSync } from '../sync-lib.js?v=2026.12.04-1';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.04-1';
+import { pasangBahasa } from '../i18n-lib.js?v=2026.12.04-1';
+import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.04-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
-import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.12.03-6';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.03-6';
-import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.03-6';
-import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.03-6';
+import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.12.04-1';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.04-1';
+import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.04-1';
+import { kadPromoHtml, pasangCssKad, TEMA_KAD, LENCANA_KAD, KAD_ASAL, bacaGambarPromo } from '../promo-kad.js?v=2026.12.04-1';
+import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.04-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
@@ -3603,24 +3604,52 @@ function viewPromosi(){
   const status = p => !p.aktif ? ['Tidak aktif','warn'] : (p.tamat && p.tamat < kini) ? ['Tamat','warn'] : (p.mula && p.mula > kini) ? ['Akan datang',''] : ['Sedang dipapar','ok'];
   return `<div class="card"><div class="section-title"><h3>📣 Promosi & Iklan — Apps Pelanggan</h3><button class="primary" id="prBaru">+ Promosi baru</button></div>
     <p class="muted" style="margin-top:0">Dipapar di halaman utama & tab Promosi dalam Apps Pelanggan, ikut tarikh & cawangan.</p>
-    ${promoSemua.map(p => { const [st, kl] = status(p); return `<div class="pk"><div style="display:flex;gap:10px">${p.gambar ? `<img src="${p.gambar}" style="width:90px;height:60px;object-fit:cover;border-radius:8px">` : ''}
+    ${promoSemua.map(p => { const [st, kl] = status(p); return `<div class="pk"><div style="display:flex;gap:10px">${p.kad?.aktif ? `<div style="width:64px;flex:none;border-radius:8px;overflow:hidden">${kadPromoHtml({...p.kad, animasi: false}, [])}</div>` : p.gambar ? `<img src="${p.gambar}" style="width:90px;height:60px;object-fit:cover;border-radius:8px">` : ''}
       <div><b>${esc(p.tajuk)}</b> <span class="tag">${p.jenis === 'iklan' ? 'Iklan' : 'Promosi'}</span><span class="tag ${kl}">${st}</span><br>
       <span class="muted">${p.mula ? p.mula : '—'} → ${p.tamat ? p.tamat : 'tiada tamat'} · ${p.cawangan === 'semua' || !p.cawangan ? 'Semua cawangan' : esc(p.cawangan)}</span></div></div>
-      <div class="aksi"><button class="small" data-prurus="${p.id}">Urus</button></div></div>`; }).join('') || '<p class="muted">Belum ada promosi.</p>'}</div>`;
+      <div class="aksi"><button class="small" data-prurus="${p.id}">Urus</button>${p.aktif !== false && p.jenis !== 'iklan' ? `<button class="small" data-prhantar="${p.id}">📲 Hantar ke pelanggan</button>` : ''}</div></div>`; }).join('') || '<p class="muted">Belum ada promosi.</p>'}</div>`;
 }
 function pasangPromosi(){
   if($('#prBaru')) $('#prBaru').onclick = () => borangPromosi(null);
   $$('[data-prurus]').forEach(b => b.onclick = () => borangPromosi(b.dataset.prurus));
+  $$('[data-prhantar]').forEach(b => b.onclick = () => hantarPromosi(promoSemua.find(x => x.id === b.dataset.prhantar)));
+}
+// 🎴 Logo cawangan untuk kad promosi (fail dalam folder pelanggan/)
+const logoKadAk = c => c === 'lion-king' ? ['../pelanggan/logo-lionking.jpg'] : c === 'mama-lion' ? ['../pelanggan/logo-mamalion.jpg'] : ['../pelanggan/logo-mamalion.jpg', '../pelanggan/logo-lionking.jpg'];
+// 📲 Promosi → kempen Hebahan WhatsApp (draf; Dato' semak, jana senarai & aktifkan di tab Hebahan)
+function hantarPromosi(p){
+  if(!p) return;
+  const k = p.kad?.aktif ? p.kad : {};
+  const isi = [k.sub, k.tawaran, p.ket].filter(Boolean).join('\n');
+  tab = 'Hebahan'; editing = null; renderShell();
+  HBA.baru({tajuk: p.tajuk, jenis: 'promosi', sasaran: 'ahli', cawangan: p.cawangan === 'lion-king' ? 'lion-king' : 'mama-lion', promoId: p.id, tamat: p.tamat || '',
+    mesej: `Salam {nama} 🦁\n\n*${(k.tajuk || p.tajuk || '').toUpperCase()}* di {kedai}!\n${isi}\n${k.nota ? k.nota + '\n' : ''}\nLihat kad promosi: {pautan}\n\nBalas *BERHENTI* jika tidak mahu terima mesej promosi.`});
+  if(p.cawangan === 'semua' || !p.cawangan) toast('Promosi semua cawangan — kempen ini untuk Mama Lion. Cipta satu lagi untuk Lion King.');
 }
 function borangPromosi(id){
   const p = id ? promoSemua.find(x => x.id === id) : {jenis:'promosi', aktif:true, cawangan:'semua', mula: hariIni(), susunan: (promoSemua?.length || 0) + 1};
   let gambar = p.gambar || '';
+  const kd = {...KAD_ASAL, ...(p.kad || {})};
+  pasangCssKad();
   bukaModal(`<div class="section-title"><h3>${id ? 'Urus' : 'Promosi baru'}</h3><button class="small" id="mTutup">✕</button></div>
     <div class="two"><div><label>Jenis</label><select id="prJenis"><option value="promosi" ${p.jenis!=='iklan'?'selected':''}>Promosi</option><option value="iklan" ${p.jenis==='iklan'?'selected':''}>Iklan</option></select></div>
       <div><label>Cawangan</label><select id="prCaw"><option value="semua">Semua cawangan</option><option value="mama-lion" ${p.cawangan==='mama-lion'?'selected':''}>Mama Lion</option><option value="lion-king" ${p.cawangan==='lion-king'?'selected':''}>Lion King</option></select></div></div>
     <label>Tajuk</label><input id="prTajuk" value="${esc(p.tajuk||'')}" placeholder="cth: Diskaun 20% Safari Premium">
     <label>Keterangan</label><textarea id="prKet" rows="3">${esc(p.ket||'')}</textarea>
-    <label>Gambar / banner (nisbah 16:9 paling cantik)</label><input id="prGambar" type="file" accept="image/*"><img id="prPrev" src="${gambar}" style="width:100%;border-radius:10px;${gambar?'':'display:none'}">
+    <label>Paparan dalam Apps Pelanggan</label><div class="row" style="gap:8px;flex-wrap:wrap"><label class="row" style="font-weight:400"><input type="radio" name="prGaya" value="kad" ${kd.aktif ? 'checked' : ''} style="width:20px;height:20px;margin:0"> 🎴 Kad animasi (taip perkataan)</label><label class="row" style="font-weight:400"><input type="radio" name="prGaya" value="gambar" ${kd.aktif ? '' : 'checked'} style="width:20px;height:20px;margin:0"> 🖼 Gambar / GIF</label></div>
+    <div id="prKadBox" style="${kd.aktif ? '' : 'display:none'}">
+      <div class="two"><div><label>Tema warna</label><select id="kdTema">${Object.entries(TEMA_KAD).map(([t, n]) => `<option value="${t}" ${kd.tema === t ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div><label>Lencana penjuru</label><select id="kdLencana">${LENCANA_KAD.map(l => `<option value="${l}" ${kd.lencana === l ? 'selected' : ''}>${l || '— tiada —'}</option>`).join('')}</select></div></div>
+      <label>Label kecil (atas)</label><input id="kdLabel" data-kekal="1" value="${esc(kd.label)}" placeholder="cth: TAWARAN AKHIR TAHUN">
+      <label>Tajuk besar</label><input id="kdTajuk" data-kekal="1" value="${esc(kd.tajuk || p.tajuk || '')}" placeholder="cth: CUCIAN AKHIR TAHUN">
+      <label>Sub-tajuk</label><textarea id="kdSub" data-kekal="1" rows="2" placeholder="cth: Sambut 2027 dengan kereta berkilat">${esc(kd.sub)}</textarea>
+      <label>Tawaran (jalur emas)</label><textarea id="kdTawaran" data-kekal="1" rows="2" placeholder="cth: Promo A RM45 sahaja">${esc(kd.tawaran)}</textarea>
+      <label>Nota kecil (bawah)</label><input id="kdNota" data-kekal="1" value="${esc(kd.nota)}" placeholder="cth: Sah hingga 31 Disember 2026 · Ahli Safari Members">
+      <label class="row" style="font-weight:400"><input type="checkbox" id="kdAnim" ${kd.animasi !== false ? 'checked' : ''} style="width:22px;height:22px;margin:0"> ✨ Animasi (kilauan emas, lencana berdenyut)</label>
+      <div class="muted" style="font-size:12px;margin:8px 0 4px">Pratonton (seperti dalam Apps Pelanggan):</div>
+      <div id="kdPrev" style="max-width:300px;margin:0 auto;border-radius:16px;overflow:hidden"></div>
+    </div>
+    <div id="prGbrBox" style="${kd.aktif ? 'display:none' : ''}"><label>Gambar / banner (16:9) — GIF / WebP bergerak dibenarkan (≤ 700 KB)</label><input id="prGambar" type="file" accept="image/*"><img id="prPrev" src="${gambar}" style="width:100%;border-radius:10px;${gambar?'':'display:none'}"></div>
     <div class="two"><div><label>Mula</label><input id="prMula" type="date" value="${esc(p.mula||'')}"></div><div><label>Tamat (pilihan)</label><input id="prTamat" type="date" value="${esc(p.tamat||'')}"></div>
       <div><label>Teks butang (pilihan)</label><input id="prBtn" value="${esc(p.butangTeks||'')}" placeholder="cth: Tempah sekarang"></div><div><label>Pautan butang</label><input id="prUrl" value="${esc(p.butangUrl||'')}" placeholder="https://wa.me/60..."></div>
       <div><label>Susunan</label><input id="prSusun" type="number" value="${p.susunan||1}"></div></div>
@@ -3628,23 +3657,26 @@ function borangPromosi(id){
     <button class="primary" style="width:100%;padding:14px" id="prSimpan">SIMPAN</button>
     ${id ? '<button class="danger" style="width:100%;padding:12px;margin-top:8px" id="prPadam">Padam</button>' : ''}`);
   $('#mTutup').onclick = tutupModal;
-  $('#prGambar').onchange = async e => { const f = e.target.files[0]; if(!f) return; try{ gambar = await kecilkanGambarPromo(f); $('#prPrev').src = gambar; $('#prPrev').style.display = 'block'; }catch(_){ toast('Gagal baca gambar'); } };
+  const gaya = () => document.querySelector('[name="prGaya"]:checked')?.value || 'gambar';
+  const bacaKad = () => ({aktif: gaya() === 'kad', tema: val('#kdTema'), lencana: val('#kdLencana'), label: val('#kdLabel'), tajuk: val('#kdTajuk'), sub: val('#kdSub'), tawaran: val('#kdTawaran'), nota: val('#kdNota'), animasi: $('#kdAnim').checked});
+  const lukisKad = () => { $('#prKadBox').style.display = gaya() === 'kad' ? '' : 'none'; $('#prGbrBox').style.display = gaya() === 'kad' ? 'none' : '';
+    $('#kdPrev').innerHTML = kadPromoHtml(bacaKad(), logoKadAk(val('#prCaw'))); };
+  ['#kdTema', '#kdLencana', '#kdLabel', '#kdTajuk', '#kdSub', '#kdTawaran', '#kdNota', '#kdAnim', '#prCaw'].forEach(q => $(q).addEventListener('input', lukisKad));
+  document.querySelectorAll('[name="prGaya"]').forEach(r => r.onchange = lukisKad);
+  lukisKad();
+  $('#prGambar').onchange = async e => { const f = e.target.files[0]; if(!f) return; try{ gambar = await kecilkanGambarPromo(f); $('#prPrev').src = gambar; $('#prPrev').style.display = 'block'; }catch(er){ e.target.value = ''; toast(er?.message || 'Gagal baca gambar'); } };
   $('#prSimpan').onclick = async () => {
-    const d = {jenis: val('#prJenis'), cawangan: val('#prCaw'), tajuk: val('#prTajuk'), ket: val('#prKet'), gambar, mula: val('#prMula'), tamat: val('#prTamat'),
+    const kad = bacaKad();
+    const d = {jenis: val('#prJenis'), cawangan: val('#prCaw'), tajuk: val('#prTajuk') || kad.tajuk, ket: val('#prKet'), gambar, kad, mula: val('#prMula'), tamat: val('#prTamat'),
       butangTeks: val('#prBtn'), butangUrl: val('#prUrl'), susunan: parseInt(val('#prSusun')) || 1, aktif: $('#prAktif').checked, dikemaskiniOleh: nama, dikemaskini: Date.now()};
     if(!d.tajuk) return toast('Sila isi tajuk');
+    if(kad.aktif && !kad.tajuk) return toast('Sila isi tajuk besar kad');
     if(d.butangUrl && !/^https:\/\//.test(d.butangUrl)) return toast('Pautan mesti bermula dengan https://');
     try{ if(id) await setDoc(doc(store, 'promosi', id), d); else await addDoc(collection(store, 'promosi'), d); tutupModal(); toast('✅ Promosi disimpan'); }catch(e){ toast('⚠ ' + (e.code || e.message)); }
   };
   if($('#prPadam')) $('#prPadam').onclick = async () => { if(!confirm('Padam promosi ini?')) return; try{ await deleteDoc(doc(store, 'promosi', id)); tutupModal(); toast('🗑 Dipadam'); }catch(e){ toast('⚠ ' + e.message); } };
 }
-async function kecilkanGambarPromo(fail){
-  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(fail); });
-  const s = Math.min(1, 1200 / Math.max(img.width, img.height));
-  const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.72);
-}
+async function kecilkanGambarPromo(fail){ return bacaGambarPromo(fail); }   // GIF / WebP bergerak dikekalkan (promo-kad.js)
 
 // ---------- Toast ----------
 function toast(msg){
