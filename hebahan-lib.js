@@ -11,7 +11,7 @@
 //   hebahan_tel/{tel}            {henti:true, masaHenti, olehHenti} · {dijemput: masa} — senarai berhenti & sudah dijemput
 // Tiada nombor telefon disimpan dalam repo — semua dalam Firestore.
 // =====================================================================
-import { normTelefon, telefonSah, paparTelefon, normPlat } from './safari-lib.js?v=2026.12.04-1';
+import { normTelefon, telefonSah, paparTelefon, normPlat } from './safari-lib.js?v=2026.12.05-1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hariMY = (t = Date.now()) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);   // tarikh waktu Malaysia

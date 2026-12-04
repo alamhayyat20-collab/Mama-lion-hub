@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.04-1">
+<meta name="app-versi" content="2026.12.05-1">
 <meta name="theme-color" content="#0b1220">
 <title>Lion Watch — CCTV Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json">
@@ -123,7 +123,7 @@ dialog::backdrop{background:#000a}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { firebaseConfig } from '../firebase-config.js?v=2026.12.04-1';
+import { firebaseConfig } from '../firebase-config.js?v=2026.12.05-1';
 
 // Log masuk Lion Watch BERASINGAN daripada Kaunter / Akaun (app Firebase bernama 'lionwatch' = sesi sendiri di setiap peranti).
 const app = initializeApp(firebaseConfig, 'lionwatch');
@@ -152,7 +152,7 @@ const KUNCI_PERANTI = 'lw_peranti';
 const idPeranti = () => { try{ return localStorage.getItem(KUNCI_PERANTI) || ''; }catch(_){ return ''; } };
 
 const S = {
-  user:null, pemilik:false, modStaf:false, staf:null, stafSemua:[], modCctv:false, peranti:null, ops:{}, unsubOps:[],
+  user:null, pemilik:false, modStaf:false, staf:null, stafSemua:[], modCctv:false, peranti:null, ops:{}, unsubOps:[], anpr:{},
   cawangan:[], kamera:[],          // kamera: {id, cawangan, nama, src, srcKecil, jenama, susunan, aktif}
   tab:'pantau', tapis:'semua',
   kol: Number(localStorage.getItem('lw-kol') || (innerWidth > 900 ? 3 : 2)),
@@ -258,7 +258,7 @@ onAuthStateChanged(auth, async u => {
   try{ await muatAkses(); await muatData(); }
   catch(e){ if(e.message === 'peranti-batal') return; console.error(e); $('isi').innerHTML = `<div class="kad">Tidak dapat memuatkan data.<div class="muted">${esc(e.message)}</div></div>`; return; }
   render();
-  semakHub();
+  semakHub(); muatAnpr();
 });
 
 async function muatAkses(){
@@ -335,6 +335,7 @@ function render(){
   if(S.modStaf && !S.staf) return skrinId();
   if(S.modCctv && !S.peranti) return skrinDaftar();
   const tabs = [['pantau','📺 Pantau']];
+  if(S.pemilik || S.peranti?.jenis === 'tv') tabs.push(['plat','🚗 Plat ANPR']);
   if(S.pemilik) tabs.push(['kamera','🎥 Kamera'], ['peranti','📱 Peranti'], ['log','📜 Log']);
   $('tab').innerHTML = tabs.map(([k,t]) => `<button data-tab="${k}" class="${S.tab===k?'aktif':''}">${t}</button>`).join('');
   $('tab').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
@@ -343,8 +344,8 @@ function render(){
     $('btnKeluar2').onclick = () => signOut(auth);
     return;
   }
-  if(!S.pemilik) S.tab = 'pantau';
-  Promise.resolve(({pantau:rPantau, kamera:rKamera, peranti:rPeranti, log:rLog})[S.tab]())
+  if(!S.pemilik && !(S.tab === 'plat' && S.peranti?.jenis === 'tv')) S.tab = 'pantau';
+  Promise.resolve(({pantau:rPantau, plat:rPlat, kamera:rKamera, peranti:rPeranti, log:rLog})[S.tab]())
     .catch(e => { $('isi').innerHTML = `<div class="kad">Tidak dapat memuatkan.<div class="muted">${esc(e.message)}</div></div>`; });
 }
 
@@ -405,10 +406,49 @@ function lukisOps(){
           <span class="ket">${esc(x.pakej)}${x.kenderaan ? ' · ' + esc(x.kenderaan) : ''} · masuk ${jamf(x.masuk)} · 🧾 ${esc(x.oleh || '-')}${x.mo && x.mo !== x.oleh ? ' · MO ' + esc(x.mo) : ''}${x.kemaskini && x.kemaskini !== x.oleh ? ' · ✋ ' + esc(x.kemaskini) : ''}</span></div>`; }).join('')
         : '<div class="muted" style="padding:6px 0">Tiada kenderaan dalam queue.</div>'}
       <div style="margin-top:8px;font-weight:700">👷 Pekerja bertugas (${pk.filter(p => p.ada).length})</div>
-      <div class="pk">${pk.length ? pk.map(p => `<span class="${p.ada ? 'ada' : 'keluar'}">${p.ada ? '🟢' : '⚪'} ${esc(p.nama)} <span class="kecilk">${jamf(p.masuk)}${!p.ada && p.keluar ? '–' + jamf(p.keluar) : ''}</span></span>`).join('') : '<span class="muted">Belum ada punch in hari ini</span>'}</div></div>`;
+      <div class="pk">${pk.length ? pk.map(p => `<span class="${p.ada ? 'ada' : 'keluar'}">${p.ada ? '🟢' : '⚪'} ${esc(p.nama)} <span class="kecilk">${jamf(p.masuk)}${!p.ada && p.keluar ? '–' + jamf(p.keluar) : ''}</span></span>`).join('') : '<span class="muted">Belum ada punch in hari ini</span>'}</div>
+      ${htmlAnprRingkas(id)}</div>`;
   }).join('');
 }
 setInterval(() => { if(!document.hidden && S.tab === 'pantau') lukisOps(); }, 30e3);   // kemas kini minit menunggu
+
+// 🚗 Rekod plat ANPR (PC ANPR melalui Tailscale serve, baca sahaja) — pemilik & TV rumah
+const hariMY = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+async function muatAnpr(){
+  if(!(S.pemilik || S.peranti?.jenis === 'tv')) return;
+  await Promise.all(S.cawangan.filter(c => c.anpr).map(async c => {
+    try{ const j = await fetch(`${c.anpr}/api/rekod?hari=${hariMY()}`, {cache:'no-store'}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+      S.anpr[c.id] = {...j, ok:true, masaAmbil:Date.now()}; }
+    catch(e){ S.anpr[c.id] = {...(S.anpr[c.id] || {}), ok:false, ralat:String(e.message || e)}; }
+  }));
+  if(S.tab === 'pantau') lukisOps(); else if(S.tab === 'plat') rPlat();
+}
+setInterval(() => { if(!document.hidden) muatAnpr(); }, 60e3);
+const BAY4 = ['Bay 1', 'Bay 2', 'Bay 3', 'Bay 4'];
+function htmlAnprRingkas(id){
+  const c = cawOf(id), a = S.anpr[id];
+  if(!c?.anpr) return '';
+  if(!a || a.ok === false) return `<div style="margin-top:10px;font-weight:700">🚗 Plat ANPR <span class="kecilk">${a ? '⚠ PC ANPR tidak dapat dihubungi' : 'memuatkan…'}</span></div>`;
+  return `<div style="margin-top:10px;font-weight:700">🚗 Plat ANPR hari ini (${a.jumlah}) <span class="kecilk">${a.semak ? `· ${a.semak} perlu semak` : ''}</span></div>
+    <div class="met" style="grid-template-columns:repeat(4,1fr)">${BAY4.map(b => `<div><b style="font-size:18px">${a.per_bay?.[b] || 0}</b><span>${b}</span></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${(a.senarai || []).slice(0, 6).map(x => `<div style="background:#0b1222;border-radius:8px;overflow:hidden;text-align:center">
+      ${x.gambar ? `<img src="${esc(c.anpr + x.gambar)}" alt="" style="width:100%;height:56px;object-fit:cover;display:block">` : ''}
+      <div style="font-weight:800;font-size:14px">${esc(x.plat)}</div><div class="kecilk">${esc(x.masa)} · ${esc(x.bay)}</div></div>`).join('')}</div>`;
+}
+function rPlat(){
+  const ids = S.cawangan.filter(c => c.anpr);
+  if(!ids.length){ $('isi').innerHTML = `<div class="kad muted">Alamat rekod plat ANPR belum diisi.${S.pemilik ? ' Isi di tab 🎥 Kamera → 🔗 Hub → "Alamat rekod plat ANPR".' : ''}</div>`; return; }
+  $('isi').innerHTML = ids.map(c => { const a = S.anpr[c.id];
+    if(!a) return `<div class="kad"><h3>🚗 ${esc(c.nama)}</h3><div class="muted">Memuatkan…</div></div>`;
+    if(a.ok === false && !a.senarai) return `<div class="kad"><h3>🚗 ${esc(c.nama)}</h3><div class="muted">⚠ PC ANPR tidak dapat dihubungi (${esc(a.ralat || '')}). Semak PC Lenovo hidup & Tailscale.</div></div>`;
+    const kad = (x, semak) => `<div style="background:#0b1222;border-radius:10px;overflow:hidden">
+      ${x.gambar ? `<img src="${esc(c.anpr + x.gambar)}" alt="" loading="lazy" style="width:100%;aspect-ratio:2/1;object-fit:cover;display:block">` : ''}
+      <div style="padding:6px 8px"><b style="font-size:18px">${esc(x.plat)}</b>${semak ? ` <span class="kecilk">(${esc(x.yakin)})</span>` : ''}<div class="muted" style="font-size:12px">${esc(x.masa)} · ${esc(x.bay)}</div></div></div>`;
+    return `<div class="kad"><h3>🚗 Rekod plat ANPR — ${esc(c.nama)} <span class="muted" style="font-size:13px;font-weight:400">hari ini · dikemas kini ${esc(a.dikemaskini || '')}</span></h3>
+      <div class="baris" style="gap:8px;margin:8px 0">${BAY4.map(b => `<span class="tag" style="font-size:14px;padding:4px 10px">${b}: <b>${a.per_bay?.[b] || 0}</b></span>`).join('')}<span class="tag" style="font-size:14px;padding:4px 10px">❓ Perlu semak: <b>${a.semak || 0}</b></span></div>
+      ${(a.senarai || []).length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px">${a.senarai.map(x => kad(x)).join('')}</div>` : '<div class="muted">Tiada rekod pasti hari ini.</div>'}
+      ${(a.senarai_semak || []).length ? `<h3 style="margin-top:16px">❓ Perlu semak (bacaan tidak pasti)</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px">${a.senarai_semak.map(x => kad(x, true)).join('')}</div>` : ''}</div>`; }).join('');
+}
 
 function tile(k, i){
   const c = cawOf(k.cawangan);
@@ -535,13 +575,20 @@ function dlgHub(c){
   dialog(`<h3>Hub ${esc(c.nama)}</h3>
     <label>Alamat hub (HTTPS)</label><input id="fHub" placeholder="https://mamalion-hub.xxxx.ts.net" value="${esc(c.hub||'')}">
     <p class="muted">Alamat Tailscale dari komputer kecil di kedai (arahan <code>tailscale serve</code>). Mesti bermula <b>https://</b>.</p>
-    <button class="kecil" id="fUji" type="button">Uji sambungan</button> <span id="fUjiHasil" class="muted"></span>`,
+    <button class="kecil" id="fUji" type="button">Uji sambungan</button> <span id="fUjiHasil" class="muted"></span>
+    <label style="margin-top:14px">🚗 Alamat rekod plat ANPR (pilihan — PC ANPR)</label><input id="fAnpr" placeholder="https://admin-mamalion.xxxx.ts.net" value="${esc(c.anpr||'')}">
+    <button class="kecil" id="fUjiA" type="button">Uji ANPR</button> <span id="fUjiAHasil" class="muted"></span>`,
   async () => {
-    const hub = bersihHub($('fHub').value);
-    if(hub && !hub.startsWith('https://')) throw new Error('Alamat mesti bermula dengan https:// (apps ini dibuka melalui HTTPS).');
-    await setDoc(doc(db, 'lionwatch', c.id), {nama:c.nama, hub, susunan:c.susunan ?? 99, aktif:c.aktif !== false});
-    c.hub = hub; semakHub();
+    const hub = bersihHub($('fHub').value), anpr = bersihHub($('fAnpr').value);
+    if((hub && !hub.startsWith('https://')) || (anpr && !anpr.startsWith('https://'))) throw new Error('Alamat mesti bermula dengan https:// (apps ini dibuka melalui HTTPS).');
+    await setDoc(doc(db, 'lionwatch', c.id), {nama:c.nama, hub, anpr, susunan:c.susunan ?? 99, aktif:c.aktif !== false});
+    c.hub = hub; c.anpr = anpr; semakHub(); muatAnpr();
   });
+  $('fUjiA').onclick = async () => {
+    $('fUjiAHasil').textContent = 'menyemak…';
+    try{ const j = await fetch(bersihHub($('fAnpr').value) + '/api/rekod', {cache:'no-store'}).then(r => r.json()); $('fUjiAHasil').textContent = `✅ Berjaya — ${j.jumlah} rekod hari ini`; }
+    catch(_){ $('fUjiAHasil').textContent = '❌ Gagal. Semak Tailscale & PC ANPR (tailscale serve) hidup.'; }
+  };
   $('fUji').onclick = async () => {
     $('fUjiHasil').textContent = 'menyemak…';
     try{ const r = await fetch(bersihHub($('fHub').value) + '/api', {cache:'no-store'}); const j = await r.json(); $('fUjiHasil').textContent = `✅ Berjaya (go2rtc ${j.version || ''})`; }
@@ -632,7 +679,7 @@ function skrinDaftar(msg = ''){
       await setDoc(doc(db, 'lionwatch_peranti', pid), data);
       localStorage.setItem(KUNCI_PERANTI, pid);
       S.peranti = {id: pid, ...data};
-      await muatData(); render(); semakHub();
+      await muatData(); render(); semakHub(); muatAnpr();
     }catch(e){ console.error(e); skrinDaftar('Gagal mendaftar: ' + e.message); }
   };
 }
