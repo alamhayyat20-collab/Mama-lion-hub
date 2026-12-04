@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.04-1">
+<meta name="app-versi" content="2026.12.04-2">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1086,7 +1086,7 @@ function renderNav(){
 }
 function renderShell(){
   if(tab !== 'Safari Members') ahliBuka = null;
-  $('#who').innerHTML = `<button class="pill pill-id" id="btnKadId" title="Kad ID saya">${av(staf, 24)} ${esc(staf.nama)}${staf.idStaf?' ('+esc(staf.idStaf)+')':''} · ${esc(staf.peranan)}${ikonKuasa(staf) ? ' ' + ikonKuasa(staf) : ''}</button><span id="cctvBtn"></span><button class="small" id="btnKunci">🔒 Kunci</button>`;
+  $('#who').innerHTML = `<button class="pill pill-id" id="btnKadId" title="Kad ID saya">${av(staf, 24)} ${esc(staf.nama)}${staf.idStaf?' ('+esc(staf.idStaf)+')':''} · ${esc(staf.peranan)}</button><span id="cctvBtn"></span><button class="small" id="btnKunci">🔒 Kunci</button>`;
   $('#btnKunci').onclick = kunci;
   pasangBtnCctv();
   $('#btnKadId').onclick = bukaKadId;
