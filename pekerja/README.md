@@ -4,6 +4,16 @@
 
 Apps untuk telefon peribadi pekerja: kehadiran dengan selfie bercap masa + GPS, permohonan advance / claim / OT, duty roster dan rekod sendiri.
 
+## Pemasangan dan akses (8 Disember 2026)
+
+- Pautan telefon pekerja ialah `/pekerja/` tanpa pilihan Mod Admin. Butang **PASANG** dan panduan pemasangan tersedia sebelum pengaktifan telefon atau log masuk ID.
+- Pada Android, buka melalui Chrome; pada iPhone, buka melalui Safari dan pilih Kongsi → Add to Home Screen. Jika aplikasi sudah dipasang, kad pemasangan disembunyikan.
+- Pengurus menyediakan akaun telefon pekerja sekali sahaja. Selepas itu pekerja menggunakan ID aktif dan PIN yang ditetapkan dalam Apps Akaun. Email pengurusan tidak diterima dalam borang pengaktifan telefon pekerja.
+- Sesi Firebase telefon pekerja menggunakan app bernama `apps-pekerja`, berasingan daripada sesi Apps Akaun. Sesi akaun telefon pekerja lama dipindahkan apabila tersedia, tanpa menyalin sesi pemilik. Pengguna mungkin perlu memasukkan semula ID dan PIN selepas kemas kini.
+- Dato', Datin dan pengguna pengurusan yang dibenarkan membuka **Apps Akaun → Masuk Apps Pekerja** (`/pekerja/?dari=akaun`). Laluan ini menyemak rekod pemilik atau Admin Gaji aktif, kemudian memerlukan ID berperanan **Admin**, status aktif dan PIN. Pautan lama `?admin=1` masih diterima untuk keserasian.
+- Pemilik menetapkan ID, status, peranan dan kuasa dalam Apps Akaun. Aplikasi ini tidak memberikan kuasa melalui parameter URL; fungsi selepas log masuk kekal mengikut kuasa ID.
+- Kemas kini ini tidak mengubah Firestore Rules atau pengguna Firebase. Model akaun telefon berkongsi dan kelemahan pengasingan rekod dalam rules sedia ada memerlukan pembaikan pelayan berasingan.
+
 ## Fungsi pekerja
 | Tab | Kegunaan |
 |---|---|
@@ -21,7 +31,7 @@ Apps untuk telefon peribadi pekerja: kehadiran dengan selfie bercap masa + GPS, 
 2. Publish `firestore-rules.txt` yang dikemas kini.
 3. Akaun → Pekerja → **Tetapan Pekerja** (pilih cawangan): tekan "Guna lokasi saya sekarang" **semasa berada di kedai**, semak syif, Simpan. Ulang untuk Lion King.
 4. Susun roster (Akaun atau V2 → Pekerja → Roster).
-5. Pada telefon setiap pekerja: buka link → masukkan kata laluan akaun `pekerja@mamalion.app` (oleh pengurus) → PASANG → pekerja log masuk dengan ID + PIN.
+5. Pada telefon setiap pekerja: buka link → **PASANG** (boleh sebelum log masuk) → pengurus aktifkan telefon dengan akaun pekerja yang dibekalkan → pekerja log masuk dengan ID + PIN. Kedua-dua akaun telefon sedia ada, `alamhayyat20+pekerja@gmail.com` dan `pekerja@mamalion.app`, disokong.
 
 ## Data
 `kakitangan/{cawangan}/kehadiran`, `kehadiran_gambar`, `permohonan`, `roster/{YYYY-MM-DD}`, `tetapan/umum`. Fungsi kongsi: `../pekerja-lib.js`.
