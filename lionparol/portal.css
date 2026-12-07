@@ -1,0 +1,28 @@
+:root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;background:#17132b;color:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(145deg,#281944,#16182e);min-height:100vh}
+main{width:min(1060px,100% - 32px);margin:auto;padding:32px 0}
+header{display:flex;align-items:center;gap:16px;border-bottom:1px solid #65587f;padding-bottom:20px}
+header img{border-radius:15px}
+header button{margin-inline-start:auto}
+h1,h2,h3,p{margin:0 0 .7rem}
+h1{color:#f3cf78;font-size:clamp(20px,4vw,34px);margin:0}
+#identity{margin:0;color:#e2d8f0}
+button,select,input,textarea{font:inherit;padding:.65rem .8rem;border-radius:8px;border:1px solid #82719f}
+button{background:#f3cf78;color:#261940;cursor:pointer;font-weight:650}
+button:disabled{opacity:.65;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid white;outline-offset:3px}
+input,textarea,select{width:100%;background:#201538;color:white}
+label{display:grid;gap:4px;margin-bottom:12px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+nav button{background:#382b52;color:#fff}
+nav button[aria-pressed=true]{background:#f3cf78;color:#261940}
+section,#login,article{background:#2b2344;padding:clamp(14px,3vw,24px);border:1px solid #65587f;border-radius:12px}
+#login{max-width:480px}
+article{margin:12px 0;padding:16px;overflow-wrap:anywhere}
+article p{white-space:pre-wrap}
+small{color:#dfd4ed;display:block;margin-bottom:.6rem}
+form{margin:12px 0}
+#status{margin-top:12px;color:#ffe0a2;min-height:1.55em}
+a{color:#f3cf78}

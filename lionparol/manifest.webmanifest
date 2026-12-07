@@ -1,0 +1,31 @@
+{
+  "display": "standalone",
+  "background_color": "#201538",
+  "icons": [
+    {
+      "purpose": "any",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "src": "maskable.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "start_url": "./",
+  "theme_color": "#201538",
+  "name": "LION PAROL",
+  "lang": "ms",
+  "scope": "./",
+  "short_name": "LION PAROL",
+  "id": "./"
+}
