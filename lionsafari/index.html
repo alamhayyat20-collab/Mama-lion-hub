@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.04-3">
+<meta name="app-versi" content="2026.12.09-1">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1231,8 +1231,11 @@ function kemasBT(galat){
   const el = $('#rBtInfo'); if(!el) return;
   const mod = tetapanBT.mod, nama = tetapanBT.nama;
   el.innerHTML = (mod === 'rawbt' ? '🖨 Mod <b>RawBT</b> (apps Android)' : nama ? `🖨 Printer: <b>${esc(nama)}</b> ${sudahSambung() ? '<span class="tag ok">disambung</span>' : ''}` : '🖨 Printer Bluetooth belum dipilih')
-    + (galat && mod !== 'rawbt' ? `<br><span style="color:#b91c1c">Gagal sambung. Pastikan printer hidup & Bluetooth tablet ON, atau guna RawBT.</span>` : '');
+    + (galat && mod !== 'rawbt' ? `<br><span style="color:#b91c1c">Gagal sambung. Pastikan printer hidup & Bluetooth tablet ON, atau guna RawBT.</span>` : '')
+    + (mod !== 'rawbt' && !nama ? `<br><span style="color:#92400e">${PERANTI_SUNMI ? '📱 <b>Peranti Sunmi dikesan.</b> ' : ''}Mesin POS dengan printer terbina dalam (cth <b>Sunmi V3</b>) tidak boleh disambung terus — tekan <b>📲 Guna apps RawBT</b> & dalam RawBT pilih printer <b>InnerPrinter</b>.</span>` : '');
 }
+// Mesin POS Sunmi (printer terbina dalam = Bluetooth maya "InnerPrinter", bukan BLE) → perlu RawBT
+const PERANTI_SUNMI = /SUNMI|[;\s(](V1s?|V2s?|V2 ?Pro|V3|P2|T2)[\s_;)]/i.test(navigator.userAgent || '');
 function teksResit(o){
   const b = o.bayar || {}, f = n => 'RM' + (+n || 0).toFixed(2), L = L_();
   return [`*${T.namaKedai}*`, `${L.resitNo}: ${o.no}`, `${fTarikhR(o.tarikhBayar||o.tarikh)} ${fMasa(o.masaBayar||o.masaDibuat)}`, `${L.plat}: ${o.plat} (${o.kenderaan||''})`, '',
