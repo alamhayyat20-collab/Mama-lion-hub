@@ -14,8 +14,6 @@ credentials*.json
 *.sqlite-*
 *.db
 *.db-*
-data.txt
-sat.txt
 node_modules/
 .firebase/
 firebase-debug.log*

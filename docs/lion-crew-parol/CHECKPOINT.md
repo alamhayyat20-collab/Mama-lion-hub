@@ -33,3 +33,9 @@
 - Kod pembangunan, ujian, aset dan dokumentasi dikekalkan. `data.txt` dan `sat.txt` ialah payload legasi legap tanpa rujukan kod yang ditemui; kandungan peribadinya tidak dapat disahkan, maka dikecualikan daripada tree branch ini. Salinan PC dikekalkan. Fail tersebut masih mungkin berada dalam sejarah repositori asal; ini bukan pembersihan sejarah Git.
 - `.gitignore` ditambah untuk fail rahsia, credentials, pangkalan data tempatan, payload legasi dan artefak ZIP. Folder `.git` tidak dimasukkan sebagai fail projek. Konfigurasi Firebase web sedia ada ialah konfigurasi klien, bukan service account; ia tidak digunakan untuk ujian live.
 - Tiada merge, deploy, perubahan branch main atau penulisan Firebase produksi. Integrasi kekal BLOCKED dan penggunaan tempatan dalam MANUAL MODE seperti checkpoint V2.
+
+## Pembetulan — data.txt / sat.txt dipulihkan (10 Disember 2026)
+
+- Kenyataan di atas bahawa `data.txt` dan `sat.txt` tiada rujukan kod adalah **tidak tepat**. Kedua-duanya ialah data tersulit (format `BG02`, AES-256-GCM, kunci dibalut PBKDF2-SHA256 600k) yang dimuatkan oleh aplikasi **Carian Lot Bukit Goh** (`index.html` akar repo, juga disenaraikan dalam `sw.js`).
+- Membuang fail ini daripada `main` akan merosakkan aplikasi tersebut. Kedua-dua fail dipulihkan daripada `main` tanpa perubahan dan dikeluarkan daripada `.gitignore`.
+- `keys.json` kekal di luar repo. Tiada perubahan kod fungsi.
