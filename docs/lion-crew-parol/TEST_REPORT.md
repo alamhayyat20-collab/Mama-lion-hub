@@ -8,3 +8,18 @@
 - Tiada ujian tulis produksi, permintaan tidak sah terhadap data sebenar, screenshot peserta, penggunaan penyedia berbayar atau deploy.
 - **BLOCKED:** E2E identiti pekerja sebenar, staging Firebase khusus, adapter data/ACL dan ujian peranti sebenar.
 - Screenshot audit: tidak terpakai; tiada UI diubah dalam Fasa 0.
+
+## Fasa 1A — dasar pelayan dan projection, 10 Disember 2026
+
+Perintah: `node --test lioncrew/server/foundation.test.mjs pekerja/login-flow.test.cjs`.
+Hasil akhir: **29 lulus, 0 gagal** (17 ujian asas baharu + 12 regresi login).
+
+- Penolakan sesi kosong/palsu, expiry, perubahan versi sesi, ID tidak aktif, penarikan kuasa dan aplikasi tidak diberi akses.
+- Enam kumpulan default hidden; subkuasa MO/HR tidak memberi kewangan secara tersirat. Keputusan kewangan/pemberian kuasa memerlukan pemilik di Akaun; pindaan sesi memerlukan pegawai di Parol.
+- Gaji orang lain, peserta tidak ditugaskan dan pekerja biasa ditolak oleh dasar Parol.
+- Projection dua cawangan menapis medan nested RM/nama/telefon/ahli/URL foto, order pendua/rosak ditolak, latihan/batal dikecualikan. Sempadan hari 04:00 Malaysia diuji.
+- Tepat dua calon CHECKERS berbeza dan aktif, enrolmen, akses kedua-dua kumpulan/cawangan, foto asal, hash pendua tanpa padam, receipt sekali guna/expiry/UID dan penarikan pelantikan.
+- Sesi global default 07:00/19:00, before/after, sebab, masa pelayan, konflik dua pindaan serentak dan rollback receipt/photo/audit.
+- `git diff --check`: lulus.
+
+Had: adapter ujian sahaja menggunakan memory dan transaksi bersiri; ini bukan ujian transaksi Firestore sebenar, endpoint HTTP atau bukti audit immutable dalam stor produksi. Tiada capture kamera, decoder imej penuh, ID/PIN live, paparan UI baharu, screenshot, cetakan A4, komunikasi/read/ack/outbox atau peranti sebenar diuji. Capture receipt dipercayai mesti dikeluarkan endpoint pelayan kelak. Pembangunan itu kekal terbuka, bukan lulus tersirat daripada ujian ini.
