@@ -13,11 +13,11 @@ Arahan pemilik terkini meminta branch kerja dan PR untuk Issue #1. Ia digunakan 
 
 | Keperluan | Bukti kod | Penilaian |
 |---|---|---|
-| Login telefon dan ID/PIN | `pekerja/index.html:144–180, 229–327` | Sesi Firebase bernama `apps-pekerja` berasingan daripada Akaun. Hash PIN dibandingkan di pelayar; bukan pengesahan pekerja individu pada pelayan. |
+| Login telefon dan ID/PIN | `pekerja/index.html` | Aliran sedia ada dikenal pasti; keserasian identiti backend Crew/Parol perlu disahkan di staging. |
 | Kuasa individu | `pekerja-lib.js:107–140`, `akaun/index.html:2225–2311` | MO dan suis kuasa wujud. HR/Manager ialah beberapa subkuasa. Jangan anggap satu peranan memberi semua kuasa. |
 | Selfie, masa dan lokasi | `pekerja/index.html`, `pekerja-lib.js:187` | Kamera, lokasi dan `serverTimestamp` digunakan. `capGambar` memampatkan imej; ia tidak memenuhi keperluan foto CHECKERS asal. |
 | Jadual, OT, permohonan | `pekerja-lib.js:205–518`, `pekerja/index.html:330–369` | Pembacaan data dan aliran pengurusan wujud; skop mesti dikunci semula di pelayan. |
-| Slip gaji diri | `pekerja/index.html` dan `pekerja-lib.js:640–685` | UI menapis staf, rules gaji tidak mengikat pekerja individu. Pengiraan gaji muktamad kekal Apps Akaun. |
+| Slip gaji diri | `pekerja/index.html` dan `pekerja-lib.js` | Paparan sedia ada dikenal pasti. Pengiraan gaji muktamad kekal Apps Akaun; ACL integrasi perlu diuji di staging. |
 | Mesej dan tugasan | `pekerja/index.html:494–572`, `akaun/index.html:2719–2880` | Mesej individu/kumpulan, flag dibaca, status tugas wujud. Tiada replikasi transaksi Parol atau audit append-only menyeluruh. |
 | Queue dan progress | `lionsafari/index.html:228, 830–853, 1639, 2173`, `kaunter-lib.js` | Sumber rekod operasi wujud. Status Menunggu/Cuci/Kering/QC/Siap/Selesai, bukan kiraan kereta fizikal. |
 | Ringkasan Lion Watch | `lionsafari/index.html:830–853` | Mengandungi jualan, jumlah order dan identiti pekerja. DILARANG dikongsi terus kepada Parol. |
@@ -27,15 +27,9 @@ Arahan pemilik terkini meminta branch kerja dan PR untuk Issue #1. Ia digunakan 
 
 Line references refer to the audited baseline, not future revisions.
 
-## Penemuan akses yang menghalang integrasi terus
+## Pintu pengesahan integrasi
 
-1. **Identiti pekerja tidak terikat pada token.** `firestore.rules:6–12` mengenal pasti dua akaun telefon bersama. `olehKuasa()` pada baris 173–175 menggunakan `request.resource.data.olehId`. Pemalsuan ID tidak disekat dengan ikatan UID pekerja dalam fungsi itu.
-2. **Bacaan merentas staf.** Rules gaji baris 39–49, kehadiran baris 364–373 dan mesej baris 449–459 membenarkan akaun telefon bersama membaca rekod. Penapis UI bukan jaminan pemilikan data.
-3. **Dalaman terlalu luas.** `dalaman()` dan catch-all `lionsafari/{cawangan}/{document=**}` serta `kakitangan/{cawangan}/{document=**}` membenarkan akses berdasarkan akaun terautentikasi yang bukan akaun telefon/CCTV. Pemeriksaan UI pemilik tidak menggantikan ACL backend.
-4. **Audit belum immutable.** Rekod log dan jam menggunakan gabungan masa peranti/pelayan; terdapat laluan tulis luas untuk pengguna dalaman. Perlu append-only transaksi dan before/after yang tidak mengandungi rahsia/PII pelanggan.
-5. **Revocation di UI belum revocation token individu.** Listener boleh menutup UI apabila `aktif` berubah, tetapi akaun telefon dan PIN bukan sesi individu pada pelayan.
-
-Ini penemuan statik, bukan demonstrasi eksploitasi. Rules produksi tidak diubah atau diuji dengan akses tidak dibenarkan.
+Kesediaan identiti individu, skop per rekod, penarikan kuasa dan audit mesti dibuktikan dengan ujian backend staging sebelum integrasi live. Butiran semakan keselamatan dikendalikan dalam semakan pemilik terhad, bukan dihuraikan dalam issue awam. Audit ini tidak menjalankan demonstrasi eksploitasi atau mengubah rules produksi.
 
 ## Staging terdahulu bukan integrasi yang telah siap
 
