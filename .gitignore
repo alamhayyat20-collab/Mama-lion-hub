@@ -1,0 +1,23 @@
+# Local secrets and private data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*serviceAccount*.json
+credentials*.json
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+data.txt
+sat.txt
+node_modules/
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+*.zip

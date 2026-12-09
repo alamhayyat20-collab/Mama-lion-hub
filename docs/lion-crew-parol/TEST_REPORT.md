@@ -1,5 +1,12 @@
 # Laporan ujian Issue #1
 
+## Pengesahan simpanan branch GitHub — 10 Disember 2026
+
+- Tree kod tempatan cf4c49f disahkan sama dengan tree commit GitHub ef1d605: f6833b3c267e318f26a42b07a8344534d531343c, meliputi semua fail tracked dan aset binari.
+- Imbasan fail bagi private key, service-account private_key, token GitHub, AWS access key dan pola kunci rahsia tidak menemukan padanan. Imbasan pola ini bukan jaminan audit rahsia menyeluruh.
+- Payload legasi legap data.txt/sat.txt tidak disertakan dalam tree baharu; salinan tempatan dikekalkan. Tiada fail .env, pangkalan data peribadi atau folder .git ditambah. Sejarah Git sedia ada tidak ditulis semula.
+- Tiada kod fungsi diubah dalam langkah simpanan ini. Keputusan suite fungsi terakhir kekal 34/34; git diff --check dan semakan tree branch digunakan untuk mengesahkan simpanan.
+
 ## Sambungan V2 — 10 Disember 2026
 
 - Baseline dipulihkan: 29 lulus, 0 gagal sebelum perubahan. Sembilan fail dibanding dengan kandungan PR #3 pada SHA 3060457; semuanya sepadan selepas normalisasi hujung baris.

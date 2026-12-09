@@ -26,3 +26,10 @@
 - Ujian Node: **34 lulus, 0 gagal** (22 asas termasuk lima kes V2; 12 regresi login). Diff check lulus. Bukti sintetik sahaja.
 - BLOCKED: identiti/ACL dan adapter staging. MANUAL MODE: tiada penerbitan, merge atau Firebase produksi.
 - Seterusnya: direktori peserta/skop pegawai penuh dan terhad, slip baca sahaja dengan audit; kemudian UI Crew mengikut Apps Pekerja, komunikasi dan kamera/A4. Jurang penuh di RECOVERY_V2.md.
+
+## Simpanan GitHub atas arahan pemilik — 10 Disember 2026
+
+- Branch khusus: `lion-crew-parol-v2-recovery` dalam `alamhayyat20-collab/Mama-lion-hub`. Kandungan asal commit tempatan cf4c49f mempunyai tree yang sama dengan commit GitHub ef1d605 (PR #5): f6833b3c267e318f26a42b07a8344534d531343c.
+- Kod pembangunan, ujian, aset dan dokumentasi dikekalkan. `data.txt` dan `sat.txt` ialah payload legasi legap tanpa rujukan kod yang ditemui; kandungan peribadinya tidak dapat disahkan, maka dikecualikan daripada tree branch ini. Salinan PC dikekalkan. Fail tersebut masih mungkin berada dalam sejarah repositori asal; ini bukan pembersihan sejarah Git.
+- `.gitignore` ditambah untuk fail rahsia, credentials, pangkalan data tempatan, payload legasi dan artefak ZIP. Folder `.git` tidak dimasukkan sebagai fail projek. Konfigurasi Firebase web sedia ada ialah konfigurasi klien, bukan service account; ia tidak digunakan untuk ujian live.
+- Tiada merge, deploy, perubahan branch main atau penulisan Firebase produksi. Integrasi kekal BLOCKED dan penggunaan tempatan dalam MANUAL MODE seperti checkpoint V2.
