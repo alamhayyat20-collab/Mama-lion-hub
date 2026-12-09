@@ -90,7 +90,7 @@ test('operation day changes at 04:00 Malaysia and denied reader never calls sour
 });
 
 // Only a test adapter. No operational database or API is connected.
-function checkerFixture() {
+function checkerFixture(authorizeAdapter) {
   let state={selected:null,schedule:null,audit:[],photos:[],receipts:{},workers:{},groups:['DEMO_GROUP']};
   for(const id of ['A','B','C']) state.workers[id]={active:true,programme:'CSI'};
   const actor={uid:'SYNTHETIC_UID',staffId:'A'};
@@ -106,16 +106,16 @@ function checkerFixture() {
       const result=await fn(tx);state=draft;return result;
     });tail=task.catch(()=>{});return task;
   }};
-  const service=createCheckers({authorize:async()=>{if(denied)throw Error('revoked');return actor;},repository,now:()=>NOW});
+  const service=createCheckers({authorize:authorizeAdapter || (async()=>{if(denied)throw Error('revoked');return actor;}),repository,now:()=>NOW});
   const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+n0AAAAASUVORK5CYII=','base64');
   return {service,actor,bytes,state:()=>state,revoke:()=>denied=true,
     receipt:(key,overrides={})=>state.receipts[key]={uid:actor.uid,expiresAt:NOW+1000,scheduleVersion:state.schedule?.version||0,
       slot:0,branch:'lion-king',groupId:'DEMO_GROUP',bytes,...overrides}};
 }
-test('assignment requires exactly two active participants, with transactional audit',async()=>{
+test('assignment allows at most two active participants, with transactional audit',async()=>{
   const h=checkerFixture();
-  await rejectCode(h.service.assign('x',['A'],'synthetic reason'),'TWO_CHECKERS_AND_REASON_REQUIRED');
-  await rejectCode(h.service.assign('x',['A','A'],'synthetic reason'),'TWO_CHECKERS_AND_REASON_REQUIRED');
+  await rejectCode(h.service.assign('x',['A','B','C'],'synthetic reason'),'MAX_TWO_CHECKERS_AND_REASON_REQUIRED');
+  await rejectCode(h.service.assign('x',['A','A'],'synthetic reason'),'MAX_TWO_CHECKERS_AND_REASON_REQUIRED');
   h.state().workers.C.programme='ordinary';
   await rejectCode(h.service.assign('x',['A','C'],'synthetic reason'),'CHECKER_MUST_BE_ACTIVE_PARTICIPANT');
   assert.equal(h.state().audit.length,0);
@@ -159,4 +159,67 @@ test('capture identity, stale global schedule and non-image originals are reject
   h.receipt('old');await h.service.changeSchedule('x',['08:00','20:00'],0,'synthetic reason');
   await rejectCode(h.service.recordCapture('x','crew','old'),'CAPTURE_SCHEDULE_CHANGED');
   assert.equal(h.state().photos.length,0);
+});
+
+test('V2 appointment uses real Parol officer authorization; Akaun cannot appoint',async()=>{
+  const a=accessFixture({role:'officer',apps:['parol','akaun','crew'],permissions:['checkers.assign']});
+  const h=checkerFixture(a.authorize);
+  await h.service.assign('synthetic-session',['A','B'],'DEMO appointment');
+  assert.equal(h.state().audit[0].actor,a.authority.uid);
+  await rejectCode(a.authorize('synthetic-session','akaun','checkers.assign'),'OFFICER_REQUIRED');
+  await rejectCode(a.authorize('synthetic-session','crew','checkers.assign'),'OFFICER_REQUIRED');
+  a.authority.role='owner';a.authority.permissions.push('parol.enter');
+  await rejectCode(h.service.assign('synthetic-session',[],'DEMO cancellation'),'OFFICER_REQUIRED');
+  a.authority.role='worker';
+  await rejectCode(h.service.assign('synthetic-session',[],'DEMO cancellation'),'OFFICER_REQUIRED');
+  assert.equal(h.state().audit.length,1);
+  assert.deepEqual(h.state().selected.ids,['A','B']);
+});
+
+test('V2 appointment permission and session revocation apply to every mutation',async()=>{
+  const a=accessFixture({role:'officer',apps:['parol'],permissions:[]});
+  const h=checkerFixture(a.authorize);
+  await rejectCode(h.service.assign('synthetic-session',['A'],'DEMO appointment'),'PERMISSION_REQUIRED');
+  a.authority.permissions=['checkers.assign'];
+  await h.service.assign('synthetic-session',['A'],'DEMO appointment');
+  a.authority.permissions=[];
+  await rejectCode(h.service.assign('synthetic-session',[],'DEMO cancellation'),'PERMISSION_REQUIRED');
+  a.authority.permissions=['checkers.assign'];a.authority.active=false;
+  await rejectCode(h.service.assign('synthetic-session',[],'DEMO cancellation'),'ACCESS_REVOKED');
+  assert.deepEqual(h.state().selected.ids,['A']);assert.equal(h.state().audit.length,1);
+});
+
+test('V2 one or zero CHECKERS supports cancellation and immediately denies old capture',async()=>{
+  const h=checkerFixture();
+  await h.service.assign('x',['A','B'],'DEMO appointment');h.receipt('old');
+  await h.service.assign('x',['B'],'DEMO remove A');
+  await rejectCode(h.service.recordCapture('x','crew','old'),'CHECKER_REVOKED');
+  assert.ok(h.state().receipts.old);
+  const result=await h.service.assign('x',[],'DEMO remove all');
+  assert.deepEqual(result,{ids:[],version:3});
+  assert.deepEqual(h.state().audit[2].before,{ids:['B'],version:2});
+  assert.deepEqual(h.state().audit[2].after,result);
+  assert.equal(h.state().audit[2].reason,'DEMO remove all');
+  assert.equal(h.state().audit[2].timestamp,NOW);
+  h.actor.staffId='B';h.receipt('b');
+  await rejectCode(h.service.recordCapture('x','crew','b'),'CHECKER_REVOKED');
+  assert.equal(h.state().photos.length,0);
+});
+
+test('V2 invalid replacements leave appointments, versions and audit unchanged',async()=>{
+  const h=checkerFixture();await h.service.assign('x',['A','B'],'DEMO appointment');
+  for(const ids of [null,[' '],['A',null],['A','A'],['A','B','C']]) {
+    await rejectCode(h.service.assign('x',ids,'DEMO replacement'),'MAX_TWO_CHECKERS_AND_REASON_REQUIRED');
+  }
+  await rejectCode(h.service.assign('x',[],' '),'MAX_TWO_CHECKERS_AND_REASON_REQUIRED');
+  h.state().workers.C.active=false;
+  await rejectCode(h.service.assign('x',['C'],'DEMO replacement'),'CHECKER_MUST_BE_ACTIVE_PARTICIPANT');
+  assert.deepEqual(h.state().selected,{ids:['A','B'],version:1});assert.equal(h.state().audit.length,1);
+});
+
+test('V2 concurrent replacements retain global maximum and serial audit versions',async()=>{
+  const h=checkerFixture();
+  await Promise.all([h.service.assign('x',['A','B'],'DEMO appointment'),h.service.assign('x',['B','C'],'DEMO replacement')]);
+  assert.deepEqual(h.state().selected,{ids:['B','C'],version:2});
+  assert.deepEqual(h.state().audit[1].before,h.state().audit[0].after);
 });
