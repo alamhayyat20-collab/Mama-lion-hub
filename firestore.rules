@@ -1,5 +1,5 @@
 rules_version = '2';
-// Dipublish automatik oleh GitHub Actions (.github/workflows/deploy-rules.yml) - dikemas kini 3 Dis 2026 (Hebahan WhatsApp, Lion Watch CCTV, pendahuluan perjalanan, pegawai kewangan, unit Pejabat & Media, daftar aset)
+// Dipublish automatik oleh GitHub Actions (.github/workflows/deploy-rules.yml) - dikemas kini 10 Dis 2026 (dalaman() terhad kepada akaun dikenali; Hebahan WhatsApp, Lion Watch CCTV, pendahuluan perjalanan, pegawai kewangan, unit Pejabat & Media, daftar aset)
 service cloud.firestore {
   match /databases/{database}/documents {
     // Akaun Firebase khas telefon pekerja (Apps Pekerja) - akses terhad
@@ -8,7 +8,17 @@ service cloud.firestore {
     }
     // Akaun dalaman: peranti kaunter & pengurusan (bukan akaun Apps Pekerja)
     function dalaman() {
-      return request.auth != null && !staffApp() && !cctvAkaun();
+      return request.auth != null && !staffApp() && !cctvAkaun() && akaunDibenarkan();
+    }
+    // 🔒 Audit 10 Dis 2026: hanya akaun Mama Lion yang dikenali dianggap dalaman (bukan sesiapa yang log masuk)
+    function akaunDibenarkan() {
+      return (request.auth.token.email != null
+          && (request.auth.token.email.lower() in ['alamhayyat20@gmail.com', 'rinieyj@gmail.com', 'petunjukpictures@gmail.com']
+            || request.auth.token.email.lower().matches('alamhayyat20[+][a-z0-9._-]+@gmail[.]com')))
+        || pemilikAkaun()
+        || exists(/databases/$(database)/documents/akaun/mama-lion/pengurusan/$(request.auth.uid))
+        || kewanganSyarikat()
+        || hrAdmin();
     }
     // Akaun CCTV kedai (Lion Watch sahaja — PC/tablet kaunter & telefon pekerja terpilih). TIADA akses data lain.
     function cctvAkaun() {
