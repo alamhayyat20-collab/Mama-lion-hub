@@ -14,7 +14,7 @@ const actions = new Set([
   'participant.read', 'checkers.assign', 'checkers.capture', 'checkers.review', 'checkers.schedule.edit',
   'access.grant', 'finance.read', 'payroll.approve', 'audit.read'
 ]);
-const ownersOnly = new Set(['access.grant', 'finance.read', 'payroll.approve', 'checkers.assign']);
+const ownersOnly = new Set(['access.grant', 'finance.read', 'payroll.approve']);
 export const visibleGroups = principal => Object.keys(GROUPS).filter(group => GROUPS[group].some(p => principal.permissions.includes(p)));
 
 // These are suggested subcapabilities, never an authorization by themselves.
@@ -51,7 +51,7 @@ export function createAccess({resolveSession, readAuthority, now = Date.now}) {
     if(!principal.permissions.includes(action)) deny(403, 'PERMISSION_REQUIRED');
     if(app === 'parol' && principal.role !== 'officer' && !principal.permissions.includes('parol.enter')) deny(403, 'PAROL_ENTRY_REQUIRED');
     if(ownersOnly.has(action) && (principal.role !== 'owner' || app !== 'akaun')) deny(403, 'OWNER_AKAUN_REQUIRED');
-    if(action === 'checkers.schedule.edit' && (principal.role !== 'officer' || app !== 'parol')) deny(403, 'OFFICER_REQUIRED');
+    if(['checkers.assign', 'checkers.schedule.edit'].includes(action) && (principal.role !== 'officer' || app !== 'parol')) deny(403, 'OFFICER_REQUIRED');
     if(action === 'salary.read' || action === 'participant.read') {
       if(!record?.staffId) deny(403, 'RECORD_SCOPE_REQUIRED');
       if(principal.role === 'worker') {

@@ -19,9 +19,10 @@ export function createCheckers({authorize, repository, now = Date.now, id = rand
   });
   return {
     async assign(token, ids, reason) {
-      if(!Array.isArray(ids) || ids.length !== 2 || new Set(ids).size !== 2 || ids.some(x => typeof x !== 'string' || !x) || !reasonOK(reason)) deny(400,'TWO_CHECKERS_AND_REASON_REQUIRED');
+      // Replace the complete global selection atomically; [] revokes all appointments.
+      if(!Array.isArray(ids) || ids.length > 2 || new Set(ids).size !== ids.length || ids.some(x => typeof x !== 'string' || !x.trim()) || !reasonOK(reason)) deny(400,'MAX_TWO_CHECKERS_AND_REASON_REQUIRED');
       return repository.transaction(async tx => {
-        const actor = await authorize(token,'akaun','checkers.assign');
+        const actor = await authorize(token,'parol','checkers.assign');
         for(const staffId of ids) if(!programmeOK(await tx.worker(staffId))) deny(403,'CHECKER_MUST_BE_ACTIVE_PARTICIPANT');
         const before = await tx.checkers();
         const after = {ids:[...ids],version:(before?.version || 0)+1};

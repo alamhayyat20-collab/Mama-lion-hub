@@ -1,5 +1,13 @@
 # Laporan ujian Issue #1
 
+## Sambungan V2 — 10 Disember 2026
+
+- Baseline dipulihkan: 29 lulus, 0 gagal sebelum perubahan. Sembilan fail dibanding dengan kandungan PR #3 pada SHA 3060457; semuanya sepadan selepas normalisasi hujung baris.
+- Selepas pembetulan: `node --test lioncrew/server/foundation.test.mjs pekerja/login-flow.test.cjs`: **34 lulus, 0 gagal**; `git diff --check` lulus.
+- Lima kes V2 menguji policy sebenar pegawai Parol, penolakan Apps Akaun/pemilik/pekerja, kuasa hilang dan sesi ditarik, pelantikan satu/kosong, capture selepas pembatalan, input rosak, peserta tidak aktif, audit before/after dan gantian serentak.
+- Had: adapter transaksi memori bersiri; tiada backend HTTP, Firestore, UI/kamera, A4/pukal, peranti fizikal atau integrasi live diuji. Regresi login membaca kod Apps Pekerja/Akaun secara sintetik; bukan UAT sistem operasi penuh. Tiada fail operasi diubah.
+- Inventori pemulihan dan had 11 fail/+527 baris: RECOVERY_V2.md. Laporan Fasa 1A di bawah ialah sejarah sebelum pembetulan V2.
+
 ## Fasa 0 — 10 Disember 2026
 
 - Node.js 24.22.3, `node --test pekerja/login-flow.test.cjs`: **12 lulus** pada baseline main `b1b38f9`.
