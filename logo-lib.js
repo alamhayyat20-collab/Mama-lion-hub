@@ -25,7 +25,7 @@ export const SLOT_APPS = {
     'mama-lion': C('Logo Mama Lion', 'logo-mamalion.jpg', 'Kad ahli & halaman pelanggan'), 'lion-king': C('Logo Lion King', 'logo-lionking.jpg', 'Kad ahli & halaman pelanggan')}},
   lionwatch: {nama: 'Lion Watch (CCTV)', ikon: '🎥', folder: 'lionwatch', slot: {apps: C('Logo apps Lion Watch', 'icon-192.png', 'Skrin log masuk & header')}},
   lionparol: {nama: 'Lion Parol', ikon: '🛡', folder: 'lionparol', slot: {apps: C('Logo apps Lion Parol', 'logo-1.png', 'Header, log masuk & Utama')}},
-  akaun: {nama: 'Akaun Petunjuk Pictures', ikon: '💼', folder: 'akaun', slot: {
+  akaun: {nama: 'Pentadbiran (Petunjuk Pictures)', ikon: '💼', folder: 'akaun', slot: {
     petunjuk: C('Logo Petunjuk Pictures', 'logo-petunjuk.jpg', 'Header Akaun & laporan'),
     'mama-lion': C('Logo Mama Lion', 'logo-mamalion.jpg', 'Pemilih unit'), 'lion-king': C('Logo Lion King', 'logo-lionking.jpg', 'Pemilih unit'),
     pejabat: C('Logo Pejabat', 'logo-pejabat.png', 'Pemilih unit'), media: C('Logo Media', 'logo-media.png', 'Pemilih unit')}}};

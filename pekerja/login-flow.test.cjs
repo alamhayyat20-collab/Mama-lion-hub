@@ -132,7 +132,7 @@ test('legacy admin link requires the same authorization',async()=>{
 test('missing session and failed authorization lookup fail closed',async()=>{
   for(const opts of [{legacy:null},{legacy:adminUser,offline:true}]){
     const h=harness({search:'?dari=akaun',...opts});await start(h,opts.legacy);
-    assert.equal(h.calls.snapshots.length,0);assert.match(h.element('app').innerHTML,/Apps Akaun/);
+    assert.equal(h.calls.snapshots.length,0);assert.match(h.element('app').innerHTML,/Apps Pentadbiran/);
   }
 });
 test('worker, management and different Firebase users have separate ID sessions',async()=>{

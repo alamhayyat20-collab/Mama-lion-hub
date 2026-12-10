@@ -83,7 +83,7 @@ export const JENIS_MOHON = {
   tukar:   {label:'Tukar syif', ikon:'🔁', ket:'Tukar syif dengan rakan sekerja yang sudah setuju'}
 };
 // 🧳 Pendahuluan perjalanan / urusan luar — rekod di akaun/syarikat/pendahuluan/{id} (aset semasa, BUKAN gaji).
-// Pekerja hantar permohonan jenis pjMohon (minta pendahuluan) & pjTuntut (tuntutan + resit) — diluluskan Dato' / Datin di Apps Akaun.
+// Pekerja hantar permohonan jenis pjMohon (minta pendahuluan) & pjTuntut (tuntutan + resit) — diluluskan Dato' / Datin di Apps Pentadbiran.
 export const KAT_PJ = 'Perjalanan & Urusan Luar';
 export const SUB_PJ = ['Penginapan', 'Petrol & Tol', 'Makan & Minum'];
 export const UNIT_PJ = [{id:'mama-lion', nama:'Mama Lion'}, {id:'lion-king', nama:'Lion King'}, {id:'pejabat', nama:'Pejabat / HQ'}, {id:'media', nama:'Pengiklanan & Media'}];
@@ -109,7 +109,7 @@ export const KUASA = [
   {k:'progress', ikon:'🔧', label:'Kemas kini progress servis & gambar kenderaan', ket:'Tukar status (Cuci → Kering → QC → Siap), bay, dan ambil gambar keadaan asal kenderaan dalam Queue'},
   {k:'edit', ikon:'✏️', label:'Edit kenderaan dalam Queue', ket:'Betulkan no. plat, jenis kenderaan, pakej, add-on, item & harga tambahan manual dan catatan sebelum bayaran'},
   {k:'freewash', ikon:'🎁', label:'Tebus Free Wash Safari Members', ket:'Selesaikan order Free Wash ahli dalam Queue Apps Pekerja (sahkan dengan PIN sendiri). Di kaunter, PIN pekerja ini juga diterima untuk tebus Free Wash'},
-  {k:'diskaun', ikon:'🎟', label:'Lulus diskaun RM5 / RM10 / RM20', ket:'Beri diskaun terus kepada kenderaan dalam queue (sahkan dengan PIN). Jumlah lain: Dato\' / Datin di Apps Akaun'},
+  {k:'diskaun', ikon:'🎟', label:'Lulus diskaun RM5 / RM10 / RM20', ket:'Beri diskaun terus kepada kenderaan dalam queue (sahkan dengan PIN). Jumlah lain: Dato\' / Datin di Apps Pentadbiran'},
   {k:'tutup',   ikon:'🔐', label:'Tutup kaunter (gambar tunai)', ket:'Ambil gambar wang tunai & kira tunai dalam laci semasa tutup kaunter'},
   {k:'semak',   ikon:'🧮', label:'Semak laporan kewangan', ket:'Semak & sahkan laporan tutup kaunter harian (Daily Sales Report)'},
   {k:'urus',    ikon:'👥', label:'Urus pekerja', ket:'Daftar pekerja baru, ubah maklumat asas, PIN & status (bukan gaji, IC, bank atau kuasa)'},
@@ -123,12 +123,12 @@ export const KUASA = [
   {k:'promosi', ikon:'🎁', label:'Promosi Apps Pelanggan', ket:'Urus promosi & iklan dalam Apps Pelanggan'},
   {k:'chat',    ikon:'💬', label:'Chat & arahan pemilik', ket:'Terima tugasan & chat terus dengan Dato\' / Datin'},
   {k:'ahli',    ikon:'⭐', label:'Safari Members di kaunter', ket:'Buka tab Safari Members dengan PIN: lihat rekod pelanggan & hantar jemputan keahlian'},
-  {k:'hebahan', ikon:'📲', label:'Hantar hebahan WhatsApp', ket:'Hantar kempen promosi & jemputan Safari Members dari kaunter (Safari Members → Hebahan) menggunakan WhatsApp kedai, satu demi satu. Kempen dicipta oleh Dato\' / Datin di Apps Akaun'},
+  {k:'hebahan', ikon:'📲', label:'Hantar hebahan WhatsApp', ket:'Hantar kempen promosi & jemputan Safari Members dari kaunter (Safari Members → Hebahan) menggunakan WhatsApp kedai, satu demi satu. Kempen dicipta oleh Dato\' / Datin di Apps Pentadbiran'},
   {k:'cctv',    ikon:'📺', label:'CCTV kaunter (tidak digunakan lagi)', ket:'Sejak 3 Dis 2026 butang 📺 CCTV di Kaunter membuka Lion Watch dengan log masuk peranti (emel CCTV kedai) — tiada PIN pekerja. Urus peranti di Lion Watch → 📱 Peranti'},
   {k:'lionwatch', ikon:'🎥', label:'Lion Watch — pantau CCTV dari telefon', ket:'Buka apps Lion Watch dengan ID & PIN sendiri untuk lihat CCTV cawangan sendiri dari mana-mana (telefon perlu app Tailscale syarikat). Hanya Dato\' / Datin boleh beri. Setiap tontonan live direkod dalam log'},
   {k:'bankin',  ikon:'🏦', label:'Bank-in tunai jualan (CDM)', ket:'Rekod wang tunai jualan yang dimasukkan ke bank melalui mesin CDM — gambar resit wajib; disahkan oleh Dato\' / Datin di Akaun'},
   {k:'parol',   ikon:'🛡', label:'Lion Parol — pantau & hantar mesej', ket:'Buka Lion Parol (butang 🛡 dalam Apps Pekerja atau apps Lion Parol): lihat peserta OBB PBSL / CSI, kehadiran, CHECKERS & queue, dan hantar mesej / arahan kepada peserta. Tidak boleh beri markah atau urus aduan.'},
-  {k:'penghubung', ikon:'🤝', label:'Penghubung Lion Crew', ket:'Tab 🤝 Crew dalam Apps Pekerja: beri markah prestasi (menunggu pengesahan 🎖), laporan harian / insiden, aduan, laporan kesihatan peserta, dan lihat paparan yang diterima Lion Crew (lihat sahaja). Semua dihantar ke Pegawai Parol & salinan ke Akaun.'},
+  {k:'penghubung', ikon:'🤝', label:'Penghubung Lion Crew', ket:'Tab 🤝 Crew dalam Apps Pekerja: beri markah prestasi (menunggu pengesahan 🎖), laporan harian / insiden, aduan, laporan kesihatan peserta, dan lihat paparan yang diterima Lion Crew (lihat sahaja). Semua dihantar ke Pegawai Parol & salinan ke Pentadbiran.'},
   {k:'parolPenuh', ikon:'🎖', label:'Pegawai Parol (kuasa penuh)', ket:'Semua fungsi Lion Parol: sahkan markah, urus aduan & laporan, lantik / batal CHECKERS (maks 2), ubah masa checking, makluman kemasukan OBB ke Akaun dan pembatalan lesen OBB — sahkan dengan PIN & direkod dalam log. Dato\' / Datin sahaja boleh tanda.'},
   {k:'buka',    ikon:'🔓', label:'Buka kunci kaunter', ket:'Buka skrin kaunter yang dikunci automatik (ID latihan cth OFFICE) dengan PIN sendiri'}
 ];
@@ -333,7 +333,7 @@ export function modulPengurusan(ctx){
     bolehLulus = bolehLulus && !pj && (ctx.bolehLulus ? ctx.bolehLulus(m) : true);
     return `<div class="km-row"><div class="km-nm"><b>${J.ikon} ${J.label} — ${esc(namaStaf(m.stafId))}</b>
       <small>${m.tarikh ? fTarikhPendek(m.tarikh) + ' · ' : ''}${esc(m.sebab||'')}${m.kategori ? ' · ' + esc(m.kategori) : ''}${m.sub ? ' · ' + esc(m.sub) : ''}</small>
-      ${pj && m.status === 'menunggu' ? '<small><b>Diluluskan di Apps Akaun → 🧳 Pendahuluan perjalanan</b></small>' : ''}
+      ${pj && m.status === 'menunggu' ? '<small><b>Diluluskan di Apps Pentadbiran → 🧳 Pendahuluan perjalanan</b></small>' : ''}
       <small>Dihantar ${new Date(masaMs(m)).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${m.diprosesOleh ? ` · ${m.status==='lulus'?'Diluluskan':'Ditolak'} oleh ${esc(m.diprosesOleh)}` : ''}${m.catatanLulus ? ' · ' + esc(m.catatanLulus) : ''}</small>
       ${m.resit ? `<img class="km-resit" src="${m.resit}" alt="resit">` : ''}</div>
       <div class="km-aksi"><b>${nilai}</b><span class="km-tag">${STATUS_MOHON[m.status] || m.status}</span>
@@ -405,7 +405,7 @@ export function modulPengurusan(ctx){
       <button class="km-btn" data-km-lokasisaya>📍 Guna lokasi saya sekarang (buat di kedai)</button></div>
       <div class="km-card"><h3>🕘 Syif kerja</h3><div class="km-muted">Satu baris setiap syif: <b>Kod | Nama | Mula | Tamat</b> (masa kosong untuk rehat/cuti)</div>
       <textarea id="kmSyif" rows="6">${esc(senaraiSyif(t).map(s => [s.kod, s.nama, s.mula||'', s.tamat||''].join(' | ')).join('\n'))}</textarea></div>
-      <div class="km-card"><h3>🔐 Tutup kaunter & bayaran staf</h3><div class="km-two"><div><label>Modal float laci</label><div class="km-muted">Kini ditetapkan di Apps Akaun → Laporan Harian → kad 💵 Float laci (ikut cawangan, dengan sebab pembetulan).</div></div>
+      <div class="km-card"><h3>🔐 Tutup kaunter & bayaran staf</h3><div class="km-two"><div><label>Modal float laci</label><div class="km-muted">Kini ditetapkan di Apps Pentadbiran → Laporan Harian → kad 💵 Float laci (ikut cawangan, dengan sebab pembetulan).</div></div>
         <div><label>Hari bayaran mingguan (komisen & part-time)</label><select id="kmHariBayar">${['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'].map((h,i) => `<option value="${i}" ${i === Number(t.hariBayarMingguan ?? 0) ? 'selected' : ''}>${h}</option>`).join('')}</select></div></div>
         <div class="km-muted">Cara bayaran setiap pekerja (Bulanan / Mingguan / Harian) ditetapkan dalam borang pekerja. Bayaran harian & mingguan diambil dari laci semasa tutup kaunter dan ditolak daripada gaji bulanan.</div></div>
       <button class="km-btn km-primary km-big" data-km-simpantetapan>SIMPAN TETAPAN PEKERJA</button>`;

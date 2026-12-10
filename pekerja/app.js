@@ -3,18 +3,18 @@
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.08-1';
 bannerPelayarDalaman({nama: /\/lioncrew\//.test(location.pathname) ? 'Lion Crew' : /\/lionparol\//.test(location.pathname) ? 'Lion Parol' : 'Apps Pekerja'});
 import { firebaseConfig } from '../firebase-config.js?v=2026.12.08-1';
-import { pasangLogoApps } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
+import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateCurrentUser } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { JENIS_PEKERJA, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.11-1';
+import { JENIS_PEKERJA, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.11-2';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.08-1';
 import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
-import { modulParol } from '../parol-lib.js?v=2026.12.11-1';
+import { modulParol } from '../parol-lib.js?v=2026.12.11-2';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -23,11 +23,11 @@ pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA], kunci: 'bahasa', tempat: '#bah
 
 // Akaun Firebase khas untuk telefon pekerja (dicipta oleh pemilik di Firebase Console)
 const EMAIL_PEKERJA = 'alamhayyat20+pekerja@gmail.com';
-// Laluan pengurusan datang dari Apps Akaun; pautan sahaja tidak memberi kuasa.
+// Laluan pengurusan datang dari Apps Pentadbiran; pautan sahaja tidak memberi kuasa.
 const EMAIL_STAF = [EMAIL_PEKERJA, 'pekerja@mamalion.app'];
 const emailTelefonSah = emel => EMAIL_STAF.includes(String(emel || '').trim().toLowerCase());
 // 🦁 Lion Crew: apps berasingan (lioncrew/) yang guna kod ini untuk peserta OBB (PBSL / CSI).
-// Program peserta ditanda di Apps Akaun (staf.obb). ID & PIN sama seperti Apps Pekerja.
+// Program peserta ditanda di Apps Pentadbiran (staf.obb). ID & PIN sama seperti Apps Pekerja.
 const CREW = /\/lioncrew\//.test(location.pathname);
 // 🛡 Lion Parol (lionparol/): dashboard staf dalaman berkuasa 🛡 parol / 🎖 parolPenuh — memantau Lion Crew.
 const PAROL = /\/lionparol\//.test(location.pathname);
@@ -42,7 +42,7 @@ const kunciSesi = () => `${CREW ? 'lc_' : PAROL ? 'lp_' : ''}${dariAkaun ? 'pk_s
 const idDibenarkan = st => !!st && st.aktif !== false && (dariAkaun ? st.peranan === 'Admin' : CREW ? pesertaCrew(st) : PAROL ? kuasaParol(st) : true);
 const dalamAkaun = (() => { try{ return window.top !== window; }catch(_){ return true; } })();
 const keAkaun = () => { if(dalamAkaun) window.parent.postMessage('tutupLiveAk', location.origin); else location.href = '../akaun/'; };
-const btnKeAkaun = () => dariAkaun ? `<button class="btn" id="btnKeAkaun" style="padding:8px 10px;font-size:12px;background:#d7b25a;color:#14532d;font-weight:800">← Akaun</button>` : '';
+const btnKeAkaun = () => dariAkaun ? `<button class="btn" id="btnKeAkaun" style="padding:8px 10px;font-size:12px;background:#d7b25a;color:#14532d;font-weight:800">← Pentadbiran</button>` : '';
 const CAWANGAN = [
   {id:'mama-lion', nama:'Mama Lion', logo:'logo-mamalion.jpg'},
   {id:'lion-king', nama:'Lion King', logo:'logo-lionking.jpg'}
@@ -60,7 +60,7 @@ async function hashPin(id, pin){
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
 }
 
-// Apps Akaun kekal pada app default. Telefon pekerja menggunakan sesi berasingan.
+// Apps Pentadbiran kekal pada app default. Telefon pekerja menggunakan sesi berasingan.
 const fbAsal = initializeApp(firebaseConfig);
 const fbApp = dariAkaun ? fbAsal : initializeApp(firebaseConfig, 'apps-pekerja');
 const auth = getAuth(fbApp);
@@ -112,13 +112,13 @@ async function aksesPengurusan(u){
 function skrinAksesAkaun(msg){
   $('#nav').classList.add('hidden'); $('#hLogo').classList.add('hidden');
   $('#hSub').textContent = SUB_APPS; $('#hKanan').innerHTML = '';
-  $('#app').innerHTML = `<div class="card"><h3>Akses melalui Apps Akaun</h3><p class="notice bad">${esc(msg)}</p><button class="btn pri big" id="btnKembaliAkaun">Kembali ke Apps Akaun</button><p><a href="./">Pasang / buka Apps Pekerja pada telefon pekerja</a></p></div>`;
+  $('#app').innerHTML = `<div class="card"><h3>Akses melalui Apps Pentadbiran</h3><p class="notice bad">${esc(msg)}</p><button class="btn pri big" id="btnKembaliAkaun">Kembali ke Apps Pentadbiran</button><p><a href="./">Pasang / buka Apps Pekerja pada telefon pekerja</a></p></div>`;
   $('#btnKembaliAkaun').onclick = keAkaun;
 }
 let giliranAuth = 0;
 async function mulaPengesahan(){
   if(!dariAkaun){
-    // Pindahkan sesi telefon lama sahaja; jangan salin sesi pemilik atau log keluar Apps Akaun.
+    // Pindahkan sesi telefon lama sahaja; jangan salin sesi pemilik atau log keluar Apps Pentadbiran.
     const authLama = getAuth(fbAsal);
     try{
       await Promise.all([authLama.authStateReady(), auth.authStateReady()]);
@@ -130,10 +130,10 @@ async function mulaPengesahan(){
   if(saya) keluar();
   stopAll(unsubAsas); stopAll(unsubSaya); dev = u; saya = null; stafSemua = {};
   if(dariAkaun){
-    if(!u) return skrinAksesAkaun('Sila log masuk Apps Akaun dahulu, kemudian buka Apps Pekerja dari sana.');
+    if(!u) return skrinAksesAkaun('Sila log masuk Apps Pentadbiran dahulu, kemudian buka Apps Pekerja dari sana.');
     const dibenarkan = await aksesPengurusan(u);
     if(giliran !== giliranAuth) return;
-    if(!dibenarkan) return skrinAksesAkaun('Akses ini memerlukan kuasa pemilik atau Admin Gaji yang diaktifkan dalam Apps Akaun.');
+    if(!dibenarkan) return skrinAksesAkaun('Akses ini memerlukan kuasa pemilik atau Admin Gaji yang diaktifkan dalam Apps Pentadbiran.');
   } else {
     if(!u) return skrinDaftarTelefon();
     if(!emailTelefonSah(u.email)) return skrinDaftarTelefon('Gunakan akaun telefon pekerja yang dibekalkan oleh pengurusan.');
@@ -155,7 +155,7 @@ function skrinDaftarTelefon(ralat=''){
   $('#nav').classList.add('hidden'); $('#hKanan').innerHTML = '';
   $('#hLogo').classList.add('hidden'); $('#hSub').textContent = SUB_APPS;
   $('#app').innerHTML = `${kadPasang()}<div class="card"><h3>📱 Aktifkan telefon pekerja</h3>
-    <p class="muted">Apps boleh dipasang dahulu. Pengurus menyediakan akaun telefon <b>sekali sahaja</b>; selepas itu masuk dengan <b>ID + PIN</b> yang diaktifkan dalam Apps Akaun.</p>
+    <p class="muted">Apps boleh dipasang dahulu. Pengurus menyediakan akaun telefon <b>sekali sahaja</b>; selepas itu masuk dengan <b>ID + PIN</b> yang diaktifkan dalam Apps Pentadbiran.</p>
     <label>Email akaun Apps Pekerja</label><input id="em" type="email" value="${EMAIL_PEKERJA}" autocomplete="username">
     <label>Kata laluan</label><input id="pw" type="password" autocomplete="current-password">
     <div class="notice bad ${ralat?'':'hidden'}">${esc(ralat)}</div>
@@ -179,14 +179,14 @@ function skrinLogin(msg=''){
     <label>ID Staf</label><input id="lId" autocapitalize="characters" autocomplete="off" placeholder="cth ML001 / LK001" style="text-transform:uppercase;font-size:24px;font-weight:800;letter-spacing:1px">
     <div class="notice bad ${msg?'':'hidden'}">${esc(msg)}</div>
     <button class="btn pri big" id="btnId">SETERUSNYA → PIN</button>
-    <p class="muted">${dariAkaun ? 'Masuk dengan ID berperanan Admin yang diaktifkan oleh pemilik dalam Apps Akaun. Fungsi mengikut kuasa ID.' : 'ID & PIN diberi oleh pihak pengurusan. Lupa PIN? Hubungi pengurus.'}</p></div>
+    <p class="muted">${dariAkaun ? 'Masuk dengan ID berperanan Admin yang diaktifkan oleh pemilik dalam Apps Pentadbiran. Fungsi mengikut kuasa ID.' : 'ID & PIN diberi oleh pihak pengurusan. Lupa PIN? Hubungi pengurus.'}</p></div>
     ${dariAkaun ? '' : kadPasang()}
     ${dariAkaun ? '' : `<div class="center"><button class="btn" id="btnTelOut" style="font-size:12px;padding:8px 12px">Tetapan telefon: log keluar akaun Apps Pekerja</button></div>`}`;
   const cari = () => {
     const id = val('#lId').toUpperCase().replace(/\s+/g,''); if(!id) return toast('Sila masukkan ID');
     const st = Object.values(stafSemua).flat().find(x => String(x.idStaf||'').toUpperCase() === id && x.aktif !== false);
     if(!st) return skrinLogin(!stafSemua[PUSAT] ? 'Senarai staf belum dimuatkan, cuba lagi sebentar.' : `ID ${id} tidak dijumpai atau tidak aktif.`);
-    if(!idDibenarkan(st)) return skrinLogin(dariAkaun ? 'ID ini belum diberi peranan Admin dalam Apps Akaun. Hubungi pemilik.' : PAROL ? 'ID ini tiada kuasa Lion Parol (🛡 / 🎖). Hubungi Dato\' / Datin.' : 'ID ini bukan peserta Lion Crew (OBB PBSL / CSI). Sila guna Apps Pekerja.');
+    if(!idDibenarkan(st)) return skrinLogin(dariAkaun ? 'ID ini belum diberi peranan Admin dalam Apps Pentadbiran. Hubungi pemilik.' : PAROL ? 'ID ini tiada kuasa Lion Parol (🛡 / 🎖). Hubungi Dato\' / Datin.' : 'ID ini bukan peserta Lion Crew (OBB PBSL / CSI). Sila guna Apps Pekerja.');
     skrinPin(st);
   };
   $('#btnId').onclick = cari; $('#lId').onkeydown = e => { if(e.key === 'Enter') cari(); };
@@ -647,7 +647,7 @@ function viewTutup(){
 }
 
 // ---------------- URUS PEKERJA (kuasa 👥) ----------------
-// Maklumat asas sahaja: gaji, IC, bank & kuasa kekal di Apps Akaun (Dato' / Datin)
+// Maklumat asas sahaja: gaji, IC, bank & kuasa kekal di Apps Pentadbiran (Dato' / Datin)
 const PERANAN_URUS = ['Pekerja','Sales','Cashier','Supervisor'];
 let cariPK = '';
 const semuaStaf = () => (stafSemua[PUSAT] || []).slice().sort((a,b) => (b.aktif!==false) - (a.aktif!==false) || String(a.idStaf||'zz').localeCompare(String(b.idStaf||'zz')));
@@ -655,7 +655,7 @@ function idBaruStaf(a){ const n = Math.max(0, ...semuaStaf().map(x => { const m 
 function viewPekerja(){
   const q = cariPK.toLowerCase(), l = semuaStaf().filter(x => !q || `${x.nama} ${x.idStaf} ${x.peranan}`.toLowerCase().includes(q));
   $('#app').innerHTML = `<div class="card"><div class="between"><h3 style="margin:0">👥 Pekerja (${semuaStaf().filter(x => x.aktif !== false).length} aktif)</h3><button class="btn pri" id="pkBaru">+ Pekerja baru</button></div>
-    <input id="pkCari" placeholder="Cari nama / ID" value="${esc(cariPK)}" style="margin-top:10px"><p class="muted" style="margin:6px 0 0">Gaji, IC, bank & kuasa diurus oleh Dato' / Datin dalam Apps Akaun.</p></div>
+    <input id="pkCari" placeholder="Cari nama / ID" value="${esc(cariPK)}" style="margin-top:10px"><p class="muted" style="margin:6px 0 0">Gaji, IC, bank & kuasa diurus oleh Dato' / Datin dalam Apps Pentadbiran.</p></div>
     ${l.map(x => `<div class="card" style="display:flex;gap:10px;align-items:center;${x.aktif === false ? 'opacity:.55' : ''}"><div style="flex:1"><b>${esc(x.idStaf || '—')}</b> · ${esc(x.nama)} ${ikonKuasa(x)}<br>
       <small class="muted">${esc(x.peranan || 'Pekerja')} · ${esc(JENIS_PEKERJA[x.jenisPekerja]?.label || 'Jenis belum ditetapkan')}${x.telefon ? ' · ' + esc(x.telefon) : ''}${x.aktif === false ? ' · TIDAK AKTIF' : ''}</small></div>
       ${PERANAN_URUS.includes(x.peranan || 'Pekerja') && x.id !== saya.id ? `<button class="btn" data-pkubah="${x.id}">Ubah</button>` : '<small class="muted">Akaun</small>'}</div>`).join('') || '<div class="card muted center">Tiada pekerja</div>'}`;
@@ -676,7 +676,7 @@ function borangPekerja(p){
     <label>${p ? 'PIN baru (kosongkan jika tidak tukar)' : 'PIN 4–6 digit'}</label><input id="fpPin" inputmode="numeric" maxlength="6" placeholder="${p ? '••••' : 'cth 1234'}">
     <label style="display:flex;align-items:center;font-weight:400;gap:8px;margin-top:12px"><input type="checkbox" id="fpBebas" style="width:22px;height:22px;margin:0;flex:none" ${p?.punchBebas ? 'checked' : ''}> Punch bebas (selfie sahaja, tanpa QR stesen) — pengurusan sahaja</label>
     ${p ? `<label style="display:flex;align-items:center;font-weight:400;gap:8px"><input type="checkbox" id="fpAktif" style="width:22px;height:22px;margin:0;flex:none" ${p.aktif !== false ? 'checked' : ''}> Aktif (buang tanda jika berhenti kerja)</label>` : ''}
-    <p class="muted">Gaji pokok / kadar sejam, IC, bank & kuasa akan diisi oleh Dato' / Datin dalam Apps Akaun.</p>
+    <p class="muted">Gaji pokok / kadar sejam, IC, bank & kuasa akan diisi oleh Dato' / Datin dalam Apps Pentadbiran.</p>
     <button class="btn pri big" id="fpSimpan">💾 Simpan</button></div>`;
   $('#fpBatal').onclick = () => { $('#app').dataset.sibuk = ''; render(); };
   $('#fpSimpan').onclick = async () => {
@@ -738,8 +738,8 @@ const htmlDiskaunQ = o => { const d = o.diskaunBeri, m = o.diskaunMinta;
     ${m && !d && m.sebab ? `<div class="muted">Sebab: ${esc(m.sebab)}</div>` : ''}${d?.sebab ? `<div class="muted">${esc(d.sebab)}</div>` : ''}
     ${d && d.sumber === 'akaun' ? '' : `<div class="row" style="margin-top:6px">${DISKAUN_KUASA.map(a => `<button class="btn ${m && +m.amaun === a && !d ? 'pri' : ''}" data-dkberi="${o.id}|${a}" style="flex:1;padding:9px">RM${a}</button>`).join('')}
       ${d ? `<button class="btn bad" data-dkberi="${o.id}|0" style="padding:9px">Batal</button>` : ''}</div>`}
-    ${m && !d && !DISKAUN_KUASA.includes(+m.amaun) ? '<div class="muted" style="font-size:12px">Jumlah ini perlu kelulusan Dato\' / Datin (Apps Akaun).</div>' : ''}
-    ${d && d.sumber === 'akaun' ? '<div class="muted" style="font-size:12px">Diberi oleh pemilik — hanya boleh diubah di Apps Akaun.</div>' : ''}</div>`; };
+    ${m && !d && !DISKAUN_KUASA.includes(+m.amaun) ? '<div class="muted" style="font-size:12px">Jumlah ini perlu kelulusan Dato\' / Datin (Apps Pentadbiran).</div>' : ''}
+    ${d && d.sumber === 'akaun' ? '<div class="muted" style="font-size:12px">Diberi oleh pemilik — hanya boleh diubah di Apps Pentadbiran.</div>' : ''}</div>`; };
 function viewQueue(){
   const kk = adaKuasa(saya, 'kaunter'), kfw = adaKuasa(saya, 'freewash'), kd = adaKuasa(saya, 'diskaun'), kp = kk || adaKuasa(saya, 'progress'), ke = adaKuasa(saya, 'edit');
   const tp = !kk ? '' : tempahanQ.map(t => `<div class="card" style="border:2px solid var(--emas)"><div class="between"><b style="font-size:18px">📲 ${esc(t.plat)}</b><span class="tag warn">Tempahan</span></div>
@@ -1358,7 +1358,7 @@ function senaraiMohonSaya(){
       <small>${m.tarikh ? fTarikhPendek(m.tarikh) + ' · ' : ''}${m.sub ? esc(m.sub) + ' · ' : ''}${esc(m.sebab||'')}${m.catatanLulus ? ' · ' + esc(m.catatanLulus) : ''}</small></div>
       <span class="tag ${m.status==='lulus'?'ok':m.status==='tolak'?'bad':'warn'}">${STATUS_MOHON[m.status]||m.status}</span></div>`; }).join('') || '<p class="muted">Belum ada permohonan.</p>'}</div>`;
 }
-// 🧳 Pendahuluan perjalanan / urusan luar — mohon pendahuluan & hantar tuntutan resit (lulus oleh Dato' / Datin di Apps Akaun)
+// 🧳 Pendahuluan perjalanan / urusan luar — mohon pendahuluan & hantar tuntutan resit (lulus oleh Dato' / Datin di Apps Pentadbiran)
 function viewPJPekerja(){
   const tunggu = id => mohonSaya.filter(m => m.jenis === 'pjTuntut' && m.pendId === id && m.status === 'menunggu');
   const L = pjSaya.map(p => ({p, k: kiraPJ(p)})), aktif = L.filter(x => x.k.status !== 'selesai');
@@ -1506,6 +1506,6 @@ function pasangKadPasang(){
   if($('#btnCaraPasang')) $('#btnCaraPasang').onclick = () => panduanPasang({nama: NAMA_APPS});
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-mulaPengesahan().catch(() => dariAkaun ? skrinAksesAkaun('Sambungan tidak dapat disahkan. Cuba buka semula melalui Apps Akaun.') : skrinDaftarTelefon('Sambungan tidak dapat dimulakan. Semak internet dan muat semula.'));
+mulaPengesahan().catch(() => dariAkaun ? skrinAksesAkaun('Sambungan tidak dapat disahkan. Cuba buka semula melalui Apps Pentadbiran.') : skrinDaftarTelefon('Sambungan tidak dapat dimulakan. Semak internet dan muat semula.'));
 // Butang 🔄 Sync: hantar data tertunggak, tarik data terkini & pastikan versi apps sama di semua telefon
 pasangSync({store, tempat: '#syncBox', awalan: CREW ? 'lioncrew-' : PAROL ? 'lionparol-' : 'pekerja-ml-', sebelum: () => $('#app').dataset.sibuk === '1' ? 'Anda sedang punch in/out atau mengisi borang.' : ''});
