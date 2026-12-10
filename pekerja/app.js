@@ -15,7 +15,7 @@ import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
 import { modulParol } from '../parol-lib.js?v=2026.12.11-1';
-import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.08-1';
+import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-1';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA } from '../kamus-en.js?v=2026.12.08-1';
@@ -246,7 +246,8 @@ function kepala(){
   if(!saya) return;
   const caw = infoCaw();
   $('#hLogo').src = PAROL ? PR.logoKepala() : caw.logo; $('#hLogo').classList.remove('hidden');   // Lion Parol: logo rasmi (10 Dis 2026)
-  $('#hSub').textContent = `${saya.idStaf} · ${saya.nama} · ${caw.nama}${ikonKuasa(saya) ? ' · ' + ikonKuasa(saya) : ''}`;
+  // 11 Dis 2026 (Dato'): ikon kuasa dibuang dari kepala — papar nama & jawatan (kuasa disenarai dalam tab ID)
+  $('#hSub').textContent = `${saya.nama} · ${saya.jawatan || saya.peranan || 'Pekerja'} · ${caw.nama}`;
   $('#hKanan').innerHTML = `<button id="btnAv" title="Kad ID saya" style="border:0;background:none;padding:0;cursor:pointer">${avatar(fotoSaya, saya.nama, 34)}</button><button class="btn" id="btnKeluar" style="padding:8px 10px;font-size:12px">Log keluar</button>${btnKeAkaun()}`;
   $('#btnKeluar').onclick = () => { if(confirm('Log keluar?')) keluar(); };
   if($('#btnKeAkaun')) $('#btnKeAkaun').onclick = keAkaun;
