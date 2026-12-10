@@ -11,9 +11,15 @@
 //   parol_markah_bukti/{id}  {data}
 //   parol_mesej/{id}         {dari 'parol'|'peserta', kepada 'semua'|stafId|'parol', jenis 'mesej'|'arahan', perluAck, teks, bulan, oleh, olehId, idStaf, masa}
 //   parol_mesej_status/{mesejId__stafId} {mesejId, stafId, bulan, baca, ack}
-// Kuasa (Apps Akaun → Pekerja): 🛡 parol = masuk & pantau; 🎖 parolPenuh = pegawai Parol (lantik CHECKERS, ubah masa global).
+//   parol_laporan/{id}       {jenis 'laporan'|'aduan'|'kesihatan', kategori, stafId, idStaf, nama, tarikh, bulan, teks, tindakanAwal, status 'baru'|'disemak'|'selesai',
+//                             oleh, olehId, idStafOleh, peranan, masa, tindakan, urusOleh, urusOlehId, masaUrus}
+//   parol_kemasukan/{id}     {nama, program, noRujukan, tarikhMasuk, tarikhTamat, cawangan, waris:{nama, hubungan, telefon}, catatan, adaIC, status 'baru'|'didaftar'|'ditolak', stafId, urus, oleh, olehId, idStaf, masa}
+//   parol_kemasukan_sulit/{id} {noIC}  — dibaca oleh Apps Akaun sahaja
+//   parol_batal/{id}         {stafId, idStaf, nama, program, tarikh, sebab, rujukanSurat, status 'menunggu'|'disahkan'|'ditolak', urus, oleh, olehId, idStafOleh, masa}
+// Kuasa (Apps Akaun → Pekerja, 11 Dis 2026): 🛡 parol = lihat & hantar mesej; 🤝 penghubung = markah (menunggu), laporan, aduan, kesihatan & paparan Crew (tab Crew Apps Pekerja);
+// 🎖 parolPenuh = semua: sahkan markah, urus aduan, CHECKERS, kemasukan & pembatalan lesen OBB. Aduan juga boleh dibuat oleh CHECKERS aktif (Lion Crew).
 // Ikon Lucide v1.89.0 (lucide.dev, lesen ISC) — dibenam supaya berfungsi luar talian
-export const IKON_LP = {"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "id-card": "<path d=\"M13 19a4 4 0 0 0-8 0\" /> <path d=\"M16 10h2\" /> <path d=\"M16 14h2\" /> <circle cx=\"9\" cy=\"12\" r=\"3\" /> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "car-front": "<path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /> <path d=\"M7 14h.01\" /> <path d=\"M17 14h.01\" /> <rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /> <path d=\"M5 18v2\" /> <path d=\"M19 18v2\" />", "messages-square": "<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\" /> <path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\" />", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "wifi-off": "<path d=\"M12 20h.01\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" /> <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" /> <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" /> <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" /> <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" /> <path d=\"m2 2 20 20\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />"};
+export const IKON_LP = {"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "id-card": "<path d=\"M13 19a4 4 0 0 0-8 0\" /> <path d=\"M16 10h2\" /> <path d=\"M16 14h2\" /> <circle cx=\"9\" cy=\"12\" r=\"3\" /> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "car-front": "<path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /> <path d=\"M7 14h.01\" /> <path d=\"M17 14h.01\" /> <rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /> <path d=\"M5 18v2\" /> <path d=\"M19 18v2\" />", "messages-square": "<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\" /> <path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\" />", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "wifi-off": "<path d=\"M12 20h.01\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" /> <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" /> <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" /> <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" /> <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" /> <path d=\"m2 2 20 20\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "user-plus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M19 8v6\" /> <path d=\"M22 11h-6\" />", "ban": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m4.9 4.9 14.2 14.2\" />", "heart-pulse": "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /> <path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />"};
 import { collection, doc, query, where, onSnapshot, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
 
 export const MASA_ASAL = ['07:00', '19:00'];
@@ -70,7 +76,10 @@ export function modulParol(ctx){
   // Dari Apps Akaun (pemilik / Admin Gaji, ID Admin): pantau sahaja — tiada tulisan
   const bolehPantau = () => akaunPantau || !!(saya()?.kuasa?.parol || saya()?.kuasa?.parolPenuh);
   const penuh = () => !akaunPantau && !!saya()?.kuasa?.parolPenuh;
-  const bolehTulis = () => !akaunPantau && !!(saya()?.kuasa?.parol || saya()?.kuasa?.parolPenuh);
+  const bolehMesej = () => !akaunPantau && !!(saya()?.kuasa?.parol || saya()?.kuasa?.parolPenuh);
+  const penghubung = () => !akaunPantau && !!saya()?.kuasa?.penghubung;
+  const bolehMarkah = () => penghubung() || penuh();
+  const bolehUrusLihat = () => penuh() || akaunPantau;   // Aduan, kesihatan, kemasukan & pembatalan: 🎖 / Akaun
   const masa = () => masaSah(tetapan.masa) ? tetapan.masa : MASA_ASAL;
   const sayaChecker = () => !!saya() && (tetapan.checkers || []).includes(saya().id);
   const nama = id => peserta().find(p => p.id === id)?.nama || id;
@@ -78,7 +87,8 @@ export function modulParol(ctx){
   const namaCaw = c => CAWANGAN.find(x => x.id === c)?.nama || c || '';
   const tarikh = () => tarikhP || hariIni();
   const stopT = () => { unsubTarikh.forEach(f => f && f()); unsubTarikh.length = 0; };
-  let markahL = [], mesejL = [], statusL = [], queueC = {}, slipL = [], slipBulan = '', bulanM = null;
+  let markahL = [], mesejL = [], statusL = [], queueC = {}, slipL = [], slipBulan = '', bulanM = null, laporanL = [], kemasukanL = [], batalL = [];
+  const unsubLap = [];
   const bulan = () => bulanM || tarikh().slice(0, 7);
   const unsubBulan = [], unsubQ = [];
   const stopB = () => { unsubBulan.forEach(f => f && f()); unsubBulan.length = 0; };
@@ -97,6 +107,17 @@ export function modulParol(ctx){
     unsubBulan.push(onSnapshot(qMarkah, s => { markahL = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => ms(y.masa) - ms(x.masa)); rerender(); }, () => {}));
     unsubBulan.push(onSnapshot(query(collection(store, 'parol_mesej'), where('bulan', '==', b)), s => { mesejL = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => ms(x.masa) - ms(y.masa)); rerender(); }, () => {}));
     unsubBulan.push(onSnapshot(query(collection(store, 'parol_mesej_status'), where('bulan', '==', b)), s => { statusL = s.docs.map(d => ({id: d.id, ...d.data()})); rerender(); }, () => {}));
+    langganLaporan();
+  }
+  // 📝 Laporan / aduan / kesihatan: Lion Crew (CHECKERS) — aduan sendiri; Parol & penghubung — 150 terkini (termasuk yang belum selesai dari bulan lepas)
+  function langganLaporan(){
+    const s0 = saya(); if(!s0 || unsubLap.length) return;
+    const q = mod === 'crew' ? query(collection(store, 'parol_laporan'), where('olehId', '==', s0.id)) : query(collection(store, 'parol_laporan'), orderBy('masa', 'desc'), limit(150));
+    unsubLap.push(onSnapshot(q, s => { laporanL = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => ms(y.masa) - ms(x.masa)); rerender(); }, () => {}));
+    if(mod === 'parol'){
+      unsubLap.push(onSnapshot(query(collection(store, 'parol_kemasukan'), orderBy('masa', 'desc'), limit(60)), s => { kemasukanL = s.docs.map(d => ({id: d.id, ...d.data()})); rerender(); }, () => {}));
+      unsubLap.push(onSnapshot(query(collection(store, 'parol_batal'), orderBy('masa', 'desc'), limit(60)), s => { batalL = s.docs.map(d => ({id: d.id, ...d.data()})); rerender(); }, () => {}));
+    }
   }
 
   function mula(){
@@ -105,7 +126,7 @@ export function modulParol(ctx){
     if(mod === 'crew') langganBulan();
     if(mod === 'parol') unsub.push(onSnapshot(doc(store, 'parol', 'logo'), s => terimaLogo(s.exists() ? s.data() : null), () => {}));
   }
-  function henti(){ unsub.forEach(f => f && f()); unsub.length = 0; stopT(); stopB(); stopQ(); }
+  function henti(){ unsub.forEach(f => f && f()); unsub.length = 0; stopT(); stopB(); stopQ(); unsubLap.forEach(f => f && f()); unsubLap.length = 0; }
   function langganTarikh(){
     if(unsubTarikh.t === tarikh() && unsubTarikh.length) return;
     stopT(); unsubTarikh.t = tarikh(); hadirSedia = !bolehPantau(); ckSedia = false;
@@ -249,7 +270,8 @@ export function modulParol(ctx){
   const MODUL = [
     ['Pekerja', 'users', 'Pekerja OBB/CSI'], ['CHECKERS', 'shield-check', 'CHECKERS'], ['Kehadiran', 'camera', 'Kehadiran Selfie'],
     ['Prestasi', 'award', 'Prestasi A/B/C/D'], ['Lesen', 'id-card', 'Lesen'], ['Slip', 'file-text', 'Slip Gaji'],
-    ['Queue', 'car-front', 'Queue Cawangan'], ['Komunikasi', 'messages-square', 'Komunikasi'], ['Laporan', 'printer', 'Laporan A4/PDF']];
+    ['Queue', 'car-front', 'Queue Cawangan'], ['Komunikasi', 'messages-square', 'Komunikasi'], ['Laporan', 'printer', 'Laporan A4/PDF'],
+    ['Aduan', 'triangle-alert', 'Aduan & Laporan Crew'], ['OBB', 'user-plus', 'Kemasukan & Batal Lesen']];
   let halaman = 'Utama', tapis = {status: 'semua', program: 'semua', cawangan: 'semua'}, cariMsj = '', tapisHadir = '', hadirSedia = false, ckSedia = false;
   let bulanHadir = {b: '', L: [], muat: false}, lap = {jenis: 'Kehadiran', dari: '', hingga: '', cawangan: 'semua', L: null, muat: false};
   const bolehSlip = () => penuh() || akaunPantau;
@@ -306,7 +328,7 @@ export function modulParol(ctx){
     document.head.appendChild(s);
   }
   const bar = (judul, ikon, kanan = '') => `<div class="lp-bar"><h2>${ik(ikon)}${judul}</h2>${kanan}</div>`;
-  const bilNotis = () => (bolehTulis() ? balasanBaru() : 0) + (penuh() ? markahTunggu() : 0) + lesenAmaran().length;
+  const bilNotis = () => (bolehMesej() ? balasanBaru() : 0) + (penuh() ? markahTunggu() + laporanBaru() : 0) + lesenAmaran().length;
   const butangNotis = () => `<button class="lp-ikbtn" id="lpNotis" aria-label="Pemberitahuan">${ik('bell')}${bilNotis() ? `<i>${bilNotis()}</i>` : ''}</button>`;
   const balik = () => halaman === 'Utama' ? '' : `<button class="lp-balik" data-lphal="Utama">${ik('arrow-left', 18)} Utama</button>`;
   const amaranTalian = () => navigator.onLine ? '' : `<div class="lp-ralat">${ik('wifi-off', 18)} Tiada sambungan internet — paparan mungkin bukan terkini.</div>`;
@@ -314,7 +336,7 @@ export function modulParol(ctx){
   function htmlUtama(){
     const ps = peserta(), [m1, m2] = masa(), sesi = slotHampir(masa());
     const ckHari = rekodCK.filter(r => r.tarikh === hariIni()), lA = lesenAmaran();
-    const lencana = {Komunikasi: bolehTulis() ? balasanBaru() : 0, Prestasi: penuh() ? markahTunggu() : 0, Lesen: lA.length};
+    const lencana = {Komunikasi: bolehMesej() ? balasanBaru() : 0, Prestasi: penuh() ? markahTunggu() : 0, Lesen: lA.length, Aduan: penuh() ? laporanBaru() : 0, OBB: penuh() ? batalL.filter(x => x.status === 'menunggu').length : 0};
     return `${mod === 'parol' ? '<div class="lp-kad" style="text-align:center;padding:12px"><img data-lplogo src="' + esc(logoP) + '" alt="Lion Parol — Apps Pengurusan Operasi" style="width:150px;height:150px;object-fit:contain"></div>' : ''}${bar('Lion Parol', 'shield-check', butangNotis())}
       <div class="lp-ring">
         <div class="lp-stat"><small>Peserta OBB/CSI</small><b>${ps.length}</b></div>
@@ -322,7 +344,7 @@ export function modulParol(ctx){
         <div class="lp-stat"><small>Pemeriksaan ${m1} / ${m2}</small><b>${ckSedia ? new Set(ckHari.map(r => r.slot)).size : '…'}/2</b><small>seterusnya: sesi ${sesi + 1} (${masa()[sesi]})</small></div>
         <div class="lp-stat ${lA.length ? 'amaran' : ''}"><small>Amaran lesen (≤30 hari)</small><b>${lA.length}</b></div>
       </div>
-      <div class="lp-grid">${MODUL.filter(([k]) => k !== 'Slip' || bolehSlip()).map(([k, i, l]) => `<button class="lp-mod" data-lphal="${k}">${ik(i, 24)}<span>${l}</span>${lencana[k] ? `<i>${lencana[k]}</i>` : ''}</button>`).join('')}</div>
+      <div class="lp-grid">${MODUL.filter(([k]) => (k !== 'Slip' || bolehSlip()) && (!['Aduan', 'OBB'].includes(k) || bolehUrusLihat())).map(([k, i, l]) => `<button class="lp-mod" data-lphal="${k}">${ik(i, 24)}<span>${l}</span>${lencana[k] ? `<i>${lencana[k]}</i>` : ''}</button>`).join('')}</div>
       <div class="muted" style="margin-top:12px;font-size:12px">Tiada jumlah RM atau data peribadi pelanggan dipaparkan.</div>`;
   }
   function htmlSenarai(){
@@ -437,8 +459,9 @@ export function modulParol(ctx){
   // Notifikasi
   function bukaNotis(){
     const L = [];
-    if(bolehTulis()) mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).forEach(m => L.push(['messages-square', `Balasan ${m.idStaf || ''} ${m.oleh || ''}: ${m.teks.slice(0, 60)}`, 'Komunikasi']));
+    if(bolehMesej()) mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).forEach(m => L.push(['messages-square', `Balasan ${m.idStaf || ''} ${m.oleh || ''}: ${m.teks.slice(0, 60)}`, 'Komunikasi']));
     if(penuh()) markahL.filter(m => m.status !== 'disahkan').forEach(m => L.push(['award', `Markah ${m.idStaf || ''} ${m.nama || ''} (${m.markah}) menunggu pengesahan`, 'Prestasi']));
+    if(penuh()) laporanL.filter(x => x.status === 'baru').forEach(x => L.push([JENIS_LAP[x.jenis]?.[1] || 'triangle-alert', `${JENIS_LAP[x.jenis]?.[0] || x.jenis} baharu: ${x.idStaf || ''} ${x.nama || ''} — ${String(x.teks || '').slice(0, 50)}`, 'Aduan']));
     lesenAmaran().forEach(p => { const b = bakiLesen(p.obbTamat, hariIni()); L.push(['id-card', `Lesen ${p.idStaf || ''} ${p.nama}: ${b < 0 ? 'tamat ' + (-b) + ' hari lalu' : b + ' hari lagi'}`, 'Lesen']); });
     const w = document.createElement('div'); w.className = 'lp-dlg';
     w.innerHTML = `<div class="lp-kad lp"><div class="between"><h3 style="margin:0">${ik('bell')} Pemberitahuan</h3><button class="lp-balik" id="nTutup">Tutup</button></div>
@@ -457,10 +480,11 @@ export function modulParol(ctx){
     if(!bolehPantau()) return `<div class="lp"><div class="lp-ralat">${ik('triangle-alert', 18)} ID ini tiada kuasa Lion Parol. Hubungi Dato' / Datin.</div></div>`;
     if(nav) halaman = nav;
     if(halaman === 'Slip' && !bolehSlip()) halaman = 'Utama';
+    if(['Aduan', 'OBB'].includes(halaman) && !bolehUrusLihat()) halaman = 'Utama';
     langganTarikh(); langganBulan(); if(halaman === 'Queue') langganQueue(); else stopQ();
     const isi = ({Utama: htmlUtama, Pekerja: htmlSenarai, Kehadiran: htmlKehadiranL, Lesen: htmlLesenL, Laporan: htmlLaporan, Komunikasi: htmlKomunikasi,
       CHECKERS: () => bungkus('CHECKERS', 'shield-check', `<div class="lp-kad" style="padding:10px 16px"><label>Tarikh rekod</label><input id="pTarikh" type="date" value="${tarikh()}" max="${hariIni()}"></div>` + htmlCheckers()),
-      Prestasi: () => bungkus('Prestasi A/B/C/D', 'award', htmlMarkahParol()), Slip: () => bungkus('Slip Gaji', 'file-text', htmlSlip()), Queue: () => bungkus('Queue Cawangan', 'car-front', htmlQueue())})[halaman] || htmlUtama;
+      Prestasi: () => bungkus('Prestasi A/B/C/D', 'award', htmlMarkahParol()), Slip: () => bungkus('Slip Gaji', 'file-text', htmlSlip()), Aduan: () => bungkus('Aduan & Laporan Crew', 'triangle-alert', htmlLaporanParol()), OBB: () => bungkus('Kemasukan & Batal Lesen', 'user-plus', htmlObbUrus()), Queue: () => bungkus('Queue Cawangan', 'car-front', htmlQueue())})[halaman] || htmlUtama;
     return `<div class="lp">${amaranTalian()}${akaunPantau ? `<div class="lp-info">Dibuka dari Apps Akaun — paparan pantau sahaja.</div>` : ''}${isi()}</div>`;
   }
   function pasangParol(){
@@ -485,14 +509,14 @@ export function modulParol(ctx){
     const t2 = document.getElementById('btnMasa'); if(t2) t2.onclick = borangMasa;
     const a4 = document.getElementById('btnA4'); if(a4) a4.onclick = cetakA4;
     document.querySelectorAll('[data-profil]').forEach(b => b.onclick = () => profil(b.dataset.profil));
-    pasangMarkahParol(); pasangMesej(); pasangSlip();
+    pasangMarkahParol(); pasangMesej(); pasangSlip(); pasangLaporan(); pasangObbUrus();
   }
 
   // ---------- Lion Crew: tab CHECKERS (peserta yang dilantik sahaja) ----------
   let ckSlot = null, ckCaw = null, ckHadir = new Set(), ckFoto = '', ckFail = null, ckNota = '';
   function viewCheckers(){
     if(!sayaChecker()) return '<div class="card notice bad">Anda bukan CHECKERS aktif.</div>';
-    langganTarikh();
+    langganTarikh(); langganLaporan();
     const [m1, m2] = masa(); if(ckSlot == null) ckSlot = slotHampir(masa()); if(!ckCaw) ckCaw = CAWANGAN[0].id;
     const ps = peserta(), sudah = rekodCK.filter(r => r.slot === ckSlot && r.cawangan === ckCaw && r.tarikh === hariIni());
     return `<div class="card"><h3 style="margin-top:0">✅ CHECKERS · ${hariIni()}</h3>
@@ -506,7 +530,10 @@ export function modulParol(ctx){
         <button class="btn big" id="ckKamera">${ckFoto ? '🔄 Ambil semula' : '📷 Buka kamera'}</button>
         <input id="ckFail" type="file" accept="image/*" capture="environment" class="hidden">
         <label>Catatan (pilihan)</label><input id="ckNota" placeholder="cth: 2 orang di tandas" value="${esc(ckNota)}">
-        <button class="btn pri big" id="ckHantar" style="margin-top:10px" ${ckFoto ? '' : 'disabled'}>✅ HANTAR REKOD CHECKERS</button></div>`;
+        <button class="btn pri big" id="ckHantar" style="margin-top:10px" ${ckFoto ? '' : 'disabled'}>✅ HANTAR REKOD CHECKERS</button></div>
+      <div class="card"><h3 style="margin-top:0">⚠️ Aduan kepada Lion Parol</h3><p class="muted" style="margin-top:0;font-size:13px">Aduan tentang peserta (disiplin, ponteng, pergaduhan, kerosakan). Dihantar kepada Pegawai Parol.</p>
+        <button class="btn big" id="ckAduan">⚠️ + Buat aduan</button>
+        ${laporanL.filter(x => x.jenis === 'aduan').slice(0, 10).map(x => htmlItemLaporan(x)).join('')}</div>`;
   }
   function pasangCheckers(){
     document.querySelectorAll('[data-ckslot]').forEach(b => b.onclick = () => { ckSlot = +b.dataset.ckslot; rerender(true); });
@@ -527,6 +554,7 @@ export function modulParol(ctx){
     };
     const n = document.getElementById('ckNota'); if(n) n.oninput = () => { ckNota = n.value; };
     const h = document.getElementById('ckHantar'); if(h) h.onclick = hantarCheckers;
+    const ad = document.getElementById('ckAduan'); if(ad) ad.onclick = () => borangLaporan('aduan', {kunciJenis: true, peranan: 'CHECKERS'});
   }
   async function hantarCheckers(){
     if(!ckFoto) return toast('Ambil gambar kumpulan dahulu');
@@ -554,7 +582,7 @@ export function modulParol(ctx){
   const gredTerkini = id => { const m = markahL.filter(x => x.stafId === id && x.status === 'disahkan')[0]; return m ? gred(m.markah).g : ''; };
   function htmlMarkahParol(){
     const L = markahL;
-    return `<div class="card"><div class="between"><h3 style="margin:0">📈 Markah prestasi · ${bulan()}</h3>${bolehTulis() ? '<button class="btn emas" id="mkBaru" style="padding:8px 10px">+ Penilaian</button>' : ''}</div>
+    return `<div class="card"><div class="between"><h3 style="margin:0">📈 Markah prestasi · ${bulan()}</h3>${bolehMarkah() ? '<button class="btn emas" id="mkBaru" style="padding:8px 10px">+ Penilaian</button>' : ''}</div>
       <div class="muted" style="font-size:12px;margin-top:6px">A 90–100 Cemerlang · B 75–89 Baik · C 60–74 Perlu penambahbaikan · D 0–59 Perlu tindakan susulan. Pengesahan akhir oleh pegawai Parol (🎖).</div></div>
       ${L.map(m => { const g = gred(m.markah); return `<div class="card"><div class="between"><b>${esc(m.idStaf || '')} · ${esc(m.nama || '')}</b><span class="tag ${g.kelas}">${g.g} · ${m.markah}</span></div>
         <small class="muted">${KRITERIA.map(([k, l]) => `${l} ${m.kriteria?.[k] ?? '-'}`).join(' · ')}</small>
@@ -609,11 +637,198 @@ export function modulParol(ctx){
     document.querySelectorAll('[data-mkbukti]').forEach(x => x.onclick = () => lihatFoto(['parol_markah_bukti'], x.dataset.mkbukti, 'Bukti penilaian'));
   }
 
+  // ================= 📝 Laporan · ⚠️ Aduan · 🩺 Kesihatan (11 Dis 2026) =================
+  // Dibuat oleh 🤝 penghubung (tab Crew Apps Pekerja) & 🎖 pegawai; aduan juga oleh CHECKERS aktif (Lion Crew). Diurus oleh 🎖: Baru → Disemak → Selesai. Salinan dipapar di Apps Akaun (Peti Lion Parol).
+  const JENIS_LAP = {laporan: ['Laporan', 'clipboard-list', '📝'], aduan: ['Aduan', 'triangle-alert', '⚠️'], kesihatan: ['Laporan kesihatan', 'heart-pulse', '🩺']};
+  const KATEGORI_LAP = {laporan: ['Harian', 'Insiden', 'Lain-lain'], aduan: ['Disiplin', 'Ponteng / lewat', 'Pergaduhan / salah laku', 'Kerosakan / kehilangan', 'Lain-lain'],
+    kesihatan: ['Sakit / demam', 'Kecederaan', 'Rawatan klinik / hospital', 'Ubat / rawatan berterusan', 'Lain-lain']};
+  const ST_LAP = {baru: ['warn', 'Baru'], disemak: ['biru', 'Disemak'], selesai: ['ok', 'Selesai']};
+  const laporanBaru = () => laporanL.filter(x => x.status === 'baru').length;
+  let tapisLap = {jenis: 'semua', status: 'aktif'};
+  const dialog = html => { const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#0008;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    w.innerHTML = `<div class="card" style="width:100%;max-width:460px;margin:0">${html}</div>`; document.body.appendChild(w); return w; };
+  const ralatTulis = e => toast('⚠ Gagal: ' + (e.code === 'permission-denied' ? 'akses ditolak (rules)' : e.message));
+  function htmlItemLaporan(x, {urus = false} = {}){
+    const j = JENIS_LAP[x.jenis] || ['?', 'triangle-alert', '•'], s0 = ST_LAP[x.status] || ['', x.status];
+    return `<div class="item" style="display:block"><div class="between"><b>${j[2]} ${esc(j[0])} · ${esc(x.kategori || '')}</b><span class="tag ${s0[0] === 'biru' ? '' : s0[0]}">${esc(s0[1])}</span></div>
+      <div><b>${esc(x.idStaf || '')} ${esc(x.nama || '')}</b> <small class="muted">· ${esc(x.tarikh || '')}</small></div>
+      <div style="margin-top:4px">${esc(x.teks || '')}</div>${x.tindakanAwal ? `<div class="muted" style="font-size:12px">Tindakan awal: ${esc(x.tindakanAwal)}</div>` : ''}
+      <div class="muted" style="font-size:12px;margin-top:4px">Oleh ${esc(x.idStafOleh || '')} ${esc(x.oleh || '')} (${esc(x.peranan || '')}) · ${fMasa(x.masa)}</div>
+      ${x.tindakan || x.urusOleh ? `<div class="notice" style="margin-top:6px">🎖 ${esc(x.urusOleh || '')} · ${fMasa(x.masaUrus)}${x.tindakan ? ': ' + esc(x.tindakan) : ''}</div>` : ''}
+      ${urus && penuh() && x.status !== 'selesai' ? `<div class="grid2" style="margin-top:6px">${x.status === 'baru' ? `<button class="btn sek" data-lapurus="${x.id}|disemak">👁 Tanda disemak</button>` : '<span></span>'}<button class="btn pri" data-lapurus="${x.id}|selesai">✅ Selesai</button></div>` : ''}</div>`;
+  }
+  function borangLaporan(jenis, {kunciJenis = false, peranan = ''} = {}){
+    const ps = peserta(); if(!ps.length) return toast('Tiada peserta OBB aktif');
+    const w = dialog(`<h3 style="margin-top:0">${JENIS_LAP[jenis][2]} ${JENIS_LAP[jenis][0]} peserta</h3>
+      ${kunciJenis ? '' : `<label>Jenis</label><select id="lpJ">${Object.entries(JENIS_LAP).map(([k, v]) => `<option value="${k}" ${k === jenis ? 'selected' : ''}>${v[2]} ${v[0]}</option>`).join('')}</select>`}
+      <label>Peserta</label><select id="lpP">${ps.map(p => `<option value="${esc(p.id)}">${esc(p.idStaf || '')} · ${esc(p.nama)}</option>`).join('')}</select>
+      <div class="grid2"><div><label>Kategori</label><select id="lpK"></select></div><div><label>Tarikh</label><input id="lpT" type="date" value="${hariIni()}" max="${hariIni()}"></div></div>
+      <label>Butiran (wajib)</label><textarea id="lpTeks" rows="3" maxlength="1000"></textarea>
+      <div id="lpTA"><label>Tindakan awal yang diambil</label><input id="lpTindak" maxlength="300" placeholder="cth: dibawa ke Klinik Kesihatan, diberi rehat"></div>
+      <div class="muted" style="font-size:12px;margin-top:6px">Dihantar kepada Pegawai Parol (🎖) untuk tindakan. Salinan dipapar di Apps Akaun.</div>
+      <div class="grid2" style="margin-top:10px"><button class="btn" id="lpBatal">Batal</button><button class="btn pri" id="lpOk">Hantar</button></div>`);
+    const jn = () => kunciJenis ? jenis : w.querySelector('#lpJ').value;
+    const isiKat = () => { w.querySelector('#lpK').innerHTML = KATEGORI_LAP[jn()].map(k => `<option>${esc(k)}</option>`).join(''); w.querySelector('#lpTA').style.display = jn() === 'kesihatan' ? '' : 'none'; };
+    isiKat(); if(!kunciJenis) w.querySelector('#lpJ').onchange = isiKat;
+    w.querySelector('#lpBatal').onclick = () => w.remove();
+    w.querySelector('#lpOk').onclick = async () => {
+      const j = jn(), p = st(w.querySelector('#lpP').value), teks = w.querySelector('#lpTeks').value.trim(), t = w.querySelector('#lpT').value || hariIni();
+      if(!p) return toast('Pilih peserta'); if(teks.length < 5) return toast('Tulis butiran (sekurang-kurangnya 5 aksara)');
+      const kat = w.querySelector('#lpK').value, tindak = j === 'kesihatan' ? w.querySelector('#lpTindak').value.trim().slice(0, 300) : '';
+      w.remove();
+      if(!await sahkanPin(`${JENIS_LAP[j][2]} Sahkan ${JENIS_LAP[j][0].toLowerCase()} — ${p.nama}`, {sebab: false})) return;
+      const s0 = saya();
+      try{ await setDoc(doc(collection(store, 'parol_laporan')), {jenis: j, kategori: kat, stafId: p.id, idStaf: p.idStaf || '', nama: p.nama, tarikh: t, bulan: t.slice(0, 7), teks: teks.slice(0, 1000), tindakanAwal: tindak,
+          status: 'baru', oleh: s0.nama, olehId: s0.id, idStafOleh: s0.idStaf || '', peranan: peranan || (penuh() ? 'Pegawai Parol' : penghubung() ? 'Penghubung' : 'CHECKERS'), masa: serverTimestamp()});
+        log(`${mod === 'crew' ? 'Lion Crew' : mod === 'parol' ? 'Lion Parol' : 'Penghubung Crew'}: ${JENIS_LAP[j][0].toLowerCase()}`, `${p.idStaf} ${p.nama} · ${kat} · ${teks.slice(0, 60)}`);
+        toast(`✅ ${JENIS_LAP[j][0]} dihantar kepada Pegawai Parol`); }
+      catch(e){ ralatTulis(e); }
+    };
+  }
+  async function urusLaporan(id, status){
+    const x = laporanL.find(y => y.id === id); if(!x || !penuh()) return;
+    const t = prompt(status === 'selesai' ? `Tindakan / keputusan untuk ${JENIS_LAP[x.jenis]?.[0] || ''} ${x.nama} (wajib):` : 'Catatan semakan (pilihan):', x.tindakan || '');
+    if(t === null) return; if(status === 'selesai' && t.trim().length < 5) return toast('Tulis tindakan / keputusan (sekurang-kurangnya 5 aksara)');
+    if(!await sahkanPin(`🎖 ${status === 'selesai' ? 'Selesaikan' : 'Tanda disemak'} — ${x.nama}`, {sebab: false})) return;
+    const s0 = saya();
+    try{ await updateDoc(doc(store, 'parol_laporan', id), {status, tindakan: t.trim().slice(0, 500), urusOleh: s0.nama, urusOlehId: s0.id, masaUrus: serverTimestamp()});
+      log('Lion Parol: urus ' + (JENIS_LAP[x.jenis]?.[0] || '').toLowerCase(), `${x.idStaf} ${x.nama} → ${status} · ${t.trim().slice(0, 60)}`); toast(status === 'selesai' ? '✅ Ditanda selesai' : '👁 Ditanda disemak'); }
+    catch(e){ ralatTulis(e); }
+  }
+  function htmlLaporanParol(){
+    let L = laporanL;
+    if(tapisLap.jenis !== 'semua') L = L.filter(x => x.jenis === tapisLap.jenis);
+    L = L.filter(x => tapisLap.status === 'semua' ? true : tapisLap.status === 'aktif' ? x.status !== 'selesai' : x.status === tapisLap.status);
+    const chips = (k, A) => `<div class="lp-chips">${A.map(([v, t]) => `<button class="${tapisLap[k] === v ? 'on' : ''}" data-taplap="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    return `<div class="card">${penuh() ? '<button class="btn emas" id="lapBaru" style="padding:8px 10px;float:right">+ Rekod</button>' : ''}<h3 style="margin-top:0">Peti aduan & laporan</h3>
+        ${chips('jenis', [['semua', 'Semua'], ['aduan', '⚠️ Aduan'], ['laporan', '📝 Laporan'], ['kesihatan', '🩺 Kesihatan']])}
+        ${chips('status', [['aktif', 'Belum selesai'], ['baru', 'Baru'], ['disemak', 'Disemak'], ['selesai', 'Selesai'], ['semua', 'Semua']])}
+        <div class="muted" style="font-size:12px">Dihantar oleh 🤝 Penghubung Lion Crew, CHECKERS (aduan) & pegawai. ${penuh() ? 'Tanda disemak / selesai dengan PIN.' : 'Lihat sahaja.'} Laporan kesihatan ialah maklumat sulit — jangan dikongsi di luar.</div></div>
+      <div class="card">${L.map(x => htmlItemLaporan(x, {urus: true})).join('') || '<p class="muted">Tiada rekod untuk penapis ini.</p>'}</div>`;
+  }
+  function pasangLaporan(){
+    document.querySelectorAll('[data-taplap]').forEach(b => b.onclick = () => { tapisLap[b.dataset.taplap] = b.dataset.v; rerender(true); });
+    document.querySelectorAll('[data-lapurus]').forEach(b => b.onclick = () => { const [id, st1] = b.dataset.lapurus.split('|'); urusLaporan(id, st1); });
+    const n = document.getElementById('lapBaru'); if(n) n.onclick = () => borangLaporan('aduan', {peranan: 'Pegawai Parol'});
+  }
+
+  // ================= 📥 Kemasukan OBB & ⛔ Pembatalan lesen (🎖 → Apps Akaun) =================
+  const ST_MASUK = {baru: ['warn', 'Menunggu Akaun'], didaftar: ['ok', 'ID didaftar'], ditolak: ['bad', 'Ditolak']};
+  const ST_BATAL = {menunggu: ['warn', 'Menunggu pengesahan Akaun'], disahkan: ['bad', 'Disahkan — akses ditutup'], ditolak: ['', 'Ditolak Akaun']};
+  function htmlObbUrus(){
+    const urusan = x => x.urus ? `<div class="muted" style="font-size:12px">Akaun: ${esc(x.urus.oleh || '')}${x.urus.catatan ? ' — ' + esc(x.urus.catatan) : ''}</div>` : '';
+    return `<div class="card"><div class="between"><h3 style="margin:0">📥 Makluman kemasukan OBB</h3>${penuh() ? '<button class="btn emas" id="obbMasuk" style="padding:8px 10px">+ Kemasukan</button>' : ''}</div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Peserta baharu tiba → isi borang → Apps Akaun menerima makluman & mendaftar ID / PIN. No. IC disimpan di Akaun sahaja.</div>
+        ${kemasukanL.map(x => `<div class="item" style="display:block"><div class="between"><b>${esc(x.nama)}</b><span class="tag ${ST_MASUK[x.status]?.[0] || ''}">${esc(ST_MASUK[x.status]?.[1] || x.status)}</span></div>
+          <small class="muted">${esc(x.program)} · masuk ${esc(x.tarikhMasuk || '-')} · tamat ${esc(x.tarikhTamat || '-')} · ${esc(namaCaw(x.cawangan))}${x.noRujukan ? ' · ruj. ' + esc(x.noRujukan) : ''}</small>
+          ${x.waris?.nama ? `<div style="font-size:13px">📞 Rujukan terdekat: ${esc(x.waris.nama)} (${esc(x.waris.hubungan || '')}) ${esc(x.waris.telefon || '')}</div>` : ''}
+          <div class="muted" style="font-size:12px">Oleh ${esc(x.oleh || '')} · ${fMasa(x.masa)}</div>${urusan(x)}</div>`).join('') || '<p class="muted">Tiada makluman kemasukan.</p>'}</div>
+      <div class="card"><div class="between"><h3 style="margin:0">⛔ Pembatalan lesen OBB</h3>${penuh() ? '<button class="btn" id="obbBatal" style="padding:8px 10px;background:#C83C42;color:#fff">+ Pembatalan</button>' : ''}</div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Akses Lion Crew peserta ditutup selepas Apps Akaun mengesahkan.</div>
+        ${batalL.map(x => `<div class="item" style="display:block"><div class="between"><b>${esc(x.idStaf || '')} ${esc(x.nama)}</b><span class="tag ${ST_BATAL[x.status]?.[0] || ''}">${esc(ST_BATAL[x.status]?.[1] || x.status)}</span></div>
+          <small class="muted">${esc(x.program || '')} · batal ${esc(x.tarikh)}${x.rujukanSurat ? ' · surat ' + esc(x.rujukanSurat) : ''}</small><div>Sebab: ${esc(x.sebab)}</div>
+          <div class="muted" style="font-size:12px">Oleh ${esc(x.oleh || '')} · ${fMasa(x.masa)}</div>${urusan(x)}</div>`).join('') || '<p class="muted">Tiada pembatalan.</p>'}</div>`;
+  }
+  function borangKemasukan(){
+    const w = dialog(`<h3 style="margin-top:0">📥 Makluman kemasukan peserta OBB</h3>
+      <label>Nama penuh (wajib)</label><input id="kmN" maxlength="100">
+      <div class="grid2"><div><label>Program</label><select id="kmP"><option>PBSL</option><option>CSI</option></select></div><div><label>Cawangan</label><select id="kmC">${CAWANGAN.map(c => `<option value="${c.id}">${esc(c.nama)}</option>`).join('')}</select></div></div>
+      <label>No. IC / pasport <span class="muted">(disimpan di Akaun sahaja)</span></label><input id="kmIC" maxlength="20" inputmode="numeric" autocomplete="off">
+      <label>No. rujukan OBB / penjara</label><input id="kmR" maxlength="80" placeholder="cth: no. surat / Penjara Bentong">
+      <div class="grid2"><div><label>Tarikh masuk</label><input id="kmM" type="date" value="${hariIni()}"></div><div><label>Tarikh tamat program</label><input id="kmT" type="date"></div></div>
+      <h4 style="margin:12px 0 0">📞 Maklumat rujukan terdekat</h4>
+      <label>Nama</label><input id="kmWN" maxlength="80"><div class="grid2"><div><label>Hubungan</label><input id="kmWH" maxlength="40" placeholder="cth: ibu, isteri"></div><div><label>No. telefon</label><input id="kmWT" type="tel" maxlength="20"></div></div>
+      <label>Catatan</label><input id="kmCat" maxlength="300">
+      <div class="grid2" style="margin-top:10px"><button class="btn" id="kmBatal">Batal</button><button class="btn pri" id="kmOk">Hantar ke Akaun</button></div>`);
+    const v = id => w.querySelector(id).value.trim();
+    w.querySelector('#kmBatal').onclick = () => w.remove();
+    w.querySelector('#kmOk').onclick = async () => {
+      const nama0 = v('#kmN'), ic = v('#kmIC').replace(/[^0-9A-Za-z-]/g, '').slice(0, 20), tamat = v('#kmT');
+      if(nama0.length < 3) return toast('Isi nama penuh'); if(!tamat) return toast('Isi tarikh tamat program');
+      if(!v('#kmWN') || !v('#kmWT')) return toast('Isi nama & no. telefon rujukan terdekat');
+      const data = {nama: nama0.slice(0, 100), program: v('#kmP'), noRujukan: v('#kmR').slice(0, 80), tarikhMasuk: v('#kmM'), tarikhTamat: tamat, cawangan: v('#kmC'),
+        waris: {nama: v('#kmWN').slice(0, 80), hubungan: v('#kmWH').slice(0, 40), telefon: v('#kmWT').slice(0, 20)}, catatan: v('#kmCat').slice(0, 300), adaIC: !!ic};
+      w.remove();
+      if(!await sahkanPin(`📥 Hantar makluman kemasukan ${data.nama}`, {sebab: false})) return;
+      const s0 = saya(), ref = doc(collection(store, 'parol_kemasukan')), b = writeBatch(store);
+      b.set(ref, {...data, status: 'baru', oleh: s0.nama, olehId: s0.id, idStaf: s0.idStaf || '', masa: serverTimestamp()});
+      if(ic) b.set(doc(store, 'parol_kemasukan_sulit', ref.id), {noIC: ic});
+      try{ await b.commit(); log('Lion Parol: makluman kemasukan OBB', `${data.nama} · ${data.program} · tamat ${tamat}`); toast('✅ Makluman dihantar ke Apps Akaun'); }
+      catch(e){ ralatTulis(e); }
+    };
+  }
+  function borangBatal(){
+    const ps = peserta(); if(!ps.length) return toast('Tiada peserta OBB aktif');
+    const w = dialog(`<h3 style="margin-top:0">⛔ Pembatalan lesen OBB</h3>
+      <label>Peserta</label><select id="btP">${ps.map(p => `<option value="${esc(p.id)}">${esc(p.idStaf || '')} · ${esc(p.nama)} (${esc(p.obb || '')})</option>`).join('')}</select>
+      <div class="grid2"><div><label>Tarikh batal</label><input id="btT" type="date" value="${hariIni()}"></div><div><label>Rujukan surat</label><input id="btR" maxlength="80"></div></div>
+      <label>Sebab (wajib)</label><textarea id="btS" rows="3" maxlength="500"></textarea>
+      <div class="notice" style="margin-top:6px">Akses Lion Crew ditutup selepas Dato' / Datin mengesahkan di Apps Akaun.</div>
+      <div class="grid2" style="margin-top:10px"><button class="btn" id="btBatal">Batal</button><button class="btn pri" id="btOk">Hantar ke Akaun</button></div>`);
+    w.querySelector('#btBatal').onclick = () => w.remove();
+    w.querySelector('#btOk').onclick = async () => {
+      const p = st(w.querySelector('#btP').value), sebab = w.querySelector('#btS').value.trim(), t = w.querySelector('#btT').value, ruj = w.querySelector('#btR').value.trim().slice(0, 80);
+      if(!p) return toast('Pilih peserta'); if(!sebabSah(sebab)) return toast('Tulis sebab (sekurang-kurangnya 5 aksara)'); if(!t) return toast('Isi tarikh');
+      if(batalL.some(x => x.stafId === p.id && x.status === 'menunggu')) return toast('Pembatalan untuk peserta ini sedang menunggu Akaun');
+      w.remove();
+      if(!await sahkanPin(`⛔ Sahkan pembatalan lesen ${p.nama}`, {sebab: false})) return;
+      const s0 = saya();
+      try{ await setDoc(doc(collection(store, 'parol_batal')), {stafId: p.id, idStaf: p.idStaf || '', nama: p.nama, program: p.obb || '', tarikh: t, sebab: sebab.slice(0, 500), rujukanSurat: ruj, status: 'menunggu',
+          oleh: s0.nama, olehId: s0.id, idStafOleh: s0.idStaf || '', masa: serverTimestamp()});
+        log('Lion Parol: pembatalan lesen OBB', `${p.idStaf} ${p.nama} · ${t} · ${sebab.slice(0, 60)}`); toast('✅ Pembatalan dihantar — menunggu pengesahan Akaun'); }
+      catch(e){ ralatTulis(e); }
+    };
+  }
+  function pasangObbUrus(){
+    const a = document.getElementById('obbMasuk'); if(a) a.onclick = borangKemasukan;
+    const b = document.getElementById('obbBatal'); if(b) b.onclick = borangBatal;
+  }
+
+  // ================= 🤝 Tab Crew (Apps Pekerja) — Penghubung Lion Crew =================
+  let segCrew = 'Markah', pilihCrew = '';
+  const SEG_CREW = [['Markah', '📈'], ['Laporan', '📝'], ['Aduan', '⚠️'], ['Kesihatan', '🩺'], ['Paparan', '👁']];
+  function viewCrew(){
+    if(!penghubung()) return '<div class="card notice bad">ID ini tiada kuasa 🤝 Penghubung Lion Crew. Hubungi Dato\' / Datin.</div>';
+    langganBulan();
+    const s0 = saya(), jn = {Laporan: 'laporan', Aduan: 'aduan', Kesihatan: 'kesihatan'}[segCrew];
+    const atas = `<div class="card"><h3 style="margin-top:0">🤝 Penghubung Lion Crew</h3><div class="seg" style="grid-template-columns:repeat(5,1fr)">${SEG_CREW.map(([k, i]) => `<button class="${k === segCrew ? 'on' : ''}" data-segcrew="${k}"><b>${i}</b>${k}</button>`).join('')}</div>
+      <div class="muted" style="font-size:12px;margin-top:6px">Semua dihantar kepada Pegawai Parol (🎖) untuk pengesahan / tindakan. Salinan dipapar di Apps Akaun.</div></div>`;
+    if(segCrew === 'Markah'){
+      const L = markahL.filter(m => m.olehId === s0.id);
+      return atas + `<div class="card"><div class="between"><h3 style="margin:0">📈 Penilaian saya · ${bulan()}</h3><button class="btn emas" id="mkBaru" style="padding:8px 10px">+ Penilaian</button></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">Markah berstatus "menunggu" sehingga disahkan oleh Pegawai Parol.</div></div>
+        <div class="card">${L.map(m => { const g = gred(m.markah); return `<div class="item"><div><b>${esc(m.idStaf || '')} · ${esc(m.nama || '')}</b><small>${esc(m.bulan)} · ${esc(m.sebab || '')}</small>${m.penjelasan ? `<small>💬 Penjelasan peserta: ${esc(m.penjelasan)}</small>` : ''}</div><span class="tag ${g.kelas}">${g.g} · ${m.markah}</span>${m.status === 'disahkan' ? '<span class="tag ok">✅ disahkan</span>' : '<span class="tag warn">menunggu</span>'}</div>`; }).join('') || '<p class="muted">Belum ada penilaian bulan ini.</p>'}</div>`;
+    }
+    if(jn){
+      const L = laporanL.filter(x => x.jenis === jn && x.olehId === s0.id);
+      return atas + `<div class="card"><button class="btn pri big" data-crewbaru="${jn}">${JENIS_LAP[jn][2]} + ${JENIS_LAP[jn][0]} baharu</button>
+        ${jn === 'kesihatan' ? '<div class="muted" style="font-size:12px;margin-top:6px">Maklumat kesihatan adalah sulit — hanya Pegawai Parol & Dato\' / Datin melihat semua laporan.</div>' : ''}</div>
+        <div class="card"><h3 style="margin-top:0">Hantaran saya</h3>${L.map(x => htmlItemLaporan(x)).join('') || '<p class="muted">Tiada hantaran.</p>'}</div>`;
+    }
+    // 👁 Paparan Crew: apa yang diterima peserta dari Lion Parol & Akaun (lihat sahaja)
+    const ps = peserta(); if(!pilihCrew && ps.length) pilihCrew = ps[0].id;
+    const p = st(pilihCrew);
+    const M = p ? mesejL.filter(m => (m.dari === 'parol' && (m.kepada === 'semua' || m.kepada === p.id)) || (m.dari === 'peserta' && m.olehId === p.id)).slice().reverse() : [];
+    const MK = p ? markahL.filter(m => m.stafId === p.id) : [];
+    return atas + `<div class="card"><label>Peserta</label><select id="crewPilih">${ps.map(x => `<option value="${esc(x.id)}" ${x.id === pilihCrew ? 'selected' : ''}>${esc(x.idStaf || '')} · ${esc(x.nama)}</option>`).join('')}</select>
+        ${p ? `<div style="margin-top:8px">${esc(p.obb || '')} ${htmlLesen(p)}${(tetapan.checkers || []).includes(p.id) ? ' <span class="tag ok">CHECKERS</span>' : ''}</div>` : '<p class="muted">Tiada peserta OBB aktif.</p>'}</div>
+      ${p ? `<div class="card"><h3 style="margin-top:0">💬 Mesej & arahan Lion Parol (${bulan()})</h3>${M.map(m => { if(m.dari === 'peserta') return `<div class="item"><div><b>↩ ${esc(p.nama)}</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div></div>`;
+          const sx = statusDari(m.id, p.id); return `<div class="item"><div><b>${m.jenis === 'arahan' ? '📌 ARAHAN' : '💬 Mesej'} · ${esc(m.oleh || '')}</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div>${m.perluAck ? (sx?.ack ? '<span class="tag ok">disahkan</span>' : '<span class="tag warn">belum sahkan</span>') : sx?.baca ? '<span class="tag">dibaca</span>' : '<span class="tag warn">belum baca</span>'}</div>`; }).join('') || '<p class="muted">Tiada mesej bulan ini.</p>'}</div>
+      <div class="card"><h3 style="margin-top:0">📈 Markah peserta</h3>${MK.map(m => { const g = gred(m.markah); return `<div class="item"><div><b>${esc(m.bulan)} · ${m.markah}</b><small>${esc(m.sebab || '')}</small></div><span class="tag ${g.kelas}">${g.g}</span><span class="tag ${m.status === 'disahkan' ? 'ok' : 'warn'}">${esc(m.status)}</span></div>`; }).join('') || '<p class="muted">Belum ada penilaian.</p>'}</div>
+      <div class="card muted" style="font-size:13px">📢 Memo, info & SOP dari Apps Akaun dipapar sama kepada semua pekerja — lihat tab 📢 Info. Slip gaji peserta tidak dipaparkan di sini.</div>` : ''}`;
+  }
+  function pasangCrew(){
+    document.querySelectorAll('[data-segcrew]').forEach(b => b.onclick = () => { segCrew = b.dataset.segcrew; rerender(true); });
+    document.querySelectorAll('[data-crewbaru]').forEach(b => b.onclick = () => borangLaporan(b.dataset.crewbaru, {kunciJenis: true, peranan: 'Penghubung'}));
+    const pc = document.getElementById('crewPilih'); if(pc) pc.onchange = () => { pilihCrew = pc.value; rerender(true); };
+    const mb = document.getElementById('mkBaru'); if(mb) mb.onclick = borangMarkah;
+  }
+
   // ---------- 👤 Profil peserta (bertab: Profil / Kehadiran / Prestasi / Lesen / Slip Gaji / Komunikasi; ikut ACL) ----------
   async function profil(id){
     const p = st(id); if(!p) return;
     pasangCssLP();
-    const TAB = ['Profil', 'Kehadiran', 'Prestasi', 'Lesen', ...(bolehSlip() ? ['Slip Gaji'] : []), 'Komunikasi'];
+    const TAB = ['Profil', 'Kehadiran', 'Prestasi', 'Lesen', ...(bolehUrusLihat() ? ['Kesihatan & Aduan'] : []), ...(bolehSlip() ? ['Slip Gaji'] : []), 'Komunikasi'];
     let tabP = 'Profil', data = null;
     const w = document.createElement('div'); w.className = 'lp-dlg';
     document.body.appendChild(w);
@@ -630,10 +845,15 @@ export function modulParol(ctx){
       if(tabP === 'Kehadiran') return data.hadir.length ? data.hadir.map(r => `<div class="lp-baris"><div class="isi"><b>${esc(r.tarikh)} · ${r.jenis === 'masuk' ? 'MASUK' : 'KELUAR'} ${fMasa(r.masa).slice(-5)}</b><small>${esc(namaCaw(r.cawangan))}${r.luarKawasan ? ' · luar kawasan' : ''}</small></div><button class="lp-ikbtn" style="background:var(--lp-bg);color:var(--lp-navy)" data-pselfie="${r.id}" aria-label="Selfie">${ik('camera', 18)}</button></div>`).join('') : kosong('camera', 'Tiada rekod bulan ini.');
       if(tabP === 'Prestasi') return data.markah.length ? data.markah.map(x => { const g = gred(x.markah); return `<div class="lp-baris"><div class="isi"><b>${esc(x.bulan)} · ${x.markah}</b><small>${esc(x.sebab || '')}${x.penjelasan ? ' · Penjelasan: ' + esc(x.penjelasan) : ''}</small></div>${cip(g.kelas, g.g)}${cip(x.status === 'disahkan' ? 'ok' : 'warn', x.status)}</div>`; }).join('') : kosong('award', 'Belum ada penilaian.');
       if(tabP === 'Lesen') return `<div class="lp-baris"><div class="isi"><small>Jenis</small><b>${esc(p.obb || '-')}</b></div><div class="isi"><small>Tarikh tamat</small><b>${esc(p.obbTamat || '-')}</b></div></div><div style="margin-top:8px">${htmlLesen(p)}</div>`;
+      if(tabP === 'Kesihatan & Aduan'){
+        const w0 = data.waris, LL = laporanL.filter(x => x.stafId === id);
+        return `<div class="lp-baris"><div class="isi"><small>📞 Rujukan terdekat</small><b>${w0?.nama ? esc(w0.nama) + (w0.hubungan ? ' (' + esc(w0.hubungan) + ')' : '') : 'Tiada (peserta didaftar sebelum borang kemasukan)'}</b>${w0?.telefon ? `<a href="tel:${esc(w0.telefon)}">${esc(w0.telefon)}</a>` : ''}</div></div>`
+          + (LL.length ? LL.map(x => htmlItemLaporan(x)).join('') : kosong('heart-pulse', 'Tiada laporan kesihatan / aduan.'));
+      }
       if(tabP === 'Slip Gaji') return data.slip.length ? data.slip.map(x => `<div class="lp-baris"><div class="isi"><b>${esc(fBulanGaji ? fBulanGaji(x.bulan) : x.bulan)}</b><small>${esc(x.status)}</small></div><button class="btn garis" data-pslip="${esc(x.id)}">${ik('printer', 18)} Lihat / cetak</button></div>`).join('') : kosong('file-text', 'Tiada slip yang telah diluluskan.');
       const M = mesejL.filter(m => (m.dari === 'parol' && (m.kepada === id || m.kepada === 'semua')) || (m.dari === 'peserta' && m.olehId === id));
       return (M.length ? M.map(m => `<div class="lp-baris"><div class="isi"><b>${m.dari === 'peserta' ? '↩ ' + esc(p.nama) : (m.jenis === 'arahan' ? 'ARAHAN' : 'Mesej') + ' · ' + esc(m.oleh || '')}</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div>${m.dari === 'parol' ? (statusDari(m.id, id)?.ack ? cip('ok', 'disahkan') : statusDari(m.id, id)?.baca ? cip('biru', 'dibaca') : cip('warn', 'belum baca')) : ''}</div>`).join('') : kosong('messages-square', 'Tiada mesej bulan ini.'))
-        + (bolehTulis() ? `<textarea id="pmT" rows="2" placeholder="Mesej kepada ${esc(p.nama)}"></textarea><div class="grid2" style="margin-top:6px"><button class="btn sek" data-pmj="mesej">Hantar mesej</button><button class="btn pri" data-pmj="arahan">Hantar arahan</button></div>` : '');
+        + (bolehMesej() ? `<textarea id="pmT" rows="2" placeholder="Mesej kepada ${esc(p.nama)}"></textarea><div class="grid2" style="margin-top:6px"><button class="btn sek" data-pmj="mesej">Hantar mesej</button><button class="btn pri" data-pmj="arahan">Hantar arahan</button></div>` : '');
     };
     const lukis = () => {
       w.innerHTML = `<div class="lp-kad lp"><div class="lp-baris" style="border:0"><div class="lp-av">${esc((p.nama || '?').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</div><div class="isi"><b>${esc(p.nama)}</b><small>${esc(p.idStaf || '')} · ${esc(p.obb || '')}</small></div><button class="lp-balik" id="prTutup">Tutup</button></div>
@@ -647,10 +867,11 @@ export function modulParol(ctx){
     lukis();
     try{
       const b = hariIni().slice(0, 7);
-      const [h, mk, sl] = await Promise.all([getDocs(query(K(PUSAT, 'kehadiran'), where('stafId', '==', id), where('bulan', '==', b))), getDocs(query(collection(store, 'parol_markah'), where('stafId', '==', id))),
-        bolehSlip() ? getDocs(query(collection(store, 'akaun', 'mama-lion', 'gaji'), where('stafId', '==', id), where('status', 'in', ['lulus', 'dibayar']))).catch(() => ({docs: []})) : Promise.resolve({docs: []})]);
+      const [h, mk, sl, km] = await Promise.all([getDocs(query(K(PUSAT, 'kehadiran'), where('stafId', '==', id), where('bulan', '==', b))), getDocs(query(collection(store, 'parol_markah'), where('stafId', '==', id))),
+        bolehSlip() ? getDocs(query(collection(store, 'akaun', 'mama-lion', 'gaji'), where('stafId', '==', id), where('status', 'in', ['lulus', 'dibayar']))).catch(() => ({docs: []})) : Promise.resolve({docs: []}),
+        bolehUrusLihat() ? getDocs(query(collection(store, 'parol_kemasukan'), where('stafId', '==', id))).catch(() => ({docs: []})) : Promise.resolve({docs: []})]);
       const hadir = h.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => ms(y.masa) - ms(x.masa));
-      data = {hadir, hari: [...new Set(hadir.map(r => r.tarikh))], markah: mk.docs.map(d => d.data()).sort((x, y) => String(y.bulan).localeCompare(String(x.bulan))),
+      data = {waris: km.docs.map(d => d.data()).find(x => x.waris)?.waris || null, hadir, hari: [...new Set(hadir.map(r => r.tarikh))], markah: mk.docs.map(d => d.data()).sort((x, y) => String(y.bulan).localeCompare(String(x.bulan))),
         slip: sl.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => String(y.bulan).localeCompare(String(x.bulan)))};
       if(bolehSlip()) log('Lion Parol: buka profil peserta', `${p.idStaf} ${p.nama}`);
     }catch(e){ data = {ralat: e.code || e.message}; }
@@ -664,7 +885,7 @@ export function modulParol(ctx){
   function htmlMesejParol(){
     const q = (cariMsj || '').toLowerCase().trim();
     const L = mesejL.slice().reverse().filter(m => !q || `${m.teks} ${m.oleh} ${m.idStaf} ${m.kepada === 'semua' ? 'semua' : nama(m.kepada) + ' ' + idStaf(m.kepada)}`.toLowerCase().includes(q));
-    return `${bolehTulis() ? `<div class="card"><h3 style="margin-top:0">✉ Hantar kepada peserta</h3>
+    return `${bolehMesej() ? `<div class="card"><h3 style="margin-top:0">✉ Hantar kepada peserta</h3>
         <label>Kepada</label><select id="msK"><option value="semua">Semua peserta OBB</option>${peserta().map(p => `<option value="${esc(p.id)}">${esc(p.idStaf || '')} · ${esc(p.nama)}</option>`).join('')}</select>
         <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:8px"><button class="on" data-msj="mesej">💬 Mesej</button><button data-msj="arahan">📌 Arahan (wajib sahkan)</button></div>
         <textarea id="msT" rows="3" placeholder="Tulis mesej / arahan"></textarea>
@@ -696,7 +917,7 @@ export function modulParol(ctx){
     const h = document.getElementById('msHantar');
     if(h) h.onclick = async () => { const ok = await hantarMesej(mod === 'crew' ? 'peserta' : 'parol', mod === 'crew' ? 'parol' : document.getElementById('msK').value, document.getElementById('msT').value, mod === 'crew' ? 'mesej' : msJenis); if(ok){ document.getElementById('msT').value = ''; msJenis = 'mesej'; } };
     // Parol: balasan peserta ditanda dibaca bila tab Mesej dibuka
-    if(mod !== 'crew' && halaman === 'Komunikasi' && bolehTulis()) mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).forEach(m => tandaStatus(m, 'parol'));
+    if(mod !== 'crew' && halaman === 'Komunikasi' && bolehMesej()) mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).forEach(m => tandaStatus(m, 'parol'));
   }
 
   // ---------- 🚗 Queue dua cawangan (tanpa RM / nama / telefon / keahlian) ----------
@@ -790,5 +1011,5 @@ export function modulParol(ctx){
   }
   const ackBaru = () => { const s0 = saya(); if(!s0) return 0; return mesejL.filter(m => m.dari === 'parol' && (m.kepada === 'semua' || m.kepada === s0.id) && (m.perluAck ? !statusDari(m.id, s0.id)?.ack : !statusDari(m.id, s0.id)?.baca)).length; };
 
-  return { logo: () => logoP, logoKepala: () => logoKepala, ik, pasangCssLP, get halaman(){ return halaman; }, mula, henti, viewParol, pasangParol, viewCheckers, pasangCheckers, viewOBB, pasangOBB, ackBaru, langganBulan, bolehPantau, sayaChecker, get sedia(){ return sedia; }, get tetapan(){ return tetapan; } };
+  return { logo: () => logoP, logoKepala: () => logoKepala, ik, pasangCssLP, get halaman(){ return halaman; }, mula, henti, viewParol, pasangParol, viewCheckers, pasangCheckers, viewOBB, pasangOBB, viewCrew, pasangCrew, penghubung, ackBaru, langganBulan, bolehPantau, sayaChecker, get sedia(){ return sedia; }, get tetapan(){ return tetapan; } };
 }
