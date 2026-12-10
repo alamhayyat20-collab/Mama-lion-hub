@@ -456,6 +456,17 @@ service cloud.firestore {
         && id in get(/databases/$(database)/documents/parol/tetapan).data.get('checkers', [])
         && stafPM(id).get('aktif', true) != false;
     }
+    // 🛡 Logo apps Lion Parol (Apps Akaun → Tetapan Apps → Lion Parol): pemilik sahaja menukar; semua apps dalaman membaca
+    match /parol/logo {
+      allow read: if staffApp() || dalaman();
+      allow write: if pemilikAkaun()
+        && (request.resource.data.get('data', '') is string) && request.resource.data.get('data', '').size() < 1000000;
+    }
+    match /parol_logo/{id} {
+      allow read: if dalaman();
+      allow create: if pemilikAkaun() && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+      allow delete: if pemilikAkaun();
+    }
     // Pelantikan CHECKERS (maks 2) & masa global: pegawai Parol (🎖 parolPenuh) sahaja, bersama log dalam batch yang sama
     match /parol/tetapan {
       allow read: if staffApp() || dalaman();

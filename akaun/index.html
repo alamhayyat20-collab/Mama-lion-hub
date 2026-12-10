@@ -2603,7 +2603,7 @@ const KATEGORI = [
   {id:'pel', nama:'⭐ Pelanggan & Pemasaran', pendek:'⭐ Pelanggan', w:'emas', item:[
     {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {t:'Hebahan', i:'📲', l:'Hebahan WhatsApp'}, {live:'pelanggan', i:'👁', l:'Buka Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⚙️', l:'Tetapan pelanggan'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
-    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}]}];
+    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Parol', i:'🛡', l:'Lion Parol (logo)'}]}];
 // Kategori ikut akses: pemilik semua; Admin Gaji / lain hanya tab yang dibenarkan (kategori Pekerja penuh)
 const katSaya = () => isOwner ? KATEGORI : KATEGORI.map(c => ({...c, item: c.item.filter(x => x.live ? (c.id === 'pek' && isHR) : tabSaya().includes(x.t) && (!x.tk || isOwner || x.tk === 'Pekerja'))})).filter(c => c.item.length);
 const itemAktif = x => x.t === tab && (!x.pk || x.pk === pkMod || (x.pk === 'Senarai' && ![...MOD_KM, ...MOD_EXTRA, 'Gaji Bulanan', 'Rekod Bulan Ini'].includes(pkMod))) && (!x.tk || x.tk === tkSeg);
@@ -2664,10 +2664,10 @@ function bukaLive(app, {lihat = '', tajuk = ''} = {}){
 // PELANCAR APPS (Ringkasan)
 // ================================================================
 function kadPelancar(){
-  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lionparol','🛡','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','']];
+  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lionparol','🛡','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','Parol']];
   return `<div class="card noprint"><div class="section-title"><h3>🚀 Semua apps Mama Lion & Lion King</h3><span class="muted" style="font-size:12px">Tekan kad untuk tetapan · 👁 untuk lihat live</span></div>
     <div class="grid">${L.map(([a,i,n,k,seg]) => `<div class="appkad" ${seg ? `data-appkad="${seg}"` : `data-live="${a}"`} role="button" tabindex="0"><div style="font-size:26px">${i}</div><b>${n}</b><div class="muted">${k}</div>
-      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' || a === 'lionparol' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ Tetapan</button>` : ''}</div></div>`).join('')}</div></div>`;
+      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' || a === 'lionparol' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ ${seg === 'Parol' ? 'Tetapan logo' : 'Tetapan'}</button>` : ''}</div></div>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => {
   const lv = e.target.closest?.('[data-live]'); if(lv){ e.stopPropagation(); bukaLive(lv.dataset.live); return; }
@@ -2918,10 +2918,11 @@ const JENIS_TK = {pakej:{label:'Pakej cucian', ikon:'🚿', minit:true}, addon:{
 function viewTetapanApps(){
   if(!isOwner) tkSeg = 'Pekerja';   // Admin Gaji: tetapan Apps Pekerja sahaja
   const T = tetapanKaunter;
-  const seg = `<div class="subnav">${(isOwner ? ['Kaunter','Pekerja','Pelanggan'] : ['Pekerja']).map(x => `<button class="${x===tkSeg?'on':''}" data-tkseg="${x}">${({Kaunter:'🦁 Kaunter (Lion Safari V2)',Pekerja:'👷 Apps Pekerja',Pelanggan:'⭐ Apps Pelanggan'})[x]}</button>`).join('')}</div>`;
+  const seg = `<div class="subnav">${(isOwner ? ['Kaunter','Pekerja','Pelanggan','Parol'] : ['Pekerja']).map(x => `<button class="${x===tkSeg?'on':''}" data-tkseg="${x}">${({Kaunter:'🦁 Kaunter (Lion Safari V2)',Pekerja:'👷 Apps Pekerja',Pelanggan:'⭐ Apps Pelanggan',Parol:'🛡 Lion Parol'})[x]}</button>`).join('')}</div>`;
   const head = (tkDua && tkSeg === 'Kaunter') ? `<div class="card" style="border:2px solid #1F3A68"><h3 style="margin:0">⚙️ Tetapan Kaunter — ${CAW.map(c => esc(c.nama)).join(' + ')} (serentak)</h3>
       <p class="muted" style="margin:4px 0 8px">Pakej cucian, servis tambahan & jenis kenderaan yang disimpan di sini <b>terus digunakan oleh kaunter kedua-dua cawangan pada masa yang sama</b>. Senarai dipaparkan dari ${esc(CAW.find(c => c.id === cawangan)?.nama || '')}.</p>${seg}</div>`
     : `<div class="card"><h3 style="margin:0">⚙️ Tetapan Apps — ${esc(namaCawangan())}</h3><p class="muted" style="margin:4px 0 8px">Perubahan di sini terus digunakan oleh semua apps cawangan ${esc(namaCawangan())}. Tukar logo cawangan di atas untuk cawangan lain.</p>${seg}</div>`;
+  if(tkSeg === 'Parol') return head + viewLogoParol();
   if(tkSeg === 'Pekerja') return head + viewStesen() + modulPK.html('Tetapan Pekerja', []) + `<div class="card"><p class="muted" style="margin:0">Kuasa pengelola, MO, ID & PIN: <button class="small" data-ketab="Pekerja">Pekerja → Urus</button> · Roster, memo & peraturan: <button class="small" data-ketab="Pekerja">Pekerja</button></p></div>`;
   if(tkSeg === 'Pelanggan') return head + `<div class="card"><h3>⭐ Safari Members</h3><p class="muted">Kad ${KAD.saiz} cop · cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = Free Wash · cop & Free Wash luput 12 bulan. Pakej Free Wash, WhatsApp, waktu operasi & Google Maps ditetapkan di <b>Kaunter → Maklumat kedai</b>.</p>
       <div class="row"><button class="primary" data-ketab="Promosi">📣 Urus promosi & iklan</button><button data-ketab="Pelanggan">👥 Senarai ahli</button><a class="small" href="../pelanggan/" target="_blank" rel="noopener" style="padding:10px">Buka Apps Pelanggan ↗</a></div></div>`;
@@ -3006,6 +3007,67 @@ function pasangCctv(){
       toast('✅ Tetapan CCTV disimpan'); $('#tvInfo').textContent = '💾 Disimpan. Pastikan kunci yang sama diisi dalam nvr_rahsia.ini di PC NVR.'; }catch(e){ toast('⚠ ' + (e.code || e.message)); }
   };
 }
+
+// ================= 🛡 Lion Parol — logo apps boleh ditukar (Tetapan Apps → Lion Parol; pemilik sahaja, 10 Dis 2026) =================
+// parol/logo {aktif, src (logo terbina) | data (logo muat naik), nama, oleh, dikemaskini}; logo muat naik disimpan di parol_logo/{id} {nama, data, oleh, masa}
+const LOGO_PAROL_BINA = [
+  {id: 'bina-1', nama: 'Logo rasmi — singa topi biru', src: 'logo-1.png'},
+  {id: 'bina-2', nama: 'Singa topi navy (comel)', src: 'logo-2.png'},
+  {id: 'bina-3', nama: 'Singa garang topi navy', src: 'logo-3.png'}];
+let logoParolAktif = null, logoParolSenarai = [], logoParolSedia = false, unsubLogoP = [];
+function viewLogoParol(){
+  if(!isOwner) return '<div class="card muted">Pemilik sahaja.</div>';
+  const aktif = logoParolAktif?.aktif || 'bina-1';
+  const L = [...LOGO_PAROL_BINA.map(x => ({...x, url: '../lionparol/' + x.src, bina: true})), ...logoParolSenarai.map(x => ({...x, url: x.data}))];
+  return `<div class="card"><h3 style="margin-top:0">🛡 Logo apps Lion Parol</h3>
+      <p class="muted" style="margin-top:0">Logo yang dipilih dipaparkan di header, skrin log masuk dan skrin Utama Lion Parol pada semua telefon (dikemas kini serta-merta). Ikon apps di skrin telefon kekal logo rasmi yang dipasang.</p>
+      ${logoParolSedia ? '' : '<p class="muted">Memuatkan…</p>'}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">${L.map(x => `<div style="border:2px solid ${x.id === aktif ? '#C9A646' : '#e5e7eb'};border-radius:14px;padding:10px;text-align:center;background:#fff">
+        <img src="${esc(x.url)}" alt="${esc(x.nama)}" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#fff">
+        <div style="font-size:13px;font-weight:700;margin:6px 0">${esc(x.nama)}</div>
+        ${x.id === aktif ? '<span style="display:inline-block;background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12px">✅ Sedang digunakan</span>' : `<button class="primary small" data-lpguna="${esc(x.id)}">Gunakan</button>`}
+        <a class="small" href="${esc(x.url)}" download="lion-parol-${esc(String(x.nama).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || x.id)}.${String(x.url).startsWith('data:image/jpeg') ? 'jpg' : 'png'}" style="display:inline-block;margin-top:6px">⬇ Muat turun</a>
+        ${x.bina || x.id === aktif ? '' : `<button class="small" data-lppadam="${esc(x.id)}" style="margin-top:6px">🗑 Padam</button>`}</div>`).join('')}</div></div>
+    <div class="card"><h3 style="margin-top:0">⬆ Muat naik logo baharu</h3>
+      <label>Nama logo</label><input id="lpNama" placeholder="cth: Logo Hari Raya">
+      <label>Fail gambar (PNG / JPG, lebih baik segi empat sama)</label><input id="lpFail" type="file" accept="image/png,image/jpeg,image/webp">
+      <img id="lpPrev" class="hidden" style="width:160px;height:160px;object-fit:contain;display:block;margin:8px 0;border:1px solid #e5e7eb;border-radius:12px">
+      <div class="row"><button class="primary" id="lpSimpan">💾 Simpan ke senarai logo</button><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lpTerusGuna" checked> Terus gunakan</label></div></div>`;
+}
+// Saiz semula ke 512×512 (latar telus dikekalkan); jika terlalu besar → JPEG latar putih
+function sediakanLogo(fail){
+  return new Promise((ok, gagal) => { const r = new FileReader(); r.onerror = gagal; r.onload = () => { const im = new Image(); im.onerror = gagal; im.onload = () => {
+    const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+    const k = Math.min(n / im.width, n / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, (n - w) / 2, (n - h) / 2, w, h);
+    let d = c.toDataURL('image/png');
+    if(d.length > 700000){ const c2 = document.createElement('canvas'); c2.width = c2.height = n; const g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, n, n); g2.drawImage(c, 0, 0); d = c2.toDataURL('image/jpeg', 0.85); }
+    ok(d); }; im.src = r.result; }; r.readAsDataURL(fail); });
+}
+async function gunaLogoParol(x){
+  const data = {aktif: x.id, nama: x.nama, src: x.bina ? x.src : '', data: x.bina ? '' : x.data, oleh: nama, dikemaskini: serverTimestamp()};
+  try{ await setDoc(doc(store, 'parol', 'logo'), data); toast(`✅ Logo Lion Parol ditukar: ${x.nama}`); }
+  catch(e){ toast('⚠ Gagal simpan logo: ' + (e.code || e.message)); }
+}
+function pasangLogoParol(){
+  if(!unsubLogoP.length){
+    unsubLogoP.push(onSnapshot(doc(store, 'parol', 'logo'), s => { logoParolAktif = s.exists() ? s.data() : null; logoParolSedia = true; if(tab === 'Tetapan Apps' && tkSeg === 'Parol') renderShell(); }, e => { logoParolSedia = true; console.warn('logo parol', e); }));
+    unsubLogoP.push(onSnapshot(collection(store, 'parol_logo'), s => { logoParolSenarai = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.masa?.seconds || 0) - (b.masa?.seconds || 0)); if(tab === 'Tetapan Apps' && tkSeg === 'Parol') renderShell(); }, e => console.warn('senarai logo parol', e)));
+  }
+  let baru = '';
+  if($('#lpFail')) $('#lpFail').onchange = async e => { const f = e.target.files[0]; if(!f) return; try{ baru = await sediakanLogo(f); $('#lpPrev').src = baru; $('#lpPrev').classList.remove('hidden'); }catch(_){ toast('⚠ Gagal baca gambar'); } };
+  if($('#lpSimpan')) $('#lpSimpan').onclick = async () => {
+    const nm = val('#lpNama').trim() || 'Logo ' + (logoParolSenarai.length + 1);
+    if(!baru) return toast('Pilih fail gambar dahulu');
+    if(baru.length > 950000) return toast('⚠ Gambar terlalu besar — guna fail lebih kecil');
+    try{ const ref = await addDoc(collection(store, 'parol_logo'), {nama: nm.slice(0, 60), data: baru, oleh: nama, masa: serverTimestamp()});
+      toast('✅ Logo disimpan');
+      if($('#lpTerusGuna')?.checked) await gunaLogoParol({id: ref.id, nama: nm, data: baru});
+    }catch(e){ toast('⚠ Gagal simpan: ' + (e.code || e.message)); }
+  };
+  $$('[data-lpguna]').forEach(b => b.onclick = () => { const id = b.dataset.lpguna; const x = LOGO_PAROL_BINA.find(y => y.id === id) ? {...LOGO_PAROL_BINA.find(y => y.id === id), bina: true} : logoParolSenarai.find(y => y.id === id); if(x) gunaLogoParol(x); });
+  $$('[data-lppadam]').forEach(b => b.onclick = async () => { const x = logoParolSenarai.find(y => y.id === b.dataset.lppadam); if(!x || !confirm(`Padam logo "${x.nama}"?`)) return;
+    try{ await deleteDoc(doc(store, 'parol_logo', x.id)); toast('🗑 Logo dipadam'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+}
 function pasangTetapanApps(){
   pasangCctv();
   if($('#ltSimpan')) $('#ltSimpan').onclick = async () => {
@@ -3014,6 +3076,7 @@ function pasangTetapanApps(){
   };
   $$('[data-tkseg]').forEach(b => b.onclick = () => { tkSeg = b.dataset.tkseg; renderShell(); });
   if(tkSeg === 'Pekerja'){ modulPK.pasang(() => {}); pasangStesen(); }
+  if(tkSeg === 'Parol') pasangLogoParol(); else if(unsubLogoP.length){ unsubLogoP.forEach(f => f()); unsubLogoP = []; }
   $$('[data-tkubah]').forEach(b => b.onclick = () => borangSenaraiKaunter(b.dataset.tkubah));
   if($('#tkKedai')) $('#tkKedai').onclick = borangKedai;
   if($('#tbUbah')) $('#tbUbah').onclick = borangTerimaBayar;

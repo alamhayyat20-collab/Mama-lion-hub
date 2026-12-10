@@ -13,7 +13,7 @@ import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, 
 import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
-import { modulParol } from '../parol-lib.js?v=2026.12.10-4';
+import { modulParol } from '../parol-lib.js?v=2026.12.10-5';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.08-1';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -173,7 +173,7 @@ function skrinDaftarTelefon(ralat=''){
 function skrinLogin(msg=''){
   saya = null; $('#nav').classList.add('hidden'); $('#hLogo').classList.add('hidden'); $('#hSub').textContent = SUB_APPS;
   $('#hKanan').innerHTML = btnKeAkaun(); if($('#btnKeAkaun')) $('#btnKeAkaun').onclick = keAkaun;
-  $('#app').innerHTML = `<div class="card">${PAROL ? '<img src="logo-lionparol.png" alt="Lion Parol" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}<h3>🔑 Log masuk ${CREW ? 'Lion Crew' : PAROL ? 'Lion Parol' : 'pekerja'}</h3>
+  $('#app').innerHTML = `<div class="card">${PAROL ? '<img data-lplogo src="' + esc(PR.logo()) + '" alt="Lion Parol" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}<h3>🔑 Log masuk ${CREW ? 'Lion Crew' : PAROL ? 'Lion Parol' : 'pekerja'}</h3>
     <label>ID Staf</label><input id="lId" autocapitalize="characters" autocomplete="off" placeholder="cth ML001 / LK001" style="text-transform:uppercase;font-size:24px;font-weight:800;letter-spacing:1px">
     <div class="notice bad ${msg?'':'hidden'}">${esc(msg)}</div>
     <button class="btn pri big" id="btnId">SETERUSNYA → PIN</button>
@@ -243,7 +243,7 @@ function masuk(st){
 function kepala(){
   if(!saya) return;
   const caw = infoCaw();
-  $('#hLogo').src = PAROL ? 'logo-kepala.png' : caw.logo; $('#hLogo').classList.remove('hidden');   // Lion Parol: logo rasmi (10 Dis 2026)
+  $('#hLogo').src = PAROL ? PR.logoKepala() : caw.logo; $('#hLogo').classList.remove('hidden');   // Lion Parol: logo rasmi (10 Dis 2026)
   $('#hSub').textContent = `${saya.idStaf} · ${saya.nama} · ${caw.nama}${ikonKuasa(saya) ? ' · ' + ikonKuasa(saya) : ''}`;
   $('#hKanan').innerHTML = `<button id="btnAv" title="Kad ID saya" style="border:0;background:none;padding:0;cursor:pointer">${avatar(fotoSaya, saya.nama, 34)}</button><button class="btn" id="btnKeluar" style="padding:8px 10px;font-size:12px">Log keluar</button>${btnKeAkaun()}`;
   $('#btnKeluar').onclick = () => { if(confirm('Log keluar?')) keluar(); };

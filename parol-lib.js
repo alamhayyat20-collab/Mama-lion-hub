@@ -54,6 +54,16 @@ export async function hashTeks(t){
 export function modulParol(ctx){
   const { store, saya, peserta, esc, toast, sahkanPin, capGambar, hariIni, rerender, log, CAWANGAN, K, PUSAT, mod = 'pekerja', akaunPantau = false, tambahHari, namaSyif = k => k, fTarikhPendek = t => t, hariOperasi = hariIni, LS, htmlSlipGaji, fBulanGaji, jumlahGaji } = ctx;
   const refTetapan = doc(store, 'parol', 'tetapan');
+  // 🛡 Logo apps Lion Parol (ditukar di Apps Akaun → Tetapan Apps → Lion Parol); disimpan dalam telefon untuk skrin log masuk
+  const simpanan = k => { try{ return localStorage.getItem(k) || ''; }catch(_){ return ''; } };
+  let logoP = simpanan('lp_logo') || 'logo-lionparol.png', logoKepala = simpanan('lp_logo_kepala') || 'logo-kepala.png';
+  function terimaLogo(d){
+    logoP = d?.data || d?.src || 'logo-lionparol.png';
+    logoKepala = (!d?.aktif || d.aktif === 'bina-1') ? 'logo-kepala.png' : logoP;
+    try{ localStorage.setItem('lp_logo', logoP); localStorage.setItem('lp_logo_kepala', logoKepala); }catch(_){}
+    const h = document.getElementById('hLogo'); if(h && mod === 'parol' && !h.classList.contains('hidden')) h.src = logoKepala;
+    document.querySelectorAll('img[data-lplogo]').forEach(i => i.src = logoP);
+  }
   let tetapan = {checkers: [], masa: MASA_ASAL, versiCheckers: 0, versiMasa: 0}, sedia = false;
   let seg = 'Peserta', cari = '', tarikhP = null, rekodCK = [], logP = [], hadirP = [];
   const unsub = [], unsubTarikh = [];
@@ -93,6 +103,7 @@ export function modulParol(ctx){
     henti();
     unsub.push(onSnapshot(refTetapan, s => { tetapan = {...tetapan, ...(s.exists() ? s.data() : {})}; sedia = true; rerender(); }, () => { sedia = true; }));
     if(mod === 'crew') langganBulan();
+    if(mod === 'parol') unsub.push(onSnapshot(doc(store, 'parol', 'logo'), s => terimaLogo(s.exists() ? s.data() : null), () => {}));
   }
   function henti(){ unsub.forEach(f => f && f()); unsub.length = 0; stopT(); stopB(); stopQ(); }
   function langganTarikh(){
@@ -304,7 +315,7 @@ export function modulParol(ctx){
     const ps = peserta(), [m1, m2] = masa(), sesi = slotHampir(masa());
     const ckHari = rekodCK.filter(r => r.tarikh === hariIni()), lA = lesenAmaran();
     const lencana = {Komunikasi: bolehTulis() ? balasanBaru() : 0, Prestasi: penuh() ? markahTunggu() : 0, Lesen: lA.length};
-    return `${mod === 'parol' ? '<div class="lp-kad" style="text-align:center;padding:12px"><img src="logo-lionparol.png" alt="Lion Parol — Apps Pengurusan Operasi" style="width:150px;height:150px;object-fit:contain"></div>' : ''}${bar('Lion Parol', 'shield-check', butangNotis())}
+    return `${mod === 'parol' ? '<div class="lp-kad" style="text-align:center;padding:12px"><img data-lplogo src="' + esc(logoP) + '" alt="Lion Parol — Apps Pengurusan Operasi" style="width:150px;height:150px;object-fit:contain"></div>' : ''}${bar('Lion Parol', 'shield-check', butangNotis())}
       <div class="lp-ring">
         <div class="lp-stat"><small>Peserta OBB/CSI</small><b>${ps.length}</b></div>
         <div class="lp-stat"><small>Hadir hari ini</small><b>${hadirSedia ? hadirHariIni() : '…'}</b></div>
@@ -779,5 +790,5 @@ export function modulParol(ctx){
   }
   const ackBaru = () => { const s0 = saya(); if(!s0) return 0; return mesejL.filter(m => m.dari === 'parol' && (m.kepada === 'semua' || m.kepada === s0.id) && (m.perluAck ? !statusDari(m.id, s0.id)?.ack : !statusDari(m.id, s0.id)?.baca)).length; };
 
-  return { ik, pasangCssLP, get halaman(){ return halaman; }, mula, henti, viewParol, pasangParol, viewCheckers, pasangCheckers, viewOBB, pasangOBB, ackBaru, langganBulan, bolehPantau, sayaChecker, get sedia(){ return sedia; }, get tetapan(){ return tetapan; } };
+  return { logo: () => logoP, logoKepala: () => logoKepala, ik, pasangCssLP, get halaman(){ return halaman; }, mula, henti, viewParol, pasangParol, viewCheckers, pasangCheckers, viewOBB, pasangOBB, ackBaru, langganBulan, bolehPantau, sayaChecker, get sedia(){ return sedia; }, get tetapan(){ return tetapan; } };
 }
