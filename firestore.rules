@@ -517,11 +517,15 @@ service cloud.firestore {
     function parolPM(id) {
       return id is string && (kuasaPM(id, 'parol') || kuasaPM(id, 'parolPenuh'));
     }
+    // 11 Dis 2026: 🛡 parol = lihat & mesej sahaja; markah oleh 🤝 penghubung atau 🎖 parolPenuh
+    function markahPM(id) {
+      return id is string && (kuasaPM(id, 'penghubung') || kuasaPM(id, 'parolPenuh'));
+    }
     // 📈 Markah prestasi: dinilai oleh pemegang kuasa Parol (status menunggu); disahkan oleh pegawai (🎖); peserta beri penjelasan; tiada padam
     match /parol_markah/{id} {
       allow read: if staffApp() || dalaman();
       allow create: if staffApp() && request.resource.data.masa == request.time
-        && parolPM(request.resource.data.olehId) && pesertaPM(request.resource.data.stafId)
+        && markahPM(request.resource.data.olehId) && pesertaPM(request.resource.data.stafId)
         && request.resource.data.status == 'menunggu'
         && request.resource.data.markah is int && request.resource.data.markah >= 0 && request.resource.data.markah <= 100
         && request.resource.data.sebab is string && request.resource.data.sebab.size() >= 5;
@@ -552,6 +556,59 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/parol_mesej/$(request.resource.data.mesejId))
         && (request.resource.data.stafId == request.resource.data.olehId || (request.resource.data.stafId == 'parol' && parolPM(request.resource.data.olehId)))
         && request.resource.data.keys().hasOnly(['mesejId', 'stafId', 'bulan', 'baca', 'ack', 'olehId']);
+    }
+    // 📝 Laporan / ⚠️ aduan / 🩺 kesihatan peserta: 🤝 penghubung & 🎖 pegawai; aduan juga oleh CHECKERS aktif. Diurus 🎖 sahaja (Baru → Disemak → Selesai); tiada padam.
+    match /parol_laporan/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp() && request.resource.data.masa == request.time
+        && request.resource.data.status == 'baru'
+        && request.resource.data.jenis in ['laporan', 'aduan', 'kesihatan']
+        && request.resource.data.teks is string && request.resource.data.teks.size() >= 5 && request.resource.data.teks.size() <= 1000
+        && request.resource.data.kategori is string && request.resource.data.kategori.size() <= 60
+        && pesertaPM(request.resource.data.stafId)
+        && (markahPM(request.resource.data.olehId) || (request.resource.data.jenis == 'aduan' && checkerAktif(request.resource.data.olehId)))
+        && request.resource.data.keys().hasOnly(['jenis', 'kategori', 'stafId', 'idStaf', 'nama', 'tarikh', 'bulan', 'teks', 'tindakanAwal', 'status', 'oleh', 'olehId', 'idStafOleh', 'peranan', 'masa']);
+      allow update: if staffApp() && resource.data.status != 'selesai'
+        && request.resource.data.status in ['disemak', 'selesai']
+        && request.resource.data.urusOlehId is string && kuasaPM(request.resource.data.urusOlehId, 'parolPenuh')
+        && request.resource.data.masaUrus == request.time
+        && request.resource.data.tindakan is string && request.resource.data.tindakan.size() <= 500
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'tindakan', 'urusOleh', 'urusOlehId', 'masaUrus']);
+    }
+    // 📥 Makluman kemasukan OBB (🎖 → Akaun). No. IC dalam parol_kemasukan_sulit: ditulis dari Lion Parol tetapi dibaca oleh Akaun sahaja.
+    match /parol_kemasukan/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp() && request.resource.data.masa == request.time
+        && request.resource.data.status == 'baru'
+        && request.resource.data.olehId is string && kuasaPM(request.resource.data.olehId, 'parolPenuh')
+        && request.resource.data.nama is string && request.resource.data.nama.size() >= 3 && request.resource.data.nama.size() <= 100
+        && request.resource.data.program in ['PBSL', 'CSI']
+        && request.resource.data.keys().hasOnly(['nama', 'program', 'noRujukan', 'tarikhMasuk', 'tarikhTamat', 'cawangan', 'waris', 'catatan', 'adaIC', 'status', 'oleh', 'olehId', 'idStaf', 'masa']);
+      allow update: if dalaman() && resource.data.status == 'baru'
+        && request.resource.data.status in ['didaftar', 'ditolak']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'stafId', 'urus']);
+    }
+    match /parol_kemasukan_sulit/{id} {
+      allow read, update: if dalaman();
+      allow create: if staffApp()
+        && existsAfter(/databases/$(database)/documents/parol_kemasukan/$(id))
+        && getAfter(/databases/$(database)/documents/parol_kemasukan/$(id)).data.status == 'baru'
+        && request.resource.data.keys().hasOnly(['noIC'])
+        && request.resource.data.noIC is string && request.resource.data.noIC.size() <= 20;
+    }
+    // ⛔ Pembatalan lesen OBB (🎖 → Akaun). Akses Lion Crew ditutup hanya selepas Akaun mengesahkan.
+    match /parol_batal/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp() && request.resource.data.masa == request.time
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.olehId is string && kuasaPM(request.resource.data.olehId, 'parolPenuh')
+        && pesertaPM(request.resource.data.stafId)
+        && request.resource.data.sebab is string && request.resource.data.sebab.size() >= 5 && request.resource.data.sebab.size() <= 500
+        && request.resource.data.tarikh is string
+        && request.resource.data.keys().hasOnly(['stafId', 'idStaf', 'nama', 'program', 'tarikh', 'sebab', 'rujukanSurat', 'status', 'oleh', 'olehId', 'idStafOleh', 'masa']);
+      allow update: if dalaman() && resource.data.status == 'menunggu'
+        && request.resource.data.status in ['disahkan', 'ditolak']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'urus']);
     }
     function olehKuasaMana(c) {
       return request.resource.data.olehId is string

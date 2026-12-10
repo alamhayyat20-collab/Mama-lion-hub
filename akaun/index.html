@@ -160,7 +160,7 @@ pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.10-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.11-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -173,7 +173,7 @@ import { kadPromoHtml, pasangCssKad, TEMA_KAD, LENCANA_KAD, KAD_ASAL, bacaGambar
 import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.08-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
-import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
 
 // Pendengar data (onSnapshot) yang terputus — cth kuota Firebase habis / rangkaian — tidak bersambung semula sendiri.
 // Papar banner supaya pengguna muat semula (paparan lama seperti "kaunter belum ditutup" tidak kekal tersilap).
@@ -197,7 +197,7 @@ const CARA_BAYAR    = ['Tunai','Bank / Transfer','Petty Cash','Kredit (Hutang)']
 const CARA_BAYAR_B  = ['Tunai','Bank / Transfer','Petty Cash'];
 const KAEDAH_JUALAN = [['tunai','Tunai'],['qr','QR / DuitNow'],['kad','Kad Debit/Kredit'],['ewallet','e-Wallet (TNG/Grab)'],['lain','Lain-lain']];
 const TABS = ['Jualan','Pembelian','Belanja','Petty Cash','Import'];
-const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun'];
+const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol'];
 
 // ---------- Utiliti ----------
 const $ = s => document.querySelector(s);
@@ -251,7 +251,7 @@ let isKewangan = false;                                     // pegawai kewangan 
 let isHR = false;                                           // 🧾 Admin Gaji (akaun/mama-lion/hr_admin/{emel}): urus pekerja, kehadiran & penyata gaji
 const bolehHR = () => isOwner || isHR;
 const bolehKew = () => isOwner || isKewangan;
-const tabSaya = () => isOwner ? OWNER_TABS : [...(isKewangan ? [...TABS, 'Laporan', ...TAB_SYARIKAT, 'Bank-in Tunai'] : TABS), ...(isHR ? ['Arahan', 'Pekerja', 'Tetapan Apps'] : [])];
+const tabSaya = () => isOwner ? OWNER_TABS : [...(isKewangan ? [...TABS, 'Laporan', ...TAB_SYARIKAT, 'Bank-in Tunai'] : TABS), ...(isHR ? ['Arahan', 'Pekerja', 'Tetapan Apps', 'Peti Lion Parol'] : [])];
 let cawangan = (() => { try{ const c = localStorage.getItem('akaun_cawangan'); return [...CAWANGAN, ...UNIT_SYARIKAT].some(x => x.id === c) ? c : BRANCH_ID; }catch(_){ return BRANCH_ID; } })();
 const namaCawangan = () => [...CAWANGAN, ...UNIT_SYARIKAT].find(x => x.id === cawangan)?.nama || cawangan;
 const colFor = c => collection(store, 'akaun', c, 'entri');
@@ -333,7 +333,7 @@ function onErr(e){
 function startListeners(){
   subscribeBulan();
   if(bolehHR()) mulaHR();
-  mulaPJ(); mulaBK();
+  mulaPJ(); mulaBK(); mulaLP();
   unsubPetty = onSnapshot(entryQuery(where('guna_petty','==',true)), s => { pettyAll = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, onErr);
   unsubHutang = onSnapshot(entryQuery(where('hutang','==',true)), s => { hutangAll = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, onErr);
 }
@@ -492,7 +492,7 @@ function refresh(){
   $('#errBox').innerHTML = dataError ? `<div class="notice">⚠ ${esc(dataError)}</div>` : '';
   const ae = document.activeElement;
   if(ae && $('#dataBox').contains(ae) && ((ae.dataset && ae.dataset.kekal) || ae.tagName === 'TEXTAREA')){ tangguhSegar(ae, refresh); return; }   // jangan ganggu semasa menaip
-  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps})[tab];
+  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP})[tab];
   $('#dataBox').innerHTML = r();
   if(tab === 'Pekerja') pasangPekerja();
   if(tab === 'Pelanggan') pasangPelanggan();
@@ -507,7 +507,8 @@ function refresh(){
   if(tab === 'Memo Akaun') pasangMemo();
   if(tab === TAB_PJ) pasangPJ();
   if(tab === TAB_BK) pasangBankinAk();
-  badgeArahan(); badgeQueue(); badgePJ(); badgeBK();
+  if(tab === TAB_LP) pasangLP();
+  badgeArahan(); badgeQueue(); badgePJ(); badgeBK(); badgeLP();
   const csv = $('#btnCsv'); if(csv) csv.onclick = eksportCsv;
   const pr = $('#btnPrint'); if(pr) pr.onclick = () => cetakHalaman(tab === 'Memo Akaun' ? 'Memo-Perakaunan-Petunjuk-Pictures' : tab === TAB_PJ ? `Pendahuluan-Perjalanan-Petunjuk-Pictures-${today()}` : tab === 'Laporan Tahunan' ? `Laporan-Tahunan-Petunjuk-Pictures-TK${fyAkhir}` : tab === 'Daftar Aset' ? `Daftar-Aset-Petunjuk-Pictures-TK${fyAkhir}` : `Laporan-${namaCawangan()}-${bulan}`);
 }
@@ -1340,6 +1341,74 @@ function pasangBankinAk(){
           oleh: nama, olehId: 'akaun', idStaf: '', masa: Date.now(), resit: true, status: sah ? 'disahkan' : 'menunggu', ...(sah ? {semak: {oleh: nama, masa: Date.now(), catatan: 'Direkod di Akaun'}} : {})});
         tutupModal(); toast('✅ Bank-in direkod'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } };
   };
+}
+
+// ================================================================
+// 🛡 PETI LION PAROL (11 Dis 2026) — makluman dari Pegawai Parol 🎖, 🤝 Penghubung & CHECKERS
+// parol_kemasukan (+ _sulit: no. IC, Akaun sahaja) → daftar ID / PIN; parol_batal → sahkan = akses Lion Crew ditutup; parol_laporan → salinan (diurus 🎖 di Lion Parol)
+// ================================================================
+const TAB_LP = 'Peti Lion Parol';
+let lpMasuk = [], lpBatal = [], lpLapor = [], unsubLP = [], lpTapis = 'aktif';
+const ST_LP_MASUK = {baru: '⏳ Menunggu pendaftaran', didaftar: '✅ ID didaftar', ditolak: '❌ Ditolak'};
+const ST_LP_BATAL = {menunggu: '⏳ Menunggu pengesahan', disahkan: '⛔ Disahkan — akses ditutup', ditolak: '❌ Ditolak'};
+const JENIS_LP = {laporan: '📝 Laporan', aduan: '⚠️ Aduan', kesihatan: '🩺 Kesihatan'};
+const ST_LP_LAPOR = {baru: '🟠 Baru', disemak: '🔵 Disemak', selesai: '✅ Selesai'};
+const msLP = t => t?.seconds ? t.seconds * 1000 : typeof t === 'number' ? t : 0;
+const fMasaLP = t => msLP(t) ? new Date(msLP(t)).toLocaleString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
+function mulaLP(){
+  unsubLP.forEach(f => f()); unsubLP = [];
+  if(!(isOwner || isHR)) return;
+  const segar = () => { badgeLP(); if(tab === TAB_LP) refresh(); };
+  unsubLP.push(onSnapshot(query(collection(store, 'parol_kemasukan'), orderBy('masa', 'desc'), limit(80)), s => { lpMasuk = s.docs.map(d => ({id: d.id, ...d.data()})); segar(); }, e => console.warn('parol_kemasukan', e)));
+  unsubLP.push(onSnapshot(query(collection(store, 'parol_batal'), orderBy('masa', 'desc'), limit(80)), s => { lpBatal = s.docs.map(d => ({id: d.id, ...d.data()})); segar(); }, e => console.warn('parol_batal', e)));
+  unsubLP.push(onSnapshot(query(collection(store, 'parol_laporan'), orderBy('masa', 'desc'), limit(150)), s => { lpLapor = s.docs.map(d => ({id: d.id, ...d.data()})); segar(); }, e => console.warn('parol_laporan', e)));
+}
+const bilLP = () => lpMasuk.filter(x => x.status === 'baru').length + lpBatal.filter(x => x.status === 'menunggu').length + lpLapor.filter(x => x.status === 'baru').length;
+function badgeLP(){ const b = document.getElementById('badgeLP'); if(b){ const n = bilLP(); b.textContent = n ? ` (${n})` : ''; } }
+function viewLP(){
+  const urus = x => x.urus ? `<br><span class="muted">${esc(x.urus.oleh || '')} · ${fMasaLP(x.urus.masa)}${x.urus.catatan ? ' — ' + esc(x.urus.catatan) : ''}</span>` : '';
+  let L = lpLapor; if(lpTapis === 'aktif') L = L.filter(x => x.status !== 'selesai'); else if(lpTapis !== 'semua') L = L.filter(x => x.jenis === lpTapis);
+  return `<div class="card"><div class="section-title"><h3>🛡 Peti Lion Parol</h3><button class="small" data-live-lp="lionparol">👁 Buka Lion Parol</button></div>
+    <p class="muted" style="margin-top:0">Makluman dari Pegawai Parol (🎖), Penghubung Lion Crew (🤝) & CHECKERS. Kemasukan → daftar ID / PIN peserta. Pembatalan → sahkan untuk menutup akses Lion Crew. Aduan, laporan & kesihatan diurus oleh Pegawai Parol; di sini salinan untuk pemantauan.</p></div>
+  <div class="card"><h3 style="margin-top:0">📥 Kemasukan peserta OBB</h3>${lpMasuk.length ? lpMasuk.map(x => `<div class="pk"><div style="flex:1"><b>${esc(x.nama)}</b> <span class="tag">${esc(x.program)}</span> <span class="tag ${x.status === 'baru' ? 'warn' : ''}">${ST_LP_MASUK[x.status] || esc(x.status)}</span>
+      <br><span class="muted">Masuk ${esc(x.tarikhMasuk || '-')} · tamat ${esc(x.tarikhTamat || '-')} · ${esc(CAW.find(c => c.id === x.cawangan)?.nama || x.cawangan || '')}${x.noRujukan ? ' · ruj. ' + esc(x.noRujukan) : ''}${x.adaIC ? ' · 🔒 No. IC disertakan' : ''}</span>
+      ${x.waris?.nama ? `<br>📞 ${esc(x.waris.nama)} (${esc(x.waris.hubungan || '')}) ${esc(x.waris.telefon || '')}` : ''}${x.catatan ? `<br><span class="muted">${esc(x.catatan)}</span>` : ''}
+      <br><span class="muted">Dihantar ${esc(x.idStaf || '')} ${esc(x.oleh || '')} · ${fMasaLP(x.masa)}</span>${urus(x)}</div>
+      ${x.status === 'baru' ? `<div class="row" style="flex-direction:column;gap:6px"><button class="small primary" data-lpdaftar="${x.id}">🔑 Daftar ID / PIN</button><button class="small" data-lptolakm="${x.id}">✗ Tolak</button></div>` : ''}</div>`).join('') : '<p class="muted">Tiada makluman kemasukan.</p>'}</div>
+  <div class="card"><h3 style="margin-top:0">⛔ Pembatalan lesen OBB</h3>${lpBatal.length ? lpBatal.map(x => `<div class="pk"><div style="flex:1"><b>${esc(x.idStaf || '')} ${esc(x.nama)}</b> <span class="tag">${esc(x.program || '')}</span> <span class="tag ${x.status === 'menunggu' ? 'warn' : ''}">${ST_LP_BATAL[x.status] || esc(x.status)}</span>
+      <br>Tarikh batal ${esc(x.tarikh)}${x.rujukanSurat ? ' · surat ' + esc(x.rujukanSurat) : ''}<br>Sebab: ${esc(x.sebab)}<br><span class="muted">Oleh ${esc(x.idStafOleh || '')} ${esc(x.oleh || '')} · ${fMasaLP(x.masa)}</span>${urus(x)}</div>
+      ${x.status === 'menunggu' ? `<div class="row" style="flex-direction:column;gap:6px"><button class="small danger" data-lpsahbatal="${x.id}">⛔ Sahkan & tutup akses</button><button class="small" data-lptolakb="${x.id}">✗ Tolak</button></div>` : ''}</div>`).join('') : '<p class="muted">Tiada pembatalan.</p>'}</div>
+  <div class="card"><div class="section-title"><h3>📝 Aduan, laporan & kesihatan peserta</h3><span class="row" style="gap:4px">${[['aktif', 'Belum selesai'], ['aduan', '⚠️ Aduan'], ['laporan', '📝 Laporan'], ['kesihatan', '🩺 Kesihatan'], ['semua', 'Semua']].map(([v, t]) => `<button class="small ${lpTapis === v ? 'primary' : ''}" data-lptapis="${v}">${t}</button>`).join('')}</span></div>
+    ${L.length ? `<div class="scroll"><table><tr><th>Masa</th><th>Jenis</th><th>Peserta</th><th>Butiran</th><th>Oleh</th><th>Status / tindakan 🎖</th></tr>${L.map(x => `<tr><td>${esc(x.tarikh || '')}<br><span class="muted">${fMasaLP(x.masa)}</span></td><td>${JENIS_LP[x.jenis] || esc(x.jenis)}<br><span class="muted">${esc(x.kategori || '')}</span></td>
+      <td>${esc(x.idStaf || '')} ${esc(x.nama || '')}</td><td>${esc(x.teks || '')}${x.tindakanAwal ? `<br><span class="muted">Tindakan awal: ${esc(x.tindakanAwal)}</span>` : ''}</td><td>${esc(x.idStafOleh || '')} ${esc(x.oleh || '')}<br><span class="muted">${esc(x.peranan || '')}</span></td>
+      <td>${ST_LP_LAPOR[x.status] || esc(x.status)}${x.urusOleh ? `<br><span class="muted">${esc(x.urusOleh)}${x.tindakan ? ': ' + esc(x.tindakan) : ''}</span>` : ''}</td></tr>`).join('')}</table></div>` : '<p class="muted">Tiada rekod.</p>'}</div>`;
+}
+function pasangLP(){
+  const cari = (L, id) => L.find(x => x.id === id);
+  $$('[data-lptapis]').forEach(b => b.onclick = () => { lpTapis = b.dataset.lptapis; refresh(); });
+  $$('[data-live-lp]').forEach(b => b.onclick = () => bukaLive('lionparol'));
+  $$('[data-lpdaftar]').forEach(b => b.onclick = async () => { const x = cari(lpMasuk, b.dataset.lpdaftar); if(!x) return;
+    let ic = '';
+    if(x.adaIC){ try{ const sn = await getDoc(doc(store, 'parol_kemasukan_sulit', x.id)); ic = sn.exists() ? sn.data().noIC || '' : ''; }catch(_){} }
+    borangPekerja(null, {pra: {nama: x.nama, obb: x.program, obbTamat: x.tarikhTamat, obbRuj: x.noRujukan, ic, tarikhMula: x.tarikhMasuk,
+      kecemasan: x.waris?.nama ? `${x.waris.nama}${x.waris.hubungan ? ' (' + x.waris.hubungan + ')' : ''} ${x.waris.telefon || ''}`.trim() : '', catatan: x.catatan || ''},
+      selepas: async stafId => { try{ await updateDoc(doc(store, 'parol_kemasukan', x.id), {status: 'didaftar', stafId, urus: {oleh: nama, masa: Date.now(), catatan: 'ID didaftar di Akaun'}}); }catch(e){ toast('⚠ Status kemasukan: ' + (e.code || e.message)); } }}); });
+  $$('[data-lptolakm]').forEach(b => b.onclick = async () => { const x = cari(lpMasuk, b.dataset.lptolakm); if(!x) return;
+    const c = prompt(`Tolak makluman kemasukan ${x.nama}? Sebab (wajib):`, ''); if(c === null) return; if(c.trim().length < 5) return toast('Sebab wajib (sekurang-kurangnya 5 aksara)');
+    try{ await updateDoc(doc(store, 'parol_kemasukan', x.id), {status: 'ditolak', urus: {oleh: nama, masa: Date.now(), catatan: c.trim()}}); toast('❌ Makluman ditolak'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+  $$('[data-lpsahbatal]').forEach(b => b.onclick = async () => { const x = cari(lpBatal, b.dataset.lpsahbatal); if(!x) return;
+    if(!confirm(`Sahkan pembatalan lesen ${x.idStaf || ''} ${x.nama}?\n\nAkses Lion Crew akan ditutup serta-merta dan peserta dikeluarkan dari senarai Lion Parol.`)) return;
+    const nyahaktif = confirm(`Nyahaktifkan juga ID ${x.idStaf || ''} (tidak boleh log masuk Apps Pekerja / kaunter)?\n\nOK = nyahaktif · Batal = kekalkan sebagai pekerja biasa`);
+    const c = prompt('Catatan (pilihan):', '') ?? '';
+    try{ const w = writeBatch(store);
+      w.set(doc(stafCol(), x.stafId), {obb: '', obbTamat: '', ...(nyahaktif ? {aktif: false} : {}), dikemaskiniOleh: nama}, {merge: true});
+      w.set(doc(pekerjaCol(), x.stafId), {obb: '', obbBatal: {tarikh: x.tarikh, sebab: x.sebab, rujukanSurat: x.rujukanSurat || '', batalId: x.id, program: x.program || ''}, dikemaskini: serverTimestamp(), dikemaskiniOleh: nama}, {merge: true});
+      w.update(doc(store, 'parol_batal', x.id), {status: 'disahkan', urus: {oleh: nama, masa: Date.now(), catatan: (c.trim() + (nyahaktif ? ' · ID dinyahaktif' : '')).trim()}});
+      await w.commit(); toast('⛔ Lesen dibatalkan — akses Lion Crew ditutup'); }
+    catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+  $$('[data-lptolakb]').forEach(b => b.onclick = async () => { const x = cari(lpBatal, b.dataset.lptolakb); if(!x) return;
+    const c = prompt(`Tolak pembatalan lesen ${x.nama}? Sebab (wajib):`, ''); if(c === null) return; if(c.trim().length < 5) return toast('Sebab wajib (sekurang-kurangnya 5 aksara)');
+    try{ await updateDoc(doc(store, 'parol_batal', x.id), {status: 'ditolak', urus: {oleh: nama, masa: Date.now(), catatan: c.trim()}}); toast('❌ Pembatalan ditolak'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
 }
 
 const TAB_PJ = 'Pendahuluan Perjalanan';
@@ -2228,8 +2297,8 @@ function bukaModal(html){ $('#modalBox').innerHTML = html; $('#modal').classList
 function tutupModal(){ lepasModal($('#modalBox')); $('#modal').classList.add('hidden'); $('#modalBox').innerHTML = ''; }
 $('#modal').addEventListener('click', e => { if(e.target.id === 'modal') tutupModal(); });
 
-function borangPekerja(id){
-  const p = id ? senaraiPekerja().find(x => x.id === id) : null, i = p?.info || {};
+function borangPekerja(id, {pra = null, selepas = null} = {}){
+  const p = id ? senaraiPekerja().find(x => x.id === id) : null, i = p?.info || pra || {};
   let fotoBaru;   // undefined = tidak berubah, '' = buang, data URL = baru
   bukaModal(`<div class="section-title"><h3>${p?'Urus pekerja':'Pekerja baru'} — ${esc(namaCawangan())}</h3><button class="small" id="mTutup">✕</button></div>
     <label>Gambar profil (dipapar pada ID staf di Lion Safari & Apps Pekerja)</label>
@@ -2251,7 +2320,7 @@ function borangPekerja(id){
       <button type="button" class="small ${p?.manager ? 'primary' : ''}" id="pManager" data-manager="${p?.manager ? '1' : ''}">${p?.manager ? '👔 Manager ✓ — batalkan lantikan' : '👔 Lantik sebagai Manager'}</button></div>
       <div class="muted" style="margin:2px 0 6px">Ditanda oleh Dato' / Datin / Admin Gaji. <b>👔 Manager</b> menanda sekali gus: lihat kehadiran, lulus OT & cuti, roster, <b>lulus advance (had RM200 sebulan setiap pekerja)</b>, <b>pinda jam kerja (7 hari terakhir)</b> & chat — setiap kelulusan disahkan dengan PIN manager & direkod. Pengelola <b>tidak boleh</b> masuk apps Akaun, melihat gaji atau meluluskan claim.</div>
       ${KUASA.map(x => { const kunci = KUASA_PEMILIK.includes(x.k) && !isOwner; return `<label class="row" style="font-weight:400;margin:6px 0;align-items:flex-start${kunci ? ';opacity:.6' : ''}"><input type="checkbox" data-kuasa="${x.k}" ${p?.kuasa?.[x.k]?'checked':''} ${kunci ? 'disabled' : ''} style="width:22px;height:22px;margin:0;flex:none"> <span><b>${x.ikon} ${esc(x.label)}</b>${KUASA_PEMILIK.includes(x.k) ? ' <span class="tag">🔒 Dato\' / Datin sahaja</span>' : ''}<br><span class="muted">${esc(x.ket)}</span></span></label>`; }).join('')}</div>
-    <label>Nama penuh</label><input id="pNama" value="${esc(p?.nama||'')}">
+    <label>Nama penuh</label><input id="pNama" value="${esc(p?.nama || pra?.nama || '')}">
     <div class="two"><div><label>Jawatan</label><input id="pJawatan" value="${esc(i.jawatan||'')}" placeholder="cth: Pencuci, Juruwang"></div>
       <div><label>No. telefon</label><input id="pTel" type="tel" value="${esc(i.telefon||'')}"></div>
       <div><label>No. IC / Pasport</label><input id="pIc" value="${esc(i.ic||'')}"></div>
@@ -2318,7 +2387,7 @@ function borangPekerja(id){
     const kuasa = Object.fromEntries($$('[data-kuasa]').map(i => [i.dataset.kuasa, KUASA_PEMILIK.includes(i.dataset.kuasa) && !isOwner ? !!p?.kuasa?.[i.dataset.kuasa] : i.checked]));
     const kuasaPemilikUbah = isOwner && KUASA_PEMILIK.some(k => !!kuasa[k] !== !!p?.kuasa?.[k]);
     const k = {obb: programCrew({obb: val('#pObb')}), obbTamat: programCrew({obb: val('#pObb')}) ? val('#pObbTamat') : '', manager: $('#pManager')?.dataset.manager === '1', nama:nama_, idStaf, peranan, aktif:aktifF, mo: $('#pMO').checked, punchBebas: $('#pBebas').checked, kuasa, jenisPekerja: val('#pJenis'), telefon: val('#pTel'), jawatan: val('#pJawatan'), kaedahBayar: val('#pKaedahBayar'), kadarJamPT: val('#pJenis') === 'parttime' && $('#pKadarJam') ? num('#pKadarJam') : 0, dikemaskiniOleh:nama};
-    if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv, lionwatch: !!kuasa.lionwatch, parol: !!kuasa.parol, parolPenuh: !!kuasa.parolPenuh};
+    if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv, lionwatch: !!kuasa.lionwatch, parol: !!kuasa.parol, penghubung: !!kuasa.penghubung, parolPenuh: !!kuasa.parolPenuh};
     if(pin) k.pinHash = await hashPin(ref.id, pin);
     if(!p) k.dicipta = serverTimestamp();
     const jn = val('#pJenis'), harian = jn === 'harian';
@@ -2333,6 +2402,7 @@ function borangPekerja(id){
       await setDoc(doc(pekerjaCol(), ref.id), info, {merge:true});
       if(fotoBaru) await setDoc(doc(fotoColAk(), ref.id), {data: fotoBaru, oleh: nama, dikemaskini: serverTimestamp()});
       else if(fotoBaru === '') await deleteDoc(doc(fotoColAk(), ref.id));
+      if(selepas) await selepas(ref.id);
       tutupModal(); toast(`✅ ${idStaf} ${nama_} disimpan${pin ? ' — beri ID & PIN kepada pekerja' : ''}`);
     }catch(e){ onErrHR(e); toast('⚠ Gagal simpan: ' + (e.code || e.message)); $('#pSimpan').disabled = false; }
   };
@@ -2596,7 +2666,7 @@ const KATEGORI = [
   {id:'kew', nama:'💰 Kewangan & Akaun', pendek:'💰 Kewangan', w:'biru', item:[
     {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}, {t:'Import', i:'⬆️'}]},
   {id:'pek', nama:'👷 Pekerja', pendek:'👷 Pekerja', w:'jingga', item:[
-    {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
+    {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Peti Lion Parol', i:'🛡', l:'Peti Lion Parol', b:'badgeLP'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
     {t:'Pekerja', pk:'Penyata Gaji', i:'🧾', l:'Penyata gaji'}, {t:'Pekerja', pk:'Kehadiran', i:'🕘', l:'Kehadiran'}, {t:'Pekerja', pk:'Roster', i:'📅', l:'Roster'}, {t:'Pekerja', pk:'Permohonan', i:'📝', l:'Permohonan'},
     {t:'Pekerja', pk:'Laporan Duty', i:'🗒', l:'Laporan Duty'}, {t:'Pekerja', pk:'Info Pekerja', i:'📢', l:'Info & SOP'}, {t:'Pekerja', pk:'Kadar Komisen', i:'🏷', l:'Komisen'},
     {t:'Pekerja', pk:'Log Pengelola', i:'📜', l:'Log pengelola'}, {live:'pekerja', i:'📲', l:'Masuk Apps Pekerja'}]},
@@ -2962,7 +3032,7 @@ function kadLatihan(T){
 // 📺 CCTV / NVR (PC ANPR) — lionsafari/{c}/tetapan/cctv {url, kunci, aktif}. Dibaca oleh kaunter sahaja (dalaman), bukan tetapan/umum awam.
 // Kunci yang sama diisi Dato' dalam nvr_rahsia.ini di PC NVR. Butang 📺 CCTV di kaunter: kuasa 📺 / Supervisor / Manager / Admin.
 // Kuasa yang hanya boleh diberi / ditarik oleh pemilik (Dato' / Datin) — bukan Admin Gaji
-const KUASA_PEMILIK = ['cctv', 'lionwatch', 'parol', 'parolPenuh'];   // 🛡 / 🎖 Lion Parol: Dato' / Datin sahaja
+const KUASA_PEMILIK = ['cctv', 'lionwatch', 'parol', 'penghubung', 'parolPenuh'];   // 🛡 / 🤝 / 🎖 Lion Parol: Dato' / Datin sahaja
 async function bukaCctvAk(){
   if(!isOwner) return toast('📺 CCTV untuk Dato\' / Datin sahaja');
   const w = window.open('about:blank', 'nvr-mamalion');
