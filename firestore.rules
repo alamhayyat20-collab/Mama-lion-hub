@@ -439,10 +439,99 @@ service cloud.firestore {
     // Log tindakan pengelola (dibaca pemilik di Akaun)
     match /kakitangan/{cawangan}/log/{id} {
       allow create: if staffApp() && request.resource.data.masa == request.time
-        && request.resource.data.stafId == request.resource.data.olehId && olehKuasaMana(cawangan);
+        && request.resource.data.stafId == request.resource.data.olehId && (olehKuasaMana(cawangan) || checkerAktif(request.resource.data.olehId));
       // Masuk kaunter dengan ID Akaun (pengurusan): direkod automatik
       allow create: if dalaman() && request.resource.data.masa == request.time && request.resource.data.idStaf == 'AKAUN'
         && request.resource.data.stafId == 'akaun-' + request.auth.uid;
+    }
+    // 🛡 Lion Parol & ✅ CHECKERS — dalaman Mama Lion (10 Dis 2026). Staf disimpan di lionsafari/mama-lion/staf.
+    function stafPM(id) {
+      return get(/databases/$(database)/documents/lionsafari/mama-lion/staf/$(id)).data;
+    }
+    function kuasaPM(id, k) {
+      return stafPM(id).get('kuasa', {}).get(k, false) == true && stafPM(id).get('aktif', true) != false;
+    }
+    function checkerAktif(id) {
+      return id is string && exists(/databases/$(database)/documents/parol/tetapan)
+        && id in get(/databases/$(database)/documents/parol/tetapan).data.get('checkers', [])
+        && stafPM(id).get('aktif', true) != false;
+    }
+    // Pelantikan CHECKERS (maks 2) & masa global: pegawai Parol (🎖 parolPenuh) sahaja, bersama log dalam batch yang sama
+    match /parol/tetapan {
+      allow read: if staffApp() || dalaman();
+      allow write: if staffApp()
+        && request.resource.data.olehId is string && kuasaPM(request.resource.data.olehId, 'parolPenuh')
+        && request.resource.data.checkers is list && request.resource.data.checkers.size() <= 2
+        && request.resource.data.masa is list && request.resource.data.masa.size() == 2
+        && request.resource.data.logId is string
+        && getAfter(/databases/$(database)/documents/parol_log/$(request.resource.data.logId)).data.olehId == request.resource.data.olehId
+        && request.resource.data.keys().hasOnly(['checkers', 'versiCheckers', 'masa', 'versiMasa', 'logId', 'oleh', 'olehId', 'dikemaskini']);
+    }
+    // Log audit Lion Parol: tambah sahaja (tiada ubah / padam)
+    match /parol_log/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp() && request.resource.data.masa == request.time
+        && request.resource.data.olehId is string && kuasaPM(request.resource.data.olehId, 'parolPenuh')
+        && request.resource.data.jenis in ['checkers', 'masa']
+        && request.resource.data.sebab is string && request.resource.data.sebab.size() >= 5;
+    }
+    // Rekod CHECKERS: oleh CHECKERS aktif sahaja, masa server, bersama gambar; tiada ubah / padam (pendua ditanda, bukan dipadam)
+    match /parol_checkers/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp() && request.resource.data.masa == request.time
+        && checkerAktif(request.resource.data.olehId)
+        && request.resource.data.slot in [0, 1]
+        && request.resource.data.cawangan in ['mama-lion', 'lion-king']
+        && request.resource.data.hadir is list && request.resource.data.hash is string
+        && existsAfter(/databases/$(database)/documents/parol_checkers_foto/$(id));
+    }
+    match /parol_checkers_foto/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp()
+        && existsAfter(/databases/$(database)/documents/parol_checkers/$(id))
+        && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+    }
+    function pesertaPM(id) {
+      return id is string && stafPM(id).get('obb', '') in ['PBSL', 'CSI'] && stafPM(id).get('aktif', true) != false;
+    }
+    function parolPM(id) {
+      return id is string && (kuasaPM(id, 'parol') || kuasaPM(id, 'parolPenuh'));
+    }
+    // 📈 Markah prestasi: dinilai oleh pemegang kuasa Parol (status menunggu); disahkan oleh pegawai (🎖); peserta beri penjelasan; tiada padam
+    match /parol_markah/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp() && request.resource.data.masa == request.time
+        && parolPM(request.resource.data.olehId) && pesertaPM(request.resource.data.stafId)
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.markah is int && request.resource.data.markah >= 0 && request.resource.data.markah <= 100
+        && request.resource.data.sebab is string && request.resource.data.sebab.size() >= 5;
+      allow update: if staffApp() && resource.data.status == 'menunggu' && request.resource.data.status == 'disahkan'
+        && kuasaPM(request.resource.data.sahOlehId, 'parolPenuh') && request.resource.data.masaSah == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'sahOleh', 'sahOlehId', 'masaSah']);
+      allow update: if staffApp() && request.resource.data.penjelasanOlehId == resource.data.stafId
+        && request.resource.data.masaPenjelasan == request.time
+        && request.resource.data.penjelasan is string && request.resource.data.penjelasan.size() <= 500
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['penjelasan', 'masaPenjelasan', 'penjelasanOlehId']);
+    }
+    match /parol_markah_bukti/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp() && existsAfter(/databases/$(database)/documents/parol_markah/$(id))
+        && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+    }
+    // 💬 Mesej & arahan Lion Parol ↔ peserta Lion Crew; status baca / pengesahan setiap penerima; tiada ubah / padam mesej
+    match /parol_mesej/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create: if staffApp() && request.resource.data.masa == request.time
+        && request.resource.data.teks is string && request.resource.data.teks.size() <= 1000
+        && ((request.resource.data.dari == 'parol' && parolPM(request.resource.data.olehId))
+          || (request.resource.data.dari == 'peserta' && request.resource.data.kepada == 'parol' && pesertaPM(request.resource.data.olehId)));
+    }
+    match /parol_mesej_status/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create, update: if staffApp() && id == request.resource.data.mesejId + '__' + request.resource.data.stafId
+        && exists(/databases/$(database)/documents/parol_mesej/$(request.resource.data.mesejId))
+        && (request.resource.data.stafId == request.resource.data.olehId || (request.resource.data.stafId == 'parol' && parolPM(request.resource.data.olehId)))
+        && request.resource.data.keys().hasOnly(['mesejId', 'stafId', 'bulan', 'baca', 'ack', 'olehId']);
     }
     function olehKuasaMana(c) {
       return request.resource.data.olehId is string
