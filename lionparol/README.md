@@ -25,3 +25,14 @@ Dashboard **dalaman Mama Lion** untuk memantau peserta OBB (PBSL / CSI) Lion Cre
 - Akaun menyalin `obb` (PBSL/CSI) & `obbTamat` ke dokumen staf secara automatik.
 
 Had: gambar disimpan dalam Firestore (dimampat ≤ ~1 MB, bukan fail asal bait-demi-bait); "kumpulan" = cawangan; kuasa disemak melalui `olehId` (format ID/PIN sedia ada) dan dipantau melalui log harian Akaun.
+
+## Reka bentuk V1.0 (10 Dis 2026)
+- Mengikut *LION PAROL — Spesifikasi Reka Bentuk V1.0*: token warna `--lp-navy #071B46`, `--lp-gold #F4BD38`, `--lp-blue #1767C4`, `--lp-bg #E8EDF3`, hijau / jingga / merah status, `--lp-radius 14px`, `--lp-gap 12px` (CSS `pasangCssLP()` dalam `parol-lib.js`, skop `.lp`).
+- **Logo rasmi** (diluluskan Dato' 10 Dis 2026): `logo-lionparol.png` (log masuk & skrin Utama), `logo-kepala.png` (header), `icon-192/512.png` (ikon apps).
+- Ikon Lucide v1.89.0 (lesen ISC) dibenam dalam `IKON_LP` supaya berfungsi luar talian.
+- Navigasi: menu bawah **Utama | Senarai | Laporan | Mesej | Profil**; ≥1024 px sidebar 240 px, kandungan maks 1280 px.
+- Utama: 4 kad ringkasan (peserta, hadir hari ini, pemeriksaan, amaran lesen) + 9 modul (Pekerja OBB/CSI, CHECKERS, Kehadiran Selfie, Prestasi A/B/C/D, Lesen, Slip Gaji, Queue Cawangan, Komunikasi, Laporan A4/PDF) dengan lencana; loceng pemberitahuan.
+- Senarai dengan carian & penapis (status, program, cawangan); profil bertab (Profil, Kehadiran, Prestasi, Lesen, Slip Gaji, Komunikasi; Slip ikut kuasa 🎖).
+- Kehadiran: kalendar bulan + senarai harian + penapis peserta + jadual kerja. Lesen: status & peringatan. Laporan: Kehadiran / CHECKERS / Prestasi / Lesen, penapis tarikh (≤31 hari) & cawangan, pratonton, cetak A4 / simpan PDF, log audit.
+- Keadaan: skeleton loading, kosong, tiada sambungan. Tab 🛡 Parol dalam Apps Pekerja guna paparan yang sama.
+- **Logo boleh ditukar** (10 Dis 2026): Apps Akaun → ⚙️ Tetapan Apps → **🛡 Lion Parol** (atau butang ⚙️ Tetapan logo pada kad Lion Parol). Tiga logo terbina (`logo-1.png` rasmi, `logo-2.png`, `logo-3.png`), ⬆ muat naik logo baharu (512 px, `parol_logo/{id}`), ⬇ muat turun, 🗑 padam, "Gunakan" → `parol/logo` {aktif, src | data}. Lion Parol membaca `parol/logo` secara langsung & menyimpannya dalam telefon (`lp_logo`) untuk skrin log masuk. Ikon apps (manifest) kekal logo rasmi. Rules: tulis pemilik sahaja.

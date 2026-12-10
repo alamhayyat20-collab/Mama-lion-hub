@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Akaun ML">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png?v=20261210">
+<link rel="icon" href="icon-192.png?v=20261210">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,Arial;background:#f3f4f6;color:#111827}
@@ -159,6 +159,7 @@ import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.08-1';
 pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
+import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
 import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.10-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.08-1';
@@ -227,7 +228,8 @@ let unsubHR = [], unsubHRBulan = null;
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const store = getFirestore(app);
+const store = getFirestore(app)
+pasangLogoApps(store, 'akaun');
 // ---------- Cawangan (Mama Lion / Lion King) ----------
 const CAWANGAN = [
   {id:'mama-lion', nama:'Mama Lion', logo:'logo-mamalion.jpg'},
@@ -2603,7 +2605,7 @@ const KATEGORI = [
   {id:'pel', nama:'⭐ Pelanggan & Pemasaran', pendek:'⭐ Pelanggan', w:'emas', item:[
     {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {t:'Hebahan', i:'📲', l:'Hebahan WhatsApp'}, {live:'pelanggan', i:'👁', l:'Buka Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⚙️', l:'Tetapan pelanggan'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
-    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}]}];
+    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Logo', i:'🎨', l:'Logo Apps'}]}];
 // Kategori ikut akses: pemilik semua; Admin Gaji / lain hanya tab yang dibenarkan (kategori Pekerja penuh)
 const katSaya = () => isOwner ? KATEGORI : KATEGORI.map(c => ({...c, item: c.item.filter(x => x.live ? (c.id === 'pek' && isHR) : tabSaya().includes(x.t) && (!x.tk || isOwner || x.tk === 'Pekerja'))})).filter(c => c.item.length);
 const itemAktif = x => x.t === tab && (!x.pk || x.pk === pkMod || (x.pk === 'Senarai' && ![...MOD_KM, ...MOD_EXTRA, 'Gaji Bulanan', 'Rekod Bulan Ini'].includes(pkMod))) && (!x.tk || x.tk === tkSeg);
@@ -2664,10 +2666,10 @@ function bukaLive(app, {lihat = '', tajuk = ''} = {}){
 // PELANCAR APPS (Ringkasan)
 // ================================================================
 function kadPelancar(){
-  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lionparol','🛡','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','']];
+  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lionparol','🛡','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','Parol']];
   return `<div class="card noprint"><div class="section-title"><h3>🚀 Semua apps Mama Lion & Lion King</h3><span class="muted" style="font-size:12px">Tekan kad untuk tetapan · 👁 untuk lihat live</span></div>
     <div class="grid">${L.map(([a,i,n,k,seg]) => `<div class="appkad" ${seg ? `data-appkad="${seg}"` : `data-live="${a}"`} role="button" tabindex="0"><div style="font-size:26px">${i}</div><b>${n}</b><div class="muted">${k}</div>
-      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' || a === 'lionparol' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ Tetapan</button>` : ''}</div></div>`).join('')}</div></div>`;
+      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' || a === 'lionparol' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ ${seg === 'Parol' ? 'Tetapan logo' : 'Tetapan'}</button>` : ''}</div></div>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => {
   const lv = e.target.closest?.('[data-live]'); if(lv){ e.stopPropagation(); bukaLive(lv.dataset.live); return; }
@@ -2918,10 +2920,11 @@ const JENIS_TK = {pakej:{label:'Pakej cucian', ikon:'🚿', minit:true}, addon:{
 function viewTetapanApps(){
   if(!isOwner) tkSeg = 'Pekerja';   // Admin Gaji: tetapan Apps Pekerja sahaja
   const T = tetapanKaunter;
-  const seg = `<div class="subnav">${(isOwner ? ['Kaunter','Pekerja','Pelanggan'] : ['Pekerja']).map(x => `<button class="${x===tkSeg?'on':''}" data-tkseg="${x}">${({Kaunter:'🦁 Kaunter (Lion Safari V2)',Pekerja:'👷 Apps Pekerja',Pelanggan:'⭐ Apps Pelanggan'})[x]}</button>`).join('')}</div>`;
+  const seg = `<div class="subnav">${(isOwner ? ['Kaunter','Pekerja','Pelanggan','Logo'] : ['Pekerja']).map(x => `<button class="${x===tkSeg?'on':''}" data-tkseg="${x}">${({Kaunter:'🦁 Kaunter (Lion Safari V2)',Pekerja:'👷 Apps Pekerja',Pelanggan:'⭐ Apps Pelanggan',Logo:'🎨 Logo Apps'})[x]}</button>`).join('')}</div>`;
   const head = (tkDua && tkSeg === 'Kaunter') ? `<div class="card" style="border:2px solid #1F3A68"><h3 style="margin:0">⚙️ Tetapan Kaunter — ${CAW.map(c => esc(c.nama)).join(' + ')} (serentak)</h3>
       <p class="muted" style="margin:4px 0 8px">Pakej cucian, servis tambahan & jenis kenderaan yang disimpan di sini <b>terus digunakan oleh kaunter kedua-dua cawangan pada masa yang sama</b>. Senarai dipaparkan dari ${esc(CAW.find(c => c.id === cawangan)?.nama || '')}.</p>${seg}</div>`
     : `<div class="card"><h3 style="margin:0">⚙️ Tetapan Apps — ${esc(namaCawangan())}</h3><p class="muted" style="margin:4px 0 8px">Perubahan di sini terus digunakan oleh semua apps cawangan ${esc(namaCawangan())}. Tukar logo cawangan di atas untuk cawangan lain.</p>${seg}</div>`;
+  if(tkSeg === 'Logo' || tkSeg === 'Parol') return head + viewLogoApps();
   if(tkSeg === 'Pekerja') return head + viewStesen() + modulPK.html('Tetapan Pekerja', []) + `<div class="card"><p class="muted" style="margin:0">Kuasa pengelola, MO, ID & PIN: <button class="small" data-ketab="Pekerja">Pekerja → Urus</button> · Roster, memo & peraturan: <button class="small" data-ketab="Pekerja">Pekerja</button></p></div>`;
   if(tkSeg === 'Pelanggan') return head + `<div class="card"><h3>⭐ Safari Members</h3><p class="muted">Kad ${KAD.saiz} cop · cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = Free Wash · cop & Free Wash luput 12 bulan. Pakej Free Wash, WhatsApp, waktu operasi & Google Maps ditetapkan di <b>Kaunter → Maklumat kedai</b>.</p>
       <div class="row"><button class="primary" data-ketab="Promosi">📣 Urus promosi & iklan</button><button data-ketab="Pelanggan">👥 Senarai ahli</button><a class="small" href="../pelanggan/" target="_blank" rel="noopener" style="padding:10px">Buka Apps Pelanggan ↗</a></div></div>`;
@@ -3006,6 +3009,114 @@ function pasangCctv(){
       toast('✅ Tetapan CCTV disimpan'); $('#tvInfo').textContent = '💾 Disimpan. Pastikan kunci yang sama diisi dalam nvr_rahsia.ini di PC NVR.'; }catch(e){ toast('⚠ ' + (e.code || e.message)); }
   };
 }
+
+// ================= 🎨 Logo Apps — semua apps rangkaian Mama-lion-hub (Tetapan Apps; pemilik sahaja, 10 Dis 2026) =================
+// logo_apps/{apps}: {[slot]: {data|src, nama, oleh, masa}}; Lion Parol guna parol/logo. Perpustakaan: logo_perpustakaan; log: logo_apps_log.
+const AKAR_REPO = new URL('../', location.href).href;
+let logoApp = 'lionsafari', logoDoc = {}, logoParolDoc = null, logoPustaka = [], logoLog = [], unsubLogoA = [], unsubLogoDoc = null, logoSedia = false;
+const logoAsalUrl = (app, slot) => AKAR_REPO + SLOT_APPS[app].folder + '/' + SLOT_APPS[app].slot[slot].fail;
+function logoSemasa(app, slot){
+  if(app === 'lionparol') return logoParolDoc && (logoParolDoc.data || logoParolDoc.src) ? (logoParolDoc.data || AKAR_REPO + 'lionparol/' + logoParolDoc.src) : logoAsalUrl(app, slot);
+  return urlLogo(logoDoc[slot], AKAR_REPO) || logoAsalUrl(app, slot);
+}
+const logoDitukar = (app, slot) => app === 'lionparol' ? !!(logoParolDoc && logoParolDoc.aktif && logoParolDoc.aktif !== 'bina-1') : !!logoDoc[slot];
+function langganLogoApp(){
+  if(unsubLogoDoc) unsubLogoDoc();
+  logoSedia = false;
+  unsubLogoDoc = logoApp === 'lionparol'
+    ? onSnapshot(doc(store, 'parol', 'logo'), s => { logoParolDoc = s.exists() ? s.data() : null; logoSedia = true; lukisLogo(); }, () => { logoSedia = true; lukisLogo(); })
+    : onSnapshot(doc(store, 'logo_apps', logoApp), s => { logoDoc = s.exists() ? s.data() : {}; logoSedia = true; lukisLogo(); }, () => { logoSedia = true; lukisLogo(); });
+}
+const lukisLogo = () => { if(tab === 'Tetapan Apps' && tkSeg === 'Logo') renderShell(); };
+function viewLogoApps(){
+  if(!isOwner) return '<div class="card muted">Pemilik sahaja.</div>';
+  const A = SLOT_APPS[logoApp], fail = (n, u) => `logo-${logoApp}-${n}`.toLowerCase().replace(/[^a-z0-9]+/g, '-') + (String(u).startsWith('data:image/jpeg') || /\.jpe?g$/i.test(u) ? '.jpg' : '.png');
+  return `<div class="card"><h3 style="margin-top:0">🎨 Logo Apps</h3>
+      <p class="muted" style="margin-top:0">Pilih apps, kemudian tukar logo. Logo baharu dipaparkan pada semua telefon & PC dalam beberapa saat. Setiap apps ada logo cawangan sendiri.</p>
+      <div class="row" style="flex-wrap:wrap;gap:6px">${Object.entries(SLOT_APPS).map(([k, a]) => `<button class="${k === logoApp ? 'primary' : ''} small" data-logoapp="${k}">${a.ikon} ${esc(a.nama)}</button>`).join('')}</div></div>
+    ${!logoSedia ? '<div class="card muted">Memuatkan…</div>' : Object.entries(A.slot).map(([slot, s]) => { const u = logoSemasa(logoApp, slot);
+      return `<div class="card"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div style="width:110px;height:110px;border-radius:14px;border:1px solid #e5e7eb;background:${s.resit ? '#fff' : '#f8fafc'};display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none">
+          <img data-logo-tetap src="${esc(u)}" alt="" style="max-width:${s.resit ? '96px' : '100%'};max-height:100%;object-fit:contain${s.resit ? ';image-rendering:pixelated' : ''}"></div>
+        <div style="flex:1;min-width:160px"><b>${esc(s.nama)}</b><div class="muted" style="font-size:13px">${esc(s.ket || '')}</div>
+          <div style="margin:6px 0">${logoDitukar(logoApp, slot) ? `<span class="pill" style="background:#fef3c7;color:#92400e">ditukar${(logoApp === 'lionparol' ? logoParolDoc?.oleh : logoDoc[slot]?.oleh) ? ' oleh ' + esc(logoApp === 'lionparol' ? logoParolDoc.oleh : logoDoc[slot].oleh) : ''}</span>` : '<span class="pill">logo asal</span>'}</div>
+          <div class="row" style="flex-wrap:wrap;gap:6px"><button class="primary small" data-logotukar="${slot}">🔄 Tukar logo</button>
+            <a class="small" href="${esc(u)}" download="${esc(fail(slot, u))}" style="align-self:center">⬇ Muat turun</a>
+            ${logoDitukar(logoApp, slot) ? `<button class="small" data-logoasal="${slot}">↺ Kembali ke asal</button>` : ''}</div></div></div></div>`; }).join('')}
+    <div class="card"><h3 style="margin-top:0">📱 Ikon apps di skrin telefon</h3>
+      <div style="display:flex;gap:14px;align-items:center"><img data-logo-tetap src="${AKAR_REPO}${A.folder}/icon-192.png?v=20261210" style="width:72px;height:72px;border-radius:16px;border:1px solid #e5e7eb">
+      <div class="muted" style="font-size:13px">Ikon skrin telefon tetap dalam fail pemasangan apps (tidak boleh ditukar dari sini). Untuk menukarnya, hantar ikon baharu kepada Rj; selepas dikemas kini, pasang semula apps di telefon.<br><a href="${AKAR_REPO}${A.folder}/icon-512.png?v=20261210" download="ikon-${A.folder}.png">⬇ Muat turun ikon semasa</a></div></div></div>
+    <div class="card"><h3 style="margin-top:0">📜 Log perubahan logo</h3>${logoLog.slice(0, 15).map(l => `<div class="item"><div><b>${esc(SLOT_APPS[l.apps]?.nama || l.apps)} · ${esc(SLOT_APPS[l.apps]?.slot[l.slot]?.nama || l.slot)}</b><small>${esc(l.dari || 'asal')} → ${esc(l.ke || 'asal')} · ${esc(l.oleh || '')} · ${l.masa?.seconds ? new Date(l.masa.seconds * 1000).toLocaleString('en-GB') : ''}</small></div></div>`).join('') || '<p class="muted">Tiada perubahan lagi.</p>'}</div>`;
+}
+async function simpanLogo(slot, pilihan){   // pilihan: null (asal) | {nama, src} (terbina, relatif akar) | {nama, data}
+  const A = SLOT_APPS[logoApp], s = A.slot[slot];
+  const dari = logoApp === 'lionparol' ? (logoParolDoc?.nama || 'asal') : (logoDoc[slot]?.nama || 'asal');
+  try{
+    let nilai = pilihan;
+    if(pilihan && s.resit) nilai = {nama: pilihan.nama + ' (58mm)', data: await logoHitamPutih(pilihan.data || AKAR_REPO + pilihan.src, 200)};
+    const b = writeBatch(store);
+    if(logoApp === 'lionparol'){
+      const terbina = pilihan?.src?.startsWith('lionparol/logo-') ? pilihan.src.replace('lionparol/', '') : '';
+      b.set(doc(store, 'parol', 'logo'), !pilihan ? {aktif: 'bina-1', nama: 'Logo rasmi', src: 'logo-1.png', data: '', oleh: nama, dikemaskini: serverTimestamp()}
+        : {aktif: terbina ? 'bina-' + terbina.match(/\d/)?.[0] : 'pustaka', nama: pilihan.nama, src: terbina, data: terbina ? '' : (pilihan.data || ''), oleh: nama, dikemaskini: serverTimestamp()});
+      if(pilihan && !terbina && !pilihan.data){ const d = await sediakanLogo(AKAR_REPO + pilihan.src, 360); b.set(doc(store, 'parol', 'logo'), {aktif: 'pustaka', nama: pilihan.nama, src: '', data: d, oleh: nama, dikemaskini: serverTimestamp()}); }
+    } else {
+      b.set(doc(store, 'logo_apps', logoApp), {[slot]: nilai ? {...nilai, oleh: nama, masa: serverTimestamp()} : null}, {merge: true});
+    }
+    b.set(doc(collection(store, 'logo_apps_log')), {apps: logoApp, slot, dari, ke: nilai ? nilai.nama : 'asal', oleh: nama, masa: serverTimestamp()});
+    await b.commit();
+    toast(nilai ? `✅ Logo ditukar: ${A.nama} — ${s.nama}` : `↺ ${s.nama} kembali ke logo asal`);
+  }catch(e){ toast('⚠ Gagal simpan logo: ' + (e.code || e.message)); }
+}
+function galeriLogo(slot){
+  const A = SLOT_APPS[logoApp], s = A.slot[slot];
+  const L = [...LOGO_TERBINA.map(([n, src]) => ({nama: n, src, url: AKAR_REPO + src, bina: true})), ...logoPustaka.map(x => ({...x, url: x.data}))];
+  const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#0009;z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+  let baru = '';
+  const lukis = () => {
+    w.innerHTML = `<div class="card" style="width:100%;max-width:640px;margin:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🔄 ${esc(A.nama)} — ${esc(s.nama)}</h3><button class="small" id="glTutup">✕ Tutup</button></div>
+      ${s.resit ? '<p class="muted" style="font-size:13px">Logo resit ditukar automatik kepada <b>hitam putih, lebar 200 titik</b> untuk printer 58mm. Pratonton di bawah setiap logo ialah rupa sebenar pada resit.</p>' : ''}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0">${L.map((x, i) => `<div style="border:1px solid #e5e7eb;border-radius:12px;padding:8px;text-align:center;background:#fff">
+        <img data-logo-tetap src="${esc(x.url)}" alt="" style="width:100%;aspect-ratio:1;object-fit:contain">${s.resit ? `<img data-logo-tetap data-bw="${i}" alt="" style="width:100px;margin:4px auto;display:block;image-rendering:pixelated;border-top:1px dashed #cbd5e1;padding-top:4px">` : ''}
+        <div style="font-size:12px;font-weight:700;margin:4px 0">${esc(x.nama)}</div>
+        <button class="primary small" data-glguna="${i}">Gunakan</button>
+        <div><a class="small" href="${esc(x.url)}" download="${esc(String(x.nama).toLowerCase().replace(/[^a-z0-9]+/g, '-'))}.${String(x.url).startsWith('data:image/jpeg') || /\.jpe?g$/i.test(x.url) ? 'jpg' : 'png'}">⬇ Muat turun</a></div>
+        ${x.bina ? '' : `<button class="small" data-glpadam="${esc(x.id)}" style="margin-top:4px">🗑 Padam</button>`}</div>`).join('')}</div>
+      <div style="border-top:1px solid #e5e7eb;padding-top:10px"><b>⬆ Muat naik logo baharu</b>
+        <label>Nama logo</label><input id="glNama" placeholder="cth: Mama Lion Raya 2027">
+        <label>Fail gambar (PNG / JPG)</label><input id="glFail" type="file" accept="image/png,image/jpeg,image/webp">
+        <img data-logo-tetap id="glPrev" class="hidden" style="width:120px;height:120px;object-fit:contain;display:block;margin:8px 0;border:1px solid #e5e7eb;border-radius:10px">
+        <button class="primary" id="glSimpan">💾 Simpan ke perpustakaan & gunakan</button></div></div>`;
+    w.querySelector('#glTutup').onclick = () => w.remove();
+    if(s.resit) w.querySelectorAll('[data-bw]').forEach(im => logoHitamPutih(L[+im.dataset.bw].url, 200).then(d => im.src = d).catch(() => {}));
+    w.querySelectorAll('[data-glguna]').forEach(b => b.onclick = async () => { const x = L[+b.dataset.glguna]; w.remove(); await simpanLogo(slot, x.bina ? {nama: x.nama, src: x.src} : {nama: x.nama, data: x.data}); });
+    w.querySelectorAll('[data-glpadam]').forEach(b => b.onclick = async () => { const x = logoPustaka.find(y => y.id === b.dataset.glpadam); if(!x || !confirm(`Padam "${x.nama}" dari perpustakaan? Apps yang sedang menggunakannya kekal dengan salinannya.`)) return;
+      try{ await deleteDoc(doc(store, 'logo_perpustakaan', x.id)); toast('🗑 Dipadam dari perpustakaan'); w.remove(); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+    w.querySelector('#glFail').onchange = async e => { const f = e.target.files[0]; if(!f) return;
+      try{ const r = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(f); }); baru = await sediakanLogo(r, 320);
+        const p = w.querySelector('#glPrev'); p.src = baru; p.classList.remove('hidden'); }catch(_){ toast('⚠ Gagal baca gambar'); } };
+    w.querySelector('#glSimpan').onclick = async () => {
+      const nm = (w.querySelector('#glNama').value || '').trim() || 'Logo ' + (logoPustaka.length + 1);
+      if(!baru) return toast('Pilih fail gambar dahulu');
+      if(baru.length > 300000) return toast('⚠ Gambar terlalu besar — guna fail lebih ringkas');
+      try{ await addDoc(collection(store, 'logo_perpustakaan'), {nama: nm.slice(0, 60), data: baru, oleh: nama, masa: serverTimestamp()}); w.remove(); await simpanLogo(slot, {nama: nm, data: baru}); }
+      catch(e){ toast('⚠ Gagal simpan: ' + (e.code || e.message)); }
+    };
+  };
+  w.onclick = e => { if(e.target === w) w.remove(); };
+  document.body.appendChild(w); lukis();
+}
+function pasangLogoApps2(){
+  if(!unsubLogoA.length){
+    unsubLogoA.push(onSnapshot(collection(store, 'logo_perpustakaan'), s => { logoPustaka = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.masa?.seconds || 0) - (b.masa?.seconds || 0)); }, () => {}));
+    unsubLogoA.push(onSnapshot(collection(store, 'logo_apps_log'), s => { logoLog = s.docs.map(d => d.data()).sort((a, b) => (b.masa?.seconds || 0) - (a.masa?.seconds || 0)); lukisLogo(); }, () => {}));
+    unsubLogoA.push(() => { if(unsubLogoDoc){ unsubLogoDoc(); unsubLogoDoc = null; } });
+    langganLogoApp();
+  }
+  $$('[data-logoapp]').forEach(b => b.onclick = () => { logoApp = b.dataset.logoapp; logoDoc = {}; langganLogoApp(); renderShell(); });
+  $$('[data-logotukar]').forEach(b => b.onclick = () => galeriLogo(b.dataset.logotukar));
+  $$('[data-logoasal]').forEach(b => b.onclick = () => { if(confirm('Kembalikan logo asal?')) simpanLogo(b.dataset.logoasal, null); });
+}
 function pasangTetapanApps(){
   pasangCctv();
   if($('#ltSimpan')) $('#ltSimpan').onclick = async () => {
@@ -3014,6 +3125,7 @@ function pasangTetapanApps(){
   };
   $$('[data-tkseg]').forEach(b => b.onclick = () => { tkSeg = b.dataset.tkseg; renderShell(); });
   if(tkSeg === 'Pekerja'){ modulPK.pasang(() => {}); pasangStesen(); }
+  if(tkSeg === 'Logo' || tkSeg === 'Parol'){ if(tkSeg === 'Parol'){ tkSeg = 'Logo'; logoApp = 'lionparol'; } pasangLogoApps2(); } else if(unsubLogoA.length){ unsubLogoA.forEach(f => f()); unsubLogoA = []; }
   $$('[data-tkubah]').forEach(b => b.onclick = () => borangSenaraiKaunter(b.dataset.tkubah));
   if($('#tkKedai')) $('#tkKedai').onclick = borangKedai;
   if($('#tbUbah')) $('#tbUbah').onclick = borangTerimaBayar;

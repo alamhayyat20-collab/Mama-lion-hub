@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="app-versi" content="2026.12.08-1">
-<meta name="theme-color" content="#0d2a20">
+<meta name="theme-color" content="#071B46">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,10 +96,26 @@ details.bab{border-bottom:1px solid var(--line);padding:10px 0}details.bab summa
 .btn-fw.on{background:#14532d;border-color:#14532d;color:#fff}
 .btn-fw small{display:block;font-weight:600;font-size:12px;opacity:.85}
 </style>
+<style id="lpHalaman">
+/* Lion Parol V1.0 — Executive Command Dashboard (spesifikasi reka bentuk 10 Dis 2026) */
+:root{--navy:#071B46;--hijau:#071B46;--hijau2:#E8EDF3;--emasJ:#F4BD38}
+body{background:#E8EDF3;color:#17243A}
+header{background:#071B46;border-bottom:3px solid #F4BD38}header small{color:#F4BD38}
+main#app{padding:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+nav#nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:#071B46;border-top:1px solid #ffffff1f;padding-bottom:env(safe-area-inset-bottom);overflow:visible;box-shadow:0 -4px 16px #07102633}
+nav#nav button{min-height:60px;background:none;color:#c9d3e6;border:0;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:none;position:relative}
+nav#nav button b{display:flex}nav#nav button.on{color:#F4BD38;font-weight:800;background:#ffffff0f;box-shadow:inset 0 3px #F4BD38}
+@media(min-width:1024px){
+  nav#nav{top:0;bottom:0;right:auto;width:240px;grid-template-columns:1fr;align-content:start;padding-top:92px;border-top:0;border-right:1px solid #ffffff1f;box-shadow:none}
+  nav#nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:0 20px;font-size:14px;min-height:52px}
+  nav#nav button.on{box-shadow:inset 4px 0 #F4BD38}
+  header{position:relative;z-index:41}main#app,#bannerTutupPK{margin-left:240px!important;max-width:1280px;padding-bottom:24px}
+}
+</style>
 </head>
 <body>
 <header>
-  <div class="row" style="flex-wrap:nowrap;gap:10px"><img id="hLogo" class="hlogo hidden" alt=""><div><b>🛡 Lion Parol</b><small id="hSub">Mama Lion & Lion King</small></div></div>
+  <div class="row" style="flex-wrap:nowrap;gap:10px"><img id="hLogo" class="hlogo hidden" alt=""><div><b>LION PAROL</b><small id="hSub">Mama Lion & Lion King</small></div></div>
   <div style="display:flex;gap:6px;align-items:center"><span id="bahasaBox" style="color:#fff"></span><span id="syncBox"></span><div id="hKanan"></div></div>
 </header>
 <nav id="nav" class="hidden"></nav>
@@ -121,6 +137,6 @@ setTimeout(function(){
   };
 }, 9000);
 </script>
-<script type="module" src="../pekerja/app.js?v=2026.12.10-3"></script>
+<script type="module" src="../pekerja/app.js?v=2026.12.10-6"></script>
 </body>
 </html>
