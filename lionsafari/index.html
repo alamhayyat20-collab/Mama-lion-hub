@@ -177,7 +177,7 @@ setTimeout(function(){
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.05-1';
 bannerPelayarDalaman({nama: 'Lion Safari'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.05-1';
-import { pasangLogoApps } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
+import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Akaun
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
@@ -1267,11 +1267,29 @@ async function pdfResit(o){
   const d = new jsPDF({unit:'mm', format:[W, H]}); lukis(d);
   return new File([d.output('blob')], `${L.fail}-${(o.no || o.plat || '').replace(/[^\w-]/g, '')}.pdf`, {type: 'application/pdf'});
 }
+// 📤 Ahli baharu: kad digital belum dihantar → peringatan pada skrin resit (11 Dis 2026). Pentadbiran memantau baki yang terlepas.
+async function semakKadAhliResit(o){
+  if(!o?.ahli?.id || o._pendua) return;
+  try{
+    const sn = await getDoc(doc(ahliCol(), o.ahli.id)); if(!sn.exists()) return;
+    const a = {id: sn.id, ...sn.data()}, el = $('#rKadAhli');
+    if(!el || a.kadDihantar || !a.daftarOleh || a.daftarOleh === 'pelanggan' || !telefonSah(a.telefon)) return;
+    el.innerHTML = `<div style="background:#fef3c7;border:2px solid #d97706;border-radius:10px;padding:10px;margin:8px 0"><b>⭐ Ahli baharu — kad digital belum dihantar</b>
+      <div class="muted" style="font-size:13px">${esc(a.nama || '')} · ${esc(a.kod || '')}. Hantar sekarang supaya pelanggan dapat kad & cop.</div>
+      <button class="btn-ok big" id="rHantarKad" style="width:100%;margin-top:6px">📤 HANTAR KAD SEKARANG</button></div>`;
+    $('#rHantarKad').onclick = () => {
+      jemputWA({jenis: 'kad', nama: a.nama, telefon: a.telefon, kod: a.kod, pautan: new URL('../pelanggan/#k=' + a.id, location.href).href});
+      updateDoc(doc(ahliCol(), a.id), {kadDihantar: {masa: Date.now(), oleh: staf ? namaPin(staf) : 'Kaunter'}}).catch(console.error);
+      el.innerHTML = '<div class="muted" style="margin:6px 0">✅ Kad dihantar melalui WhatsApp</div>';
+    };
+  }catch(e){ console.warn('semak kad ahli', e); }
+}
 function lihatResit(o, {auto = false} = {}){
   if(!o) return;
   openModal(`<div class="between"><h3 style="margin:0">🧾 Resit — ${esc(o.plat)}</h3><button class="small" id="mTutup">✕</button></div>
     <div class="row" style="align-items:center;gap:8px;margin:6px 0"><span class="muted" style="font-size:13px">Bahasa resit:</span>
       <button class="small ${bahasaResit === 'ms' ? 'btn-gold' : ''}" data-rbhs="ms">BM</button><button class="small ${bahasaResit === 'en' ? 'btn-gold' : ''}" data-rbhs="en">English</button></div>
+    <div id="rKadAhli"></div>
     <div class="resitkertas" id="rKertas">${htmlResit(o)}</div>
     <div class="row" style="margin-top:8px"><button class="btn-gold big" style="flex:2" id="rCetakBT">🖨 CETAK BLUETOOTH</button><button class="big" style="flex:1" id="rCetak">🖨 Biasa</button><button class="big" style="flex:1" id="rPdf">📄 PDF</button></div>
     <div style="font-size:12px;margin-top:6px;padding:6px 8px;border:1px dashed #cbd5e1;border-radius:8px"><span id="rBtInfo"></span>
@@ -1281,6 +1299,7 @@ function lihatResit(o, {auto = false} = {}){
     <div class="row" style="margin-top:8px"><button class="btn-ok big" style="flex:1" id="rKongsi">📄 PDF ke WhatsApp pelanggan</button><button class="big" style="flex:1" id="rWa">💬 Resit teks sahaja</button></div>
     <p class="muted" style="font-size:12px;margin-bottom:0"><b>PDF ke WhatsApp pelanggan</b> membuka chat WhatsApp nombor di atas dengan resit & pautan PDF resit (pelanggan tekan untuk buka / simpan PDF). Tidak perlu simpan nombor dalam contacts.</p>`);
   $('#mTutup').onclick = closeModal;
+  semakKadAhliResit(o);
   $$('[data-rbhs]').forEach(b => b.onclick = () => { bahasaResit = b.dataset.rbhs; $$('[data-rbhs]').forEach(x => x.classList.toggle('btn-gold', x === b)); $('#rKertas').innerHTML = htmlResit(o); });
   $('#rCetak').onclick = () => cetakResit(o);
   const modLbl = () => { $('#rBtMod').textContent = tetapanBT.mod === 'rawbt' ? '↩ Guna Bluetooth terus' : '📲 Guna apps RawBT'; };

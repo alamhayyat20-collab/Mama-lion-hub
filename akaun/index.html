@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="app-versi" content="2026.12.08-1">
 <meta name="theme-color" content="#1F3A68">
-<title>Akaun Petunjuk Pictures</title>
-<link rel="manifest" href="manifest.json">
+<title>Pentadbiran — Mama Lion & Lion King</title>
+<link rel="manifest" href="manifest.json?v=20261211">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -85,6 +85,7 @@ header{padding-top:max(14px,env(safe-area-inset-top))}
 @media print{header,nav,footer,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd}}
 /* Kategori warna dashboard */
 .kat-biru{--k:#1d4ed8;--kl:#dbeafe}.kat-jingga{--k:#c2410c;--kl:#ffedd5}.kat-hijau{--k:#15803d;--kl:#dcfce7}.kat-navy{--k:#1F3A68;--kl:#F6ECCF}.kat-emas{--k:#92400e;--kl:#fef3c7}.kat-kelabu{--k:#374151;--kl:#e5e7eb}.kat-parol{--k:#071B46;--kl:#FDF3D7}
+.navkat{padding-top:9px!important}.navkat button{position:relative}.katN{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;line-height:22px;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px #0003}.katN:empty{display:none}
 .galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.galkad{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 8px;border:1px solid #E5E7EB;border-radius:14px;background:#fff}.gallogo{border:0;background:none;padding:0;cursor:pointer}.gallogo img{width:84px;height:84px;border-radius:20px;object-fit:contain;border:1px solid #E5E7EB;background:#fff;display:block}.gallogo:disabled{cursor:default}.galkad .muted{font-size:12px}
 .ikLogo{width:38px;height:38px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid #E5E7EB}.navsub .ikLogo{width:22px;height:22px;border-radius:6px}.appLogo{width:56px;height:56px;border-radius:14px;object-fit:contain;background:#fff;border:1px solid #E5E7EB;display:block}
 nav.kat{flex-direction:column;gap:6px;padding:8px 9px}
@@ -130,7 +131,7 @@ nav.kat{flex-direction:column;gap:6px;padding:8px 9px}
 </head>
 <body>
 <header>
-  <div class="jenama"><img src="icon-192.png" alt="" style="width:42px;height:42px;border-radius:10px;flex:none"><div><b>Akaun Petunjuk Pictures Sdn. Bhd.</b><small>202101007513 (1407812-P) • Mama Lion • Lion King</small></div></div>
+  <div class="jenama"><img src="icon-192.png" alt="" style="width:42px;height:42px;border-radius:10px;flex:none"><div><b>PENTADBIRAN</b><small>Petunjuk Pictures Sdn. Bhd. 202101007513 (1407812-P) • Mama Lion • Lion King</small></div></div>
   <div class="row" id="hKananAk"><span id="bahasaBoxAk" style="color:#fff"></span><a href="../lionsafari/" id="keKaunterAk" style="color:#fff">Kembali ke Lion Safari V2</a><a href="../lionsafari/?c=mama-lion&amp;dari=akaun" id="keKaunterML" style="color:#fff">Ke Kaunter Mama Lion</a><a href="../lionsafari/?c=lion-king&amp;dari=akaun" id="keKaunterLK" style="color:#fff">Ke Kaunter Lion King</a><span id="userBox"></span></div>
 </header>
 <nav id="nav"></nav>
@@ -159,10 +160,10 @@ setTimeout(function(){
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.08-1';
 import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
-bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
+bannerPelayarDalaman({nama: 'Pentadbiran'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
-import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.11-1';
+import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.11-2';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -300,7 +301,7 @@ onAuthStateChanged(auth, async u => {
     const staff = snap.empty ? null : snap.docs[0].data();
     if(auth.currentUser !== u) return;
     if(!staff || staff.role !== 'Management'){
-      loginError = 'Akses ditolak. Apps Akaun hanya untuk peranan Management.';
+      loginError = 'Akses ditolak. Apps Pentadbiran hanya untuk peranan Management.';
       await signOut(auth); return;
     }
     const owner = await getDocFromServer(ownerRecord(u.uid));
@@ -335,7 +336,7 @@ function onErr(e){
 function startListeners(){
   subscribeBulan();
   if(bolehHR()) mulaHR();
-  mulaPJ(); mulaBK(); mulaLP();
+  mulaPJ(); mulaBK(); mulaLP(); mulaNotis();
   unsubPetty = onSnapshot(entryQuery(where('guna_petty','==',true)), s => { pettyAll = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, onErr);
   unsubHutang = onSnapshot(entryQuery(where('hutang','==',true)), s => { hutangAll = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, onErr);
 }
@@ -712,7 +713,7 @@ function htmlAmaranTutup(){
   return `<div class="card noprint" id="amaranTutup" style="border:2px solid ${L.some(x => x.teruk) ? '#dc2626' : '#d97706'}"><h3 style="margin-top:0">📋 Tutup kaunter</h3>
     ${L.map(x => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span>${x.teruk ? '🔴' : '🟠'} ${esc(x.teks)}</span><span class="row" style="gap:6px">${x.faham ? `<button class="small" data-fahamtutup="${x.c.id}|${x.t}" title="Sorok notis ini">✓ Faham</button>` : ''}<button class="small" data-lihattutup="${x.c.id}|${x.t}">Lihat laporan</button></span></div>`).join('')}</div>`;
 }
-function refreshAmaranTutup(){ const el = document.getElementById('amaranTutup'), h = htmlAmaranTutup(); if(el) el.outerHTML = h || '<span id="amaranTutup"></span>'; else if(tab === 'Ringkasan') refresh(); }
+function refreshAmaranTutup(){ notisKat(); const el = document.getElementById('amaranTutup'), h = htmlAmaranTutup(); if(el) el.outerHTML = h || '<span id="amaranTutup"></span>'; else if(tab === 'Ringkasan') refresh(); }
 let maklumTA = {};
 setInterval(() => {
   if(!unsubTA.length) return;
@@ -1273,7 +1274,7 @@ function mulaBK(){
   unsubBK.forEach(f => f()); unsubBK = []; bkTunggu = {}; if(!bolehKew()) return;
   CAW.forEach(c => unsubBK.push(onSnapshot(query(collection(store, 'kakitangan', c.id, 'bankin'), where('status', '==', 'menunggu')), s => { bkTunggu[c.id] = s.size; badgeBK(); }, () => {})));
 }
-function badgeBK(){ const b = document.getElementById('badgeBK'); if(b){ const n = Object.values(bkTunggu).reduce((t, x) => t + x, 0); b.textContent = n ? ` (${n})` : ''; } }
+function badgeBK(){ notisKat(); const b = document.getElementById('badgeBK'); if(b){ const n = Object.values(bkTunggu).reduce((t, x) => t + x, 0); b.textContent = n ? ` (${n})` : ''; } }
 function langganBankinAk(){
   const key = cawangan + '|' + bulan; if(key === bkAkKey) return;
   bkAkUnsub?.(); bkAkUnsub = null; bkAkKey = key; bkAk = [];
@@ -1367,7 +1368,7 @@ function mulaLP(){
   unsubLP.push(onSnapshot(query(collection(store, 'parol_laporan'), orderBy('masa', 'desc'), limit(150)), s => { lpLapor = s.docs.map(d => ({id: d.id, ...d.data()})); segar(); }, e => console.warn('parol_laporan', e)));
 }
 const bilLP = () => lpMasuk.filter(x => x.status === 'baru').length + lpBatal.filter(x => x.status === 'menunggu').length + lpLapor.filter(x => x.status === 'baru').length;
-function badgeLP(){ const n = bilLP(), b = document.getElementById('badgeLP'); if(b) b.textContent = n ? ` (${n})` : ''; document.querySelectorAll('.badgeLP2').forEach(x => x.textContent = n ? ` 🔴${n}` : ''); }
+function badgeLP(){ notisKat(); const n = bilLP(), b = document.getElementById('badgeLP'); if(b) b.textContent = n ? ` (${n})` : ''; document.querySelectorAll('.badgeLP2').forEach(x => x.textContent = n ? ` 🔴${n}` : ''); }
 function viewLP(){
   const urus = x => x.urus ? `<br><span class="muted">${esc(x.urus.oleh || '')} · ${fMasaLP(x.urus.masa)}${x.urus.catatan ? ' — ' + esc(x.urus.catatan) : ''}</span>` : '';
   let L = lpLapor; if(lpTapis === 'aktif') L = L.filter(x => x.status !== 'selesai'); else if(lpTapis !== 'semua') L = L.filter(x => x.jenis === lpTapis);
@@ -1431,7 +1432,7 @@ function mulaPJ(){
     pjMohonList = s.docs.map(d => ({id: d.id, ...d.data()})).filter(m => JENIS_PJ[m.jenis]).sort((a, b) => masaPJ(a) - masaPJ(b)); badgePJ(); if(tab === TAB_PJ) refresh(); }, e => console.warn('pj mohon', e)));
 }
 const bilTungguPJ = () => pjMohonList.length + pjList.reduce((t, p) => t + kiraPJ(p).bilTunggu, 0);
-function badgePJ(){ const b = document.getElementById('badgePJ'); if(b){ const n = bilTungguPJ(); b.textContent = n ? ` (${n})` : ''; } }
+function badgePJ(){ notisKat(); const b = document.getElementById('badgePJ'); if(b){ const n = bilTungguPJ(); b.textContent = n ? ` (${n})` : ''; } }
 async function muatStafPJ(){
   try{ const s = await getDocs(stafCol()); pjStaf = s.docs.map(d => ({id: d.id, ...d.data()})).filter(x => x.aktif !== false).sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''))); }
   catch(_){ pjStaf = []; }
@@ -2680,7 +2681,7 @@ const KATEGORI = [
   {id:'obb', nama:'🛡 Lion Parol', pendek:'🛡 Parol', w:'parol', item:[
     {t:'Peti Lion Parol', i:'🛡', l:'Peti Lion Parol', b:'badgeLP'}, {t:'Galeri Apps', i:'🖼', l:'Galeri Apps'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
-    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Logo', i:'🎨', l:'Logo Apps'}, {t:'Import', i:'⬆️', l:'Import data'}, {pasang:true, i:'📲', l:'Pasang Akaun di telefon'}]}];
+    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Logo', i:'🎨', l:'Logo Apps'}, {t:'Import', i:'⬆️', l:'Import data'}, {pasang:true, i:'📲', l:'Pasang Pentadbiran di telefon'}]}];
 // Kategori ikut akses: pemilik semua; Admin Gaji / lain hanya tab yang dibenarkan (kategori Pekerja penuh)
 const katSaya = () => isOwner ? KATEGORI : KATEGORI.map(c => ({...c, item: c.item.filter(x => x.pasang ? true : x.live ? (['pek', 'obb'].includes(c.id) && isHR) : tabSaya().includes(x.t) && (!x.tk || isOwner || x.tk === 'Pekerja'))})).filter(c => c.item.length);
 const itemAktif = x => x.t === tab && (!x.pk || x.pk === pkMod || (x.pk === 'Senarai' && ![...MOD_KM, ...MOD_EXTRA, 'Gaji Bulanan', 'Rekod Bulan Ini'].includes(pkMod))) && (!x.tk || x.tk === tkSeg) && (!x.logo || x.logo === logoApp);
@@ -2689,13 +2690,13 @@ const ikItem = (x, kelas) => x.img ? `<img class="ikLogo" src="${x.img}" alt="">
 const labelItem = x => `${ikItem(x, 'B')}<span>${esc(x.l || x.t)}</span>${x.b ? `<span id="${x.b}"></span>` : ''}`;
 function navKategori(){
   const k = katSemasa();
-  return `<div class="navkat">${tabSaya().includes('Ringkasan') ? `<button class="kat-navy ${tab === 'Ringkasan' ? 'active' : ''}" data-kat="__utama">${teksIk('🏠 Ringkasan', 'C', 'ikNav')}</button>` : ''}${katSaya().map(c => `<button class="kat-${c.w} ${k?.id === c.id ? 'active' : ''}" data-kat="${c.id}">${teksIk(c.pendek, 'C', 'ikNav')}</button>`).join('')}</div>
+  return `<div class="navkat">${tabSaya().includes('Ringkasan') ? `<button class="kat-navy ${tab === 'Ringkasan' ? 'active' : ''}" data-kat="__utama">${teksIk('🏠 Ringkasan', 'C', 'ikNav')}</button>` : ''}${katSaya().map(c => `<button class="kat-${c.w} ${k?.id === c.id ? 'active' : ''}" data-kat="${c.id}">${teksIk(c.pendek, 'C', 'ikNav')}<span class="katN" data-katn="${c.id}">${bilKat(c.id) || ''}</span></button>`).join('')}</div>
     ${k ? `<div class="navsub kat-${k.w}">${k.item.map((x, j) => `<button class="${itemAktif(x) ? 'active' : ''}" data-katitem="${k.id}|${j}">${labelItem(x)}</button>`).join('')}</div>` : ''}`;
 }
 function pergiItem(x){
   if(x.live) return bukaLive(x.live);
   if(x.cctv) return bukaCctvAk();
-  if(x.pasang) return panduanPasang({nama: 'Akaun Mama Lion', prompt: pasangPrompt ? async () => { pasangPrompt.prompt(); await pasangPrompt.userChoice; pasangPrompt = null; } : null});
+  if(x.pasang) return panduanPasang({nama: 'Pentadbiran', prompt: pasangPrompt ? async () => { pasangPrompt.prompt(); await pasangPrompt.userChoice; pasangPrompt = null; } : null});
   tab = x.t; if(x.pk) pkMod = x.pk; if(x.tk) tkSeg = x.tk;
   if(x.logo && SLOT_APPS[x.logo]){ logoApp = x.logo; logoDoc = {}; logoParolDoc = null; if(unsubLogoA.length) langganLogoApp(); }
   editing = null; renderShell(); window.scrollTo(0,0);
@@ -2710,7 +2711,7 @@ function pasangNavKategori(){
 // 🖼 GALERI APPS (11 Dis 2026) — logo sebenar setiap apps; tekan logo = masuk, ⚙️ Logo = tukar logo (pemilik)
 // ================================================================
 const GALERI = [['kaunter', 'lionsafari', 'Kaunter', 'Lion Safari V2'], ['pekerja', 'pekerja', 'Apps Pekerja', 'ID & PIN'], ['pelanggan', 'pelanggan', 'Safari Members', 'Apps pelanggan'],
-  ['lionwatch', 'lionwatch', 'Lion Watch', 'CCTV'], ['lioncrew', 'lioncrew', 'Lion Crew', 'ID & PIN'], ['lionparol', 'lionparol', 'Lion Parol', 'ID & PIN'], ['', 'akaun', 'Akaun', 'Apps ini']];
+  ['lionwatch', 'lionwatch', 'Lion Watch', 'CCTV'], ['lioncrew', 'lioncrew', 'Lion Crew', 'ID & PIN'], ['lionparol', 'lionparol', 'Lion Parol', 'ID & PIN'], ['', 'akaun', 'Pentadbiran', 'Apps ini']];
 function viewGaleri(){
   return `<div class="card"><div class="section-title"><h3>🖼 Galeri Apps</h3><span class="muted" style="font-size:12px">Tekan logo untuk masuk${isOwner ? ' · ⚙️ untuk tukar logo' : ''}</span></div>
     <div class="galeri">${GALERI.map(([live, f, n, k]) => `<div class="galkad"><button class="gallogo" ${live ? `data-galmasuk="${live}"` : 'disabled'} aria-label="Buka ${esc(n)}"><img src="../${f}/icon-192.png" alt="Logo ${esc(n)}" loading="lazy"></button>
@@ -2777,8 +2778,53 @@ document.addEventListener('click', e => { const b = e.target.closest?.('[data-ke
 // order.diskaunBeri = {amaun, sebab, oleh, olehId, sumber:'akaun', masa} → terus aktif di skrin bayaran kaunter
 // ================================================================
 const RMk = n => 'RM' + (+n || 0).toFixed((+n || 0) % 1 ? 2 : 0);
+
+// ================================================================
+// 🔴 NOTIFIKASI TAB ATAS (11 Dis 2026) — nombor = perkara perlu tindakan Dato' / Datin; hilang sendiri bila selesai
+// ================================================================
+let mohonTunggu = [], kadBaru = [], unsubNotis = [];
+const HARI_KAD = 7, LEWAT_KAD = 2 * 3600e3;   // ahli baharu 7 hari terakhir; merah jika > 2 jam belum dihantar
+const kadBelumHantar = a => !a.kadDihantar && a.daftarOleh && a.daftarOleh !== 'pelanggan' && telefonSah(a.telefon);
+function mulaNotis(){
+  unsubNotis.forEach(f => f()); unsubNotis = [];
+  if(bolehHR()) unsubNotis.push(onSnapshot(query(collection(store, 'kakitangan', PUSAT, 'permohonan'), where('status', '==', 'menunggu')), s => {
+    mohonTunggu = s.docs.map(d => ({id: d.id, ...d.data()})).filter(m => !JENIS_PJ[m.jenis]); notisKat(); }, e => console.warn('notis mohon', e)));
+  if(isOwner) unsubNotis.push(onSnapshot(query(collection(store, 'ahli'), where('daftarMasa', '>=', Date.now() - HARI_KAD * 864e5)), s => {
+    kadBaru = s.docs.map(d => ({id: d.id, ...d.data()})).filter(kadBelumHantar).sort((a, b) => (a.daftarMasa || 0) - (b.daftarMasa || 0)); notisKat(); if(tab === 'Pelanggan') refresh(); }, e => console.warn('notis kad', e)));
+}
+const bilQueueAk = () => CAW.reduce((t, c) => t + (bayarPelAk[c.id] || []).length + (queueAk[c.id] || []).filter(o => o.diskaunMinta && !o.diskaunBeri).length, 0);
+function bilKat(id){
+  try{
+    if(id === 'kew') return bolehKew() ? Object.values(bkTunggu).reduce((t, x) => t + x, 0) + bilTungguPJ() : 0;
+    if(id === 'pek') return belumBacaAk() + mohonTunggu.length;
+    if(id === 'ops') return bilQueueAk() + senaraiAmaranTutup().filter(x => x.teruk).length;
+    if(id === 'pel') return kadBaru.length;
+    if(id === 'obb') return bilLP();
+  }catch(_){}
+  return 0;
+}
+function notisKat(){ document.querySelectorAll('[data-katn]').forEach(e => { const n = bilKat(e.dataset.katn); e.textContent = n ? (n > 99 ? '99+' : n) : ''; }); }
+function htmlKadBaru(){
+  if(!kadBaru.length) return '';
+  const kini = Date.now();
+  return `<div class="card" id="kadBaruBox" style="border:2px solid ${kadBaru.some(a => kini - a.daftarMasa > LEWAT_KAD) ? '#dc2626' : '#d97706'}"><h3 style="margin-top:0">📤 Kad ahli baharu belum dihantar (${kadBaru.length})</h3>
+    <p class="muted" style="margin-top:0">Ahli yang didaftar di kaunter dalam ${HARI_KAD} hari terakhir tetapi kad digital belum dihantar melalui WhatsApp. 🔴 lebih 2 jam · 🟠 hari ini.</p>
+    ${kadBaru.map(a => { const j = Math.floor((kini - a.daftarMasa) / 60000); return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;flex-wrap:wrap;gap:6px">
+      <span>${kini - a.daftarMasa > LEWAT_KAD ? '🔴' : '🟠'} <b>${esc(a.nama || '—')}</b> <span class="muted">· ${esc(a.kod || '')} · ${esc(CAW.find(c => c.id === a.cawanganUtama)?.nama || '')} · daftar oleh ${esc(a.daftarOleh || '')} · ${j < 60 ? j + ' minit' : j < 1440 ? Math.floor(j / 60) + ' jam' : Math.floor(j / 1440) + ' hari'} lalu</span></span>
+      <span class="row" style="gap:6px"><button class="small primary" data-kbhantar="${a.id}">📤 Hantar kad</button><button class="small" data-kbsudah="${a.id}">☐ Sudah dihantar</button></span></div>`; }).join('')}</div>`;
+}
+function pasangKadBaru(){
+  const cari = id => kadBaru.find(a => a.id === id);
+  $$('[data-kbhantar]').forEach(b => b.onclick = () => { const a = cari(b.dataset.kbhantar); if(!a) return;
+    const pautan = new URL('../pelanggan/#k=' + a.id, location.href).href;
+    const teks = `Salam ${a.nama || ''}, ini kad digital Safari Members anda (${a.kod || ''}) — Mama Lion & Lion King Premium Car Wash.\nBuka & pasang apps: ${pautan}\n\nSetiap cucian berbayar = 1 cop. Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = FREE WASH!`;
+    window.open(`https://wa.me/${normTelefon(a.telefon)}?text=${encodeURIComponent(teks)}`, '_blank');
+    updateDoc(doc(store, 'ahli', a.id), {kadDihantar: {masa: Date.now(), oleh: nama}}).catch(e => toast('⚠ ' + (e.code || e.message))); });
+  $$('[data-kbsudah]').forEach(b => b.onclick = () => { const a = cari(b.dataset.kbsudah); if(!a || !confirm(`Tanda kad ${a.nama} SUDAH dihantar (cara lain)?`)) return;
+    updateDoc(doc(store, 'ahli', a.id), {kadDihantar: {masa: Date.now(), oleh: nama + ' (tanda manual)'}}).catch(e => toast('⚠ ' + (e.code || e.message))); });
+}
 function badgeQueue(){ const b = document.getElementById('badgeQueue') || {};
-  const n = CAW.reduce((t, c) => t + (bayarPelAk[c.id] || []).length + (queueAk[c.id] || []).filter(o => o.diskaunMinta && !o.diskaunBeri).length, 0);
+  const n = bilQueueAk(); notisKat();
   b.textContent = n ? ` (${n})` : ''; document.querySelectorAll('.badgeQ2').forEach(x => x.textContent = n ? ` 🔴${n}` : ''); }
 function viewQueueAk(){
   const q = queueAk[cawangan] || [], bp = bayarPelAk[cawangan] || [];
@@ -2831,7 +2877,7 @@ function pasangQueueAk(){
 // kakitangan/{cawangan}/tugas/{auto}  {stafId, tajuk, isi, tarikhAkhir, keutamaan, status, oleh, masaCipta, nota, bukti}
 // ================================================================
 const belumBacaAk = id => mesejAk.filter(m => m.dari === 'staf' && !m.dibaca && (!id || m.stafId === id)).length;
-function badgeArahan(){ const b = document.getElementById('badgeArahan'); if(b){ const n = belumBacaAk(); b.textContent = n ? ` (${n})` : ''; } }
+function badgeArahan(){ notisKat(); const b = document.getElementById('badgeArahan'); if(b){ const n = belumBacaAk(); b.textContent = n ? ` (${n})` : ''; } }
 async function maklumAk(tajuk, isi){
   try{ navigator.vibrate?.([100,50,100]); }catch(_){}
   toast(`${tajuk}: ${isi}`);
@@ -3679,6 +3725,11 @@ async function muatAhli(){
 }
 function viewPelanggan(){
   if(!isOwner) return '';
+  setTimeout(pasangKadBaru);
+  const lama = ahliSemua ? ahliSemua.filter(a => kadBelumHantar(a) && (a.daftarMasa || 0) < Date.now() - HARI_KAD * 864e5).length : 0;
+  return htmlKadBaru() + (lama ? `<div class="card muted noprint">📋 Rekod lama belum terima kad: <b>${lama}</b> — boleh dihantar melalui 📲 Hebahan atau senarai 📋 Belum terima kad di kaunter (tarikh akhir pindah kad lama 31 Dis 2026).</div>` : '') + viewPelangganAsal();
+}
+function viewPelangganAsal(){
   if(ahliSemua === null && !plMuat){ setTimeout(muatAhli); return '<div class="card muted">Memuatkan Safari Members…</div>'; }
   if(!ahliSemua) return '<div class="card muted">Memuatkan Safari Members…</div>';
   const kini = Date.now(), awalBulan = new Date(bulan + '-01T00:00:00').getTime();
@@ -3915,18 +3966,18 @@ function renderPasang(){
   const box = $('#pasangBox');
   box.innerHTML = ''; return;   // 11 Dis 2026 (Dato'): banner dibuang — guna Tetapan → 📲 Pasang Akaun di telefon
   if(standalone() || (()=>{ try{ return localStorage.getItem('akaun_pasang_tutup') === '1'; }catch(_){ return false; } })()){ box.innerHTML = ''; return; }
-  box.innerHTML = `<div class="card"><div class="section-title" style="margin:0"><b>📲 Pasang Akaun Petunjuk Pictures di telefon ini</b>
+  box.innerHTML = `<div class="card"><div class="section-title" style="margin:0"><b>📲 Pasang Pentadbiran di telefon ini</b>
     <div class="row"><button class="btn-gold small" id="btnPasang">PASANG SEKARANG</button><button class="small" id="btnCaraPasang">❓ Tidak boleh pasang?</button><button class="small" id="btnTutupPasang">Nanti</button></div></div>
     <div class="muted" id="pasangInfo" style="margin-top:6px">${iOS ? 'iPhone/iPad: buka dalam Safari → butang Kongsi ⬆ → "Add to Home Screen".' : 'Ikon Akaun akan muncul di skrin utama dan dibuka seperti apps biasa (tanpa bar pelayar).'}</div></div>`;
   $('#btnPasang').onclick = async () => {
     if(pasangPrompt){ pasangPrompt.prompt(); const r = await pasangPrompt.userChoice; pasangPrompt = null; if(r.outcome === 'accepted') box.innerHTML = ''; }
-    else panduanPasang({nama: 'Akaun Mama Lion'});
+    else panduanPasang({nama: 'Pentadbiran'});
   };
-  $('#btnCaraPasang').onclick = () => panduanPasang({nama: 'Akaun Mama Lion', prompt: pasangPrompt ? async () => { pasangPrompt.prompt(); await pasangPrompt.userChoice; pasangPrompt = null; } : null});
+  $('#btnCaraPasang').onclick = () => panduanPasang({nama: 'Pentadbiran', prompt: pasangPrompt ? async () => { pasangPrompt.prompt(); await pasangPrompt.userChoice; pasangPrompt = null; } : null});
   $('#btnTutupPasang').onclick = () => { try{ localStorage.setItem('akaun_pasang_tutup','1'); }catch(_){} box.innerHTML = ''; };
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pasangPrompt = e; renderPasang(); });
-window.addEventListener('appinstalled', () => { pasangPrompt = null; $('#pasangBox').innerHTML = ''; toast('✅ Akaun Mama Lion dipasang di skrin utama'); });
+window.addEventListener('appinstalled', () => { pasangPrompt = null; $('#pasangBox').innerHTML = ''; toast('✅ Pentadbiran dipasang di skrin utama'); });
 renderPasang();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Butang 🔄 Sync: hantar data tertunggak, tarik data terkini & pastikan versi apps sama di semua peranti

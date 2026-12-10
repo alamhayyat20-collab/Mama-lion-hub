@@ -14,9 +14,9 @@
 //   parol_laporan/{id}       {jenis 'laporan'|'aduan'|'kesihatan', kategori, stafId, idStaf, nama, tarikh, bulan, teks, tindakanAwal, status 'baru'|'disemak'|'selesai',
 //                             oleh, olehId, idStafOleh, peranan, masa, tindakan, urusOleh, urusOlehId, masaUrus}
 //   parol_kemasukan/{id}     {nama, program, noRujukan, tarikhMasuk, tarikhTamat, cawangan, waris:{nama, hubungan, telefon}, catatan, adaIC, status 'baru'|'didaftar'|'ditolak', stafId, urus, oleh, olehId, idStaf, masa}
-//   parol_kemasukan_sulit/{id} {noIC}  — dibaca oleh Apps Akaun sahaja
+//   parol_kemasukan_sulit/{id} {noIC}  — dibaca oleh Apps Pentadbiran sahaja
 //   parol_batal/{id}         {stafId, idStaf, nama, program, tarikh, sebab, rujukanSurat, status 'menunggu'|'disahkan'|'ditolak', urus, oleh, olehId, idStafOleh, masa}
-// Kuasa (Apps Akaun → Pekerja, 11 Dis 2026): 🛡 parol = lihat & hantar mesej; 🤝 penghubung = markah (menunggu), laporan, aduan, kesihatan & paparan Crew (tab Crew Apps Pekerja);
+// Kuasa (Apps Pentadbiran → Pekerja, 11 Dis 2026): 🛡 parol = lihat & hantar mesej; 🤝 penghubung = markah (menunggu), laporan, aduan, kesihatan & paparan Crew (tab Crew Apps Pekerja);
 // 🎖 parolPenuh = semua: sahkan markah, urus aduan, CHECKERS, kemasukan & pembatalan lesen OBB. Aduan juga boleh dibuat oleh CHECKERS aktif (Lion Crew).
 // Ikon Lucide v1.89.0 (lucide.dev, lesen ISC) — dibenam supaya berfungsi luar talian
 export const IKON_LP = {"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "id-card": "<path d=\"M13 19a4 4 0 0 0-8 0\" /> <path d=\"M16 10h2\" /> <path d=\"M16 14h2\" /> <circle cx=\"9\" cy=\"12\" r=\"3\" /> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "car-front": "<path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /> <path d=\"M7 14h.01\" /> <path d=\"M17 14h.01\" /> <rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /> <path d=\"M5 18v2\" /> <path d=\"M19 18v2\" />", "messages-square": "<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\" /> <path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\" />", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "wifi-off": "<path d=\"M12 20h.01\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" /> <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" /> <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" /> <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" /> <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" /> <path d=\"m2 2 20 20\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "user-plus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M19 8v6\" /> <path d=\"M22 11h-6\" />", "ban": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m4.9 4.9 14.2 14.2\" />", "heart-pulse": "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /> <path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />"};
@@ -60,7 +60,7 @@ export async function hashTeks(t){
 export function modulParol(ctx){
   const { store, saya, peserta, esc, toast, sahkanPin, capGambar, hariIni, rerender, log, CAWANGAN, K, PUSAT, mod = 'pekerja', akaunPantau = false, tambahHari, namaSyif = k => k, fTarikhPendek = t => t, hariOperasi = hariIni, LS, htmlSlipGaji, fBulanGaji, jumlahGaji } = ctx;
   const refTetapan = doc(store, 'parol', 'tetapan');
-  // 🛡 Logo apps Lion Parol (ditukar di Apps Akaun → Tetapan Apps → Lion Parol); disimpan dalam telefon untuk skrin log masuk
+  // 🛡 Logo apps Lion Parol (ditukar di Apps Pentadbiran → Tetapan Apps → Lion Parol); disimpan dalam telefon untuk skrin log masuk
   const simpanan = k => { try{ return localStorage.getItem(k) || ''; }catch(_){ return ''; } };
   let logoP = simpanan('lp_logo') || 'logo-lionparol.png', logoKepala = simpanan('lp_logo_kepala') || 'logo-kepala.png';
   function terimaLogo(d){
@@ -73,7 +73,7 @@ export function modulParol(ctx){
   let tetapan = {checkers: [], masa: MASA_ASAL, versiCheckers: 0, versiMasa: 0}, sedia = false;
   let seg = 'Peserta', cari = '', tarikhP = null, rekodCK = [], logP = [], hadirP = [];
   const unsub = [], unsubTarikh = [];
-  // Dari Apps Akaun (pemilik / Admin Gaji, ID Admin): pantau sahaja — tiada tulisan
+  // Dari Apps Pentadbiran (pemilik / Admin Gaji, ID Admin): pantau sahaja — tiada tulisan
   const bolehPantau = () => akaunPantau || !!(saya()?.kuasa?.parol || saya()?.kuasa?.parolPenuh);
   const penuh = () => !akaunPantau && !!saya()?.kuasa?.parolPenuh;
   const bolehMesej = () => !akaunPantau && !!(saya()?.kuasa?.parol || saya()?.kuasa?.parolPenuh);
@@ -234,7 +234,7 @@ export function modulParol(ctx){
       return !akhir ? '<span class="tag bad">belum punch</span>' : akhir.jenis === 'masuk' ? `<span class="tag ok">🟢 masuk ${akhir.masa?.seconds ? new Date(akhir.masa.seconds * 1000).toLocaleTimeString('en-GB').slice(0, 5) : ''}</span>` : '<span class="tag">🔴 keluar</span>'; };
     return `<div class="card"><input id="pCari" placeholder="🔎 Cari ID / nama / program" value="${esc(cari)}">
       <div class="muted" style="margin:8px 0">${ps.length} peserta · status ${tarikh() === hariIni() ? 'hari ini' : tarikh()}</div>
-      ${ps.map(p => `<div class="item" data-profil="${esc(p.id)}" style="cursor:pointer"><div><b>${esc(p.idStaf || '')} · ${esc(p.nama)}</b><small>${esc(p.obb || '')}${(tetapan.checkers || []).includes(p.id) ? ' · ✅ CHECKERS' : ''}${gredTerkini(p.id) ? ' · gred ' + gredTerkini(p.id) : ''}</small><div style="margin-top:4px">${htmlLesen(p)}</div></div>${status(p.id)}</div>`).join('') || '<p class="muted">Tiada peserta. Tanda Program OBB (PBSL / CSI) dalam Apps Akaun → Pekerja.</p>'}</div>`;
+      ${ps.map(p => `<div class="item" data-profil="${esc(p.id)}" style="cursor:pointer"><div><b>${esc(p.idStaf || '')} · ${esc(p.nama)}</b><small>${esc(p.obb || '')}${(tetapan.checkers || []).includes(p.id) ? ' · ✅ CHECKERS' : ''}${gredTerkini(p.id) ? ' · gred ' + gredTerkini(p.id) : ''}</small><div style="margin-top:4px">${htmlLesen(p)}</div></div>${status(p.id)}</div>`).join('') || '<p class="muted">Tiada peserta. Tanda Program OBB (PBSL / CSI) dalam Apps Pentadbiran → Pekerja.</p>'}</div>`;
   }
   function htmlKehadiran(){
     const rs = hadirP.slice().sort((a, b) => (b.masa?.seconds || 0) - (a.masa?.seconds || 0));
@@ -365,7 +365,7 @@ export function modulParol(ctx){
         ${chips('cawangan', [['semua', 'Semua cawangan'], ...CAWANGAN.map(c => [c.id, c.nama])])}
         <div class="muted" style="font-size:12px">${ps.length} peserta · status & cawangan ikut punch hari ini</div></div>
       <div class="lp-kad">${!hadirSedia ? rangka(4) : ps.map(p => `<div class="lp-baris" data-profil="${esc(p.id)}"><div class="lp-av">${esc((p.nama || '?').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</div>
-        <div class="isi"><b>${esc(p.nama)}</b><small>${esc(p.idStaf || '')} · ${esc(p.peranan || 'Pekerja')} · ${esc(p.obb || '')}${(tetapan.checkers || []).includes(p.id) ? ' · CHECKERS' : ''}${gredTerkini(p.id) ? ' · gred ' + gredTerkini(p.id) : ''}</small></div>${stat(p.id)}</div>`).join('') || kosong('users', 'Tiada peserta sepadan. Peserta = Program OBB PBSL / CSI di Apps Akaun → Pekerja.')}</div>`;
+        <div class="isi"><b>${esc(p.nama)}</b><small>${esc(p.idStaf || '')} · ${esc(p.peranan || 'Pekerja')} · ${esc(p.obb || '')}${(tetapan.checkers || []).includes(p.id) ? ' · CHECKERS' : ''}${gredTerkini(p.id) ? ' · gred ' + gredTerkini(p.id) : ''}</small></div>${stat(p.id)}</div>`).join('') || kosong('users', 'Tiada peserta sepadan. Peserta = Program OBB PBSL / CSI di Apps Pentadbiran → Pekerja.')}</div>`;
   }
   function htmlLesenL(){
     const hari = hariIni(), L = peserta().map(p => ({p, b: bakiLesen(p.obbTamat, hari)})).sort((x, y) => (x.b ?? 1e9) - (y.b ?? 1e9));
@@ -374,7 +374,7 @@ export function modulParol(ctx){
     return `${balik()}${bar('Lesen OBB', 'id-card', butangNotis())}
       ${tamat || hampir ? `<div class="lp-ralat">${ik('triangle-alert', 18)} Peringatan: ${tamat} tamat tempoh · ${hampir} tamat dalam 30 hari</div>` : ''}
       <div class="lp-kad">${L.map(({p, b}) => `<div class="lp-baris" data-profil="${esc(p.id)}"><div class="isi"><b>${esc(p.idStaf || '')} · ${esc(p.nama)}</b><small>Jenis: ${esc(p.obb || '-')} · Tarikh tamat: ${esc(p.obbTamat || '-')}</small></div>${st0(b)}</div>`).join('') || kosong('id-card', 'Tiada peserta.')}
-      <div class="muted" style="font-size:12px;margin-top:8px">Tarikh tamat diisi di Apps Akaun → Pekerja (Program OBB). Merah = tamat, jingga = ≤30 hari.</div></div>`;
+      <div class="muted" style="font-size:12px;margin-top:8px">Tarikh tamat diisi di Apps Pentadbiran → Pekerja (Program OBB). Merah = tamat, jingga = ≤30 hari.</div></div>`;
   }
   // Kehadiran: kalendar bulan + senarai hari dipilih + penapis peserta
   async function muatBulanHadir(b){
@@ -485,7 +485,7 @@ export function modulParol(ctx){
     const isi = ({Utama: htmlUtama, Pekerja: htmlSenarai, Kehadiran: htmlKehadiranL, Lesen: htmlLesenL, Laporan: htmlLaporan, Komunikasi: htmlKomunikasi,
       CHECKERS: () => bungkus('CHECKERS', 'shield-check', `<div class="lp-kad" style="padding:10px 16px"><label>Tarikh rekod</label><input id="pTarikh" type="date" value="${tarikh()}" max="${hariIni()}"></div>` + htmlCheckers()),
       Prestasi: () => bungkus('Prestasi A/B/C/D', 'award', htmlMarkahParol()), Slip: () => bungkus('Slip Gaji', 'file-text', htmlSlip()), Aduan: () => bungkus('Aduan & Laporan Crew', 'triangle-alert', htmlLaporanParol()), OBB: () => bungkus('Kemasukan & Batal Lesen', 'user-plus', htmlObbUrus()), Queue: () => bungkus('Queue Cawangan', 'car-front', htmlQueue())})[halaman] || htmlUtama;
-    return `<div class="lp">${amaranTalian()}${akaunPantau ? `<div class="lp-info">Dibuka dari Apps Akaun — paparan pantau sahaja.</div>` : ''}${isi()}</div>`;
+    return `<div class="lp">${amaranTalian()}${akaunPantau ? `<div class="lp-info">Dibuka dari Apps Pentadbiran — paparan pantau sahaja.</div>` : ''}${isi()}</div>`;
   }
   function pasangParol(){
     document.querySelectorAll('[data-lphal]').forEach(b => b.onclick = () => { halaman = b.dataset.lphal; rerender(true); window.scrollTo(0, 0); });
@@ -638,7 +638,7 @@ export function modulParol(ctx){
   }
 
   // ================= 📝 Laporan · ⚠️ Aduan · 🩺 Kesihatan (11 Dis 2026) =================
-  // Dibuat oleh 🤝 penghubung (tab Crew Apps Pekerja) & 🎖 pegawai; aduan juga oleh CHECKERS aktif (Lion Crew). Diurus oleh 🎖: Baru → Disemak → Selesai. Salinan dipapar di Apps Akaun (Peti Lion Parol).
+  // Dibuat oleh 🤝 penghubung (tab Crew Apps Pekerja) & 🎖 pegawai; aduan juga oleh CHECKERS aktif (Lion Crew). Diurus oleh 🎖: Baru → Disemak → Selesai. Salinan dipapar di Apps Pentadbiran (Peti Lion Parol).
   const JENIS_LAP = {laporan: ['Laporan', 'clipboard-list', '📝'], aduan: ['Aduan', 'triangle-alert', '⚠️'], kesihatan: ['Laporan kesihatan', 'heart-pulse', '🩺']};
   const KATEGORI_LAP = {laporan: ['Harian', 'Insiden', 'Lain-lain'], aduan: ['Disiplin', 'Ponteng / lewat', 'Pergaduhan / salah laku', 'Kerosakan / kehilangan', 'Lain-lain'],
     kesihatan: ['Sakit / demam', 'Kecederaan', 'Rawatan klinik / hospital', 'Ubat / rawatan berterusan', 'Lain-lain']};
@@ -665,7 +665,7 @@ export function modulParol(ctx){
       <div class="grid2"><div><label>Kategori</label><select id="lpK"></select></div><div><label>Tarikh</label><input id="lpT" type="date" value="${hariIni()}" max="${hariIni()}"></div></div>
       <label>Butiran (wajib)</label><textarea id="lpTeks" rows="3" maxlength="1000"></textarea>
       <div id="lpTA"><label>Tindakan awal yang diambil</label><input id="lpTindak" maxlength="300" placeholder="cth: dibawa ke Klinik Kesihatan, diberi rehat"></div>
-      <div class="muted" style="font-size:12px;margin-top:6px">Dihantar kepada Pegawai Parol (🎖) untuk tindakan. Salinan dipapar di Apps Akaun.</div>
+      <div class="muted" style="font-size:12px;margin-top:6px">Dihantar kepada Pegawai Parol (🎖) untuk tindakan. Salinan dipapar di Apps Pentadbiran.</div>
       <div class="grid2" style="margin-top:10px"><button class="btn" id="lpBatal">Batal</button><button class="btn pri" id="lpOk">Hantar</button></div>`);
     const jn = () => kunciJenis ? jenis : w.querySelector('#lpJ').value;
     const isiKat = () => { w.querySelector('#lpK').innerHTML = KATEGORI_LAP[jn()].map(k => `<option>${esc(k)}</option>`).join(''); w.querySelector('#lpTA').style.display = jn() === 'kesihatan' ? '' : 'none'; };
@@ -712,19 +712,19 @@ export function modulParol(ctx){
     const n = document.getElementById('lapBaru'); if(n) n.onclick = () => borangLaporan('aduan', {peranan: 'Pegawai Parol'});
   }
 
-  // ================= 📥 Kemasukan OBB & ⛔ Pembatalan lesen (🎖 → Apps Akaun) =================
-  const ST_MASUK = {baru: ['warn', 'Menunggu Akaun'], didaftar: ['ok', 'ID didaftar'], ditolak: ['bad', 'Ditolak']};
-  const ST_BATAL = {menunggu: ['warn', 'Menunggu pengesahan Akaun'], disahkan: ['bad', 'Disahkan — akses ditutup'], ditolak: ['', 'Ditolak Akaun']};
+  // ================= 📥 Kemasukan OBB & ⛔ Pembatalan lesen (🎖 → Apps Pentadbiran) =================
+  const ST_MASUK = {baru: ['warn', 'Menunggu Pentadbiran'], didaftar: ['ok', 'ID didaftar'], ditolak: ['bad', 'Ditolak']};
+  const ST_BATAL = {menunggu: ['warn', 'Menunggu pengesahan Pentadbiran'], disahkan: ['bad', 'Disahkan — akses ditutup'], ditolak: ['', 'Ditolak Pentadbiran']};
   function htmlObbUrus(){
-    const urusan = x => x.urus ? `<div class="muted" style="font-size:12px">Akaun: ${esc(x.urus.oleh || '')}${x.urus.catatan ? ' — ' + esc(x.urus.catatan) : ''}</div>` : '';
+    const urusan = x => x.urus ? `<div class="muted" style="font-size:12px">Pentadbiran: ${esc(x.urus.oleh || '')}${x.urus.catatan ? ' — ' + esc(x.urus.catatan) : ''}</div>` : '';
     return `<div class="card"><div class="between"><h3 style="margin:0">📥 Makluman kemasukan OBB</h3>${penuh() ? '<button class="btn emas" id="obbMasuk" style="padding:8px 10px">+ Kemasukan</button>' : ''}</div>
-        <div class="muted" style="font-size:12px;margin-top:4px">Peserta baharu tiba → isi borang → Apps Akaun menerima makluman & mendaftar ID / PIN. No. IC disimpan di Akaun sahaja.</div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Peserta baharu tiba → isi borang → Apps Pentadbiran menerima makluman & mendaftar ID / PIN. No. IC disimpan di Pentadbiran sahaja.</div>
         ${kemasukanL.map(x => `<div class="item" style="display:block"><div class="between"><b>${esc(x.nama)}</b><span class="tag ${ST_MASUK[x.status]?.[0] || ''}">${esc(ST_MASUK[x.status]?.[1] || x.status)}</span></div>
           <small class="muted">${esc(x.program)} · masuk ${esc(x.tarikhMasuk || '-')} · tamat ${esc(x.tarikhTamat || '-')} · ${esc(namaCaw(x.cawangan))}${x.noRujukan ? ' · ruj. ' + esc(x.noRujukan) : ''}</small>
           ${x.waris?.nama ? `<div style="font-size:13px">📞 Rujukan terdekat: ${esc(x.waris.nama)} (${esc(x.waris.hubungan || '')}) ${esc(x.waris.telefon || '')}</div>` : ''}
           <div class="muted" style="font-size:12px">Oleh ${esc(x.oleh || '')} · ${fMasa(x.masa)}</div>${urusan(x)}</div>`).join('') || '<p class="muted">Tiada makluman kemasukan.</p>'}</div>
       <div class="card"><div class="between"><h3 style="margin:0">⛔ Pembatalan lesen OBB</h3>${penuh() ? '<button class="btn" id="obbBatal" style="padding:8px 10px;background:#C83C42;color:#fff">+ Pembatalan</button>' : ''}</div>
-        <div class="muted" style="font-size:12px;margin-top:4px">Akses Lion Crew peserta ditutup selepas Apps Akaun mengesahkan.</div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Akses Lion Crew peserta ditutup selepas Apps Pentadbiran mengesahkan.</div>
         ${batalL.map(x => `<div class="item" style="display:block"><div class="between"><b>${esc(x.idStaf || '')} ${esc(x.nama)}</b><span class="tag ${ST_BATAL[x.status]?.[0] || ''}">${esc(ST_BATAL[x.status]?.[1] || x.status)}</span></div>
           <small class="muted">${esc(x.program || '')} · batal ${esc(x.tarikh)}${x.rujukanSurat ? ' · surat ' + esc(x.rujukanSurat) : ''}</small><div>Sebab: ${esc(x.sebab)}</div>
           <div class="muted" style="font-size:12px">Oleh ${esc(x.oleh || '')} · ${fMasa(x.masa)}</div>${urusan(x)}</div>`).join('') || '<p class="muted">Tiada pembatalan.</p>'}</div>`;
@@ -733,13 +733,13 @@ export function modulParol(ctx){
     const w = dialog(`<h3 style="margin-top:0">📥 Makluman kemasukan peserta OBB</h3>
       <label>Nama penuh (wajib)</label><input id="kmN" maxlength="100">
       <div class="grid2"><div><label>Program</label><select id="kmP"><option>PBSL</option><option>CSI</option></select></div><div><label>Cawangan</label><select id="kmC">${CAWANGAN.map(c => `<option value="${c.id}">${esc(c.nama)}</option>`).join('')}</select></div></div>
-      <label>No. IC / pasport <span class="muted">(disimpan di Akaun sahaja)</span></label><input id="kmIC" maxlength="20" inputmode="numeric" autocomplete="off">
+      <label>No. IC / pasport <span class="muted">(disimpan di Pentadbiran sahaja)</span></label><input id="kmIC" maxlength="20" inputmode="numeric" autocomplete="off">
       <label>No. rujukan OBB / penjara</label><input id="kmR" maxlength="80" placeholder="cth: no. surat / Penjara Bentong">
       <div class="grid2"><div><label>Tarikh masuk</label><input id="kmM" type="date" value="${hariIni()}"></div><div><label>Tarikh tamat program</label><input id="kmT" type="date"></div></div>
       <h4 style="margin:12px 0 0">📞 Maklumat rujukan terdekat</h4>
       <label>Nama</label><input id="kmWN" maxlength="80"><div class="grid2"><div><label>Hubungan</label><input id="kmWH" maxlength="40" placeholder="cth: ibu, isteri"></div><div><label>No. telefon</label><input id="kmWT" type="tel" maxlength="20"></div></div>
       <label>Catatan</label><input id="kmCat" maxlength="300">
-      <div class="grid2" style="margin-top:10px"><button class="btn" id="kmBatal">Batal</button><button class="btn pri" id="kmOk">Hantar ke Akaun</button></div>`);
+      <div class="grid2" style="margin-top:10px"><button class="btn" id="kmBatal">Batal</button><button class="btn pri" id="kmOk">Hantar ke Pentadbiran</button></div>`);
     const v = id => w.querySelector(id).value.trim();
     w.querySelector('#kmBatal').onclick = () => w.remove();
     w.querySelector('#kmOk').onclick = async () => {
@@ -753,7 +753,7 @@ export function modulParol(ctx){
       const s0 = saya(), ref = doc(collection(store, 'parol_kemasukan')), b = writeBatch(store);
       b.set(ref, {...data, status: 'baru', oleh: s0.nama, olehId: s0.id, idStaf: s0.idStaf || '', masa: serverTimestamp()});
       if(ic) b.set(doc(store, 'parol_kemasukan_sulit', ref.id), {noIC: ic});
-      try{ await b.commit(); log('Lion Parol: makluman kemasukan OBB', `${data.nama} · ${data.program} · tamat ${tamat}`); toast('✅ Makluman dihantar ke Apps Akaun'); }
+      try{ await b.commit(); log('Lion Parol: makluman kemasukan OBB', `${data.nama} · ${data.program} · tamat ${tamat}`); toast('✅ Makluman dihantar ke Apps Pentadbiran'); }
       catch(e){ ralatTulis(e); }
     };
   }
@@ -763,19 +763,19 @@ export function modulParol(ctx){
       <label>Peserta</label><select id="btP">${ps.map(p => `<option value="${esc(p.id)}">${esc(p.idStaf || '')} · ${esc(p.nama)} (${esc(p.obb || '')})</option>`).join('')}</select>
       <div class="grid2"><div><label>Tarikh batal</label><input id="btT" type="date" value="${hariIni()}"></div><div><label>Rujukan surat</label><input id="btR" maxlength="80"></div></div>
       <label>Sebab (wajib)</label><textarea id="btS" rows="3" maxlength="500"></textarea>
-      <div class="notice" style="margin-top:6px">Akses Lion Crew ditutup selepas Dato' / Datin mengesahkan di Apps Akaun.</div>
-      <div class="grid2" style="margin-top:10px"><button class="btn" id="btBatal">Batal</button><button class="btn pri" id="btOk">Hantar ke Akaun</button></div>`);
+      <div class="notice" style="margin-top:6px">Akses Lion Crew ditutup selepas Dato' / Datin mengesahkan di Apps Pentadbiran.</div>
+      <div class="grid2" style="margin-top:10px"><button class="btn" id="btBatal">Batal</button><button class="btn pri" id="btOk">Hantar ke Pentadbiran</button></div>`);
     w.querySelector('#btBatal').onclick = () => w.remove();
     w.querySelector('#btOk').onclick = async () => {
       const p = st(w.querySelector('#btP').value), sebab = w.querySelector('#btS').value.trim(), t = w.querySelector('#btT').value, ruj = w.querySelector('#btR').value.trim().slice(0, 80);
       if(!p) return toast('Pilih peserta'); if(!sebabSah(sebab)) return toast('Tulis sebab (sekurang-kurangnya 5 aksara)'); if(!t) return toast('Isi tarikh');
-      if(batalL.some(x => x.stafId === p.id && x.status === 'menunggu')) return toast('Pembatalan untuk peserta ini sedang menunggu Akaun');
+      if(batalL.some(x => x.stafId === p.id && x.status === 'menunggu')) return toast('Pembatalan untuk peserta ini sedang menunggu Pentadbiran');
       w.remove();
       if(!await sahkanPin(`⛔ Sahkan pembatalan lesen ${p.nama}`, {sebab: false})) return;
       const s0 = saya();
       try{ await setDoc(doc(collection(store, 'parol_batal')), {stafId: p.id, idStaf: p.idStaf || '', nama: p.nama, program: p.obb || '', tarikh: t, sebab: sebab.slice(0, 500), rujukanSurat: ruj, status: 'menunggu',
           oleh: s0.nama, olehId: s0.id, idStafOleh: s0.idStaf || '', masa: serverTimestamp()});
-        log('Lion Parol: pembatalan lesen OBB', `${p.idStaf} ${p.nama} · ${t} · ${sebab.slice(0, 60)}`); toast('✅ Pembatalan dihantar — menunggu pengesahan Akaun'); }
+        log('Lion Parol: pembatalan lesen OBB', `${p.idStaf} ${p.nama} · ${t} · ${sebab.slice(0, 60)}`); toast('✅ Pembatalan dihantar — menunggu pengesahan Pentadbiran'); }
       catch(e){ ralatTulis(e); }
     };
   }
@@ -792,7 +792,7 @@ export function modulParol(ctx){
     langganBulan();
     const s0 = saya(), jn = {Laporan: 'laporan', Aduan: 'aduan', Kesihatan: 'kesihatan'}[segCrew];
     const atas = `<div class="card"><h3 style="margin-top:0">🤝 Penghubung Lion Crew</h3><div class="seg" style="grid-template-columns:repeat(5,1fr)">${SEG_CREW.map(([k, i]) => `<button class="${k === segCrew ? 'on' : ''}" data-segcrew="${k}"><b>${i}</b>${k}</button>`).join('')}</div>
-      <div class="muted" style="font-size:12px;margin-top:6px">Semua dihantar kepada Pegawai Parol (🎖) untuk pengesahan / tindakan. Salinan dipapar di Apps Akaun.</div></div>`;
+      <div class="muted" style="font-size:12px;margin-top:6px">Semua dihantar kepada Pegawai Parol (🎖) untuk pengesahan / tindakan. Salinan dipapar di Apps Pentadbiran.</div></div>`;
     if(segCrew === 'Markah'){
       const L = markahL.filter(m => m.olehId === s0.id);
       return atas + `<div class="card"><div class="between"><h3 style="margin:0">📈 Penilaian saya · ${bulan()}</h3><button class="btn emas" id="mkBaru" style="padding:8px 10px">+ Penilaian</button></div>
@@ -815,7 +815,7 @@ export function modulParol(ctx){
       ${p ? `<div class="card"><h3 style="margin-top:0">💬 Mesej & arahan Lion Parol (${bulan()})</h3>${M.map(m => { if(m.dari === 'peserta') return `<div class="item"><div><b>↩ ${esc(p.nama)}</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div></div>`;
           const sx = statusDari(m.id, p.id); return `<div class="item"><div><b>${m.jenis === 'arahan' ? '📌 ARAHAN' : '💬 Mesej'} · ${esc(m.oleh || '')}</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div>${m.perluAck ? (sx?.ack ? '<span class="tag ok">disahkan</span>' : '<span class="tag warn">belum sahkan</span>') : sx?.baca ? '<span class="tag">dibaca</span>' : '<span class="tag warn">belum baca</span>'}</div>`; }).join('') || '<p class="muted">Tiada mesej bulan ini.</p>'}</div>
       <div class="card"><h3 style="margin-top:0">📈 Markah peserta</h3>${MK.map(m => { const g = gred(m.markah); return `<div class="item"><div><b>${esc(m.bulan)} · ${m.markah}</b><small>${esc(m.sebab || '')}</small></div><span class="tag ${g.kelas}">${g.g}</span><span class="tag ${m.status === 'disahkan' ? 'ok' : 'warn'}">${esc(m.status)}</span></div>`; }).join('') || '<p class="muted">Belum ada penilaian.</p>'}</div>
-      <div class="card muted" style="font-size:13px">📢 Memo, info & SOP dari Apps Akaun dipapar sama kepada semua pekerja — lihat tab 📢 Info. Slip gaji peserta tidak dipaparkan di sini.</div>` : ''}`;
+      <div class="card muted" style="font-size:13px">📢 Memo, info & SOP dari Apps Pentadbiran dipapar sama kepada semua pekerja — lihat tab 📢 Info. Slip gaji peserta tidak dipaparkan di sini.</div>` : ''}`;
   }
   function pasangCrew(){
     document.querySelectorAll('[data-segcrew]').forEach(b => b.onclick = () => { segCrew = b.dataset.segcrew; rerender(true); });
@@ -955,7 +955,7 @@ export function modulParol(ctx){
   function htmlSlip(){
     const b = slipBulan || hariIni().slice(0, 7);
     return `<div class="card"><div class="between"><h3 style="margin:0">🧾 Slip gaji peserta</h3><input id="slB" type="month" value="${b}" style="width:auto;margin:0"></div>
-      <p class="muted" style="font-size:12px">Slip rasmi yang telah diluluskan di Apps Akaun. Lihat / cetak sahaja — tiada pengiraan atau pindaan di sini.</p>
+      <p class="muted" style="font-size:12px">Slip rasmi yang telah diluluskan di Apps Pentadbiran. Lihat / cetak sahaja — tiada pengiraan atau pindaan di sini.</p>
       <button class="btn" id="slMuat">🔄 Muatkan slip ${b}</button></div>
       ${slipL.length ? `<div class="card">${slipL.map(x => `<div class="item" data-slip1="${esc(x.id)}" style="cursor:pointer"><div><b>${esc(x.idStaf || '')} · ${esc(x.nama || '')}</b><small>${esc(fBulanGaji ? fBulanGaji(x.bulan) : x.bulan)} · ${esc(x.status)}</small></div><span class="tag">lihat</span></div>`).join('')}
         <button class="btn pri big" id="slCetak" style="margin-top:8px">🖨 Cetak semua (${slipL.length})</button></div>` : slipBulan ? '<div class="card muted">Tiada slip diluluskan untuk peserta pada bulan ini.</div>' : ''}`;
