@@ -3,6 +3,7 @@
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.08-1';
 bannerPelayarDalaman({nama: /\/lioncrew\//.test(location.pathname) ? 'Lion Crew' : /\/lionparol\//.test(location.pathname) ? 'Lion Parol' : 'Apps Pekerja'});
 import { firebaseConfig } from '../firebase-config.js?v=2026.12.08-1';
+import { pasangLogoApps } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateCurrentUser } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
@@ -63,7 +64,8 @@ async function hashPin(id, pin){
 const fbAsal = initializeApp(firebaseConfig);
 const fbApp = dariAkaun ? fbAsal : initializeApp(firebaseConfig, 'apps-pekerja');
 const auth = getAuth(fbApp);
-const store = getFirestore(fbApp);
+const store = getFirestore(fbApp)
+pasangLogoApps(store, /\/lioncrew\//.test(location.pathname) ? 'lioncrew' : /\/lionparol\//.test(location.pathname) ? 'lionparol' : 'pekerja');;
 const K = (c, n) => collection(store, 'kakitangan', c, n);
 
 let dev = null, stafSemua = {}, sesi = null, saya = null, tab = 'Kehadiran', pindaSaya = {};
@@ -173,7 +175,7 @@ function skrinDaftarTelefon(ralat=''){
 function skrinLogin(msg=''){
   saya = null; $('#nav').classList.add('hidden'); $('#hLogo').classList.add('hidden'); $('#hSub').textContent = SUB_APPS;
   $('#hKanan').innerHTML = btnKeAkaun(); if($('#btnKeAkaun')) $('#btnKeAkaun').onclick = keAkaun;
-  $('#app').innerHTML = `<div class="card">${PAROL ? '<img data-lplogo src="' + esc((() => { try{ return localStorage.getItem('lp_logo'); }catch(_){ return ''; } })() || 'logo-lionparol.png') + '" alt="Lion Parol" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}<h3>🔑 Log masuk ${CREW ? 'Lion Crew' : PAROL ? 'Lion Parol' : 'pekerja'}</h3>
+  $('#app').innerHTML = `<div class="card">${CREW ? '<img src="logo-lioncrew.png" alt="Lion Crew" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}${PAROL ? '<img data-lplogo src="' + esc((() => { try{ return localStorage.getItem('lp_logo'); }catch(_){ return ''; } })() || 'logo-lionparol.png') + '" alt="Lion Parol" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}<h3>🔑 Log masuk ${CREW ? 'Lion Crew' : PAROL ? 'Lion Parol' : 'pekerja'}</h3>
     <label>ID Staf</label><input id="lId" autocapitalize="characters" autocomplete="off" placeholder="cth ML001 / LK001" style="text-transform:uppercase;font-size:24px;font-weight:800;letter-spacing:1px">
     <div class="notice bad ${msg?'':'hidden'}">${esc(msg)}</div>
     <button class="btn pri big" id="btnId">SETERUSNYA → PIN</button>

@@ -273,6 +273,7 @@ setTimeout(function(){
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.05-1';
 bannerPelayarDalaman({nama: 'Safari Members'});
 import { firebaseConfig } from '../firebase-config.js?v=2026.12.05-1';
+import { pasangLogoApps } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getFirestore, collection, doc, getDoc, getDocs, onSnapshot, updateDoc, setDoc, addDoc, writeBatch, query, orderBy, limit, arrayUnion, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
 import { pasangSync } from '../sync-lib.js?v=2026.12.05-1';
@@ -303,6 +304,7 @@ const LS = {get: k => { try{ return localStorage.getItem(k); }catch(_){ return n
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+pasangLogoApps(db, 'pelanggan');
 
 // ---------- Keadaan ----------
 let token = null, ahli = null, sejarah = [], promosi = [], tab = 'Utama', cawPakej = 'mama-lion', unsubAhli = null;

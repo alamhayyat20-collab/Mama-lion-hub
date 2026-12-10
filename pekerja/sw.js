@@ -1,6 +1,6 @@
 // Apps Pekerja — simpan fail apps (data Firebase diurus berasingan)
-const V = 'pekerja-ml-v80';
-const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'app.js', '../parol-lib.js', 'logo-mamalion.jpg', 'logo-lionking.jpg', '../firebase-config.js', '../pekerja-lib.js', '../safari-lib.js', '../sync-lib.js', '../i18n-lib.js', '../pasang-lib.js', '../kamus-en.js', '../promo-kad.js'];
+const V = 'pekerja-ml-v81';
+const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', '../logo-lib.js', 'app.js', '../parol-lib.js', 'logo-mamalion.jpg', 'logo-lionking.jpg', '../firebase-config.js', '../pekerja-lib.js', '../safari-lib.js', '../sync-lib.js', '../i18n-lib.js', '../pasang-lib.js', '../kamus-en.js', '../promo-kad.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('pekerja-ml-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

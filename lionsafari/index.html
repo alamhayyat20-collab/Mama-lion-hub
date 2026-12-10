@@ -177,6 +177,7 @@ setTimeout(function(){
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.05-1';
 bannerPelayarDalaman({nama: 'Lion Safari'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.05-1';
+import { pasangLogoApps } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getDocFromCache, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, where, orderBy, limit,
@@ -287,7 +288,8 @@ const teksKeSenarai = t => t.split('\n').map(s => s.trim()).filter(Boolean).map(
 // =====================================================================
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
-const store = initializeFirestore(fbApp, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
+const store = initializeFirestore(fbApp, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})})
+const LOGO = pasangLogoApps(store, 'lionsafari');;
 // Cawangan peranti ini (dipilih sekali pada setiap telefon/tablet kaunter)
 let cawangan = (() => { try{ const c = localStorage.getItem('ls_cawangan'); return CAWANGAN.some(x => x.id === c) ? c : null; }catch(_){ return null; } })();
 // Pautan terus dari Akaun: ../lionsafari/?c=lion-king&dari=akaun → buka kaunter cawangan itu dengan ID Akaun
@@ -1149,7 +1151,8 @@ const L_ = () => RL[bahasaResit];
 const fTarikhR = t => t ? `${+t.slice(8,10)} ${L_().bln[+t.slice(5,7)-1]} ${t.slice(0,4)}` : '';
 const kaedahR = k => L_().kaedah[k] || k || '';
 const notaR = () => bahasaResit === 'en' ? (T.notaResitEN || ({'Terima kasih! Jumpa lagi 🦁': 'Thank you! See you again 🦁', 'Terima kasih!': 'Thank you!'}[T.notaResit] ?? T.notaResit) || L_().terima) : (T.notaResit || L_().terima);
-const logoResit = () => new URL(infoCaw().logo || 'logo-mamalion.jpg', location.href).href;
+// Logo resit: logo resit pilihan Akaun (sudah hitam putih 58mm) atau logo cawangan asal
+const logoResit = () => LOGO.untuk(infoCaw().id === 'lion-king' ? 'resit-lion-king' : 'resit-mama-lion') || new URL(infoCaw().logo || 'logo-mamalion.jpg', location.href).href;
 function htmlResit(o){
   const b = o.bayar || {}, f = n => (+n || 0).toFixed(2), L = L_();
   return `<div data-tiada-terjemah>${o._pendua ? `<div class="c" style="font-weight:700;letter-spacing:1px;margin-bottom:4px">*** ${bahasaResit === 'en' ? 'DUPLICATE RECEIPT' : 'SALINAN RESIT'} ***</div>` : ''}<div class="c"><img class="rlogo" src="${logoResit()}" alt=""><b>${esc(T.namaKedai)}</b>${T.alamat?`<br>${esc(T.alamat)}`:''}${T.telefon?`<br>${L.tel}: ${esc(T.telefon)}`:''}</div><hr>

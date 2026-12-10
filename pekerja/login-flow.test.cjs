@@ -49,7 +49,7 @@ function harness({search='', app='pekerja', legacy=null, worker=null, owner=fals
     localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
     document:{querySelector:s=>elements.get(s.slice(1))||null,querySelectorAll:()=>[]},
     firebaseConfig:{projectId:'test-only'}, initializeApp:(_,name='[DEFAULT]')=>({name}), getAuth,
-    getFirestore:app=>({app}), collection:(...args)=>args, doc:(...args)=>args,
+    getFirestore:app=>({app}), pasangLogoApps:()=>({untuk:()=>'', henti(){}}), collection:(...args)=>args, doc:(...args)=>args,
     getDoc:async ref=>{
       if(offline) throw new Error('offline');
       const kind=ref.at(-2);
