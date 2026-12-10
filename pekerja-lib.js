@@ -127,6 +127,8 @@ export const KUASA = [
   {k:'cctv',    ikon:'📺', label:'CCTV kaunter (tidak digunakan lagi)', ket:'Sejak 3 Dis 2026 butang 📺 CCTV di Kaunter membuka Lion Watch dengan log masuk peranti (emel CCTV kedai) — tiada PIN pekerja. Urus peranti di Lion Watch → 📱 Peranti'},
   {k:'lionwatch', ikon:'🎥', label:'Lion Watch — pantau CCTV dari telefon', ket:'Buka apps Lion Watch dengan ID & PIN sendiri untuk lihat CCTV cawangan sendiri dari mana-mana (telefon perlu app Tailscale syarikat). Hanya Dato\' / Datin boleh beri. Setiap tontonan live direkod dalam log'},
   {k:'bankin',  ikon:'🏦', label:'Bank-in tunai jualan (CDM)', ket:'Rekod wang tunai jualan yang dimasukkan ke bank melalui mesin CDM — gambar resit wajib; disahkan oleh Dato\' / Datin di Akaun'},
+  {k:'parol',   ikon:'🛡', label:'Lion Parol — pantau Lion Crew', ket:'Buka Lion Parol (butang 🛡 dalam Apps Pekerja atau apps Lion Parol): senarai peserta OBB PBSL / CSI, kehadiran selfie, rekod CHECKERS & cetak A4. Lihat sahaja.'},
+  {k:'parolPenuh', ikon:'🎖', label:'Pegawai Parol (kuasa penuh)', ket:'Semua fungsi Lion Parol termasuk lantik / batal CHECKERS (maksimum 2) dan ubah masa checking global — sebab wajib, sahkan dengan PIN & direkod dalam log. Dato\' / Datin sahaja boleh tanda.'},
   {k:'buka',    ikon:'🔓', label:'Buka kunci kaunter', ket:'Buka skrin kaunter yang dikunci automatik (ID latihan cth OFFICE) dengan PIN sendiri'}
 ];
 export const adaKuasa = (st, k) => !!st?.kuasa?.[k];

@@ -174,3 +174,21 @@ test('Lion Crew: separate session key, same phone account; Apps Pekerja still ad
   staffSnapshot(p,[peserta]);p.element('lId').value='ML020';p.element('btnId').onclick();
   assert.equal(p.calls.pin,peserta.id);
 });
+
+// 🛡 Lion Parol (lionparol/) — hanya ID dengan kuasa 🛡 parol / 🎖 parolPenuh
+test('Lion Parol: only IDs with parol or parolPenuh reach PIN',async()=>{
+  const pantau={...ordinary,id:'p-1',idStaf:'ML030',kuasa:{parol:true}};
+  const pegawai={...ordinary,id:'p-2',idStaf:'ML031',kuasa:{parolPenuh:true}};
+  for(const st of [pantau,pegawai]){
+    const h=harness({app:'lionparol',worker:phoneUser});await start(h,phoneUser);
+    staffSnapshot(h,[st]);h.element('lId').value=st.idStaf;h.element('btnId').onclick();
+    assert.equal(h.calls.pin,st.id);
+  }
+  for(const st of [ordinary,peserta,{...pantau,aktif:false}]){
+    const h=harness({app:'lionparol',worker:phoneUser});await start(h,phoneUser);
+    staffSnapshot(h,[st]);h.element('lId').value=st.idStaf;h.element('btnId').onclick();
+    assert.equal(h.calls.pin,undefined);
+  }
+  const h=harness({app:'lionparol',worker:phoneUser});await start(h,phoneUser);
+  assert.equal(h.run('kunciSesi()'),'lp_pk_sesi_pekerja:phone-uid');
+});

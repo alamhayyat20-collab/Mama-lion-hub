@@ -2316,7 +2316,7 @@ function borangPekerja(id){
     const kuasa = Object.fromEntries($$('[data-kuasa]').map(i => [i.dataset.kuasa, KUASA_PEMILIK.includes(i.dataset.kuasa) && !isOwner ? !!p?.kuasa?.[i.dataset.kuasa] : i.checked]));
     const kuasaPemilikUbah = isOwner && KUASA_PEMILIK.some(k => !!kuasa[k] !== !!p?.kuasa?.[k]);
     const k = {obb: programCrew({obb: val('#pObb')}), manager: $('#pManager')?.dataset.manager === '1', nama:nama_, idStaf, peranan, aktif:aktifF, mo: $('#pMO').checked, punchBebas: $('#pBebas').checked, kuasa, jenisPekerja: val('#pJenis'), telefon: val('#pTel'), jawatan: val('#pJawatan'), kaedahBayar: val('#pKaedahBayar'), kadarJamPT: val('#pJenis') === 'parttime' && $('#pKadarJam') ? num('#pKadarJam') : 0, dikemaskiniOleh:nama};
-    if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv, lionwatch: !!kuasa.lionwatch};
+    if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv, lionwatch: !!kuasa.lionwatch, parol: !!kuasa.parol, parolPenuh: !!kuasa.parolPenuh};
     if(pin) k.pinHash = await hashPin(ref.id, pin);
     if(!p) k.dicipta = serverTimestamp();
     const jn = val('#pJenis'), harian = jn === 'harian';
@@ -2959,7 +2959,7 @@ function kadLatihan(T){
 // 📺 CCTV / NVR (PC ANPR) — lionsafari/{c}/tetapan/cctv {url, kunci, aktif}. Dibaca oleh kaunter sahaja (dalaman), bukan tetapan/umum awam.
 // Kunci yang sama diisi Dato' dalam nvr_rahsia.ini di PC NVR. Butang 📺 CCTV di kaunter: kuasa 📺 / Supervisor / Manager / Admin.
 // Kuasa yang hanya boleh diberi / ditarik oleh pemilik (Dato' / Datin) — bukan Admin Gaji
-const KUASA_PEMILIK = ['cctv', 'lionwatch'];
+const KUASA_PEMILIK = ['cctv', 'lionwatch', 'parol', 'parolPenuh'];   // 🛡 / 🎖 Lion Parol: Dato' / Datin sahaja
 async function bukaCctvAk(){
   if(!isOwner) return toast('📺 CCTV untuk Dato\' / Datin sahaja');
   const w = window.open('about:blank', 'nvr-mamalion');

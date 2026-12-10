@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ms" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-versi" content="2026.12.08-1">
+<meta name="theme-color" content="#0d2a20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lion Parol">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Lion Parol — Mama Lion & Lion King</title>
+<style>
+:root{--hijau:#1F3A68;--hijau2:#EEF2FA;--navy:#1F3A68;--emasJ:#C9A646;--emas:#f59e0b;--emas2:#fef3c7;--merah:#b91c1c;--muted:#64748b;--line:#e5e7eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#f1f5f9;color:#0f172a}
+header{background:var(--navy);border-bottom:3px solid var(--emasJ);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{font-size:17px}header small{display:block;color:#E5C97A;font-size:12px}
+.hlogo{width:40px;height:40px;border-radius:9px;background:#fff;object-fit:contain}
+nav{display:flex;overflow-x:auto;scrollbar-width:none;background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px #0002}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 66px;border:0;background:none;padding:8px 4px 9px;font-size:11.5px;font-weight:600;color:#475569;font-family:inherit;position:relative;white-space:nowrap;transition:color .15s,background .15s}
+nav button:hover{background:#F5F7FB}
+nav button i{position:absolute;top:4px;right:8px;background:var(--merah);color:#fff;border-radius:999px;font-size:10px;font-style:normal;padding:1px 5px;font-weight:700}
+nav button b{display:flex;justify-content:center;font-size:20px;margin-bottom:3px;height:28px;align-items:center}
+nav button b .ikB{width:26px;height:26px;color:#64748B;transition:transform .15s,color .15s}
+nav button.on b .ikB{color:#1F3A68;transform:translateY(-1px) scale(1.06)}
+nav button.on{color:var(--navy);font-weight:800;box-shadow:inset 0 -3px var(--emasJ);background:#F5F7FB}
+main{max-width:640px;margin:auto;padding:12px;padding-bottom:50px}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0000000d;margin-bottom:12px}
+h3{margin:0 0 10px;font-size:17px}
+button{font-family:inherit}
+.btn{border:0;border-radius:12px;padding:12px 14px;background:#e2e8f0;font-size:15px;cursor:pointer}
+.btn.pri{background:var(--hijau);color:#fff;font-weight:700}.btn.emas{background:var(--emas);color:#111;font-weight:700}.btn.bad{background:#fee2e2;color:#991b1b}
+.big{width:100%;padding:16px;font-size:17px}
+.punch{width:100%;padding:28px 10px;font-size:24px;font-weight:800;border-radius:20px;border:0;color:#fff;letter-spacing:1px;box-shadow:0 6px 18px #0002}
+.punch.masuk{background:linear-gradient(135deg,#15803d,#14532d)}.punch.keluar{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.punch small{display:block;font-size:13px;font-weight:400;letter-spacing:0;margin-top:6px;opacity:.9}
+.jam{font-size:40px;font-weight:800;text-align:center;letter-spacing:1px}
+.muted{color:var(--muted);font-size:13px}
+.center{text-align:center}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:4px 0 10px;font-size:16px;background:#fff;font-family:inherit}
+label{font-size:13px;font-weight:650}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;background:#f1f5f9;font-size:12px;white-space:nowrap}
+.tag.ok{background:#dcfce7;color:#166534}.tag.warn{background:var(--emas2)}.tag.bad{background:#fee2e2;color:#991b1b}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item b{display:block}.item small{color:var(--muted);font-size:12px}
+.pics{display:flex;gap:8px;margin-top:8px}.pics img{width:86px;height:86px;object-fit:cover;border-radius:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{font-size:22px;font-weight:800}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.seg button{border:2px solid #e2e8f0;background:#fff;border-radius:12px;padding:10px 4px;font-size:13px}
+.seg button.on{border-color:var(--hijau);background:var(--hijau2);font-weight:700}
+.seg button b{display:block;font-size:20px}
+.notice{background:var(--emas2);border-radius:12px;padding:10px;font-size:13px;margin-bottom:10px}.notice.bad{background:#fee2e2}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:10px auto}
+.keypad button{padding:16px;font-size:22px;font-weight:700;background:#f1f5f9;border:0;border-radius:12px}
+.pindots{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.pindots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--hijau);display:block}.pindots i.f{background:var(--hijau)}
+.syif{font-size:20px;font-weight:800}
+.rost{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.rost.today{background:#fefce8;margin:0 -14px;padding:9px 14px}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90%;text-align:center;display:none}
+.prev{width:100%;border-radius:14px;margin:8px 0}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:4px 0 12px}
+.choice{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:left;font-size:14px;cursor:pointer}
+.choice.sel{border-color:var(--hijau);background:var(--hijau2)}
+.choice b{display:block}.choice span{font-size:12px;color:var(--muted)}
+.choice img{width:100%;height:68px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block}
+.fotogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0}
+.foto{border:2px dashed #cbd5e1;border-radius:12px;height:96px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;background:#f8fafc center/cover;cursor:pointer;font-weight:400}
+.foto input{display:none}.foto span b{display:block;font-size:13px}.foto.ada{border-style:solid;border-color:var(--hijau)}.foto.ada span{background:#000a;color:#fff;border-radius:8px;padding:2px 6px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.thumbs img{width:62px;height:62px;object-fit:cover;border-radius:8px}
+.ahlikad{background:linear-gradient(135deg,#0d2a20,#14532d);color:#fff;border-radius:14px;padding:12px;margin:8px 0}
+.ahlikad .muted{color:#cbd5e1}
+.copbar{display:flex;gap:5px;align-items:center;margin:8px 0;flex-wrap:wrap}.copbar i{width:20px;height:20px;border-radius:50%;border:2px solid #d7b25a;display:block}.copbar i.on{background:#d7b25a}.copbar i.g{outline:2px solid #fff6;outline-offset:1px}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#f8fafc;margin:6px 0;font-size:14px;font-weight:400}.chk input{width:22px;height:22px;margin:0;flex:none}
+.ahlikad .chk{background:#ffffff1a;color:#fff}
+.totalbar{display:flex;justify-content:space-between;align-items:center;background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;margin:12px 0 8px}.totalbar b{font-size:22px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mk{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0000000d;display:flex;flex-direction:column}
+.mk .img{height:104px;width:100%;object-fit:cover;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:34px}
+.mk .isi{padding:10px}.mk .h{color:var(--hijau);font-weight:800;font-size:17px}.mk small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.kom{display:inline-block;margin-top:4px;background:var(--emas2);color:#92400e;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}
+.memo{border-left:4px solid var(--line);padding-left:10px;cursor:pointer}.memo.baru{border-left-color:var(--merah)}.memo.penting b:first-child::before{content:"❗ "}
+details.bab{border-bottom:1px solid var(--line);padding:10px 0}details.bab summary{font-weight:700;cursor:pointer;list-style:none}details.bab summary::before{content:"▸ ";color:var(--hijau)}details.bab[open] summary::before{content:"▾ "}
+.btn-fw{display:block;width:100%;border:2px solid #C9A646;background:linear-gradient(135deg,#C9A646,#E5C97A);color:#1F3A68;font-weight:800;font-size:16px;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;text-align:center}
+.btn-fw.on{background:#14532d;border-color:#14532d;color:#fff}
+.btn-fw small{display:block;font-weight:600;font-size:12px;opacity:.85}
+</style>
+</head>
+<body>
+<header>
+  <div class="row" style="flex-wrap:nowrap;gap:10px"><img id="hLogo" class="hlogo hidden" alt=""><div><b>🛡 Lion Parol</b><small id="hSub">Mama Lion & Lion King</small></div></div>
+  <div style="display:flex;gap:6px;align-items:center"><span id="bahasaBox" style="color:#fff"></span><span id="syncBox"></span><div id="hKanan"></div></div>
+</header>
+<nav id="nav" class="hidden"></nav>
+<div id="bannerTutupPK" style="max-width:640px;margin:0 auto"></div><main id="app"><div class="card muted">Memuatkan…</div></main>
+<input id="kamera" type="file" accept="image/*" capture="user" class="hidden">
+<div id="toast"></div>
+
+<script>
+// Penyelamat: jika apps tersangkut "Memuatkan…" (fail lama dalam cache telefon), muat semula versi terbaru
+setTimeout(function(){
+  var a = document.getElementById('app');
+  if(!a || !/^\s*Memuatkan…\s*$/.test(a.innerText || '')) return;
+  a.innerHTML = '<div class="card" style="padding:16px"><b>Apps tidak dapat dimuatkan.</b><p style="color:#64748b">Mungkin versi lama tersimpan dalam telefon. Tekan butang di bawah untuk memuat versi terkini.</p><button id="btnPulih" style="width:100%;padding:14px;border:0;border-radius:12px;background:#14532d;color:#fff;font-weight:700;font-size:16px">🔄 MUAT VERSI TERKINI</button></div>';
+  document.getElementById('btnPulih').onclick = function(){
+    var p = [];
+    if(window.caches) p.push(caches.keys().then(function(k){ return Promise.all(k.filter(function(x){ return x.indexOf('lionparol-') === 0; }).map(function(x){ return caches.delete(x); })); }));
+    if(navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function(r){ return Promise.all(r.filter(function(x){ return x.scope === new URL('./', location.href).href; }).map(function(x){ return x.unregister(); })); }));
+    Promise.all(p).catch(function(){}).then(function(){ var u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.href); });
+  };
+}, 9000);
+</script>
+<script type="module" src="../pekerja/app.js?v=2026.12.10-2"></script>
+</body>
+</html>
