@@ -2025,6 +2025,7 @@ const JENIS_HR = {
   hari:     {label:'Hari bekerja (gaji harian)', ikon:'📅', tolak:false},
   potongan: {label:'Potongan (lewat, rosak, dll.)', ikon:'➖', tolak:true}
 };
+let infoPekerjaSiap = false;   // 🦁 Lion Crew: jangan segerak program OBB sebelum maklumat pekerja dimuatkan
 let stafKaunter = [], pekerjaInfo = {}, hrBulan = [], hrError = '', pkMod = 'Senarai';
 let tetapanKaunter = {}, kadarKomisen = {}, orderBulan = [], unsubOrderBulan = null;
 let infoPK = [], infoBaca = [], infoSegAk = 'memo';
@@ -2047,12 +2048,12 @@ let MDA = null, mdaMula = false;
 function onErrHR(e){ console.error(e); hrError = e.code === 'permission-denied' ? 'Firebase menolak akses rekod pekerja — Firestore Rules perlu dikemas kini (blok "pekerja" & "hr").' : 'Ralat: ' + e.message; refresh(); }
 function mulaHR(){
   if(!bolehHR()) return;
-  unsubHR.forEach(f => f && f()); unsubHR = []; hrError = ''; stafKaunter = []; pekerjaInfo = {}; tetapanKaunter = {}; kadarKomisen = {}; fotoStaf = {};
+  unsubHR.forEach(f => f && f()); unsubHR = []; hrError = ''; stafKaunter = []; pekerjaInfo = {}; infoPekerjaSiap = false; tetapanKaunter = {}; kadarKomisen = {}; fotoStaf = {};
   modulPK.mula(bulan);
   unsubHR.push(onSnapshot(doc(store, 'tetapan_ahli', 'kad'), s => { tetapanAhli = s.data() || {}; terapTetapanKad(s.data()); refresh(); }, () => {}));
   unsubHR.push(onSnapshot(doc(store, 'lionsafari', cawangan, 'tetapan', 'umum'), s => { tetapanKaunter = s.exists() ? s.data() : {}; refresh(); }, onErrHR));
   unsubHR.push(onSnapshot(doc(store, 'lionsafari', cawangan, 'tetapan', 'komisen'), s => { kadarKomisen = s.exists() ? (s.data().kadar || {}) : {}; refresh(); }, onErrHR));
-  unsubHR.push(onSnapshot(stafCol(), s => { stafKaunter = s.docs.map(d => { const x = {id:d.id, ...d.data()}; x.peranan = PERANAN_LAMA[x.peranan] || x.peranan; return x; }); refresh(); }, onErrHR));
+  unsubHR.push(onSnapshot(stafCol(), s => { stafKaunter = s.docs.map(d => { const x = {id:d.id, ...d.data()}; x.peranan = PERANAN_LAMA[x.peranan] || x.peranan; return x; }); segerakCrew(); refresh(); }, onErrHR));
   infoPK = []; infoBaca = []; tugasAk = []; mesejAk = []; logPK = []; let awalM = true;
   queueAk = {}; bayarPelAk = {}; let awalQ = {}, awalBP = {};
   langganTutupAk();
@@ -2079,7 +2080,21 @@ function mulaHR(){
   unsubHR.push(onSnapshot(infoCol(), s => { infoPK = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, () => {}));
   unsubHR.push(onSnapshot(collection(store, 'kakitangan', PUSAT, 'info_baca'), s => { infoBaca = s.docs.map(d => d.data()); refresh(); }, () => {}));
   unsubHR.push(onSnapshot(fotoColAk(), s => { fotoStaf = Object.fromEntries(s.docs.map(d => [d.id, d.data().data])); refresh(); }, () => {}));
-  unsubHR.push(onSnapshot(pekerjaCol(), s => { pekerjaInfo = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); refresh(); }, onErrHR));
+  unsubHR.push(onSnapshot(pekerjaCol(), s => { pekerjaInfo = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); infoPekerjaSiap = true; segerakCrew(); refresh(); }, onErrHR));
+}
+// 🦁 Lion Crew: program OBB (PBSL / CSI) disalin ke dokumen staf supaya apps Lion Crew boleh semak peserta.
+// Hanya kod program disalin — tarikh, rujukan & maklumat peribadi kekal dalam akaun/{c}/pekerja (pemilik / Admin Gaji).
+const PROGRAM_CREW = ['PBSL', 'CSI'];
+const programCrew = i => PROGRAM_CREW.includes(String(i?.obb || '').toUpperCase()) ? String(i.obb).toUpperCase() : '';
+const crewDisegerak = new Set();
+function segerakCrew(){
+  if(!infoPekerjaSiap || !stafKaunter.length) return;
+  for(const st of stafKaunter){
+    const mahu = programCrew(pekerjaInfo[st.id]);
+    if((st.obb || '') === mahu || crewDisegerak.has(st.id + ':' + mahu)) continue;
+    crewDisegerak.add(st.id + ':' + mahu);
+    updateDoc(doc(stafCol(), st.id), {obb: mahu}).catch(() => crewDisegerak.delete(st.id + ':' + mahu));
+  }
 }
 let penyata = [], unsubPenyata = null;
 const gajiCol = () => collection(store, 'akaun', BRANCH_ID, 'gaji');
@@ -2300,7 +2315,7 @@ function borangPekerja(id){
     const ref = p ? doc(stafCol(), p.id) : doc(stafCol());
     const kuasa = Object.fromEntries($$('[data-kuasa]').map(i => [i.dataset.kuasa, KUASA_PEMILIK.includes(i.dataset.kuasa) && !isOwner ? !!p?.kuasa?.[i.dataset.kuasa] : i.checked]));
     const kuasaPemilikUbah = isOwner && KUASA_PEMILIK.some(k => !!kuasa[k] !== !!p?.kuasa?.[k]);
-    const k = {manager: $('#pManager')?.dataset.manager === '1', nama:nama_, idStaf, peranan, aktif:aktifF, mo: $('#pMO').checked, punchBebas: $('#pBebas').checked, kuasa, jenisPekerja: val('#pJenis'), telefon: val('#pTel'), jawatan: val('#pJawatan'), kaedahBayar: val('#pKaedahBayar'), kadarJamPT: val('#pJenis') === 'parttime' && $('#pKadarJam') ? num('#pKadarJam') : 0, dikemaskiniOleh:nama};
+    const k = {obb: programCrew({obb: val('#pObb')}), manager: $('#pManager')?.dataset.manager === '1', nama:nama_, idStaf, peranan, aktif:aktifF, mo: $('#pMO').checked, punchBebas: $('#pBebas').checked, kuasa, jenisPekerja: val('#pJenis'), telefon: val('#pTel'), jawatan: val('#pJawatan'), kaedahBayar: val('#pKaedahBayar'), kadarJamPT: val('#pJenis') === 'parttime' && $('#pKadarJam') ? num('#pKadarJam') : 0, dikemaskiniOleh:nama};
     if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv, lionwatch: !!kuasa.lionwatch};
     if(pin) k.pinHash = await hashPin(ref.id, pin);
     if(!p) k.dicipta = serverTimestamp();

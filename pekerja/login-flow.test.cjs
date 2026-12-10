@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8') + fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const section = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
 const source = [
   section('const EMAIL_PEKERJA', 'const CAWANGAN'),
@@ -16,7 +16,7 @@ const source = [
   section('let pasangPrompt =', "if('serviceWorker' in navigator)")
 ].join('\n');
 
-function harness({search='', legacy=null, worker=null, owner=false, hr=false, offline=false, standalone=false}={}) {
+function harness({search='', app='pekerja', legacy=null, worker=null, owner=false, hr=false, offline=false, standalone=false}={}) {
   const elements = new Map();
   const storage = new Map();
   const calls = { signIn: [], migrated: [], snapshots: [] };
@@ -43,7 +43,7 @@ function harness({search='', legacy=null, worker=null, owner=false, hr=false, of
   };
   const context = vm.createContext({
     URL, URLSearchParams, TextEncoder, Date, Promise,
-    location:{search,origin:'https://example.test',href:'https://example.test/pekerja/'+search},
+    location:{search,origin:'https://example.test',pathname:'/Mama-lion-hub/'+app+'/',href:'https://example.test/Mama-lion-hub/'+app+'/'+search},
     window:{top:1,parent:{postMessage(){}},addEventListener(){}}, navigator:{userAgent:'Android'},
     matchMedia:()=>({matches:standalone}),
     localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
@@ -144,4 +144,33 @@ test('worker, management and different Firebase users have separate ID sessions'
 test('installed app hides installation instructions',async()=>{
   const h=harness({standalone:true});await start(h,null);
   assert.doesNotMatch(h.element('app').innerHTML,/id="btnPasang"/);
+});
+
+// 🦁 Lion Crew (lioncrew/) guna kod yang sama — hanya peserta OBB PBSL / CSI
+const peserta={...ordinary,id:'crew-1',idStaf:'ML020',obb:'PBSL'};
+const pesertaCSI={...ordinary,id:'crew-2',idStaf:'LK020',obb:'CSI'};
+test('Lion Crew: OBB participants (PBSL / CSI) reach PIN',async()=>{
+  for(const st of [peserta,pesertaCSI]){
+    const h=harness({app:'lioncrew',worker:phoneUser});await start(h,phoneUser);
+    staffSnapshot(h,[ordinary,st]);h.element('lId').value=st.idStaf;h.element('btnId').onclick();
+    assert.equal(h.calls.pin,st.id);
+  }
+});
+test('Lion Crew: ordinary workers and other programmes are refused',async()=>{
+  for(const st of [ordinary,{...ordinary,obb:'Lain-lain'},{...peserta,aktif:false}]){
+    const h=harness({app:'lioncrew',worker:phoneUser});await start(h,phoneUser);
+    staffSnapshot(h,[st]);h.element('lId').value=st.idStaf;h.element('btnId').onclick();
+    assert.equal(h.calls.pin,undefined);
+  }
+  const h=harness({app:'lioncrew',worker:phoneUser});await start(h,phoneUser);
+  staffSnapshot(h,[ordinary]);h.element('lId').value='ML001';h.element('btnId').onclick();
+  assert.match(h.element('app').innerHTML,/bukan peserta Lion Crew/);
+});
+test('Lion Crew: separate session key, same phone account; Apps Pekerja still admits participants',async()=>{
+  const h=harness({app:'lioncrew',worker:phoneUser});await start(h,phoneUser);
+  assert.equal(h.run('kunciSesi()'),'lc_pk_sesi_pekerja:phone-uid');
+  assert.match(h.element('app').innerHTML,/Lion Crew/);
+  const p=harness({worker:phoneUser});await start(p,phoneUser);
+  staffSnapshot(p,[peserta]);p.element('lId').value='ML020';p.element('btnId').onclick();
+  assert.equal(p.calls.pin,peserta.id);
 });
