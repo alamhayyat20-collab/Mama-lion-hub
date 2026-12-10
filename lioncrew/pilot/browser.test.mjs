@@ -1,0 +1,50 @@
+import {createRequire} from 'node:module';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createPilot} from './server.mjs';
+
+test('Chromium mobile: Crew sign-in, officer audit, checker appointment and cancellation',async(t)=>{
+  if(!process.env.LION_PILOT_BROWSER){t.skip('Set LION_PILOT_BROWSER=1 with Playwright installed.');return;}
+  const {chromium}=createRequire(import.meta.url)('playwright');
+  const pilot=createPilot();
+  const url=await pilot.start();
+  t.after(()=>new Promise(resolve=>pilot.server.close(resolve)));
+  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+  t.after(()=>browser.close());
+  const open=async (route,id)=>{
+    const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const page=await ctx.newPage();
+    page.on('pageerror',e=>assert.fail(e.message));
+    await page.goto(url+route);
+    const account=pilot.demoCredentials().find(row=>row.id===id);
+    await page.locator('#account-id').fill(id);
+    await page.locator('#pin').fill(account.pin);
+    await page.getByRole('button',{name:'Masuk',exact:true}).click();
+    return page;
+  };
+  const worker=await open('/crew','DEMO-CREW01');
+  await worker.getByRole('heading',{name:'Syif saya'}).waitFor();
+  assert.equal(await worker.getByText('09:00–18:00',{exact:true}).count(),1);
+  assert.equal(await worker.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.equal(await worker.getByRole('button',{name:'CHECKERS',exact:true}).count(),0);
+  const restricted=await open('/parol','DEMO-PAROL02');
+  await restricted.getByRole('heading',{name:'Peserta berdaftar (ujian)'}).waitFor();
+  assert.equal(await restricted.getByText(/DEMO-STAFF01/).count(),0);
+  assert.equal(await restricted.getByRole('button',{name:'Simpan pelantikan'}).count(),0);
+  const officer=await open('/parol','DEMO-PAROL01');
+  await officer.getByRole('heading',{name:'Pelantikan CHECKERS'}).waitFor();
+  assert.equal(await officer.getByText(/DEMO-STAFF01/).count(),0);
+  await officer.getByRole('checkbox',{name:'Peserta Ujian 01'}).check();
+  await officer.getByLabel('Sebab perubahan').fill('Bukti peranan melalui pelayar');
+  await officer.getByRole('button',{name:'Simpan pelantikan'}).click();
+  await officer.getByText('Selepas: DEMO-CREW01',{exact:true}).waitFor();
+  await worker.getByRole('button',{name:'Muat semula'}).click();
+  await worker.getByRole('button',{name:'CHECKERS',exact:true}).click();
+  await worker.getByText('Masa sesi: 07:00 dan 19:00',{exact:true}).waitFor();
+  await officer.getByRole('checkbox',{name:'Peserta Ujian 01'}).uncheck();
+  await officer.getByLabel('Sebab perubahan').fill('Pembatalan daripada pelayar');
+  await officer.getByRole('button',{name:'Simpan pelantikan'}).click();
+  await officer.getByText('Selepas: Tiada',{exact:true}).waitFor();
+  await worker.getByRole('button',{name:'Muat semula'}).click();
+  await worker.getByRole('button',{name:'CHECKERS',exact:true}).waitFor({state:'detached'});
+});
