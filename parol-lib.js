@@ -12,6 +12,8 @@
 //   parol_mesej/{id}         {dari 'parol'|'peserta', kepada 'semua'|stafId|'parol', jenis 'mesej'|'arahan', perluAck, teks, bulan, oleh, olehId, idStaf, masa}
 //   parol_mesej_status/{mesejId__stafId} {mesejId, stafId, bulan, baca, ack}
 // Kuasa (Apps Akaun → Pekerja): 🛡 parol = masuk & pantau; 🎖 parolPenuh = pegawai Parol (lantik CHECKERS, ubah masa global).
+// Ikon Lucide v1.89.0 (lucide.dev, lesen ISC) — dibenam supaya berfungsi luar talian
+export const IKON_LP = {"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "id-card": "<path d=\"M13 19a4 4 0 0 0-8 0\" /> <path d=\"M16 10h2\" /> <path d=\"M16 14h2\" /> <circle cx=\"9\" cy=\"12\" r=\"3\" /> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "car-front": "<path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /> <path d=\"M7 14h.01\" /> <path d=\"M17 14h.01\" /> <rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /> <path d=\"M5 18v2\" /> <path d=\"M19 18v2\" />", "messages-square": "<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\" /> <path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\" />", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "wifi-off": "<path d=\"M12 20h.01\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" /> <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" /> <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" /> <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" /> <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" /> <path d=\"m2 2 20 20\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />"};
 import { collection, doc, query, where, onSnapshot, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
 
 export const MASA_ASAL = ['07:00', '19:00'];
@@ -95,10 +97,10 @@ export function modulParol(ctx){
   function henti(){ unsub.forEach(f => f && f()); unsub.length = 0; stopT(); stopB(); stopQ(); }
   function langganTarikh(){
     if(unsubTarikh.t === tarikh() && unsubTarikh.length) return;
-    stopT(); unsubTarikh.t = tarikh();
-    unsubTarikh.push(onSnapshot(query(collection(store, 'parol_checkers'), where('tarikh', '==', tarikh())), s => { rekodCK = s.docs.map(d => ({id: d.id, ...d.data()})); rerender(); }, () => {}));
+    stopT(); unsubTarikh.t = tarikh(); hadirSedia = !bolehPantau(); ckSedia = false;
+    unsubTarikh.push(onSnapshot(query(collection(store, 'parol_checkers'), where('tarikh', '==', tarikh())), s => { rekodCK = s.docs.map(d => ({id: d.id, ...d.data()})); ckSedia = true; rerender(); }, () => {}));
     if(bolehPantau()){
-      unsubTarikh.push(onSnapshot(query(K(PUSAT, 'kehadiran'), where('tarikh', '==', tarikh())), s => { const ids = new Set(peserta().map(p => p.id)); hadirP = s.docs.map(d => ({id: d.id, ...d.data()})).filter(r => ids.has(r.stafId)); rerender(); }, () => {}));
+      unsubTarikh.push(onSnapshot(query(K(PUSAT, 'kehadiran'), where('tarikh', '==', tarikh())), s => { const ids = new Set(peserta().map(p => p.id)); hadirP = s.docs.map(d => ({id: d.id, ...d.data()})).filter(r => ids.has(r.stafId)); hadirSedia = true; rerender(); }, () => {}));
       unsubTarikh.push(onSnapshot(query(collection(store, 'parol_log'), orderBy('masa', 'desc'), limit(40)), s => { logP = s.docs.map(d => ({id: d.id, ...d.data()})); rerender(); }, () => {}));
     }
   }
@@ -231,20 +233,241 @@ export function modulParol(ctx){
     return `<div class="card"><h3 style="margin-top:0">📜 Log Lion Parol</h3>${logP.map(l => `<div class="item"><div><b>${l.jenis === 'checkers' ? '✅ CHECKERS' : '🕖 Masa'} · ${esc(l.idStaf || '')} ${esc(l.oleh || '')}</b>
       <small>${l.masa?.seconds ? new Date(l.masa.seconds * 1000).toLocaleString('en-GB') : ''} · ${esc(JSON.stringify(l.jenis === 'checkers' ? (l.sebelum || []).map(nama) : l.sebelum))} → ${esc(JSON.stringify(l.jenis === 'checkers' ? (l.selepas || []).map(nama) : l.selepas))}</small><small>Sebab: ${esc(l.sebab || '')}</small></div></div>`).join('') || '<p class="muted">Tiada log.</p>'}</div>`;
   }
-  function viewParol(){
-    if(!bolehPantau()) return '<div class="card notice bad">ID ini tiada kuasa Lion Parol. Hubungi Dato\' / Datin.</div>';
-    if(seg === 'Slip' && !penuh() && !akaunPantau) seg = 'Peserta';
-    langganTarikh(); langganBulan(); if(seg === 'Queue') langganQueue(); else stopQ(); if(seg === 'Jadual') langganJadual();
-    const html = `<div class="card" style="padding:10px"><div class="between"><b>🛡 Lion Parol</b><input id="pTarikh" type="date" value="${tarikh()}" style="width:auto;margin:0"></div></div>
-      <div class="seg" style="grid-template-columns:repeat(4,1fr)">${SEG_PAROL.filter(x => x !== 'Slip' || penuh() || akaunPantau).map(s => `<button class="${s === seg ? 'on' : ''}" data-pseg="${s}" style="font-size:12px">${s}${s === 'Mesej' && balasanBaru() ? ` (${balasanBaru()})` : ''}</button>`).join('')}</div>
-      ${akaunPantau ? '<div class="notice" style="margin-bottom:10px">👁 Dibuka dari Apps Akaun — paparan pantau sahaja.</div>' : ''}
-      ${({Peserta: htmlPeserta, Kehadiran: htmlKehadiran, CHECKERS: htmlCheckers, Jadual: htmlJadual, Markah: htmlMarkahParol, Mesej: htmlMesejParol, Queue: htmlQueue, Slip: htmlSlip, Log: htmlLog})[seg]()}`;
-    return html;
+  // ================= 🛡 Lion Parol V1.0 — Executive Command Dashboard (spesifikasi reka bentuk 10 Dis 2026) =================
+  const ik = (n, s = 20) => `<svg class="lpi" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON_LP[n] || ''}</svg>`;
+  const MODUL = [
+    ['Pekerja', 'users', 'Pekerja OBB/CSI'], ['CHECKERS', 'shield-check', 'CHECKERS'], ['Kehadiran', 'camera', 'Kehadiran Selfie'],
+    ['Prestasi', 'award', 'Prestasi A/B/C/D'], ['Lesen', 'id-card', 'Lesen'], ['Slip', 'file-text', 'Slip Gaji'],
+    ['Queue', 'car-front', 'Queue Cawangan'], ['Komunikasi', 'messages-square', 'Komunikasi'], ['Laporan', 'printer', 'Laporan A4/PDF']];
+  let halaman = 'Utama', tapis = {status: 'semua', program: 'semua', cawangan: 'semua'}, cariMsj = '', tapisHadir = '', hadirSedia = false, ckSedia = false;
+  let bulanHadir = {b: '', L: [], muat: false}, lap = {jenis: 'Kehadiran', dari: '', hingga: '', cawangan: 'semua', L: null, muat: false};
+  const bolehSlip = () => penuh() || akaunPantau;
+  const lesenAmaran = () => peserta().filter(p => { const b = bakiLesen(p.obbTamat, hariIni()); return b != null && b <= 30; });
+  const markahTunggu = () => markahL.filter(m => m.status !== 'disahkan').length;
+  const statusHari = id => { const r = hadirP.filter(x => x.stafId === id).sort((a, b) => ms(a.masa) - ms(b.masa)); return r.at(-1) || null; };
+  const hadirHariIni = () => peserta().filter(p => hadirP.some(x => x.stafId === p.id && x.jenis === 'masuk')).length;
+  const cip = (kelas, teks) => `<span class="lp-cip ${kelas}">${teks}</span>`;
+  const kosong = (ikon, teks) => `<div class="lp-kosong">${ik(ikon, 28)}<div>${teks}</div></div>`;
+  const rangka = n => `<div class="lp-kad">${[...Array(n)].map(() => '<div class="lp-skel"></div>').join('')}</div>`;
+  function pasangCssLP(){
+    if(document.getElementById('cssLP')) return;
+    const s = document.createElement('style'); s.id = 'cssLP';
+    s.textContent = `:root{--lp-navy:#071B46;--lp-gold:#F4BD38;--lp-blue:#1767C4;--lp-bg:#E8EDF3;--lp-white:#FFFFFF;--lp-success:#168A42;--lp-warning:#E7A400;--lp-danger:#C83C42;--lp-text:#17243A;--lp-radius:14px;--lp-gap:12px}
+.lp{color:var(--lp-text);max-width:1280px;margin:0 auto}.lp .lpi{vertical-align:-4px;flex:none}
+.lp-bar{display:flex;align-items:center;gap:10px;background:var(--lp-navy);color:#fff;border-radius:var(--lp-radius);padding:12px 14px;margin-bottom:var(--lp-gap)}
+.lp-bar h2{font-size:17px;margin:0;flex:1;display:flex;align-items:center;gap:8px}.lp-bar .lpi{color:var(--lp-gold)}
+.lp-bar input[type=date]{width:auto;margin:0;background:#fff;border-radius:10px;padding:6px 8px;color:var(--lp-text)}
+.lp-ikbtn{min-width:44px;min-height:44px;border:0;border-radius:12px;background:#ffffff14;color:#fff;display:inline-flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.lp-ikbtn i{position:absolute;top:4px;right:4px;background:var(--lp-danger);color:#fff;border-radius:999px;font-size:10px;font-style:normal;padding:1px 5px;font-weight:700}
+.lp-kad{background:var(--lp-white);border-radius:var(--lp-radius);padding:16px;margin-bottom:var(--lp-gap);box-shadow:0 1px 2px #0710260f}
+.lp-kad h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}.lp-kad h3 .lpi{color:var(--lp-blue)}
+.lp-ring{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--lp-gap);margin-bottom:var(--lp-gap)}
+@media(min-width:600px){.lp-ring{grid-template-columns:repeat(4,1fr)}}
+.lp-stat{background:var(--lp-navy);color:#fff;border-radius:var(--lp-radius);padding:14px;min-height:86px}.lp-stat small{display:block;color:#c9d3e6;font-size:12px}
+.lp-stat b{display:block;font-size:26px;color:var(--lp-gold);margin-top:4px}.lp-stat.amaran b{color:#ffb4b8}
+.lp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--lp-gap)}@media(min-width:400px){.lp-grid{grid-template-columns:repeat(3,1fr)}}
+.lp-mod{background:var(--lp-white);border:0;border-radius:var(--lp-radius);padding:14px 8px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--lp-text);font-size:13px;font-weight:700;cursor:pointer;position:relative;text-align:center}
+.lp-mod .lpi{color:var(--lp-navy);background:#F4BD3833;border-radius:12px;padding:8px;width:40px;height:40px}.lp-mod i{position:absolute;top:8px;right:8px;background:var(--lp-danger);color:#fff;border-radius:999px;font-size:11px;font-style:normal;padding:1px 6px}
+.lp-cip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--lp-bg);color:var(--lp-text);white-space:nowrap}
+.lp-cip.ok{background:#168A421f;color:var(--lp-success)}.lp-cip.warn{background:#E7A40026;color:#8a6100}.lp-cip.bad{background:#C83C421f;color:var(--lp-danger)}.lp-cip.biru{background:#1767C41a;color:var(--lp-blue)}
+.lp-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}.lp-chips button{min-height:36px;border:1px solid #cfd8e5;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--lp-text)}
+.lp-chips button.on{background:var(--lp-navy);border-color:var(--lp-navy);color:var(--lp-gold);font-weight:700}
+.lp-baris{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--lp-bg);min-height:44px}.lp-baris:last-child{border-bottom:0}
+.lp-baris .isi{flex:1;min-width:0}.lp-baris b{display:block}.lp-baris small{color:#5b6b82;font-size:12px}.lp-baris[data-profil]{cursor:pointer}
+.lp-av{width:40px;height:40px;border-radius:50%;background:var(--lp-navy);color:var(--lp-gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.lp .btn{min-height:44px;border-radius:12px}.lp .btn.pri,.lp .btn.emas,.lp-dlg .btn.pri,.lp-dlg .btn.emas{background:var(--lp-gold);color:var(--lp-navy);font-weight:800}
+.lp .btn.sek{background:var(--lp-blue);color:#fff;font-weight:700}.lp .btn.garis{background:#fff;border:1px solid var(--lp-blue);color:var(--lp-blue);font-weight:700}
+.lp-balik{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--lp-blue);font-weight:700;min-height:44px;cursor:pointer;padding:0}
+.lp-kosong{text-align:center;color:#6b7a90;padding:24px 8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.lp-skel{height:18px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,#e8edf3,#f5f7fa,#e8edf3);background-size:200% 100%;animation:lpskel 1.2s infinite}
+@keyframes lpskel{from{background-position:200% 0}to{background-position:-200% 0}}
+.lp-ralat{background:#C83C4214;color:var(--lp-danger);border-radius:12px;padding:10px 12px;margin-bottom:var(--lp-gap);display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.lp-info{background:#1767C414;color:var(--lp-blue);border-radius:12px;padding:10px 12px;margin-bottom:var(--lp-gap);font-size:13px}
+.lp-kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.lp-kal span{font-size:11px;color:#6b7a90;font-weight:700}
+.lp-kal button{min-height:44px;border:0;border-radius:10px;background:var(--lp-bg);color:var(--lp-text);font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.lp-kal button small{font-size:10px;color:var(--lp-success);font-weight:800}.lp-kal button.on{background:var(--lp-navy);color:var(--lp-gold)}.lp-kal button.kini{outline:2px solid var(--lp-gold)}.lp-kal button:disabled{opacity:.35}
+.lp-tab{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--lp-bg);margin:8px 0}.lp-tab button{min-height:44px;border:0;background:none;padding:0 10px;font-size:13px;color:#5b6b82;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent}
+.lp-tab button.on{color:var(--lp-navy);font-weight:800;border-bottom-color:var(--lp-gold)}
+.lp-jadual{width:100%;border-collapse:collapse;font-size:12px}.lp-jadual th{background:var(--lp-navy);color:#fff;text-align:left;padding:6px}.lp-jadual td{border-bottom:1px solid var(--lp-bg);padding:6px}
+.lp-dlg{position:fixed;inset:0;background:#07102699;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.lp-dlg .lp-kad{width:100%;max-width:520px;margin:0}
+.lp input,.lp select,.lp textarea{min-height:44px}`;
+    document.head.appendChild(s);
+  }
+  const bar = (judul, ikon, kanan = '') => `<div class="lp-bar"><h2>${ik(ikon)}${judul}</h2>${kanan}</div>`;
+  const bilNotis = () => (bolehTulis() ? balasanBaru() : 0) + (penuh() ? markahTunggu() : 0) + lesenAmaran().length;
+  const butangNotis = () => `<button class="lp-ikbtn" id="lpNotis" aria-label="Pemberitahuan">${ik('bell')}${bilNotis() ? `<i>${bilNotis()}</i>` : ''}</button>`;
+  const balik = () => halaman === 'Utama' ? '' : `<button class="lp-balik" data-lphal="Utama">${ik('arrow-left', 18)} Utama</button>`;
+  const amaranTalian = () => navigator.onLine ? '' : `<div class="lp-ralat">${ik('wifi-off', 18)} Tiada sambungan internet — paparan mungkin bukan terkini.</div>`;
+
+  function htmlUtama(){
+    const ps = peserta(), [m1, m2] = masa(), sesi = slotHampir(masa());
+    const ckHari = rekodCK.filter(r => r.tarikh === hariIni()), lA = lesenAmaran();
+    const lencana = {Komunikasi: bolehTulis() ? balasanBaru() : 0, Prestasi: penuh() ? markahTunggu() : 0, Lesen: lA.length};
+    return `${mod === 'parol' ? '<div class="lp-kad" style="text-align:center;padding:12px"><img src="logo-lionparol.png" alt="Lion Parol — Apps Pengurusan Operasi" style="width:150px;height:150px;object-fit:contain"></div>' : ''}${bar('Lion Parol', 'shield-check', butangNotis())}
+      <div class="lp-ring">
+        <div class="lp-stat"><small>Peserta OBB/CSI</small><b>${ps.length}</b></div>
+        <div class="lp-stat"><small>Hadir hari ini</small><b>${hadirSedia ? hadirHariIni() : '…'}</b></div>
+        <div class="lp-stat"><small>Pemeriksaan ${m1} / ${m2}</small><b>${ckSedia ? new Set(ckHari.map(r => r.slot)).size : '…'}/2</b><small>seterusnya: sesi ${sesi + 1} (${masa()[sesi]})</small></div>
+        <div class="lp-stat ${lA.length ? 'amaran' : ''}"><small>Amaran lesen (≤30 hari)</small><b>${lA.length}</b></div>
+      </div>
+      <div class="lp-grid">${MODUL.filter(([k]) => k !== 'Slip' || bolehSlip()).map(([k, i, l]) => `<button class="lp-mod" data-lphal="${k}">${ik(i, 24)}<span>${l}</span>${lencana[k] ? `<i>${lencana[k]}</i>` : ''}</button>`).join('')}</div>
+      <div class="muted" style="margin-top:12px;font-size:12px">Tiada jumlah RM atau data peribadi pelanggan dipaparkan.</div>`;
+  }
+  function htmlSenarai(){
+    const hari = hariIni();
+    let ps = peserta().filter(p => !cari || `${p.idStaf} ${p.nama} ${p.obb}`.toLowerCase().includes(cari.toLowerCase()));
+    if(tapis.program !== 'semua') ps = ps.filter(p => p.obb === tapis.program);
+    if(tapis.status === 'hadir') ps = ps.filter(p => statusHari(p.id)?.jenis === 'masuk');
+    if(tapis.status === 'belum') ps = ps.filter(p => !statusHari(p.id));
+    if(tapis.status === 'lesen') ps = ps.filter(p => { const b = bakiLesen(p.obbTamat, hari); return b != null && b <= 30; });
+    if(tapis.status === 'checkers') ps = ps.filter(p => (tetapan.checkers || []).includes(p.id));
+    if(tapis.cawangan !== 'semua') ps = ps.filter(p => statusHari(p.id)?.cawangan === tapis.cawangan);
+    const chips = (k, L) => `<div class="lp-chips">${L.map(([v, t]) => `<button class="${tapis[k] === v ? 'on' : ''}" data-tapis="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    const stat = id => { const a = statusHari(id); return !a ? cip('bad', 'belum punch') : a.jenis === 'masuk' ? cip('ok', `masuk ${fMasa(a.masa).slice(-5)}`) : cip('', 'keluar'); };
+    return `${balik()}${bar('Pekerja OBB/CSI', 'users', butangNotis())}
+      <div class="lp-kad"><input id="pCari" placeholder="Cari ID / nama / program" value="${esc(cari)}">
+        ${chips('status', [['semua', 'Semua'], ['hadir', 'Hadir'], ['belum', 'Belum punch'], ['lesen', 'Lesen ≤30 hari'], ['checkers', 'CHECKERS']])}
+        ${chips('program', [['semua', 'Semua program'], ['PBSL', 'PBSL'], ['CSI', 'CSI']])}
+        ${chips('cawangan', [['semua', 'Semua cawangan'], ...CAWANGAN.map(c => [c.id, c.nama])])}
+        <div class="muted" style="font-size:12px">${ps.length} peserta · status & cawangan ikut punch hari ini</div></div>
+      <div class="lp-kad">${!hadirSedia ? rangka(4) : ps.map(p => `<div class="lp-baris" data-profil="${esc(p.id)}"><div class="lp-av">${esc((p.nama || '?').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</div>
+        <div class="isi"><b>${esc(p.nama)}</b><small>${esc(p.idStaf || '')} · ${esc(p.peranan || 'Pekerja')} · ${esc(p.obb || '')}${(tetapan.checkers || []).includes(p.id) ? ' · CHECKERS' : ''}${gredTerkini(p.id) ? ' · gred ' + gredTerkini(p.id) : ''}</small></div>${stat(p.id)}</div>`).join('') || kosong('users', 'Tiada peserta sepadan. Peserta = Program OBB PBSL / CSI di Apps Akaun → Pekerja.')}</div>`;
+  }
+  function htmlLesenL(){
+    const hari = hariIni(), L = peserta().map(p => ({p, b: bakiLesen(p.obbTamat, hari)})).sort((x, y) => (x.b ?? 1e9) - (y.b ?? 1e9));
+    const st0 = b => b == null ? cip('', 'tarikh belum diisi') : b < 0 ? cip('bad', `tamat ${-b} hari lalu`) : b <= 30 ? cip('warn', `${b} hari lagi`) : cip('ok', `aktif · ${b} hari`);
+    const tamat = L.filter(x => x.b != null && x.b < 0).length, hampir = L.filter(x => x.b != null && x.b >= 0 && x.b <= 30).length;
+    return `${balik()}${bar('Lesen OBB', 'id-card', butangNotis())}
+      ${tamat || hampir ? `<div class="lp-ralat">${ik('triangle-alert', 18)} Peringatan: ${tamat} tamat tempoh · ${hampir} tamat dalam 30 hari</div>` : ''}
+      <div class="lp-kad">${L.map(({p, b}) => `<div class="lp-baris" data-profil="${esc(p.id)}"><div class="isi"><b>${esc(p.idStaf || '')} · ${esc(p.nama)}</b><small>Jenis: ${esc(p.obb || '-')} · Tarikh tamat: ${esc(p.obbTamat || '-')}</small></div>${st0(b)}</div>`).join('') || kosong('id-card', 'Tiada peserta.')}
+      <div class="muted" style="font-size:12px;margin-top:8px">Tarikh tamat diisi di Apps Akaun → Pekerja (Program OBB). Merah = tamat, jingga = ≤30 hari.</div></div>`;
+  }
+  // Kehadiran: kalendar bulan + senarai hari dipilih + penapis peserta
+  async function muatBulanHadir(b){
+    if(bulanHadir.b === b) return;   // sudah dimuat / sedang dimuat (elak gelung lukis semula)
+    bulanHadir = {b, L: [], muat: true};
+    try{ const s = await getDocs(query(K(PUSAT, 'kehadiran'), where('bulan', '==', b))); const ids = new Set(peserta().map(p => p.id));
+      bulanHadir = {b, L: s.docs.map(d => d.data()).filter(r => ids.has(r.stafId)), muat: false}; }
+    catch(e){ bulanHadir = {b, L: [], muat: false, ralat: e.code || e.message}; }
+    rerender();
+  }
+  function htmlKalendar(){
+    const t = tarikh(), b = t.slice(0, 7); muatBulanHadir(b);
+    const [y, m] = b.split('-').map(Number), hari1 = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), bil = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const kira = {}; for(const r of bulanHadir.L) if(r.jenis === 'masuk' && (!tapisHadir || r.stafId === tapisHadir)) (kira[r.tarikh] ||= new Set()).add(r.stafId);
+    const sel = [...Array((hari1 + 6) % 7)].map(() => '<i></i>').concat([...Array(bil)].map((_, i) => { const d = `${b}-${String(i + 1).padStart(2, '0')}`;
+      return `<button data-lptarikh="${d}" class="${d === t ? 'on' : ''} ${d === hariIni() ? 'kini' : ''}" ${d > hariIni() ? 'disabled' : ''}>${i + 1}${kira[d] ? `<small>${kira[d].size}</small>` : ''}</button>`; }));
+    return `<div class="lp-kad"><h3>${ik('calendar-days')} ${new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('ms-MY', {month: 'long', year: 'numeric'})}</h3>
+      <div class="lp-kal">${['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'].map(h => `<span>${h}</span>`).join('')}${sel.join('')}</div>
+      <div class="muted" style="font-size:12px;margin-top:6px">${bulanHadir.muat ? 'Memuatkan…' : bulanHadir.ralat ? 'Gagal memuat: ' + esc(bulanHadir.ralat) : 'Angka hijau = bilangan peserta punch masuk. Tekan tarikh untuk butiran.'}</div></div>`;
+  }
+  function htmlHadirHari(){
+    const rs = hadirP.filter(r => !tapisHadir || r.stafId === tapisHadir).sort((a, b) => ms(b.masa) - ms(a.masa));
+    return `<div class="lp-kad"><h3>${ik('camera')} Punch In / Out · ${tarikh()}</h3>
+      ${!hadirSedia ? rangka(3) : rs.map(r => `<div class="lp-baris"><div class="isi"><b>${r.jenis === 'masuk' ? 'MASUK' : 'KELUAR'} ${fMasa(r.masa).slice(-5)} · ${esc(r.idStaf || '')} ${esc(r.nama || '')}</b>
+        <small>${esc(namaCaw(r.cawangan))}${r.luarKawasan ? ' · <b style="color:var(--lp-danger)">luar kawasan dibenarkan</b>' : r.gps ? ' · dalam kawasan' : ' · tiada GPS'}</small></div>
+        ${r.jenis === 'masuk' ? cip('ok', 'masuk') : cip('', 'keluar')}<button class="lp-ikbtn" style="background:var(--lp-bg);color:var(--lp-navy)" data-selfie="${r.id}" aria-label="Lihat selfie">${ik('camera', 18)}</button></div>`).join('') || kosong('camera', 'Tiada rekod kehadiran peserta pada tarikh ini.')}</div>`;
+  }
+  let modHadir = 'Kalendar';
+  function htmlKehadiranL(){
+    return `${balik()}${bar('Kehadiran Selfie', 'camera', `<input id="pTarikh" type="date" value="${tarikh()}" max="${hariIni()}">`)}
+      <div class="lp-kad" style="padding:10px 16px"><select id="lpTapisHadir"><option value="">Semua peserta</option>${peserta().map(p => `<option value="${esc(p.id)}" ${p.id === tapisHadir ? 'selected' : ''}>${esc(p.idStaf || '')} · ${esc(p.nama)}</option>`).join('')}</select>
+        <div class="lp-tab">${['Kalendar', 'Jadual kerja'].map(x => `<button class="${x === modHadir ? 'on' : ''}" data-modhadir="${x}">${x}</button>`).join('')}</div></div>
+      ${modHadir === 'Kalendar' ? htmlKalendar() + htmlHadirHari() : (langganJadual(), htmlJadual())}`;
+  }
+  // Laporan: penapis, pratonton, cetak A4 / PDF, log audit
+  async function janaLaporan(){
+    const dari = lap.dari || hariIni(), hingga = lap.hingga || dari;
+    if(hingga < dari) return toast('Tarikh "hingga" mesti selepas "dari"');
+    if((Date.parse(hingga) - Date.parse(dari)) / 864e5 > 31) return toast('Maksimum 31 hari setiap laporan');
+    lap.muat = true; lap.L = null; rerender();
+    const ids = new Set(peserta().map(p => p.id));
+    try{
+      if(lap.jenis === 'Kehadiran'){ const s = await getDocs(query(K(PUSAT, 'kehadiran'), where('tarikh', '>=', dari), where('tarikh', '<=', hingga)));
+        lap.L = s.docs.map(d => d.data()).filter(r => ids.has(r.stafId) && (lap.cawangan === 'semua' || r.cawangan === lap.cawangan)).sort((a, b) => ms(a.masa) - ms(b.masa)); }
+      else if(lap.jenis === 'CHECKERS'){ const s = await getDocs(query(collection(store, 'parol_checkers'), where('tarikh', '>=', dari), where('tarikh', '<=', hingga)));
+        lap.L = s.docs.map(d => d.data()).filter(r => lap.cawangan === 'semua' || r.cawangan === lap.cawangan).sort((a, b) => ms(a.masa) - ms(b.masa)); }
+      else if(lap.jenis === 'Prestasi'){ const s = await getDocs(query(collection(store, 'parol_markah'), where('bulan', '>=', dari.slice(0, 7)), where('bulan', '<=', hingga.slice(0, 7))));
+        lap.L = s.docs.map(d => d.data()).sort((a, b) => String(a.idStaf).localeCompare(String(b.idStaf))); }
+      else lap.L = peserta().map(p => ({...p, baki: bakiLesen(p.obbTamat, hariIni())}));
+      log('Lion Parol: jana laporan', `${lap.jenis} · ${dari} hingga ${hingga} · ${lap.cawangan}`);
+    }catch(e){ lap.L = []; lap.ralat = e.code || e.message; toast('⚠ Gagal jana laporan: ' + lap.ralat); }
+    lap.muat = false; rerender();
+  }
+  function jadualLaporan(){
+    const L = lap.L || [];
+    if(lap.jenis === 'Kehadiran') return `<table class="lp-jadual"><tr><th>Tarikh</th><th>Masa</th><th>ID</th><th>Nama</th><th>Jenis</th><th>Cawangan</th></tr>${L.map(r => `<tr><td>${esc(r.tarikh)}</td><td>${fMasa(r.masa).slice(-5)}</td><td>${esc(r.idStaf || '')}</td><td>${esc(r.nama || '')}</td><td>${r.jenis === 'masuk' ? 'Masuk' : 'Keluar'}</td><td>${esc(namaCaw(r.cawangan))}</td></tr>`).join('')}</table>`;
+    if(lap.jenis === 'CHECKERS') return `<table class="lp-jadual"><tr><th>Tarikh</th><th>Sesi</th><th>Cawangan</th><th>Hadir</th><th>Tidak hadir</th><th>Oleh</th></tr>${L.map(r => `<tr><td>${esc(r.tarikh)}</td><td>${r.slot + 1} (${esc(r.masaJadual || '')})</td><td>${esc(namaCaw(r.cawangan))}</td><td>${(r.hadir || []).length}/${r.jumlah || ''}</td><td>${(r.tidakHadir || []).map(id => esc(idStaf(id) || nama(id))).join(', ')}</td><td>${esc(r.idStaf || '')}${(r.pendua || []).length ? ' ⚠ pendua' : ''}</td></tr>`).join('')}</table>`;
+    if(lap.jenis === 'Prestasi') return `<table class="lp-jadual"><tr><th>Bulan</th><th>ID</th><th>Nama</th><th>Markah</th><th>Gred</th><th>Status</th></tr>${L.map(r => `<tr><td>${esc(r.bulan)}</td><td>${esc(r.idStaf || '')}</td><td>${esc(r.nama || '')}</td><td>${r.markah}</td><td>${gred(r.markah).g}</td><td>${esc(r.status)}</td></tr>`).join('')}</table>`;
+    return `<table class="lp-jadual"><tr><th>ID</th><th>Nama</th><th>Jenis</th><th>Tarikh tamat</th><th>Baki hari</th></tr>${L.map(r => `<tr><td>${esc(r.idStaf || '')}</td><td>${esc(r.nama)}</td><td>${esc(r.obb || '')}</td><td>${esc(r.obbTamat || '-')}</td><td>${r.baki ?? '-'}</td></tr>`).join('')}</table>`;
+  }
+  function cetakLaporan(){
+    const w = window.open('', '_blank'); if(!w) return toast('Benarkan pop-up untuk cetak');
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Laporan ${esc(lap.jenis)} Lion Parol</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,sans-serif;font-size:11px;color:#17243A}
+      h1{font-size:16px;margin:0;color:#071B46}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#071B46;color:#fff;text-align:left;padding:5px}td{border-bottom:1px solid #ccd;padding:5px}
+      .ttd{display:flex;gap:40px;margin-top:28px}.ttd div{flex:1;border-top:1px solid #17243A;padding-top:4px}</style></head><body>
+      <h1>LION PAROL — Laporan ${esc(lap.jenis)} peserta OBB/CSI</h1><div>Mama Lion & Lion King · ${esc(lap.dari || hariIni())} hingga ${esc(lap.hingga || lap.dari || hariIni())} · Cawangan: ${esc(lap.cawangan === 'semua' ? 'Semua' : namaCaw(lap.cawangan))}<br>Dicetak ${new Date().toLocaleString('en-GB')} oleh ${esc(saya().nama)}</div>
+      ${jadualLaporan()}<div class="ttd"><div>Disediakan oleh</div><div>Tandatangan pegawai</div></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+    w.document.close(); log('Lion Parol: cetak laporan', `${lap.jenis} · ${(lap.L || []).length} baris`);
+  }
+  function htmlLaporan(){
+    return `${balik()}${bar('Laporan A4 / PDF', 'printer', butangNotis())}
+      <div class="lp-kad"><h3>${ik('list-checks')} Penapis</h3>
+        <div class="lp-chips">${['Kehadiran', 'CHECKERS', 'Prestasi', 'Lesen'].map(j => `<button class="${lap.jenis === j ? 'on' : ''}" data-lapjenis="${j}">${j}</button>`).join('')}</div>
+        <div class="grid2"><div><label>Dari</label><input id="lapDari" type="date" value="${lap.dari || hariIni()}" max="${hariIni()}"></div><div><label>Hingga</label><input id="lapHingga" type="date" value="${lap.hingga || lap.dari || hariIni()}" max="${hariIni()}"></div></div>
+        <label>Cawangan</label><select id="lapCaw"><option value="semua">Semua cawangan</option>${CAWANGAN.map(c => `<option value="${c.id}" ${lap.cawangan === c.id ? 'selected' : ''}>${esc(c.nama)}</option>`).join('')}</select>
+        <div class="grid2" style="margin-top:10px"><button class="btn sek" id="lapJana">Pratonton</button><button class="btn pri" id="lapCetak" ${lap.L?.length ? '' : 'disabled'}>${ik('printer', 18)} Cetak A4 / PDF</button></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">PDF: pilih "Simpan sebagai PDF" pada skrin cetak.</div></div>
+      <div class="lp-kad"><h3>${ik('file-text')} Pratonton</h3>${lap.muat ? rangka(5) : lap.L == null ? kosong('file-text', 'Pilih penapis dan tekan Pratonton.') : lap.L.length ? `<div style="overflow-x:auto">${jadualLaporan()}</div>` : kosong('file-text', 'Tiada data untuk penapis ini.')}</div>
+      <div class="lp-kad"><h3>${ik('printer')} Senarai CHECKERS harian</h3><button class="btn garis big" id="btnA4">Cetak A4 CHECKERS ${tarikh()} untuk tandatangan pegawai</button></div>
+      ${htmlLog().replace('<div class="card">', '<div class="lp-kad">')}`;
+  }
+  // Notifikasi
+  function bukaNotis(){
+    const L = [];
+    if(bolehTulis()) mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).forEach(m => L.push(['messages-square', `Balasan ${m.idStaf || ''} ${m.oleh || ''}: ${m.teks.slice(0, 60)}`, 'Komunikasi']));
+    if(penuh()) markahL.filter(m => m.status !== 'disahkan').forEach(m => L.push(['award', `Markah ${m.idStaf || ''} ${m.nama || ''} (${m.markah}) menunggu pengesahan`, 'Prestasi']));
+    lesenAmaran().forEach(p => { const b = bakiLesen(p.obbTamat, hariIni()); L.push(['id-card', `Lesen ${p.idStaf || ''} ${p.nama}: ${b < 0 ? 'tamat ' + (-b) + ' hari lalu' : b + ' hari lagi'}`, 'Lesen']); });
+    const w = document.createElement('div'); w.className = 'lp-dlg';
+    w.innerHTML = `<div class="lp-kad lp"><div class="between"><h3 style="margin:0">${ik('bell')} Pemberitahuan</h3><button class="lp-balik" id="nTutup">Tutup</button></div>
+      ${L.map(([i, t, h]) => `<div class="lp-baris" data-nh="${h}" style="cursor:pointer">${ik(i)}<div class="isi">${esc(t)}</div></div>`).join('') || kosong('bell', 'Tiada pemberitahuan.')}</div>`;
+    document.body.appendChild(w);
+    w.querySelector('#nTutup').onclick = () => w.remove(); w.onclick = e => { if(e.target === w) w.remove(); };
+    w.querySelectorAll('[data-nh]').forEach(x => x.onclick = () => { w.remove(); halaman = x.dataset.nh; rerender(true); window.scrollTo(0, 0); });
+  }
+  function htmlKomunikasi(){
+    let h = htmlMesejParol();
+    return `${balik()}${bar('Komunikasi', 'messages-square', butangNotis())}<div class="lp-kad" style="padding:10px 16px"><input id="msCari" placeholder="Cari mesej / nama" value="${esc(cariMsj)}"></div>${h.replaceAll('<div class="card">', '<div class="lp-kad">')}`;
+  }
+  const bungkus = (judul, ikon, isi) => `${balik()}${bar(judul, ikon, butangNotis())}${isi.replaceAll('<div class="card">', '<div class="lp-kad">').replaceAll('<div class="card" ', '<div class="lp-kad" ')}`;
+  function viewParol(nav){
+    pasangCssLP();
+    if(!bolehPantau()) return `<div class="lp"><div class="lp-ralat">${ik('triangle-alert', 18)} ID ini tiada kuasa Lion Parol. Hubungi Dato' / Datin.</div></div>`;
+    if(nav) halaman = nav;
+    if(halaman === 'Slip' && !bolehSlip()) halaman = 'Utama';
+    langganTarikh(); langganBulan(); if(halaman === 'Queue') langganQueue(); else stopQ();
+    const isi = ({Utama: htmlUtama, Pekerja: htmlSenarai, Kehadiran: htmlKehadiranL, Lesen: htmlLesenL, Laporan: htmlLaporan, Komunikasi: htmlKomunikasi,
+      CHECKERS: () => bungkus('CHECKERS', 'shield-check', `<div class="lp-kad" style="padding:10px 16px"><label>Tarikh rekod</label><input id="pTarikh" type="date" value="${tarikh()}" max="${hariIni()}"></div>` + htmlCheckers()),
+      Prestasi: () => bungkus('Prestasi A/B/C/D', 'award', htmlMarkahParol()), Slip: () => bungkus('Slip Gaji', 'file-text', htmlSlip()), Queue: () => bungkus('Queue Cawangan', 'car-front', htmlQueue())})[halaman] || htmlUtama;
+    return `<div class="lp">${amaranTalian()}${akaunPantau ? `<div class="lp-info">Dibuka dari Apps Akaun — paparan pantau sahaja.</div>` : ''}${isi()}</div>`;
   }
   function pasangParol(){
-    document.querySelectorAll('[data-pseg]').forEach(b => b.onclick = () => { seg = b.dataset.pseg; rerender(true); });
+    document.querySelectorAll('[data-lphal]').forEach(b => b.onclick = () => { halaman = b.dataset.lphal; rerender(true); window.scrollTo(0, 0); });
+    const nb = document.getElementById('lpNotis'); if(nb) nb.onclick = bukaNotis;
+    document.querySelectorAll('[data-tapis]').forEach(b => b.onclick = () => { tapis[b.dataset.tapis] = b.dataset.v; rerender(true); });
+    document.querySelectorAll('[data-lptarikh]').forEach(b => b.onclick = () => { tarikhP = b.dataset.lptarikh; rerender(true); });
+    document.querySelectorAll('[data-modhadir]').forEach(b => b.onclick = () => { modHadir = b.dataset.modhadir; rerender(true); });
+    const th = document.getElementById('lpTapisHadir'); if(th) th.onchange = () => { tapisHadir = th.value; rerender(true); };
     const tg = document.getElementById('pTarikh'); if(tg) tg.onchange = () => { tarikhP = tg.value || null; rerender(true); };
-    const c = document.getElementById('pCari'); if(c){ c.oninput = () => { cari = c.value; const pos = c.selectionStart; rerender(true); const n = document.getElementById('pCari'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } }; }
+    const fokus = (id, set) => { const c = document.getElementById(id); if(c) c.oninput = () => { set(c.value); const pos = c.selectionStart; rerender(true); const n = document.getElementById(id); if(n){ n.focus(); n.setSelectionRange(pos, pos); } }; };
+    fokus('pCari', v => cari = v); fokus('msCari', v => cariMsj = v);
+    document.querySelectorAll('[data-lapjenis]').forEach(b => b.onclick = () => { lap.jenis = b.dataset.lapjenis; lap.L = null; rerender(true); });
+    const ld = document.getElementById('lapDari'); if(ld) ld.onchange = () => { lap.dari = ld.value; lap.L = null; };
+    const lh = document.getElementById('lapHingga'); if(lh) lh.onchange = () => { lap.hingga = lh.value; lap.L = null; };
+    const lc = document.getElementById('lapCaw'); if(lc) lc.onchange = () => { lap.cawangan = lc.value; lap.L = null; };
+    const lj = document.getElementById('lapJana'); if(lj) lj.onclick = () => { lap.dari = document.getElementById('lapDari').value; lap.hingga = document.getElementById('lapHingga').value; janaLaporan(); };
+    const lp = document.getElementById('lapCetak'); if(lp) lp.onclick = cetakLaporan;
     document.querySelectorAll('[data-selfie]').forEach(b => b.onclick = () => lihatFoto(['kakitangan', PUSAT, 'kehadiran_gambar'], b.dataset.selfie, 'Selfie kehadiran'));
     document.querySelectorAll('[data-ckfoto]').forEach(b => b.onclick = () => lihatFoto(['parol_checkers_foto'], b.dataset.ckfoto, 'Gambar CHECKERS'));
     const t1 = document.getElementById('btnTukarCK'); if(t1) t1.onclick = borangCheckers;
@@ -375,23 +598,52 @@ export function modulParol(ctx){
     document.querySelectorAll('[data-mkbukti]').forEach(x => x.onclick = () => lihatFoto(['parol_markah_bukti'], x.dataset.mkbukti, 'Bukti penilaian'));
   }
 
-  // ---------- 👤 Profil peserta ----------
+  // ---------- 👤 Profil peserta (bertab: Profil / Kehadiran / Prestasi / Lesen / Slip Gaji / Komunikasi; ikut ACL) ----------
   async function profil(id){
     const p = st(id); if(!p) return;
-    const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#0008;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
-    w.innerHTML = `<div class="card" style="width:100%;max-width:440px;margin:0"><div class="between"><h3 style="margin:0">👤 ${esc(p.idStaf || '')} · ${esc(p.nama)}</h3><button class="btn" id="prTutup" style="padding:6px 10px">✕</button></div>
-      <div style="margin:8px 0">${esc(p.obb || '')} ${htmlLesen(p)}${(tetapan.checkers || []).includes(p.id) ? ' <span class="tag ok">✅ CHECKERS</span>' : ''}</div><div id="prIsi" class="muted">Memuatkan…</div></div>`;
+    pasangCssLP();
+    const TAB = ['Profil', 'Kehadiran', 'Prestasi', 'Lesen', ...(bolehSlip() ? ['Slip Gaji'] : []), 'Komunikasi'];
+    let tabP = 'Profil', data = null;
+    const w = document.createElement('div'); w.className = 'lp-dlg';
     document.body.appendChild(w);
-    w.querySelector('#prTutup').onclick = () => w.remove(); w.onclick = e => { if(e.target === w) w.remove(); };
+    const tutup = () => w.remove();
+    w.onclick = e => { if(e.target === w) tutup(); };
+    const isiTab = () => {
+      if(!data) return rangka(4);
+      if(data.ralat) return `<div class="lp-ralat">${ik('triangle-alert', 18)} Gagal memuatkan: ${esc(data.ralat)}</div>`;
+      const a = statusHari(id), b = bakiLesen(p.obbTamat, hariIni());
+      if(tabP === 'Profil') return `<div class="lp-baris"><div class="isi"><small>ID</small><b>${esc(p.idStaf || '-')}</b></div><div class="isi"><small>Peranan</small><b>${esc(p.peranan || 'Pekerja')}</b></div></div>
+        <div class="lp-baris"><div class="isi"><small>Program</small><b>${esc(p.obb || '-')}</b></div><div class="isi"><small>Status hari ini</small><b>${!a ? 'Belum punch' : a.jenis === 'masuk' ? 'Masuk ' + fMasa(a.masa).slice(-5) : 'Keluar'}</b></div></div>
+        <div class="lp-baris"><div class="isi"><small>CHECKERS</small><b>${(tetapan.checkers || []).includes(id) ? 'Aktif' : 'Tidak'}</b></div><div class="isi"><small>Gred terkini</small><b>${gredTerkini(id) || '-'}</b></div></div>
+        <div class="lp-baris"><div class="isi"><small>Hari hadir bulan ini</small><b>${data.hari.length}</b></div><div class="isi"><small>Lesen</small><b>${b == null ? '-' : b < 0 ? 'Tamat' : b + ' hari'}</b></div></div>`;
+      if(tabP === 'Kehadiran') return data.hadir.length ? data.hadir.map(r => `<div class="lp-baris"><div class="isi"><b>${esc(r.tarikh)} · ${r.jenis === 'masuk' ? 'MASUK' : 'KELUAR'} ${fMasa(r.masa).slice(-5)}</b><small>${esc(namaCaw(r.cawangan))}${r.luarKawasan ? ' · luar kawasan' : ''}</small></div><button class="lp-ikbtn" style="background:var(--lp-bg);color:var(--lp-navy)" data-pselfie="${r.id}" aria-label="Selfie">${ik('camera', 18)}</button></div>`).join('') : kosong('camera', 'Tiada rekod bulan ini.');
+      if(tabP === 'Prestasi') return data.markah.length ? data.markah.map(x => { const g = gred(x.markah); return `<div class="lp-baris"><div class="isi"><b>${esc(x.bulan)} · ${x.markah}</b><small>${esc(x.sebab || '')}${x.penjelasan ? ' · Penjelasan: ' + esc(x.penjelasan) : ''}</small></div>${cip(g.kelas, g.g)}${cip(x.status === 'disahkan' ? 'ok' : 'warn', x.status)}</div>`; }).join('') : kosong('award', 'Belum ada penilaian.');
+      if(tabP === 'Lesen') return `<div class="lp-baris"><div class="isi"><small>Jenis</small><b>${esc(p.obb || '-')}</b></div><div class="isi"><small>Tarikh tamat</small><b>${esc(p.obbTamat || '-')}</b></div></div><div style="margin-top:8px">${htmlLesen(p)}</div>`;
+      if(tabP === 'Slip Gaji') return data.slip.length ? data.slip.map(x => `<div class="lp-baris"><div class="isi"><b>${esc(fBulanGaji ? fBulanGaji(x.bulan) : x.bulan)}</b><small>${esc(x.status)}</small></div><button class="btn garis" data-pslip="${esc(x.id)}">${ik('printer', 18)} Lihat / cetak</button></div>`).join('') : kosong('file-text', 'Tiada slip yang telah diluluskan.');
+      const M = mesejL.filter(m => (m.dari === 'parol' && (m.kepada === id || m.kepada === 'semua')) || (m.dari === 'peserta' && m.olehId === id));
+      return (M.length ? M.map(m => `<div class="lp-baris"><div class="isi"><b>${m.dari === 'peserta' ? '↩ ' + esc(p.nama) : (m.jenis === 'arahan' ? 'ARAHAN' : 'Mesej') + ' · ' + esc(m.oleh || '')}</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div>${m.dari === 'parol' ? (statusDari(m.id, id)?.ack ? cip('ok', 'disahkan') : statusDari(m.id, id)?.baca ? cip('biru', 'dibaca') : cip('warn', 'belum baca')) : ''}</div>`).join('') : kosong('messages-square', 'Tiada mesej bulan ini.'))
+        + (bolehTulis() ? `<textarea id="pmT" rows="2" placeholder="Mesej kepada ${esc(p.nama)}"></textarea><div class="grid2" style="margin-top:6px"><button class="btn sek" data-pmj="mesej">Hantar mesej</button><button class="btn pri" data-pmj="arahan">Hantar arahan</button></div>` : '');
+    };
+    const lukis = () => {
+      w.innerHTML = `<div class="lp-kad lp"><div class="lp-baris" style="border:0"><div class="lp-av">${esc((p.nama || '?').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</div><div class="isi"><b>${esc(p.nama)}</b><small>${esc(p.idStaf || '')} · ${esc(p.obb || '')}</small></div><button class="lp-balik" id="prTutup">Tutup</button></div>
+        <div class="lp-tab">${TAB.map(t => `<button class="${t === tabP ? 'on' : ''}" data-ptab="${t}">${t}</button>`).join('')}</div><div>${isiTab()}</div></div>`;
+      w.querySelector('#prTutup').onclick = tutup;
+      w.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { tabP = b.dataset.ptab; lukis(); });
+      w.querySelectorAll('[data-pselfie]').forEach(b => b.onclick = () => lihatFoto(['kakitangan', PUSAT, 'kehadiran_gambar'], b.dataset.pselfie, 'Selfie kehadiran'));
+      w.querySelectorAll('[data-pslip]').forEach(b => b.onclick = () => { const s1 = data.slip.find(x => x.id === b.dataset.pslip); if(s1){ slipBulan = s1.bulan; cetakSlip([s1]); } });
+      w.querySelectorAll('[data-pmj]').forEach(b => b.onclick = async () => { if(await hantarMesej('parol', id, w.querySelector('#pmT').value, b.dataset.pmj)) lukis(); });
+    };
+    lukis();
     try{
       const b = hariIni().slice(0, 7);
-      const [h, mk] = await Promise.all([getDocs(query(K(PUSAT, 'kehadiran'), where('stafId', '==', id), where('bulan', '==', b))), getDocs(query(collection(store, 'parol_markah'), where('stafId', '==', id)))]);
-      const hari = [...new Set(h.docs.map(d => d.data().tarikh))].sort().reverse();
-      const M = mk.docs.map(d => d.data()).sort((x, y) => String(y.bulan).localeCompare(String(x.bulan)));
-      w.querySelector('#prIsi').innerHTML = `<div class="grid2"><div class="card" style="margin:0"><div class="muted">Hari hadir ${b}</div><div class="metric">${hari.length}</div></div><div class="card" style="margin:0"><div class="muted">Gred terkini</div><div class="metric">${M.find(x => x.status === 'disahkan') ? gred(M.find(x => x.status === 'disahkan').markah).g : '-'}</div></div></div>
-        <h4>Sejarah markah</h4>${M.map(x => `<div class="item"><div><b>${esc(x.bulan)} · ${x.markah} (${gred(x.markah).g})</b><small>${esc(x.sebab || '')}${x.penjelasan ? ' · 💬 ' + esc(x.penjelasan) : ''}</small></div><span class="tag ${x.status === 'disahkan' ? 'ok' : 'warn'}">${x.status}</span></div>`).join('') || '<p class="muted">Tiada.</p>'}
-        <h4>Hari hadir bulan ini</h4><div class="muted">${hari.join(', ') || 'Tiada rekod.'}</div>`;
-    }catch(e){ w.querySelector('#prIsi').textContent = 'Gagal memuatkan: ' + (e.code || e.message); }
+      const [h, mk, sl] = await Promise.all([getDocs(query(K(PUSAT, 'kehadiran'), where('stafId', '==', id), where('bulan', '==', b))), getDocs(query(collection(store, 'parol_markah'), where('stafId', '==', id))),
+        bolehSlip() ? getDocs(query(collection(store, 'akaun', 'mama-lion', 'gaji'), where('stafId', '==', id), where('status', 'in', ['lulus', 'dibayar']))).catch(() => ({docs: []})) : Promise.resolve({docs: []})]);
+      const hadir = h.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => ms(y.masa) - ms(x.masa));
+      data = {hadir, hari: [...new Set(hadir.map(r => r.tarikh))], markah: mk.docs.map(d => d.data()).sort((x, y) => String(y.bulan).localeCompare(String(x.bulan))),
+        slip: sl.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => String(y.bulan).localeCompare(String(x.bulan)))};
+      if(bolehSlip()) log('Lion Parol: buka profil peserta', `${p.idStaf} ${p.nama}`);
+    }catch(e){ data = {ralat: e.code || e.message}; }
+    if(document.body.contains(w)) lukis();
   }
 
   // ---------- 💬 Mesej & arahan (status baca / pengesahan) ----------
@@ -399,7 +651,8 @@ export function modulParol(ctx){
   const penerima = m => m.kepada === 'semua' ? peserta().map(p => p.id) : [m.kepada];
   const balasanBaru = () => mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).length;
   function htmlMesejParol(){
-    const L = mesejL.slice().reverse();
+    const q = (cariMsj || '').toLowerCase().trim();
+    const L = mesejL.slice().reverse().filter(m => !q || `${m.teks} ${m.oleh} ${m.idStaf} ${m.kepada === 'semua' ? 'semua' : nama(m.kepada) + ' ' + idStaf(m.kepada)}`.toLowerCase().includes(q));
     return `${bolehTulis() ? `<div class="card"><h3 style="margin-top:0">✉ Hantar kepada peserta</h3>
         <label>Kepada</label><select id="msK"><option value="semua">Semua peserta OBB</option>${peserta().map(p => `<option value="${esc(p.id)}">${esc(p.idStaf || '')} · ${esc(p.nama)}</option>`).join('')}</select>
         <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:8px"><button class="on" data-msj="mesej">💬 Mesej</button><button data-msj="arahan">📌 Arahan (wajib sahkan)</button></div>
@@ -432,7 +685,7 @@ export function modulParol(ctx){
     const h = document.getElementById('msHantar');
     if(h) h.onclick = async () => { const ok = await hantarMesej(mod === 'crew' ? 'peserta' : 'parol', mod === 'crew' ? 'parol' : document.getElementById('msK').value, document.getElementById('msT').value, mod === 'crew' ? 'mesej' : msJenis); if(ok){ document.getElementById('msT').value = ''; msJenis = 'mesej'; } };
     // Parol: balasan peserta ditanda dibaca bila tab Mesej dibuka
-    if(mod !== 'crew' && seg === 'Mesej' && bolehTulis()) mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).forEach(m => tandaStatus(m, 'parol'));
+    if(mod !== 'crew' && halaman === 'Komunikasi' && bolehTulis()) mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).forEach(m => tandaStatus(m, 'parol'));
   }
 
   // ---------- 🚗 Queue dua cawangan (tanpa RM / nama / telefon / keahlian) ----------
@@ -440,7 +693,7 @@ export function modulParol(ctx){
     const t = hariOperasi();
     if(unsubQ.t === t && unsubQ.length) return;
     stopQ(); unsubQ.t = t;
-    for(const c of CAWANGAN) unsubQ.push(onSnapshot(query(LS(c.id, 'order'), where('tarikh', '==', t)), s => { queueC[c.id] = ringkasQueue(s.docs.map(d => d.data())); if(seg === 'Queue') rerender(); }, () => {}));
+    for(const c of CAWANGAN) unsubQ.push(onSnapshot(query(LS(c.id, 'order'), where('tarikh', '==', t)), s => { queueC[c.id] = ringkasQueue(s.docs.map(d => d.data())); if(halaman === 'Queue') rerender(); }, () => {}));
   }
   function htmlQueue(){
     return CAWANGAN.map(c => { const q = queueC[c.id] || ringkasQueue([]);
@@ -456,7 +709,7 @@ export function modulParol(ctx){
   function langganJadual(){
     const t = tarikh(); if(unsubR && rosterDari === t) return;
     if(unsubR) unsubR(); rosterDari = t;
-    unsubR = onSnapshot(query(K(PUSAT, 'roster'), where('tarikh', '>=', t), where('tarikh', '<=', tambahHari(t, 6))), s => { rosterP = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if(seg === 'Jadual') rerender(); }, () => {});
+    unsubR = onSnapshot(query(K(PUSAT, 'roster'), where('tarikh', '>=', t), where('tarikh', '<=', tambahHari(t, 6))), s => { rosterP = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if(halaman === 'Kehadiran') rerender(); }, () => {});
     unsub.push(() => { if(unsubR){ unsubR(); unsubR = null; } });
   }
   function htmlJadual(){
@@ -526,5 +779,5 @@ export function modulParol(ctx){
   }
   const ackBaru = () => { const s0 = saya(); if(!s0) return 0; return mesejL.filter(m => m.dari === 'parol' && (m.kepada === 'semua' || m.kepada === s0.id) && (m.perluAck ? !statusDari(m.id, s0.id)?.ack : !statusDari(m.id, s0.id)?.baca)).length; };
 
-  return { mula, henti, viewParol, pasangParol, viewCheckers, pasangCheckers, viewOBB, pasangOBB, ackBaru, langganBulan, bolehPantau, sayaChecker, get sedia(){ return sedia; }, get tetapan(){ return tetapan; } };
+  return { ik, pasangCssLP, get halaman(){ return halaman; }, mula, henti, viewParol, pasangParol, viewCheckers, pasangCheckers, viewOBB, pasangOBB, ackBaru, langganBulan, bolehPantau, sayaChecker, get sedia(){ return sedia; }, get tetapan(){ return tetapan; } };
 }
