@@ -2634,7 +2634,7 @@ function menuUtama(){
 // ================================================================
 // APPS LIVE dalam Akaun (← Kembali ke Akaun) — pemilik guna akaun & PIN sendiri
 // ================================================================
-const APPS_LIVE = {kaunter: {url: '../lionsafari/', nama: '🦁 Lion Safari V2 — Kaunter'}, pekerja: {url: '../pekerja/?dari=akaun', nama: '👷 Apps Pekerja'}, pelanggan: {url: '../pelanggan/?pelawat=1', nama: '⭐ Apps Pelanggan'}, lionwatch: {url: '../lionwatch/?dari=akaun', nama: '🎥 Lion Watch — CCTV'}, lionparol: {url: '../lionparol/?dari=akaun', nama: '🛡 Lion Parol — pantau Lion Crew (lihat sahaja)'}};
+const APPS_LIVE = {kaunter: {url: '../lionsafari/', nama: '🦁 Lion Safari V2 — Kaunter'}, pekerja: {url: '../pekerja/?dari=akaun', nama: '👷 Apps Pekerja'}, pelanggan: {url: '../pelanggan/?pelawat=1', nama: '⭐ Apps Pelanggan'}, lionwatch: {url: '../lionwatch/?dari=akaun', nama: '🎥 Lion Watch — CCTV'}, lionparol: {url: '../lionparol/?dari=akaun', nama: '🛡 Lion Parol — pantau Lion Crew (lihat sahaja)'}, lioncrew: {url: '../lioncrew/?dari=akaun', nama: '🦁 Lion Crew — apps peserta OBB'}};
 let liveSaiz = (() => { try{ return localStorage.getItem('ak_liveSaiz') || 'telefon'; }catch(_){ return 'telefon'; } })();
 function bukaLive(app, {lihat = '', tajuk = ''} = {}){
   const A = APPS_LIVE[app]; if(!A) return;
@@ -2666,14 +2666,14 @@ function bukaLive(app, {lihat = '', tajuk = ''} = {}){
 // PELANCAR APPS (Ringkasan)
 // ================================================================
 function kadPelancar(){
-  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lionparol','🛡','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','Parol']];
+  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lioncrew','🦁','Lion Crew','Apps peserta OBB (PBSL / CSI): kehadiran selfie, jadual, CHECKERS, markah, mesej','Logo:lioncrew'],['lionparol','🛡','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','Logo:lionparol']];
   return `<div class="card noprint"><div class="section-title"><h3>🚀 Semua apps Mama Lion & Lion King</h3><span class="muted" style="font-size:12px">Tekan kad untuk tetapan · 👁 untuk lihat live</span></div>
     <div class="grid">${L.map(([a,i,n,k,seg]) => `<div class="appkad" ${seg ? `data-appkad="${seg}"` : `data-live="${a}"`} role="button" tabindex="0"><div style="font-size:26px">${i}</div><b>${n}</b><div class="muted">${k}</div>
-      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' || a === 'lionparol' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ ${seg === 'Parol' ? 'Tetapan logo' : 'Tetapan'}</button>` : ''}</div></div>`).join('')}</div></div>`;
+      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' || a === 'lionparol' || a === 'lioncrew' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ ${String(seg).startsWith('Logo') ? 'Tetapan logo' : 'Tetapan'}</button>` : ''}</div></div>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => {
   const lv = e.target.closest?.('[data-live]'); if(lv){ e.stopPropagation(); bukaLive(lv.dataset.live); return; }
-  const ak = e.target.closest?.('[data-appkad]'); if(ak){ tab = 'Tetapan Apps'; tkSeg = ak.dataset.appkad; editing = null; renderShell(); window.scrollTo(0,0); return; }
+  const ak = e.target.closest?.('[data-appkad]'); if(ak){ tab = 'Tetapan Apps'; const [sg, ap] = ak.dataset.appkad.split(':'); tkSeg = sg; if(ap && typeof SLOT_APPS !== 'undefined' && SLOT_APPS[ap]){ logoApp = ap; logoDoc = {}; logoParolDoc = null; if(unsubLogoA.length) langganLogoApp(); } editing = null; renderShell(); window.scrollTo(0,0); return; }
   const ki = e.target.closest?.('main [data-katitem]'); if(ki){ const [kid, j] = ki.dataset.katitem.split('|'); pergiItem(KATEGORI.find(c => c.id === kid).item[+j]); return; }
 });
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-ketab]'); if(b){ tab = b.dataset.ketab; if(b.dataset.tkseg) tkSeg = b.dataset.tkseg; editing = null; renderShell(); window.scrollTo(0,0); } });
