@@ -1268,11 +1268,11 @@ function pasangMemo(){
 // kakitangan/{c}/bankin_resit/{id} {foto}. Pekerja berkuasa 🏦 rekod dari Apps Pekerja; pemilik / pegawai kewangan sahkan di sini.
 // Bank-in = pindahan tunai → bank (bukan jualan / belanja), jadi tiada entri untung rugi; dipadankan dengan tunai jualan kaunter.
 const TAB_BK = 'Bank-in Tunai';
-let bkAk = [], bkAkKey = '', bkAkUnsub = null, bkTunggu = {}, unsubBK = [];
+let bkAk = [], bkAkKey = '', bkAkUnsub = null, bkTunggu = {}, unsubBK = [], bkTungguL = {};
 const ST_BK = {menunggu: '⏳ Menunggu', disahkan: '✅ Disahkan', ditolak: '❌ Ditolak'};
 function mulaBK(){
   unsubBK.forEach(f => f()); unsubBK = []; bkTunggu = {}; if(!bolehKew()) return;
-  CAW.forEach(c => unsubBK.push(onSnapshot(query(collection(store, 'kakitangan', c.id, 'bankin'), where('status', '==', 'menunggu')), s => { bkTunggu[c.id] = s.size; badgeBK(); }, () => {})));
+  CAW.forEach(c => unsubBK.push(onSnapshot(query(collection(store, 'kakitangan', c.id, 'bankin'), where('status', '==', 'menunggu')), s => { bkTunggu[c.id] = s.size; bkTungguL[c.id] = s.docs.map(d => ({id: d.id, c: c.id, ...d.data()})); badgeBK(); if(tab === TAB_BK) refresh(); }, e => console.warn('bankin menunggu', e))));
 }
 function badgeBK(){ notisKat(); const b = document.getElementById('badgeBK'); if(b){ const n = Object.values(bkTunggu).reduce((t, x) => t + x, 0); b.textContent = n ? ` (${n})` : ''; } }
 function langganBankinAk(){
@@ -1285,13 +1285,14 @@ function langganBankinAk(){
 }
 function viewBankinAk(){
   if(!bolehKew()) return '<div class="card muted">Bank-in tunai untuk pemilik & pegawai kewangan sahaja.</div>';
-  if(!CAW.some(c => c.id === cawangan)) return '<div class="card muted">🏦 Bank-in tunai direkod ikut cawangan — pilih <b>Mama Lion</b> atau <b>Lion King</b> di atas.</div>';
+  const semua = htmlBkSemua();
+  if(!CAW.some(c => c.id === cawangan)) return semua + '<div class="card muted">🏦 Bank-in tunai direkod ikut cawangan — pilih <b>Mama Lion</b> atau <b>Lion King</b> di atas.</div>';
   langganBankinAk();
   const uji = new Set(tutupBulan.filter(x => x.cawangan === cawangan && x.percubaan).map(x => x.tarikh));
   const jh = jualanHarianOrder[cawangan] || {}, tunaiJ = Object.entries(jh).filter(([t]) => !uji.has(t)).reduce((t, [, x]) => t + (x.tunai || 0), 0);
   const jum = st => bkAk.filter(x => x.status === st).reduce((t, x) => t + (Number(x.amaun) || 0), 0), sah = jum('disahkan'), tunggu = jum('menunggu');
-  return `<div class="card"><div class="section-title"><h3>🏦 Bank-in Tunai Jualan (CDM) — ${esc(namaCawangan())}</h3><span class="noprint row" style="gap:6px"><button id="bkTambah">+ Rekod bank-in</button></span></div>
-    <p class="muted" style="margin-top:0">Wang tunai jualan kaunter yang dimasukkan ke bank melalui CDM. Pekerja berkuasa 🏦 merekod dari Apps Pekerja bersama gambar resit; sahkan selepas semak penyata bank. Tanda kuasa di Akaun → Pekerja → borang pekerja → 🏦.</p>
+  return semua + `<div class="card"><div class="section-title"><h3>🏦 Bank-in Tunai Jualan (CDM) — ${esc(namaCawangan())}</h3><span class="noprint row" style="gap:6px"><button id="bkTambah">+ Rekod bank-in</button></span></div>
+    <p class="muted" style="margin-top:0">Wang tunai jualan kaunter yang dimasukkan ke bank melalui CDM. Pekerja berkuasa 🏦 merekod dari Apps Pekerja bersama gambar resit; sahkan selepas semak penyata bank. Tanda kuasa di Pentadbiran → Pekerja → borang pekerja → 🏦.</p>
     <div class="grid"><div><div class="muted">Tunai jualan kaunter (${fmtBulan(bulan)})</div><div class="metric">${RM(tunaiJ)}</div></div>
       <div><div class="muted">Bank-in disahkan</div><div class="metric pos">${RM(sah)}</div></div>
       <div><div class="muted">Menunggu semakan</div><div class="metric">${RM(tunggu)}</div></div>
@@ -1307,8 +1308,37 @@ function viewBankinAk(){
         ${x.status === 'menunggu' ? `<button class="small primary" data-bksah="${x.id}">✅ Sahkan</button><button class="small" data-bktolak="${x.id}">✗ Tolak</button>` : ''}
         ${isOwner ? `<button class="small" data-bkpadam="${x.id}" title="Padam">🗑</button>` : ''}</td></tr>`).join('')}</table></div>` : '<p class="muted">Tiada rekod bank-in bagi bulan ini.</p>'}</div>`;
 }
+
+// ⏳ Semua bank-in menunggu (kedua-dua cawangan, semua bulan) — sepadan dengan nombor notifikasi (11 Dis 2026)
+function htmlBkSemua(){
+  const L = CAW.flatMap(c => bkTungguL[c.id] || []).sort((a, b) => (a.tarikh || '').localeCompare(b.tarikh || '') || (a.masa || 0) - (b.masa || 0));
+  if(!L.length) return '';
+  return `<div class="card noprint" style="border:2px solid #d97706"><h3 style="margin-top:0">⏳ Semua bank-in menunggu semakan (${L.length})</h3>
+    <p class="muted" style="margin-top:0">Semua cawangan & semua bulan. Semak dengan penyata bank, kemudian sahkan atau tolak.</p>
+    <div class="scroll"><table><tr><th>Cawangan</th><th>Tarikh</th><th class="r">Amaun</th><th>Jualan</th><th>Bank / rujukan</th><th>Oleh</th><th class="noprint"></th></tr>
+    ${L.map(x => `<tr><td>${esc(CAW.find(c => c.id === x.c)?.nama || x.c)}</td><td>${fmtTarikh(x.tarikh)}</td><td class="r"><b>${RM(x.amaun)}</b></td>
+      <td>${x.jualanDari ? fmtTarikh(x.jualanDari) + (x.jualanHingga && x.jualanHingga !== x.jualanDari ? ' – ' + fmtTarikh(x.jualanHingga) : '') : '—'}</td>
+      <td>${esc(x.bank || '')}${x.rujukan ? `<br><span class="muted">${esc(x.rujukan)}</span>` : ''}${x.catatan ? `<br><span class="muted">${esc(x.catatan)}</span>` : ''}</td>
+      <td>${esc(x.oleh || '')}${x.idStaf ? ` <span class="muted">(${esc(x.idStaf)})</span>` : ''}</td>
+      <td class="noprint" style="white-space:nowrap">${x.resit ? `<button class="small" data-bksresit="${x.c}|${x.id}">📷 Resit</button>` : '<span class="neg">tiada resit</span>'}
+        <button class="small primary" data-bkssah="${x.c}|${x.id}">✅ Sahkan</button><button class="small" data-bkstolak="${x.c}|${x.id}">✗ Tolak</button></td></tr>`).join('')}</table></div></div>`;
+}
+function pasangBkSemua(){
+  const ambil = v => { const [c, id] = v.split('|'); return {c, id, x: (bkTungguL[c] || []).find(y => y.id === id)}; };
+  $$('[data-bksresit]').forEach(b => b.onclick = async () => { const {c, id, x} = ambil(b.dataset.bksresit); b.disabled = true;
+    try{ const sn = await getDoc(doc(store, 'kakitangan', c, 'bankin_resit', id)); if(!sn.exists()) return toast('Gambar resit tidak dijumpai');
+      bukaModal(`<h3 style="margin-top:0">📷 Resit bank-in — ${RM(x?.amaun)} · ${esc(CAW.find(k => k.id === c)?.nama || c)}</h3><img src="${sn.data().foto}" alt="Resit" style="max-width:100%;border-radius:8px"><div class="row" style="margin-top:8px"><button class="small" id="bkTutupM">Tutup</button></div>`);
+      $('#bkTutupM').onclick = tutupModal; }catch(e){ toast('⚠ ' + (e.code || e.message)); } finally{ b.disabled = false; } });
+  $$('[data-bkssah]').forEach(b => b.onclick = async () => { const {c, id, x} = ambil(b.dataset.bkssah); if(!x) return;
+    const cat = prompt(`Sahkan bank-in ${RM(x.amaun)} (${fmtTarikh(x.tarikh)})?\nPastikan amaun sama dengan penyata bank. Catatan (pilihan):`, ''); if(cat === null) return;
+    try{ await updateDoc(doc(store, 'kakitangan', c, 'bankin', id), {status: 'disahkan', semak: {oleh: nama, masa: Date.now(), catatan: cat.trim()}}); toast('✅ Bank-in disahkan'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+  $$('[data-bkstolak]').forEach(b => b.onclick = async () => { const {c, id, x} = ambil(b.dataset.bkstolak); if(!x) return;
+    const cat = prompt(`Tolak rekod bank-in ${RM(x.amaun)}? Sebab (wajib):`, ''); if(cat === null) return; if(cat.trim().length < 5) return toast('Sebab tolak wajib (sekurang-kurangnya 5 aksara)');
+    try{ await updateDoc(doc(store, 'kakitangan', c, 'bankin', id), {status: 'ditolak', semak: {oleh: nama, masa: Date.now(), catatan: cat.trim()}}); toast('❌ Bank-in ditolak'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+}
 const bkRef = (n, id) => doc(store, 'kakitangan', cawangan, n, id);
 function pasangBankinAk(){
+  pasangBkSemua();
   const cari = id => bkAk.find(x => x.id === id);
   document.querySelectorAll('[data-bklihat]').forEach(b => b.onclick = async () => { b.disabled = true;
     try{ const sn = await getDoc(bkRef('bankin_resit', b.dataset.bklihat)); const x = cari(b.dataset.bklihat);
