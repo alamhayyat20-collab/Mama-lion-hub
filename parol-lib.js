@@ -6,12 +6,35 @@
 //   parol_log/{id}           {jenis, sebelum, selepas, sebab, oleh, olehId, idStaf, masa}   — tambah sahaja (audit)
 //   parol_checkers/{id}      {tarikh, slot, masaJadual, versiMasa, cawangan, hadir:[stafId], tidakHadir:[stafId], jumlah, hash, pendua:[id], catatan, oleh, olehId, idStaf, masa}
 //   parol_checkers_foto/{id} {data, hash, masa}
+//   parol_markah/{id}        {stafId, idStaf, nama, bulan, kriteria:{…0–100}, markah, gred, positif, negatif, sebab, adaBukti, status 'menunggu'|'disahkan',
+//                             oleh, olehId, masa, sahOleh, sahOlehId, masaSah, penjelasan, masaPenjelasan}
+//   parol_markah_bukti/{id}  {data}
+//   parol_mesej/{id}         {dari 'parol'|'peserta', kepada 'semua'|stafId|'parol', jenis 'mesej'|'arahan', perluAck, teks, bulan, oleh, olehId, idStaf, masa}
+//   parol_mesej_status/{mesejId__stafId} {mesejId, stafId, bulan, baca, ack}
 // Kuasa (Apps Akaun → Pekerja): 🛡 parol = masuk & pantau; 🎖 parolPenuh = pegawai Parol (lantik CHECKERS, ubah masa global).
-import { collection, doc, query, where, onSnapshot, getDoc, getDocs, writeBatch, serverTimestamp, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import { collection, doc, query, where, onSnapshot, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
 
 export const MASA_ASAL = ['07:00', '19:00'];
 export const MAKS_CHECKERS = 2;
-export const SEG_PAROL = ['Peserta', 'Kehadiran', 'CHECKERS', 'Log'];
+export const SEG_PAROL = ['Peserta', 'Kehadiran', 'Jadual', 'CHECKERS', 'Markah', 'Mesej', 'Queue', 'Slip', 'Log'];
+export const KRITERIA = [['disiplin', 'Disiplin'], ['kehadiran', 'Kehadiran'], ['masa', 'Ketepatan masa'], ['kerjasama', 'Kerjasama'], ['kebersihan', 'Kebersihan'], ['arahan', 'Patuh arahan'], ['sikap', 'Sikap']];
+// Gred diluluskan pemilik (Issue #4): A 90–100 Cemerlang, B 75–89 Baik, C 60–74 Perlu penambahbaikan, D 0–59 Perlu tindakan susulan
+export const gred = m => m >= 90 ? {g: 'A', label: 'Cemerlang', kelas: 'ok'} : m >= 75 ? {g: 'B', label: 'Baik', kelas: 'ok'} : m >= 60 ? {g: 'C', label: 'Perlu penambahbaikan', kelas: 'warn'} : {g: 'D', label: 'Perlu tindakan susulan', kelas: 'bad'};
+export const purataMarkah = k => { const v = KRITERIA.map(([x]) => Number(k?.[x])); return v.every(n => Number.isFinite(n) && n >= 0 && n <= 100) ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+// Baki hari lesen OBB (tarikh tamat program, YYYY-MM-DD) berbanding hari ini
+export const bakiLesen = (tamat, hari) => { if(!/^\d{4}-\d{2}-\d{2}$/.test(tamat || '')) return null; return Math.round((Date.parse(tamat + 'T00:00:00Z') - Date.parse(hari + 'T00:00:00Z')) / 864e5); };
+// Ringkasan queue kaunter tanpa RM / nama / telefon / keahlian. Jumlah didaftarkan = rekod kaunter, bukan kiraan kenderaan fizikal.
+export function ringkasQueue(order){
+  const r = {menunggu: 0, diproses: 0, siapBelumBayar: 0, siapDibayar: 0, daftar: 0, plat: []};
+  for(const o of order || []){
+    if(!o || o.latihan || o.status === 'Batal') continue;
+    r.daftar++;
+    const k = o.status === 'Selesai' ? 'siapDibayar' : o.status === 'Siap' ? 'siapBelumBayar' : o.status === 'Menunggu' ? 'menunggu' : 'diproses';
+    r[k]++;
+    if(k !== 'siapDibayar') r.plat.push({plat: String(o.plat || '').toUpperCase().slice(0, 20), status: o.status || ''});
+  }
+  return r;
+}
 export const sebabSah = s => typeof s === 'string' && s.trim().length >= 5;
 export const masaSah = m => Array.isArray(m) && m.length === 2 && new Set(m).size === 2 && m.every(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t));
 // Slot paling hampir dengan masa sekarang (0 = masa pertama, 1 = masa kedua)
@@ -27,13 +50,15 @@ export async function hashTeks(t){
 }
 
 export function modulParol(ctx){
-  const { store, saya, peserta, esc, toast, sahkanPin, capGambar, hariIni, rerender, log, CAWANGAN, K, PUSAT } = ctx;
+  const { store, saya, peserta, esc, toast, sahkanPin, capGambar, hariIni, rerender, log, CAWANGAN, K, PUSAT, mod = 'pekerja', akaunPantau = false, tambahHari, namaSyif = k => k, fTarikhPendek = t => t, hariOperasi = hariIni, LS, htmlSlipGaji, fBulanGaji, jumlahGaji } = ctx;
   const refTetapan = doc(store, 'parol', 'tetapan');
   let tetapan = {checkers: [], masa: MASA_ASAL, versiCheckers: 0, versiMasa: 0}, sedia = false;
   let seg = 'Peserta', cari = '', tarikhP = null, rekodCK = [], logP = [], hadirP = [];
   const unsub = [], unsubTarikh = [];
-  const bolehPantau = () => !!(saya()?.kuasa?.parol || saya()?.kuasa?.parolPenuh);
-  const penuh = () => !!saya()?.kuasa?.parolPenuh;
+  // Dari Apps Akaun (pemilik / Admin Gaji, ID Admin): pantau sahaja — tiada tulisan
+  const bolehPantau = () => akaunPantau || !!(saya()?.kuasa?.parol || saya()?.kuasa?.parolPenuh);
+  const penuh = () => !akaunPantau && !!saya()?.kuasa?.parolPenuh;
+  const bolehTulis = () => !akaunPantau && !!(saya()?.kuasa?.parol || saya()?.kuasa?.parolPenuh);
   const masa = () => masaSah(tetapan.masa) ? tetapan.masa : MASA_ASAL;
   const sayaChecker = () => !!saya() && (tetapan.checkers || []).includes(saya().id);
   const nama = id => peserta().find(p => p.id === id)?.nama || id;
@@ -41,12 +66,33 @@ export function modulParol(ctx){
   const namaCaw = c => CAWANGAN.find(x => x.id === c)?.nama || c || '';
   const tarikh = () => tarikhP || hariIni();
   const stopT = () => { unsubTarikh.forEach(f => f && f()); unsubTarikh.length = 0; };
+  let markahL = [], mesejL = [], statusL = [], queueC = {}, slipL = [], slipBulan = '', bulanM = null;
+  const bulan = () => bulanM || tarikh().slice(0, 7);
+  const unsubBulan = [], unsubQ = [];
+  const stopB = () => { unsubBulan.forEach(f => f && f()); unsubBulan.length = 0; };
+  const stopQ = () => { unsubQ.forEach(f => f && f()); unsubQ.length = 0; };
+  const ms = t => t?.seconds ? t.seconds * 1000 : typeof t === 'number' ? t : 0;
+  const fMasa = t => ms(t) ? new Date(ms(t)).toLocaleString('en-GB', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
+  const st = id => peserta().find(p => p.id === id);
+  const htmlLesen = p => { const b = bakiLesen(p?.obbTamat, hariIni()); if(b == null) return '<span class="tag">lesen: tarikh belum diisi</span>';
+    return `<span class="tag ${b < 0 ? 'bad' : b <= 30 ? 'warn' : 'ok'}">lesen ${esc(p.obbTamat)} · ${b < 0 ? 'tamat ' + (-b) + ' hari lalu' : b + ' hari lagi'}</span>`; };
+  // Data bulanan: markah & mesej (Parol: semua; Lion Crew: diri sendiri)
+  function langganBulan(){
+    const b = mod === 'crew' ? hariIni().slice(0, 7) : bulan(), s0 = saya();
+    if(!s0 || (unsubBulan.b === b && unsubBulan.length)) return;
+    stopB(); unsubBulan.b = b;
+    const qMarkah = mod === 'crew' ? query(collection(store, 'parol_markah'), where('stafId', '==', s0.id)) : query(collection(store, 'parol_markah'), where('bulan', '==', b));
+    unsubBulan.push(onSnapshot(qMarkah, s => { markahL = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => ms(y.masa) - ms(x.masa)); rerender(); }, () => {}));
+    unsubBulan.push(onSnapshot(query(collection(store, 'parol_mesej'), where('bulan', '==', b)), s => { mesejL = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => ms(x.masa) - ms(y.masa)); rerender(); }, () => {}));
+    unsubBulan.push(onSnapshot(query(collection(store, 'parol_mesej_status'), where('bulan', '==', b)), s => { statusL = s.docs.map(d => ({id: d.id, ...d.data()})); rerender(); }, () => {}));
+  }
 
   function mula(){
     henti();
     unsub.push(onSnapshot(refTetapan, s => { tetapan = {...tetapan, ...(s.exists() ? s.data() : {})}; sedia = true; rerender(); }, () => { sedia = true; }));
+    if(mod === 'crew') langganBulan();
   }
-  function henti(){ unsub.forEach(f => f && f()); unsub.length = 0; stopT(); }
+  function henti(){ unsub.forEach(f => f && f()); unsub.length = 0; stopT(); stopB(); stopQ(); }
   function langganTarikh(){
     if(unsubTarikh.t === tarikh() && unsubTarikh.length) return;
     stopT(); unsubTarikh.t = tarikh();
@@ -154,7 +200,7 @@ export function modulParol(ctx){
       return !akhir ? '<span class="tag bad">belum punch</span>' : akhir.jenis === 'masuk' ? `<span class="tag ok">🟢 masuk ${akhir.masa?.seconds ? new Date(akhir.masa.seconds * 1000).toLocaleTimeString('en-GB').slice(0, 5) : ''}</span>` : '<span class="tag">🔴 keluar</span>'; };
     return `<div class="card"><input id="pCari" placeholder="🔎 Cari ID / nama / program" value="${esc(cari)}">
       <div class="muted" style="margin:8px 0">${ps.length} peserta · status ${tarikh() === hariIni() ? 'hari ini' : tarikh()}</div>
-      ${ps.map(p => `<div class="item"><div><b>${esc(p.idStaf || '')} · ${esc(p.nama)}</b><small>${esc(p.obb || '')}${(tetapan.checkers || []).includes(p.id) ? ' · ✅ CHECKERS' : ''}</small></div>${status(p.id)}</div>`).join('') || '<p class="muted">Tiada peserta. Tanda Program OBB (PBSL / CSI) dalam Apps Akaun → Pekerja.</p>'}</div>`;
+      ${ps.map(p => `<div class="item" data-profil="${esc(p.id)}" style="cursor:pointer"><div><b>${esc(p.idStaf || '')} · ${esc(p.nama)}</b><small>${esc(p.obb || '')}${(tetapan.checkers || []).includes(p.id) ? ' · ✅ CHECKERS' : ''}${gredTerkini(p.id) ? ' · gred ' + gredTerkini(p.id) : ''}</small><div style="margin-top:4px">${htmlLesen(p)}</div></div>${status(p.id)}</div>`).join('') || '<p class="muted">Tiada peserta. Tanda Program OBB (PBSL / CSI) dalam Apps Akaun → Pekerja.</p>'}</div>`;
   }
   function htmlKehadiran(){
     const rs = hadirP.slice().sort((a, b) => (b.masa?.seconds || 0) - (a.masa?.seconds || 0));
@@ -187,10 +233,12 @@ export function modulParol(ctx){
   }
   function viewParol(){
     if(!bolehPantau()) return '<div class="card notice bad">ID ini tiada kuasa Lion Parol. Hubungi Dato\' / Datin.</div>';
-    langganTarikh();
+    if(seg === 'Slip' && !penuh() && !akaunPantau) seg = 'Peserta';
+    langganTarikh(); langganBulan(); if(seg === 'Queue') langganQueue(); else stopQ(); if(seg === 'Jadual') langganJadual();
     const html = `<div class="card" style="padding:10px"><div class="between"><b>🛡 Lion Parol</b><input id="pTarikh" type="date" value="${tarikh()}" style="width:auto;margin:0"></div></div>
-      <div class="seg" style="grid-template-columns:repeat(4,1fr)">${SEG_PAROL.map(s => `<button class="${s === seg ? 'on' : ''}" data-pseg="${s}" style="font-size:12px">${s}</button>`).join('')}</div>
-      ${({Peserta: htmlPeserta, Kehadiran: htmlKehadiran, CHECKERS: htmlCheckers, Log: htmlLog})[seg]()}`;
+      <div class="seg" style="grid-template-columns:repeat(4,1fr)">${SEG_PAROL.filter(x => x !== 'Slip' || penuh() || akaunPantau).map(s => `<button class="${s === seg ? 'on' : ''}" data-pseg="${s}" style="font-size:12px">${s}${s === 'Mesej' && balasanBaru() ? ` (${balasanBaru()})` : ''}</button>`).join('')}</div>
+      ${akaunPantau ? '<div class="notice" style="margin-bottom:10px">👁 Dibuka dari Apps Akaun — paparan pantau sahaja.</div>' : ''}
+      ${({Peserta: htmlPeserta, Kehadiran: htmlKehadiran, CHECKERS: htmlCheckers, Jadual: htmlJadual, Markah: htmlMarkahParol, Mesej: htmlMesejParol, Queue: htmlQueue, Slip: htmlSlip, Log: htmlLog})[seg]()}`;
     return html;
   }
   function pasangParol(){
@@ -202,6 +250,8 @@ export function modulParol(ctx){
     const t1 = document.getElementById('btnTukarCK'); if(t1) t1.onclick = borangCheckers;
     const t2 = document.getElementById('btnMasa'); if(t2) t2.onclick = borangMasa;
     const a4 = document.getElementById('btnA4'); if(a4) a4.onclick = cetakA4;
+    document.querySelectorAll('[data-profil]').forEach(b => b.onclick = () => profil(b.dataset.profil));
+    pasangMarkahParol(); pasangMesej(); pasangSlip();
   }
 
   // ---------- Lion Crew: tab CHECKERS (peserta yang dilantik sahaja) ----------
@@ -266,5 +316,215 @@ export function modulParol(ctx){
     }catch(e){ toast('⚠ Gagal: ' + (e.code === 'permission-denied' ? 'akses ditolak (rules)' : e.message)); }
   }
 
-  return { mula, henti, viewParol, pasangParol, viewCheckers, pasangCheckers, bolehPantau, sayaChecker, get sedia(){ return sedia; }, get tetapan(){ return tetapan; } };
+  // ---------- 📈 Markah prestasi (A–D) ----------
+  const gredTerkini = id => { const m = markahL.filter(x => x.stafId === id && x.status === 'disahkan')[0]; return m ? gred(m.markah).g : ''; };
+  function htmlMarkahParol(){
+    const L = markahL;
+    return `<div class="card"><div class="between"><h3 style="margin:0">📈 Markah prestasi · ${bulan()}</h3>${bolehTulis() ? '<button class="btn emas" id="mkBaru" style="padding:8px 10px">+ Penilaian</button>' : ''}</div>
+      <div class="muted" style="font-size:12px;margin-top:6px">A 90–100 Cemerlang · B 75–89 Baik · C 60–74 Perlu penambahbaikan · D 0–59 Perlu tindakan susulan. Pengesahan akhir oleh pegawai Parol (🎖).</div></div>
+      ${L.map(m => { const g = gred(m.markah); return `<div class="card"><div class="between"><b>${esc(m.idStaf || '')} · ${esc(m.nama || '')}</b><span class="tag ${g.kelas}">${g.g} · ${m.markah}</span></div>
+        <small class="muted">${KRITERIA.map(([k, l]) => `${l} ${m.kriteria?.[k] ?? '-'}`).join(' · ')}</small>
+        ${m.positif ? `<div style="margin-top:6px">➕ ${esc(m.positif)}</div>` : ''}${m.negatif ? `<div>➖ ${esc(m.negatif)}</div>` : ''}
+        <div class="muted" style="font-size:12px;margin-top:4px">Sebab: ${esc(m.sebab || '')} · penilai ${esc(m.oleh || '')} · ${fMasa(m.masa)}${m.adaBukti ? ` · <a href="#" data-mkbukti="${m.id}" onclick="return false">📎 bukti</a>` : ''}</div>
+        ${m.penjelasan ? `<div class="notice" style="margin-top:6px">💬 Penjelasan peserta (${fMasa(m.masaPenjelasan)}): ${esc(m.penjelasan)}</div>` : ''}
+        <div class="between" style="margin-top:6px">${m.status === 'disahkan' ? `<span class="tag ok">✅ disahkan · ${esc(m.sahOleh || '')} ${fMasa(m.masaSah)}</span>` : '<span class="tag warn">menunggu pengesahan</span>'}
+        ${m.status !== 'disahkan' && penuh() ? `<button class="btn pri" data-mksah="${m.id}" style="padding:8px 10px">✅ Sahkan</button>` : ''}</div></div>`; }).join('') || '<div class="card muted">Tiada penilaian bulan ini.</div>'}`;
+  }
+  function borangMarkah(){
+    const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#0008;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    let bukti = '';
+    w.innerHTML = `<div class="card" style="width:100%;max-width:440px;margin:0"><h3 style="margin-top:0">📈 Penilaian prestasi</h3>
+      <label>Peserta</label><select id="mkP">${peserta().map(p => `<option value="${esc(p.id)}">${esc(p.idStaf || '')} · ${esc(p.nama)}</option>`).join('')}</select>
+      <label>Bulan</label><input id="mkB" type="month" value="${hariIni().slice(0, 7)}">
+      <div class="grid2">${KRITERIA.map(([k, l]) => `<div><label>${l} (0–100)</label><input data-mkk="${k}" type="number" inputmode="numeric" min="0" max="100"></div>`).join('')}</div>
+      <div class="tag" id="mkHasil" style="margin-top:8px">Markah: -</div>
+      <label>➕ Penilaian positif</label><input id="mkPos" placeholder="cth: membantu rakan, datang awal">
+      <label>➖ Penilaian negatif</label><input id="mkNeg" placeholder="cth: lewat 2 kali minggu ini">
+      <label>Sebab / ringkasan (wajib)</label><input id="mkSebab">
+      <label>Bukti (pilihan)</label><input id="mkBukti" type="file" accept="image/*"><img id="mkPrev" class="prev hidden">
+      <div class="grid2" style="margin-top:10px"><button class="btn" id="mkBatal">Batal</button><button class="btn pri" id="mkOk">Simpan</button></div></div>`;
+    document.body.appendChild(w);
+    const kriteria = () => Object.fromEntries([...w.querySelectorAll('[data-mkk]')].map(i => [i.dataset.mkk, i.value === '' ? NaN : Math.round(Number(i.value))]));
+    w.querySelectorAll('[data-mkk]').forEach(i => i.oninput = () => { const m = purataMarkah(kriteria()); w.querySelector('#mkHasil').textContent = m == null ? 'Markah: -' : `Markah: ${m} · Gred ${gred(m).g} (${gred(m).label})`; });
+    w.querySelector('#mkBukti').onchange = async e => { const f = e.target.files[0]; if(!f) return; try{ bukti = await capGambar(f, null, 900, 0.6); const im = w.querySelector('#mkPrev'); im.src = bukti; im.classList.remove('hidden'); }catch(_){ toast('Gagal baca gambar'); } };
+    w.querySelector('#mkBatal').onclick = () => w.remove();
+    w.querySelector('#mkOk').onclick = async () => {
+      const k = kriteria(), m = purataMarkah(k), p = st(w.querySelector('#mkP').value), b = w.querySelector('#mkB').value, sebab = w.querySelector('#mkSebab').value;
+      if(!p) return toast('Pilih peserta'); if(!/^\d{4}-\d{2}$/.test(b)) return toast('Pilih bulan');
+      if(m == null) return toast('Isi semua 7 kriteria (0–100)'); if(!sebabSah(sebab)) return toast('Sila tulis sebab (sekurang-kurangnya 5 aksara)');
+      w.remove();
+      if(!await sahkanPin(`📈 Sahkan penilaian ${p.nama}`, {sebab: false})) return;
+      const s0 = saya(), ref = doc(collection(store, 'parol_markah')), bt = writeBatch(store);
+      bt.set(ref, {stafId: p.id, idStaf: p.idStaf || '', nama: p.nama, bulan: b, kriteria: k, markah: m, gred: gred(m).g, positif: w.querySelector('#mkPos').value.trim().slice(0, 300), negatif: w.querySelector('#mkNeg').value.trim().slice(0, 300),
+        sebab: sebab.trim().slice(0, 500), adaBukti: !!bukti, status: 'menunggu', oleh: s0.nama, olehId: s0.id, masa: serverTimestamp()});
+      if(bukti) bt.set(doc(store, 'parol_markah_bukti', ref.id), {data: bukti, olehId: s0.id, masa: serverTimestamp()});
+      try{ await bt.commit(); log('Lion Parol: penilaian prestasi', `${p.idStaf} ${p.nama} · ${b} · ${m} (${gred(m).g})`); toast('✅ Penilaian disimpan — menunggu pengesahan'); }
+      catch(e){ toast('⚠ Gagal: ' + (e.code === 'permission-denied' ? 'akses ditolak (rules)' : e.message)); }
+    };
+  }
+  async function sahkanMarkah(id){
+    const m = markahL.find(x => x.id === id); if(!m) return;
+    if(!await sahkanPin(`✅ Sahkan markah ${m.nama} (${m.markah}, gred ${gred(m.markah).g})`, {sebab: false})) return;
+    const s0 = saya();
+    try{ await updateDoc(doc(store, 'parol_markah', id), {status: 'disahkan', sahOleh: s0.nama, sahOlehId: s0.id, masaSah: serverTimestamp()}); log('Lion Parol: sahkan markah', `${m.idStaf} ${m.nama} · ${m.bulan} · ${m.markah}`); toast('✅ Markah disahkan'); }
+    catch(e){ toast('⚠ Gagal: ' + (e.code === 'permission-denied' ? 'akses ditolak (rules)' : e.message)); }
+  }
+  function pasangMarkahParol(){
+    const b = document.getElementById('mkBaru'); if(b) b.onclick = borangMarkah;
+    document.querySelectorAll('[data-mksah]').forEach(x => x.onclick = () => sahkanMarkah(x.dataset.mksah));
+    document.querySelectorAll('[data-mkbukti]').forEach(x => x.onclick = () => lihatFoto(['parol_markah_bukti'], x.dataset.mkbukti, 'Bukti penilaian'));
+  }
+
+  // ---------- 👤 Profil peserta ----------
+  async function profil(id){
+    const p = st(id); if(!p) return;
+    const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#0008;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    w.innerHTML = `<div class="card" style="width:100%;max-width:440px;margin:0"><div class="between"><h3 style="margin:0">👤 ${esc(p.idStaf || '')} · ${esc(p.nama)}</h3><button class="btn" id="prTutup" style="padding:6px 10px">✕</button></div>
+      <div style="margin:8px 0">${esc(p.obb || '')} ${htmlLesen(p)}${(tetapan.checkers || []).includes(p.id) ? ' <span class="tag ok">✅ CHECKERS</span>' : ''}</div><div id="prIsi" class="muted">Memuatkan…</div></div>`;
+    document.body.appendChild(w);
+    w.querySelector('#prTutup').onclick = () => w.remove(); w.onclick = e => { if(e.target === w) w.remove(); };
+    try{
+      const b = hariIni().slice(0, 7);
+      const [h, mk] = await Promise.all([getDocs(query(K(PUSAT, 'kehadiran'), where('stafId', '==', id), where('bulan', '==', b))), getDocs(query(collection(store, 'parol_markah'), where('stafId', '==', id)))]);
+      const hari = [...new Set(h.docs.map(d => d.data().tarikh))].sort().reverse();
+      const M = mk.docs.map(d => d.data()).sort((x, y) => String(y.bulan).localeCompare(String(x.bulan)));
+      w.querySelector('#prIsi').innerHTML = `<div class="grid2"><div class="card" style="margin:0"><div class="muted">Hari hadir ${b}</div><div class="metric">${hari.length}</div></div><div class="card" style="margin:0"><div class="muted">Gred terkini</div><div class="metric">${M.find(x => x.status === 'disahkan') ? gred(M.find(x => x.status === 'disahkan').markah).g : '-'}</div></div></div>
+        <h4>Sejarah markah</h4>${M.map(x => `<div class="item"><div><b>${esc(x.bulan)} · ${x.markah} (${gred(x.markah).g})</b><small>${esc(x.sebab || '')}${x.penjelasan ? ' · 💬 ' + esc(x.penjelasan) : ''}</small></div><span class="tag ${x.status === 'disahkan' ? 'ok' : 'warn'}">${x.status}</span></div>`).join('') || '<p class="muted">Tiada.</p>'}
+        <h4>Hari hadir bulan ini</h4><div class="muted">${hari.join(', ') || 'Tiada rekod.'}</div>`;
+    }catch(e){ w.querySelector('#prIsi').textContent = 'Gagal memuatkan: ' + (e.code || e.message); }
+  }
+
+  // ---------- 💬 Mesej & arahan (status baca / pengesahan) ----------
+  const statusDari = (mid, sid) => statusL.find(x => x.mesejId === mid && x.stafId === sid);
+  const penerima = m => m.kepada === 'semua' ? peserta().map(p => p.id) : [m.kepada];
+  const balasanBaru = () => mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).length;
+  function htmlMesejParol(){
+    const L = mesejL.slice().reverse();
+    return `${bolehTulis() ? `<div class="card"><h3 style="margin-top:0">✉ Hantar kepada peserta</h3>
+        <label>Kepada</label><select id="msK"><option value="semua">Semua peserta OBB</option>${peserta().map(p => `<option value="${esc(p.id)}">${esc(p.idStaf || '')} · ${esc(p.nama)}</option>`).join('')}</select>
+        <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:8px"><button class="on" data-msj="mesej">💬 Mesej</button><button data-msj="arahan">📌 Arahan (wajib sahkan)</button></div>
+        <textarea id="msT" rows="3" placeholder="Tulis mesej / arahan"></textarea>
+        <button class="btn pri big" id="msHantar" style="margin-top:8px">Hantar</button></div>` : ''}
+      <div class="card"><h3 style="margin-top:0">Mesej ${bulan()}</h3>${L.map(m => {
+        if(m.dari === 'peserta') return `<div class="item"><div><b>↩ ${esc(m.idStaf || '')} ${esc(m.oleh || '')}</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div>${statusL.some(x => x.mesejId === m.id && x.stafId === 'parol') ? '<span class="tag">dibaca</span>' : '<span class="tag warn">baru</span>'}</div>`;
+        const R = penerima(m), baca = R.filter(id => statusDari(m.id, id)?.baca).length, ack = R.filter(id => statusDari(m.id, id)?.ack).length;
+        return `<div class="item"><div><b>${m.jenis === 'arahan' ? '📌 ARAHAN' : '💬'} → ${m.kepada === 'semua' ? 'semua' : esc(idStaf(m.kepada) || nama(m.kepada))}</b><small>${esc(m.oleh || '')} · ${fMasa(m.masa)}</small><div>${esc(m.teks)}</div>
+          <small>👁 dibaca ${baca}/${R.length}${m.perluAck ? ` · ✅ disahkan ${ack}/${R.length}` : ''}${R.length && baca < R.length ? ' · belum baca: ' + R.filter(id => !statusDari(m.id, id)?.baca).map(id => esc(idStaf(id) || nama(id))).join(', ') : ''}</small></div></div>`; }).join('') || '<p class="muted">Tiada mesej.</p>'}</div>`;
+  }
+  let msJenis = 'mesej';
+  async function hantarMesej(dari, kepada, teks, jenis){
+    const s0 = saya(); teks = (teks || '').trim();
+    if(teks.length < 2) return toast('Tulis mesej dahulu');
+    const b = hariIni().slice(0, 7);
+    try{ await setDoc(doc(collection(store, 'parol_mesej')), {dari, kepada, jenis, perluAck: jenis === 'arahan', teks: teks.slice(0, 1000), bulan: b, oleh: s0.nama, olehId: s0.id, idStaf: s0.idStaf || '', masa: serverTimestamp()});
+      log(dari === 'parol' ? 'Lion Parol: hantar ' + jenis : 'Lion Crew: balas mesej Parol', `${kepada === 'semua' ? 'semua peserta' : kepada === 'parol' ? 'Lion Parol' : idStaf(kepada) || kepada} · ${teks.slice(0, 80)}`); toast('✅ Dihantar'); return true; }
+    catch(e){ toast('⚠ Gagal: ' + (e.code === 'permission-denied' ? 'akses ditolak (rules)' : e.message)); return false; }
+  }
+  const statusDihantar = new Set();
+  async function tandaStatus(m, sid, {ack = false} = {}){
+    const ada = statusDari(m.id, sid), ref = doc(store, 'parol_mesej_status', `${m.id}__${sid}`), kunci = `${m.id}__${sid}__${ack ? 'ack' : 'baca'}`;
+    if(ada?.baca && (!ack || ada.ack)) return;
+    if(statusDihantar.has(kunci)) return; statusDihantar.add(kunci);
+    try{ await setDoc(ref, {mesejId: m.id, stafId: sid, bulan: m.bulan, baca: ada?.baca || serverTimestamp(), ack: ack ? serverTimestamp() : (ada?.ack || null), olehId: saya().id}); }catch(e){ console.warn('status mesej', e); }
+  }
+  function pasangMesej(){
+    document.querySelectorAll('[data-msj]').forEach(b => b.onclick = () => { msJenis = b.dataset.msj; document.querySelectorAll('[data-msj]').forEach(x => x.classList.toggle('on', x === b)); });
+    const h = document.getElementById('msHantar');
+    if(h) h.onclick = async () => { const ok = await hantarMesej(mod === 'crew' ? 'peserta' : 'parol', mod === 'crew' ? 'parol' : document.getElementById('msK').value, document.getElementById('msT').value, mod === 'crew' ? 'mesej' : msJenis); if(ok){ document.getElementById('msT').value = ''; msJenis = 'mesej'; } };
+    // Parol: balasan peserta ditanda dibaca bila tab Mesej dibuka
+    if(mod !== 'crew' && seg === 'Mesej' && bolehTulis()) mesejL.filter(m => m.dari === 'peserta' && !statusL.some(x => x.mesejId === m.id && x.stafId === 'parol')).forEach(m => tandaStatus(m, 'parol'));
+  }
+
+  // ---------- 🚗 Queue dua cawangan (tanpa RM / nama / telefon / keahlian) ----------
+  function langganQueue(){
+    const t = hariOperasi();
+    if(unsubQ.t === t && unsubQ.length) return;
+    stopQ(); unsubQ.t = t;
+    for(const c of CAWANGAN) unsubQ.push(onSnapshot(query(LS(c.id, 'order'), where('tarikh', '==', t)), s => { queueC[c.id] = ringkasQueue(s.docs.map(d => d.data())); if(seg === 'Queue') rerender(); }, () => {}));
+  }
+  function htmlQueue(){
+    return CAWANGAN.map(c => { const q = queueC[c.id] || ringkasQueue([]);
+      return `<div class="card"><h3 style="margin-top:0">🚗 ${esc(c.nama)} · ${hariOperasi()}</h3>
+        <div class="grid2"><div class="card" style="margin:0"><div class="muted">Menunggu</div><div class="metric">${q.menunggu}</div></div><div class="card" style="margin:0"><div class="muted">Sedang diproses</div><div class="metric">${q.diproses}</div></div>
+        <div class="card" style="margin:0"><div class="muted">Siap belum bayar</div><div class="metric">${q.siapBelumBayar}</div></div><div class="card" style="margin:0"><div class="muted">Siap dibayar</div><div class="metric">${q.siapDibayar}</div></div></div>
+        <div class="muted" style="margin-top:8px">Jumlah didaftarkan hari ini: <b>${q.daftar}</b> (rekod kaunter, bukan kiraan kenderaan fizikal)</div>
+        ${penuh() && q.plat.length ? `<div style="margin-top:6px">${q.plat.map(x => `<span class="tag" style="margin:2px">${esc(x.plat)} · ${esc(x.status)}</span>`).join('')}</div>` : ''}</div>`; }).join('');
+  }
+
+  // ---------- 📅 Jadual kerja peserta (roster 7 hari dari tarikh dipilih) ----------
+  let rosterP = {}, unsubR = null, rosterDari = '';
+  function langganJadual(){
+    const t = tarikh(); if(unsubR && rosterDari === t) return;
+    if(unsubR) unsubR(); rosterDari = t;
+    unsubR = onSnapshot(query(K(PUSAT, 'roster'), where('tarikh', '>=', t), where('tarikh', '<=', tambahHari(t, 6))), s => { rosterP = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if(seg === 'Jadual') rerender(); }, () => {});
+    unsub.push(() => { if(unsubR){ unsubR(); unsubR = null; } });
+  }
+  function htmlJadual(){
+    const t = tarikh(), hari = [...Array(7)].map((_, i) => tambahHari(t, i));
+    return `<div class="card"><h3 style="margin-top:0">📅 Jadual kerja peserta</h3><div class="muted" style="font-size:12px">7 hari dari ${t} · daripada roster Apps Pekerja</div></div>
+      ${hari.map(h => { const r = rosterP[h] || {}; const L = peserta().map(p => ({p, k: r.syif?.[p.id] || '', tp: r.tempat?.[p.id]}));
+        return `<div class="card"><b>${esc(fTarikhPendek(h))}</b>${L.map(x => `<div class="item"><div><b>${esc(x.p.idStaf || '')} · ${esc(x.p.nama)}</b>${x.tp?.c ? `<small>${esc(namaCaw(x.tp.c))}</small>` : ''}</div><span class="tag ${x.k ? 'ok' : ''}">${x.k ? esc(namaSyif(x.k)) : 'tiada'}</span></div>`).join('') || '<p class="muted">Tiada peserta.</p>'}</div>`; }).join('')}`;
+  }
+
+  // ---------- 🧾 Slip gaji pukal (baca / cetak sahaja — pegawai Parol 🎖) ----------
+  function htmlSlip(){
+    const b = slipBulan || hariIni().slice(0, 7);
+    return `<div class="card"><div class="between"><h3 style="margin:0">🧾 Slip gaji peserta</h3><input id="slB" type="month" value="${b}" style="width:auto;margin:0"></div>
+      <p class="muted" style="font-size:12px">Slip rasmi yang telah diluluskan di Apps Akaun. Lihat / cetak sahaja — tiada pengiraan atau pindaan di sini.</p>
+      <button class="btn" id="slMuat">🔄 Muatkan slip ${b}</button></div>
+      ${slipL.length ? `<div class="card">${slipL.map(x => `<div class="item" data-slip1="${esc(x.id)}" style="cursor:pointer"><div><b>${esc(x.idStaf || '')} · ${esc(x.nama || '')}</b><small>${esc(fBulanGaji ? fBulanGaji(x.bulan) : x.bulan)} · ${esc(x.status)}</small></div><span class="tag">lihat</span></div>`).join('')}
+        <button class="btn pri big" id="slCetak" style="margin-top:8px">🖨 Cetak semua (${slipL.length})</button></div>` : slipBulan ? '<div class="card muted">Tiada slip diluluskan untuk peserta pada bulan ini.</div>' : ''}`;
+  }
+  function cetakSlip(L){
+    const w = window.open('', '_blank'); if(!w) return toast('Benarkan pop-up untuk cetak');
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Slip gaji peserta ${esc(slipBulan)}</title><style>@media print{.slip-gaji{page-break-after:always}}body{padding:12px}</style></head><body>${L.map(x => htmlSlipGaji(x) + '<div style="height:16px"></div>').join('')}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+    w.document.close();
+    log('Lion Parol: cetak slip gaji', `${slipBulan} · ${L.length} slip`);
+  }
+  function pasangSlip(){
+    const m = document.getElementById('slMuat');
+    if(m) m.onclick = async () => {
+      if(!penuh() && !akaunPantau) return;
+      slipBulan = document.getElementById('slB').value || hariIni().slice(0, 7);
+      try{ const ids = new Set(peserta().map(p => p.id));
+        const r = await getDocs(query(collection(store, 'akaun', 'mama-lion', 'gaji'), where('bulan', '==', slipBulan), where('status', 'in', ['lulus', 'dibayar'])));
+        slipL = r.docs.map(d => ({id: d.id, ...d.data()})).filter(x => ids.has(x.stafId)).sort((a, b) => String(a.idStaf).localeCompare(String(b.idStaf)));
+        log('Lion Parol: lihat slip gaji', `${slipBulan} · ${slipL.length} slip`); rerender();
+      }catch(e){ toast('⚠ Gagal muat slip: ' + (e.code || e.message)); }
+    };
+    document.querySelectorAll('[data-slip1]').forEach(x => x.onclick = () => { const s1 = slipL.find(y => y.id === x.dataset.slip1); if(s1) cetakSlip([s1]); });
+    const c = document.getElementById('slCetak'); if(c) c.onclick = () => cetakSlip(slipL);
+  }
+
+  // ---------- 📋 Lion Crew: tab OBB (lesen, markah saya, mesej Parol) ----------
+  function viewOBB(){
+    langganBulan();
+    const s0 = saya(), M = markahL.filter(m => m.stafId === s0.id);
+    const L = mesejL.filter(m => (m.dari === 'parol' && (m.kepada === 'semua' || m.kepada === s0.id)) || (m.dari === 'peserta' && m.olehId === s0.id)).slice().reverse();
+    return `<div class="card"><h3 style="margin-top:0">📋 Program OBB saya</h3><div>${esc(s0.obb || '')} ${htmlLesen(s0)}</div></div>
+      <div class="card"><h3 style="margin-top:0">💬 Mesej & arahan Lion Parol</h3>
+        ${L.map(m => { if(m.dari === 'peserta') return `<div class="item"><div><b>↩ Saya</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div></div>`;
+          const sx = statusDari(m.id, s0.id);
+          return `<div class="item"><div><b>${m.jenis === 'arahan' ? '📌 ARAHAN' : '💬 Mesej'} · ${esc(m.oleh || '')}</b><small>${fMasa(m.masa)}</small><div>${esc(m.teks)}</div></div>
+            ${m.perluAck ? (sx?.ack ? '<span class="tag ok">✅ disahkan</span>' : `<button class="btn pri" data-ack="${m.id}" style="padding:8px 10px">✅ Sahkan terima</button>`) : '<span class="tag">dibaca</span>'}</div>`; }).join('') || '<p class="muted">Tiada mesej.</p>'}
+        <textarea id="msT" rows="2" placeholder="Balas kepada Lion Parol"></textarea><button class="btn pri" id="msHantar" style="margin-top:6px">Hantar</button></div>
+      <div class="card"><h3 style="margin-top:0">📈 Markah prestasi saya</h3>${M.map(m => { const g = gred(m.markah); return `<div class="item" style="display:block"><div class="between"><b>${esc(m.bulan)} · ${m.markah}</b><span class="tag ${g.kelas}">${g.g} · ${g.label}</span></div>
+          <small class="muted">${KRITERIA.map(([k, l]) => `${l} ${m.kriteria?.[k] ?? '-'}`).join(' · ')}</small>${m.positif ? `<div>➕ ${esc(m.positif)}</div>` : ''}${m.negatif ? `<div>➖ ${esc(m.negatif)}</div>` : ''}
+          <div class="muted" style="font-size:12px">Sebab: ${esc(m.sebab || '')} · ${m.status === 'disahkan' ? '✅ disahkan' : 'menunggu pengesahan'}</div>
+          ${m.penjelasan ? `<div class="notice">💬 Penjelasan saya: ${esc(m.penjelasan)}</div>` : `<button class="btn" data-jelas="${m.id}" style="margin-top:6px;padding:8px 10px">✍ Beri penjelasan</button>`}</div>`; }).join('') || '<p class="muted">Belum ada penilaian.</p>'}</div>`;
+  }
+  function pasangOBB(){
+    const s0 = saya();
+    mesejL.filter(m => m.dari === 'parol' && (m.kepada === 'semua' || m.kepada === s0.id) && !statusDari(m.id, s0.id)?.baca).forEach(m => tandaStatus(m, s0.id));
+    document.querySelectorAll('[data-ack]').forEach(b => b.onclick = async () => { const m = mesejL.find(x => x.id === b.dataset.ack); if(!m) return;
+      if(!await sahkanPin('✅ Sahkan terima arahan', {sebab: false})) return; await tandaStatus(m, s0.id, {ack: true}); log('Lion Crew: sahkan arahan', m.teks.slice(0, 80)); toast('✅ Arahan disahkan diterima'); });
+    document.querySelectorAll('[data-jelas]').forEach(b => b.onclick = async () => { const m = markahL.find(x => x.id === b.dataset.jelas); if(!m) return;
+      const t = prompt('Penjelasan anda tentang penilaian ini:'); if(!t || t.trim().length < 3) return;
+      try{ await updateDoc(doc(store, 'parol_markah', m.id), {penjelasan: t.trim().slice(0, 500), masaPenjelasan: serverTimestamp(), penjelasanOlehId: s0.id}); log('Lion Crew: penjelasan markah', `${m.bulan} · ${t.trim().slice(0, 60)}`); toast('✅ Penjelasan dihantar'); }
+      catch(e){ toast('⚠ Gagal: ' + (e.code === 'permission-denied' ? 'akses ditolak (rules)' : e.message)); } });
+    pasangMesej();
+  }
+  const ackBaru = () => { const s0 = saya(); if(!s0) return 0; return mesejL.filter(m => m.dari === 'parol' && (m.kepada === 'semua' || m.kepada === s0.id) && (m.perluAck ? !statusDari(m.id, s0.id)?.ack : !statusDari(m.id, s0.id)?.baca)).length; };
+
+  return { mula, henti, viewParol, pasangParol, viewCheckers, pasangCheckers, viewOBB, pasangOBB, ackBaru, langganBulan, bolehPantau, sayaChecker, get sedia(){ return sedia; }, get tetapan(){ return tetapan; } };
 }

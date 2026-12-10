@@ -159,7 +159,7 @@ import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.08-1';
 pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.08-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.10-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -2083,17 +2083,17 @@ function mulaHR(){
   unsubHR.push(onSnapshot(pekerjaCol(), s => { pekerjaInfo = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); infoPekerjaSiap = true; segerakCrew(); refresh(); }, onErrHR));
 }
 // 🦁 Lion Crew: program OBB (PBSL / CSI) disalin ke dokumen staf supaya apps Lion Crew boleh semak peserta.
-// Hanya kod program disalin — tarikh, rujukan & maklumat peribadi kekal dalam akaun/{c}/pekerja (pemilik / Admin Gaji).
+// Disalin: kod program & tarikh tamat program (untuk tempoh lesen di Lion Crew / Lion Parol). Rujukan & maklumat peribadi lain kekal dalam akaun/{c}/pekerja (pemilik / Admin Gaji).
 const PROGRAM_CREW = ['PBSL', 'CSI'];
 const programCrew = i => PROGRAM_CREW.includes(String(i?.obb || '').toUpperCase()) ? String(i.obb).toUpperCase() : '';
 const crewDisegerak = new Set();
 function segerakCrew(){
   if(!infoPekerjaSiap || !stafKaunter.length) return;
   for(const st of stafKaunter){
-    const mahu = programCrew(pekerjaInfo[st.id]);
-    if((st.obb || '') === mahu || crewDisegerak.has(st.id + ':' + mahu)) continue;
-    crewDisegerak.add(st.id + ':' + mahu);
-    updateDoc(doc(stafCol(), st.id), {obb: mahu}).catch(() => crewDisegerak.delete(st.id + ':' + mahu));
+    const mahu = programCrew(pekerjaInfo[st.id]), tamat = mahu ? String(pekerjaInfo[st.id]?.obbTamat || '') : '', kunci = `${st.id}:${mahu}:${tamat}`;
+    if(((st.obb || '') === mahu && (st.obbTamat || '') === tamat) || crewDisegerak.has(kunci)) continue;
+    crewDisegerak.add(kunci);
+    updateDoc(doc(stafCol(), st.id), {obb: mahu, obbTamat: tamat}).catch(() => crewDisegerak.delete(kunci));
   }
 }
 let penyata = [], unsubPenyata = null;
@@ -2315,7 +2315,7 @@ function borangPekerja(id){
     const ref = p ? doc(stafCol(), p.id) : doc(stafCol());
     const kuasa = Object.fromEntries($$('[data-kuasa]').map(i => [i.dataset.kuasa, KUASA_PEMILIK.includes(i.dataset.kuasa) && !isOwner ? !!p?.kuasa?.[i.dataset.kuasa] : i.checked]));
     const kuasaPemilikUbah = isOwner && KUASA_PEMILIK.some(k => !!kuasa[k] !== !!p?.kuasa?.[k]);
-    const k = {obb: programCrew({obb: val('#pObb')}), manager: $('#pManager')?.dataset.manager === '1', nama:nama_, idStaf, peranan, aktif:aktifF, mo: $('#pMO').checked, punchBebas: $('#pBebas').checked, kuasa, jenisPekerja: val('#pJenis'), telefon: val('#pTel'), jawatan: val('#pJawatan'), kaedahBayar: val('#pKaedahBayar'), kadarJamPT: val('#pJenis') === 'parttime' && $('#pKadarJam') ? num('#pKadarJam') : 0, dikemaskiniOleh:nama};
+    const k = {obb: programCrew({obb: val('#pObb')}), obbTamat: programCrew({obb: val('#pObb')}) ? val('#pObbTamat') : '', manager: $('#pManager')?.dataset.manager === '1', nama:nama_, idStaf, peranan, aktif:aktifF, mo: $('#pMO').checked, punchBebas: $('#pBebas').checked, kuasa, jenisPekerja: val('#pJenis'), telefon: val('#pTel'), jawatan: val('#pJawatan'), kaedahBayar: val('#pKaedahBayar'), kadarJamPT: val('#pJenis') === 'parttime' && $('#pKadarJam') ? num('#pKadarJam') : 0, dikemaskiniOleh:nama};
     if(kuasaPemilikUbah) k.kuasaPemilikOleh = {oleh: nama, masa: Date.now(), cctv: !!kuasa.cctv, lionwatch: !!kuasa.lionwatch, parol: !!kuasa.parol, parolPenuh: !!kuasa.parolPenuh};
     if(pin) k.pinHash = await hashPin(ref.id, pin);
     if(!p) k.dicipta = serverTimestamp();
@@ -2632,7 +2632,7 @@ function menuUtama(){
 // ================================================================
 // APPS LIVE dalam Akaun (← Kembali ke Akaun) — pemilik guna akaun & PIN sendiri
 // ================================================================
-const APPS_LIVE = {kaunter: {url: '../lionsafari/', nama: '🦁 Lion Safari V2 — Kaunter'}, pekerja: {url: '../pekerja/?dari=akaun', nama: '👷 Apps Pekerja'}, pelanggan: {url: '../pelanggan/?pelawat=1', nama: '⭐ Apps Pelanggan'}, lionwatch: {url: '../lionwatch/?dari=akaun', nama: '🎥 Lion Watch — CCTV'}};
+const APPS_LIVE = {kaunter: {url: '../lionsafari/', nama: '🦁 Lion Safari V2 — Kaunter'}, pekerja: {url: '../pekerja/?dari=akaun', nama: '👷 Apps Pekerja'}, pelanggan: {url: '../pelanggan/?pelawat=1', nama: '⭐ Apps Pelanggan'}, lionwatch: {url: '../lionwatch/?dari=akaun', nama: '🎥 Lion Watch — CCTV'}, lionparol: {url: '../lionparol/?dari=akaun', nama: '🛡 Lion Parol — pantau Lion Crew (lihat sahaja)'}};
 let liveSaiz = (() => { try{ return localStorage.getItem('ak_liveSaiz') || 'telefon'; }catch(_){ return 'telefon'; } })();
 function bukaLive(app, {lihat = '', tajuk = ''} = {}){
   const A = APPS_LIVE[app]; if(!A) return;
@@ -2664,10 +2664,10 @@ function bukaLive(app, {lihat = '', tajuk = ''} = {}){
 // PELANCAR APPS (Ringkasan)
 // ================================================================
 function kadPelancar(){
-  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King','']];
+  const L = [['kaunter','🦁','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','👷','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','⭐','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','🎥','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lionparol','🛡','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','']];
   return `<div class="card noprint"><div class="section-title"><h3>🚀 Semua apps Mama Lion & Lion King</h3><span class="muted" style="font-size:12px">Tekan kad untuk tetapan · 👁 untuk lihat live</span></div>
     <div class="grid">${L.map(([a,i,n,k,seg]) => `<div class="appkad" ${seg ? `data-appkad="${seg}"` : `data-live="${a}"`} role="button" tabindex="0"><div style="font-size:26px">${i}</div><b>${n}</b><div class="muted">${k}</div>
-      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ Tetapan</button>` : ''}</div></div>`).join('')}</div></div>`;
+      <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' || a === 'lionparol' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ Tetapan</button>` : ''}</div></div>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => {
   const lv = e.target.closest?.('[data-live]'); if(lv){ e.stopPropagation(); bukaLive(lv.dataset.live); return; }

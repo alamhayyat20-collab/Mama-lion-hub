@@ -23,3 +23,23 @@ test('maksimum dua CHECKERS & hash gambar konsisten', async () => {
   assert.equal(await m.hashTeks('abc'), await m.hashTeks('abc'));
   assert.notEqual(await m.hashTeks('abc'), await m.hashTeks('abd'));
 });
+test('gred A–D ikut julat diluluskan', () => {
+  assert.deepEqual([100, 90, 89, 75, 74, 60, 59, 0].map(x => m.gred(x).g), ['A', 'A', 'B', 'B', 'C', 'C', 'D', 'D']);
+});
+test('markah = purata 7 kriteria, semua wajib 0–100', () => {
+  const k = Object.fromEntries(m.KRITERIA.map(([x]) => [x, 80]));
+  assert.equal(m.purataMarkah(k), 80);
+  assert.equal(m.purataMarkah({...k, sikap: 101}), null);
+  assert.equal(m.purataMarkah({...k, sikap: NaN}), null);
+});
+test('baki lesen dalam hari', () => {
+  assert.equal(m.bakiLesen('2026-12-20', '2026-12-10'), 10);
+  assert.equal(m.bakiLesen('2026-12-01', '2026-12-10'), -9);
+  assert.equal(m.bakiLesen('', '2026-12-10'), null);
+});
+test('queue tanpa RM / nama / telefon; batal & latihan dikecualikan', () => {
+  const q = m.ringkasQueue([{status: 'Menunggu', plat: 'a1', nama: 'X', telefon: '012', jumlah: 50}, {status: 'Cuci'}, {status: 'QC'}, {status: 'Siap'}, {status: 'Selesai'}, {status: 'Batal'}, {status: 'Menunggu', latihan: true}]);
+  assert.deepEqual([q.menunggu, q.diproses, q.siapBelumBayar, q.siapDibayar, q.daftar], [1, 2, 1, 1, 5]);
+  assert.equal(JSON.stringify(q).includes('012') || JSON.stringify(q).includes('"X"') || JSON.stringify(q).includes('50'), false);
+  assert.equal(q.plat[0].plat, 'A1');
+});
