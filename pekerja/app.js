@@ -336,7 +336,7 @@ function viewBankin(){
   const ST = {menunggu: '⏳ Menunggu semakan', disahkan: '✅ Disahkan', ditolak: '❌ Ditolak'};
   const jum = st => bkList.filter(x => x.status === st).reduce((t, x) => t + (Number(x.amaun) || 0), 0);
   $('#app').innerHTML = `<div class="card"><h3 style="margin-top:0">🏦 Bank-in tunai jualan (CDM)</h3>
-    <p class="muted" style="margin-top:0">Rekod setiap kali wang tunai jualan dimasukkan ke bank melalui mesin CDM. <b>Gambar resit CDM wajib.</b> Rekod dihantar ke Akaun untuk disahkan oleh Dato' / Datin.</p>
+    <p class="muted" style="margin-top:0">Rekod setiap kali wang tunai jualan dimasukkan ke bank melalui mesin CDM. <b>Gambar resit CDM wajib.</b> Rekod dihantar ke Pentadbiran untuk disahkan oleh Dato' / Datin.</p>
     <label>Cawangan (jualan dari)</label><div class="row" style="gap:6px">${CAWANGAN.map(c => `<button type="button" class="${c.id === bkCaw ? 'primary' : ''}" data-bkcaw="${c.id}">${esc(c.nama)}</button>`).join('')}</div>
     <div class="grid2"><div><label>Tarikh bank-in</label><input id="bkTarikh" type="date" value="${hariIni()}"></div>
       <div><label>Amaun dimasukkan (RM)</label><input id="bkAmaun" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div></div>
@@ -352,7 +352,7 @@ function viewBankin(){
   <div class="card"><div class="row" style="justify-content:space-between"><b>Bulan ini — ${esc(CAWANGAN.find(c => c.id === bkCaw)?.nama || '')}</b><span class="muted">Disahkan ${RM(jum('disahkan'))} · Menunggu ${RM(jum('menunggu'))}</span></div>
     ${bkList.length ? bkList.map(x => `<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><b>${RM(x.amaun)}</b><span>${ST[x.status] || esc(x.status || '')}</span></div>
       <div class="muted">${esc(fTarikhPendek(x.tarikh))} · ${esc(x.bank || '')}${x.rujukan ? ' · ruj ' + esc(x.rujukan) : ''} · jualan ${esc(fTarikhPendek(x.jualanDari || ''))}${x.jualanHingga && x.jualanHingga !== x.jualanDari ? '–' + esc(fTarikhPendek(x.jualanHingga)) : ''}</div>
-      <div class="muted">Oleh ${esc(x.oleh || '')}${x.semak?.catatan ? ' · Akaun: ' + esc(x.semak.catatan) : ''}</div></div>`).join('') : '<p class="muted">Tiada rekod bank-in bulan ini.</p>'}</div>`;
+      <div class="muted">Oleh ${esc(x.oleh || '')}${x.semak?.catatan ? ' · Pentadbiran: ' + esc(x.semak.catatan) : ''}</div></div>`).join('') : '<p class="muted">Tiada rekod bank-in bulan ini.</p>'}</div>`;
   const sibuk = () => { $('#app').dataset.sibuk = '1'; };
   $$('#app input').forEach(i => i.addEventListener('input', sibuk));
   $$('[data-bkcaw]').forEach(b => b.onclick = () => { bkCaw = b.dataset.bkcaw; $('#app').dataset.sibuk = ''; render(); });
@@ -364,14 +364,14 @@ function viewBankin(){
     if(!tarikh) return toast('Isi tarikh bank-in');
     if(!bkFoto) return toast('Gambar resit CDM wajib');
     if(dari && hingga && hingga < dari) return toast('Tarikh jualan "hingga" mesti selepas "dari"');
-    if(!confirm(`Hantar rekod bank-in ${RM(amaun)} (${CAWANGAN.find(c => c.id === bkCaw)?.nama}) ke Akaun?`)) return;
+    if(!confirm(`Hantar rekod bank-in ${RM(amaun)} (${CAWANGAN.find(c => c.id === bkCaw)?.nama}) ke Pentadbiran?`)) return;
     const b = $('#bkHantar'); b.disabled = true; b.textContent = '⏳ Menghantar…';
     const id = `${tarikh}_${saya.id}_${Date.now().toString(36)}`;
     try{
       await setDoc(doc(K(bkCaw, 'bankin_resit'), id), {foto: bkFoto, olehId: saya.id, masa: Date.now()});
       await setDoc(doc(K(bkCaw, 'bankin'), id), {cawangan: bkCaw, tarikh, bulan: tarikh.slice(0, 7), amaun, jualanDari: dari, jualanHingga: hingga, bank: val('#bkBank'), rujukan: val('#bkRuj'), catatan: val('#bkCat'),
         oleh: saya.nama, olehId: saya.id, idStaf: saya.idStaf || '', masa: Date.now(), status: 'menunggu', resit: true});
-      bkFoto = ''; $('#app').dataset.sibuk = ''; toast('✅ Rekod bank-in dihantar ke Akaun'); render();
+      bkFoto = ''; $('#app').dataset.sibuk = ''; toast('✅ Rekod bank-in dihantar ke Pentadbiran'); render();
     }catch(e){ b.disabled = false; b.textContent = '🏦 Hantar rekod bank-in'; toast('⚠ ' + (e.code || e.message)); }
   };
 }
