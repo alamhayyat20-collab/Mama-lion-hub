@@ -85,6 +85,7 @@ header{padding-top:max(14px,env(safe-area-inset-top))}
 @media print{header,nav,footer,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd}}
 /* Kategori warna dashboard */
 .kat-biru{--k:#1d4ed8;--kl:#dbeafe}.kat-jingga{--k:#c2410c;--kl:#ffedd5}.kat-hijau{--k:#15803d;--kl:#dcfce7}.kat-navy{--k:#1F3A68;--kl:#F6ECCF}.kat-emas{--k:#92400e;--kl:#fef3c7}.kat-kelabu{--k:#374151;--kl:#e5e7eb}.kat-parol{--k:#071B46;--kl:#FDF3D7}
+.galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.galkad{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 8px;border:1px solid #E5E7EB;border-radius:14px;background:#fff}.gallogo{border:0;background:none;padding:0;cursor:pointer}.gallogo img{width:84px;height:84px;border-radius:20px;object-fit:contain;border:1px solid #E5E7EB;background:#fff;display:block}.gallogo:disabled{cursor:default}.galkad .muted{font-size:12px}
 .ikLogo{width:38px;height:38px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid #E5E7EB}.navsub .ikLogo{width:22px;height:22px;border-radius:6px}.appLogo{width:56px;height:56px;border-radius:14px;object-fit:contain;background:#fff;border:1px solid #E5E7EB;display:block}
 nav.kat{flex-direction:column;gap:6px;padding:8px 9px}
 .navkat,.navsub{display:flex;gap:6px;overflow:auto;padding-bottom:1px}
@@ -156,7 +157,7 @@ setTimeout(function(){
 </script>
 <script type="module">
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.08-1';
-import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.11-1';
+import { ikB, ikC, teksIk, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
 bannerPelayarDalaman({nama: 'Akaun Petunjuk Pictures'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
@@ -198,7 +199,7 @@ const CARA_BAYAR    = ['Tunai','Bank / Transfer','Petty Cash','Kredit (Hutang)']
 const CARA_BAYAR_B  = ['Tunai','Bank / Transfer','Petty Cash'];
 const KAEDAH_JUALAN = [['tunai','Tunai'],['qr','QR / DuitNow'],['kad','Kad Debit/Kredit'],['ewallet','e-Wallet (TNG/Grab)'],['lain','Lain-lain']];
 const TABS = ['Jualan','Pembelian','Belanja','Petty Cash','Import'];
-const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol'];
+const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol', 'Galeri Apps'];
 
 // ---------- Utiliti ----------
 const $ = s => document.querySelector(s);
@@ -252,7 +253,7 @@ let isKewangan = false;                                     // pegawai kewangan 
 let isHR = false;                                           // 🧾 Admin Gaji (akaun/mama-lion/hr_admin/{emel}): urus pekerja, kehadiran & penyata gaji
 const bolehHR = () => isOwner || isHR;
 const bolehKew = () => isOwner || isKewangan;
-const tabSaya = () => isOwner ? OWNER_TABS : [...(isKewangan ? [...TABS, 'Laporan', ...TAB_SYARIKAT, 'Bank-in Tunai'] : TABS), ...(isHR ? ['Arahan', 'Pekerja', 'Tetapan Apps', 'Peti Lion Parol'] : [])];
+const tabSaya = () => isOwner ? OWNER_TABS : [...(isKewangan ? [...TABS, 'Laporan', ...TAB_SYARIKAT, 'Bank-in Tunai'] : TABS), ...(isHR ? ['Arahan', 'Pekerja', 'Tetapan Apps', 'Peti Lion Parol', 'Galeri Apps'] : [])];
 let cawangan = (() => { try{ const c = localStorage.getItem('akaun_cawangan'); return [...CAWANGAN, ...UNIT_SYARIKAT].some(x => x.id === c) ? c : BRANCH_ID; }catch(_){ return BRANCH_ID; } })();
 const namaCawangan = () => [...CAWANGAN, ...UNIT_SYARIKAT].find(x => x.id === cawangan)?.nama || cawangan;
 const colFor = c => collection(store, 'akaun', c, 'entri');
@@ -440,7 +441,7 @@ async function muatTetapanSemua(){
 const samaSenarai = j => { const l = CAW.map(c => JSON.stringify((tetapanSemua[c.id]?.[j] || []).map(x => ({id: x.id, nama: x.nama, harga: x.harga, hargaIkut: x.hargaIkut || null, aktif: x.aktif !== false})))); return l.every(x => x === l[0]); };
 function renderCawangan(){
   const bar = $('#cawBar');
-  bar.className = 'noprint' + (tab === 'Ringkasan' ? ' besar' : '');
+  bar.className = 'noprint';   // 11 Dis 2026: pemilih cawangan kecil di semua tab
   const bolehDua = tab === 'Tetapan Apps' && tkSeg === 'Kaunter'; if(!bolehDua) tkDua = false;
   if(bolehDua) bar.className += ' tiga';
   const bolehPej = bolehKew() && TAB_KEW.includes(tab) && !TAB_SYARIKAT.includes(tab);
@@ -493,7 +494,7 @@ function refresh(){
   $('#errBox').innerHTML = dataError ? `<div class="notice">⚠ ${esc(dataError)}</div>` : '';
   const ae = document.activeElement;
   if(ae && $('#dataBox').contains(ae) && ((ae.dataset && ae.dataset.kekal) || ae.tagName === 'TEXTAREA')){ tangguhSegar(ae, refresh); return; }   // jangan ganggu semasa menaip
-  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP})[tab];
+  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
   $('#dataBox').innerHTML = r();
   if(tab === 'Pekerja') pasangPekerja();
   if(tab === 'Pelanggan') pasangPelanggan();
@@ -509,6 +510,7 @@ function refresh(){
   if(tab === TAB_PJ) pasangPJ();
   if(tab === TAB_BK) pasangBankinAk();
   if(tab === TAB_LP) pasangLP();
+  if(tab === 'Galeri Apps') pasangGaleri();
   badgeArahan(); badgeQueue(); badgePJ(); badgeBK(); badgeLP();
   const csv = $('#btnCsv'); if(csv) csv.onclick = eksportCsv;
   const pr = $('#btnPrint'); if(pr) pr.onclick = () => cetakHalaman(tab === 'Memo Akaun' ? 'Memo-Perakaunan-Petunjuk-Pictures' : tab === TAB_PJ ? `Pendahuluan-Perjalanan-Petunjuk-Pictures-${today()}` : tab === 'Laporan Tahunan' ? `Laporan-Tahunan-Petunjuk-Pictures-TK${fyAkhir}` : tab === 'Daftar Aset' ? `Daftar-Aset-Petunjuk-Pictures-TK${fyAkhir}` : `Laporan-${namaCawangan()}-${bulan}`);
@@ -734,7 +736,7 @@ function viewRingkasan(){
   const hariAda = harian.filter(x=>x>0).length;
   const terkini = entri.slice(0,6);
   const label = {jualan:'Jualan', pembelian:'Pembelian', belanja:'Belanja', petty:'Petty'};
-  return (htmlAmaranTutup() || '<span id="amaranTutup"></span>') + menuUtama() + kadPelancar() + `<div class="grid">
+  return kadPelancar() + (htmlAmaranTutup() || '<span id="amaranTutup"></span>') + menuUtama() + `<div class="grid">
     ${bulanIni?`<div class="card"><div class="muted">Jualan hari ini</div><div class="metric">${RM(jualanHariIni)}</div></div>`:''}
     <div class="card"><div class="muted">Jualan ${fmtBulan(bulan)}</div><div class="metric pos">${RM(k.jumJualan)}</div><div class="muted">${k.kereta} kenderaan</div></div>
     <div class="card"><div class="muted">Pembelian + Belanja</div><div class="metric neg">${RM(k.jumBeli + k.jumBelanja)}</div></div>
@@ -2665,23 +2667,22 @@ function csvGaji(){
 // ================================================================
 const KATEGORI = [
   {id:'kew', nama:'💰 Kewangan & Akaun', pendek:'💰 Kewangan', w:'biru', item:[
-    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}, {t:'Import', i:'⬆️'}]},
+    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
   {id:'pek', nama:'👷 Pekerja', pendek:'👷 Pekerja', w:'jingga', item:[
     {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
     {t:'Pekerja', pk:'Penyata Gaji', i:'🧾', l:'Penyata gaji'}, {t:'Pekerja', pk:'Kehadiran', i:'🕘', l:'Kehadiran'}, {t:'Pekerja', pk:'Roster', i:'📅', l:'Roster'}, {t:'Pekerja', pk:'Permohonan', i:'📝', l:'Permohonan'},
     {t:'Pekerja', pk:'Laporan Duty', i:'🗒', l:'Laporan Duty'}, {t:'Pekerja', pk:'Info Pekerja', i:'📢', l:'Info & SOP'}, {t:'Pekerja', pk:'Kadar Komisen', i:'🏷', l:'Komisen'},
-    {t:'Pekerja', pk:'Log Pengelola', i:'📜', l:'Log pengelola'}, {live:'pekerja', i:'📲', l:'Masuk Apps Pekerja'}]},
+    {t:'Pekerja', pk:'Log Pengelola', i:'📜', l:'Log pengelola'}]},
   {id:'ops', nama:'🦁 Operasi Kaunter', pendek:'🦁 Operasi', w:'hijau', item:[
-    {t:'Queue Kaunter', i:'🚗', l:'Queue kaunter', b:'badgeQueue'}, {live:'kaunter', i:'🦁', l:'Buka apps kaunter'}, {cctv:true, i:'📺', l:'CCTV (WiFi kedai)'}, {live:'lionwatch', i:'🎥', l:'Lion Watch (CCTV)'}, {t:'Tetapan Apps', tk:'Kaunter', i:'⚙️', l:'Tetapan kaunter'}]},
+    {t:'Queue Kaunter', i:'🚗', l:'Queue kaunter', b:'badgeQueue'}]},
   {id:'pel', nama:'⭐ Pelanggan & Pemasaran', pendek:'⭐ Pelanggan', w:'emas', item:[
-    {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {t:'Hebahan', i:'📲', l:'Hebahan WhatsApp'}, {live:'pelanggan', i:'👁', l:'Buka Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⚙️', l:'Tetapan pelanggan'}]},
-  {id:'obb', nama:'🛡 Lion Parol & Lion Crew', pendek:'🛡 Parol & Crew', w:'parol', item:[
-    {t:'Peti Lion Parol', i:'🛡', l:'Peti Lion Parol', b:'badgeLP'}, {live:'lionparol', img:'../lionparol/icon-192.png', l:'Masuk Lion Parol'}, {live:'lioncrew', img:'../lioncrew/icon-192.png', l:'Masuk Lion Crew'},
-    {t:'Pekerja', pk:'Senarai', i:'👥', l:'Peserta & kuasa'}, {t:'Tetapan Apps', tk:'Logo', logo:'lionparol', img:'../lionparol/icon-192.png', l:'Logo Lion Parol'}, {t:'Tetapan Apps', tk:'Logo', logo:'lioncrew', img:'../lioncrew/icon-192.png', l:'Logo Lion Crew'}]},
+    {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {t:'Hebahan', i:'📲', l:'Hebahan WhatsApp'}]},
+  {id:'obb', nama:'🛡 Lion Parol', pendek:'🛡 Parol', w:'parol', item:[
+    {t:'Peti Lion Parol', i:'🛡', l:'Peti Lion Parol', b:'badgeLP'}, {t:'Galeri Apps', i:'🖼', l:'Galeri Apps'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
-    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Logo', i:'🎨', l:'Logo Apps'}]}];
+    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Logo', i:'🎨', l:'Logo Apps'}, {t:'Import', i:'⬆️', l:'Import data'}, {pasang:true, i:'📲', l:'Pasang Akaun di telefon'}]}];
 // Kategori ikut akses: pemilik semua; Admin Gaji / lain hanya tab yang dibenarkan (kategori Pekerja penuh)
-const katSaya = () => isOwner ? KATEGORI : KATEGORI.map(c => ({...c, item: c.item.filter(x => x.live ? (['pek', 'obb'].includes(c.id) && isHR) : tabSaya().includes(x.t) && (!x.tk || isOwner || x.tk === 'Pekerja'))})).filter(c => c.item.length);
+const katSaya = () => isOwner ? KATEGORI : KATEGORI.map(c => ({...c, item: c.item.filter(x => x.pasang ? true : x.live ? (['pek', 'obb'].includes(c.id) && isHR) : tabSaya().includes(x.t) && (!x.tk || isOwner || x.tk === 'Pekerja'))})).filter(c => c.item.length);
 const itemAktif = x => x.t === tab && (!x.pk || x.pk === pkMod || (x.pk === 'Senarai' && ![...MOD_KM, ...MOD_EXTRA, 'Gaji Bulanan', 'Rekod Bulan Ini'].includes(pkMod))) && (!x.tk || x.tk === tkSeg) && (!x.logo || x.logo === logoApp);
 const katSemasa = () => tab === 'Ringkasan' ? null : (katSaya().find(k => k.item.some(itemAktif)) || katSaya().find(k => k.item.some(x => x.t === tab)));
 const ikItem = (x, kelas) => x.img ? `<img class="ikLogo" src="${x.img}" alt="">` : kelas === 'B' ? ikB(x.i) : ikC(x.i, 'ikT');
@@ -2694,6 +2695,7 @@ function navKategori(){
 function pergiItem(x){
   if(x.live) return bukaLive(x.live);
   if(x.cctv) return bukaCctvAk();
+  if(x.pasang) return panduanPasang({nama: 'Akaun Mama Lion', prompt: pasangPrompt ? async () => { pasangPrompt.prompt(); await pasangPrompt.userChoice; pasangPrompt = null; } : null});
   tab = x.t; if(x.pk) pkMod = x.pk; if(x.tk) tkSeg = x.tk;
   if(x.logo && SLOT_APPS[x.logo]){ logoApp = x.logo; logoDoc = {}; logoParolDoc = null; if(unsubLogoA.length) langganLogoApp(); }
   editing = null; renderShell(); window.scrollTo(0,0);
@@ -2702,6 +2704,21 @@ function pasangNavKategori(){
   $$('[data-kat]').forEach(b => b.onclick = () => { if(b.dataset.kat === '__utama'){ tab = 'Ringkasan'; editing = null; renderShell(); return; }
     const k = katSaya().find(c => c.id === b.dataset.kat); pergiItem(k.item.find(x => !x.live)); });
   $$('[data-katitem]').forEach(b => b.onclick = () => { const [kid, j] = b.dataset.katitem.split('|'); pergiItem(katSaya().find(c => c.id === kid).item[+j]); });
+}
+
+// ================================================================
+// 🖼 GALERI APPS (11 Dis 2026) — logo sebenar setiap apps; tekan logo = masuk, ⚙️ Logo = tukar logo (pemilik)
+// ================================================================
+const GALERI = [['kaunter', 'lionsafari', 'Kaunter', 'Lion Safari V2'], ['pekerja', 'pekerja', 'Apps Pekerja', 'ID & PIN'], ['pelanggan', 'pelanggan', 'Safari Members', 'Apps pelanggan'],
+  ['lionwatch', 'lionwatch', 'Lion Watch', 'CCTV'], ['lioncrew', 'lioncrew', 'Lion Crew', 'ID & PIN'], ['lionparol', 'lionparol', 'Lion Parol', 'ID & PIN'], ['', 'akaun', 'Akaun', 'Apps ini']];
+function viewGaleri(){
+  return `<div class="card"><div class="section-title"><h3>🖼 Galeri Apps</h3><span class="muted" style="font-size:12px">Tekan logo untuk masuk${isOwner ? ' · ⚙️ untuk tukar logo' : ''}</span></div>
+    <div class="galeri">${GALERI.map(([live, f, n, k]) => `<div class="galkad"><button class="gallogo" ${live ? `data-galmasuk="${live}"` : 'disabled'} aria-label="Buka ${esc(n)}"><img src="../${f}/icon-192.png" alt="Logo ${esc(n)}" loading="lazy"></button>
+      <b>${esc(n)}</b><span class="muted">${esc(k)}</span>${isOwner ? `<button class="small" data-gallogo="${f}">⚙️ Logo</button>` : ''}</div>`).join('')}</div></div>`;
+}
+function pasangGaleri(){
+  $$('[data-galmasuk]').forEach(b => b.onclick = () => b.dataset.galmasuk === 'lionwatch' ? bukaLive('lionwatch') : bukaLive(b.dataset.galmasuk));
+  $$('[data-gallogo]').forEach(b => b.onclick = () => pergiItem({t: 'Tetapan Apps', tk: 'Logo', logo: b.dataset.gallogo}));
 }
 function menuUtama(){
   return `<div class="noprint" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:12px">${KATEGORI.filter(k => k.id !== 'tet').map(k => `<div class="menukat kat-${k.w}"><h3>${teksIk(k.nama, 'B', 'ikH')}</h3>
@@ -3896,6 +3913,7 @@ const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function renderPasang(){
   const box = $('#pasangBox');
+  box.innerHTML = ''; return;   // 11 Dis 2026 (Dato'): banner dibuang — guna Tetapan → 📲 Pasang Akaun di telefon
   if(standalone() || (()=>{ try{ return localStorage.getItem('akaun_pasang_tutup') === '1'; }catch(_){ return false; } })()){ box.innerHTML = ''; return; }
   box.innerHTML = `<div class="card"><div class="section-title" style="margin:0"><b>📲 Pasang Akaun Petunjuk Pictures di telefon ini</b>
     <div class="row"><button class="btn-gold small" id="btnPasang">PASANG SEKARANG</button><button class="small" id="btnCaraPasang">❓ Tidak boleh pasang?</button><button class="small" id="btnTutupPasang">Nanti</button></div></div>
