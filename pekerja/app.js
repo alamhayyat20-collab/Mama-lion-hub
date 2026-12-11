@@ -7,7 +7,7 @@ import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo b
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateCurrentUser } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { JENIS_PEKERJA, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji } from '../pekerja-lib.js?v=2026.12.11-2';
+import { JENIS_PEKERJA, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.11-6';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.08-1';
@@ -294,7 +294,7 @@ function onErr(e){ console.error(e); toast(e.code === 'permission-denied' ? '⚠
 // Lion Parol V1.0: menu bawah Utama | Senarai | Laporan | Mesej | Profil (ikon Lucide)
 const NAV_PAROL = {Utama: 'Utama', Senarai: 'Pekerja', Laporan: 'Laporan', Mesej: 'Komunikasi'};
 let navParol = null;
-const TABS = () => PAROL ? [['Utama','layout-dashboard'], ['Senarai','users'], ['Laporan','file-text'], ['Mesej','messages-square'], ['Profil','user']] : [['Kehadiran','🕘'], ...(CREW ? [['OBB','📋']] : []), ...(CREW && PR.sayaChecker() ? [['CHECKERS','✅']] : []), ...(!CREW && kuasaParol(saya) ? [['Parol','🛡']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'penghubung') ? [['Crew','🤝']] : []), ...(adaKuasa(saya,'chat') ? [['Arahan','💬']] : []), ...(saya?.mo ? [['Order','🧾']] : []), ...((adaKuasa(saya,'kaunter') || adaKuasa(saya,'diskaun') || adaKuasa(saya,'progress') || adaKuasa(saya,'edit') || adaKuasa(saya,'freewash')) ? [['Queue', adaKuasa(saya,'kaunter') ? '💳' : adaKuasa(saya,'progress') ? '🔧' : adaKuasa(saya,'edit') ? '✏️' : adaKuasa(saya,'freewash') ? '🎁' : '🎟']] : []), ...(adaKuasa(saya,'urus') ? [['Pekerja','👥']] : []), ...((adaKuasa(saya,'tutup') || adaKuasa(saya,'semak')) ? [['Tutup','🔐']] : []), ...(pengelola(saya) ? [['Pengelola','🛠']] : []), ...(adaKuasa(saya,'bankin') ? [['Bank-in','🏦']] : []), ['Harga','🏷'], ['Info','📢'], ['Mohon','📝'], ['Roster','📅'], ['Rekod','📊'], ['ID','🪪']];
+const TABS = () => PAROL ? [['Utama','layout-dashboard'], ['Senarai','users'], ['Laporan','file-text'], ['Mesej','messages-square'], ['Profil','user']] : [['Kehadiran','🕘'], ...(CREW ? [['OBB','📋']] : []), ...(CREW && PR.sayaChecker() ? [['CHECKERS','✅']] : []), ...(!CREW && kuasaParol(saya) ? [['Parol','🛡']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'penghubung') ? [['Crew','🤝']] : []), ...(adaKuasa(saya,'chat') ? [['Arahan','💬']] : []), ...(saya?.mo ? [['Order','🧾']] : []), ...((adaKuasa(saya,'kaunter') || adaKuasa(saya,'diskaun') || adaKuasa(saya,'progress') || adaKuasa(saya,'edit') || adaKuasa(saya,'freewash')) ? [['Queue', adaKuasa(saya,'kaunter') ? '💳' : adaKuasa(saya,'progress') ? '🔧' : adaKuasa(saya,'edit') ? '✏️' : adaKuasa(saya,'freewash') ? '🎁' : '🎟']] : []), ...(adaKuasa(saya,'urus') ? [['Pekerja','👥']] : []), ...((adaKuasa(saya,'tutup') || adaKuasa(saya,'semak')) ? [['Tutup','🔐']] : []), ...(pengelola(saya) ? [['Pengelola','🛠']] : []), ...(adaKuasa(saya,'bankin') ? [['Bank-in','🏦']] : []), ...(adaKuasa(saya,'belanja') ? [['Belanja','🪙']] : []), ['Harga','🏷'], ['Info','📢'], ['Mohon','📝'], ['Roster','📅'], ['Rekod','📊'], ['ID','🪪']];
 const arahanBaru = () => tugasSaya.filter(t => t.status === 'baru').length + mesejSaya.filter(m => m.dari === 'pemilik' && !m.dibaca).length;
 const memoBaru = () => infoList.filter(x => x.jenis === 'memo' && !bacaSaya.has(x.id)).length;
 function renderNav(){
@@ -316,63 +316,171 @@ function render(){
   if(tab === 'CHECKERS'){ $('#app').innerHTML = PR.viewCheckers(); PR.pasangCheckers(); return; }
   if(tab === 'OBB'){ $('#app').innerHTML = PR.viewOBB(); PR.pasangOBB(); return; }
   if(tab === 'Crew'){ $('#app').innerHTML = PR.viewCrew(); PR.pasangCrew(); return; }
-  ({Tutup:viewTutup, Pekerja:viewPekerja, Queue:viewQueue, Kehadiran:viewKehadiran, Arahan:viewArahan, Pengelola:viewPengelola, Order:viewOrder, Harga:viewHarga, Info:viewInfo, Mohon:viewMohon, Roster:viewRoster, Rekod:viewRekod, ID:viewID, 'Bank-in':viewBankin})[tab]();
+  ({Tutup:viewTutup, Pekerja:viewPekerja, Queue:viewQueue, Kehadiran:viewKehadiran, Arahan:viewArahan, Pengelola:viewPengelola, Order:viewOrder, Harga:viewHarga, Info:viewInfo, Mohon:viewMohon, Roster:viewRoster, Rekod:viewRekod, ID:viewID, 'Bank-in':viewBankin, Belanja:viewBelanjaOps})[tab]();
 }
 
 
 // ---------------- 🏦 BANK-IN TUNAI JUALAN (CDM) — pekerja berkuasa 🏦 ----------------
 // kakitangan/{c}/bankin/{id} {cawangan, tarikh, bulan, amaun, jualanDari, jualanHingga, bank, rujukan, catatan, oleh, olehId, idStaf, masa, status 'menunggu'}
 // kakitangan/{c}/bankin_resit/{id} {foto}  — disahkan / ditolak oleh Dato' / Datin di Akaun → Kewangan → 🏦 Bank-in Tunai
-let bkCaw = null, bkList = [], bkUnsub = null, bkFoto = '', bkBulan = '';
-function langganBankin(){
-  const c = bkCaw || infoCaw().id, b = hariIni().slice(0, 7);
-  if(bkUnsub && bkUnsub.c === c && bkUnsub.b === b) return;
-  bkUnsub?.f?.(); bkList = [];
-  bkUnsub = {c, b, f: onSnapshot(query(K(c, 'bankin'), where('bulan', '==', b)), s => { bkList = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.masa || 0) - (x.masa || 0)); if(tab === 'Bank-in') render(); }, e => console.warn('bankin', e))};
+let bkCaw = null, bkFoto = '';
+// 🏦 Padanan harian: tunai bersih (NET CASH = tunai dikira − float) setiap Tutup Kaunter → ditanda semasa bank-in. Akaun bank dari kakitangan/mama-lion/tetapan/bank (diurus di Pentadbiran).
+// 🔗 Bank-in gabungan (bkCaw = 'gabung'): satu resit CDM untuk ML + LK → dua rekod (satu setiap cawangan, ID dokumen SAMA) dengan kumpulan {id, jumlah, bahagian, bebanBeza}.
+let bkAkaunBank = [], bkBankUnsub = null, bkTutupC = {}, bkLepasC = {}, bkListC = {}, bkPadanUnsub = null, bkPilihHari = new Set(), bkAmaunDiubah = false, bkAkaunPilih = '', bkBeban = '';
+const HARI_PADAN_BK = 45;
+const bkCawSenarai = () => bkCaw === 'gabung' ? CAWANGAN.map(c => c.id) : [bkCaw || infoCaw().id];
+const namaCawBK = c => CAWANGAN.find(x => x.id === c)?.nama || c;
+const r2bk = n => Math.round((Number(n) || 0) * 100) / 100;
+const bkDibank = c => { const m = {}; (bkLepasC[c] || []).filter(x => x.status !== 'ditolak').forEach(x => (x.hari || []).forEach(h => m[h.tarikh] = x)); return m; };
+const bkCalon = c => { const sudah = bkDibank(c); return (bkTutupC[c] || []).filter(t => ['dihantar', 'disahkan'].includes(t.status) && !t.percubaan && t.laporan?.bersih != null && !sudah[t.id]).sort((a, b) => a.id.localeCompare(b.id)); };
+const bkHariPilih = c => bkCalon(c).filter(t => bkPilihHari.has(`${c}|${t.id}`)).map(t => ({tarikh: t.id, bersih: r2bk(t.laporan.bersih)}));
+const bkJangkaC = c => r2bk(bkHariPilih(c).reduce((s, h) => s + h.bersih, 0));
+const bkJangka = () => r2bk(bkCawSenarai().reduce((s, c) => s + bkJangkaC(c), 0));
+function langganPadanBK(){
+  const cs = bkCawSenarai(), dari = tambahHari(hariIni(), -HARI_PADAN_BK), b = hariIni().slice(0, 7), key = cs.join('+') + '|' + dari;
+  if(!bkBankUnsub) bkBankUnsub = onSnapshot(doc(K(PUSAT, 'tetapan'), 'bank'), s => { bkAkaunBank = (s.exists() ? s.data().akaun || [] : []).filter(a => a.aktif !== false); if(tab === 'Bank-in') render(); }, e => console.warn('bank', e));
+  if(bkPadanUnsub?.key === key) return;
+  bkPadanUnsub?.f?.forEach(f => f()); bkTutupC = {}; bkLepasC = {}; bkListC = {}; bkPilihHari = new Set(); bkAmaunDiubah = false; bkBeban = '';
+  const f = [];
+  for(const c of cs){
+    f.push(onSnapshot(query(LS(c, 'tutup'), where('tarikh', '>=', dari)), s => { bkTutupC[c] = s.docs.map(d => ({id: d.id, ...d.data()})); if(tab === 'Bank-in') render(); }, e => console.warn('tutup bk', e)));
+    f.push(onSnapshot(query(K(c, 'bankin'), where('tarikh', '>=', dari)), s => { bkLepasC[c] = s.docs.map(d => ({id: d.id, cawangan: c, ...d.data()})); if(tab === 'Bank-in') render(); }, e => console.warn('bankin lepas', e)));
+    f.push(onSnapshot(query(K(c, 'bankin'), where('bulan', '==', b)), s => { bkListC[c] = s.docs.map(d => ({id: d.id, cawangan: c, ...d.data()})); if(tab === 'Bank-in') render(); }, e => console.warn('bankin', e)));
+  }
+  bkPadanUnsub = {key, f};
 }
 function viewBankin(){
   if(!adaKuasa(saya, 'bankin')){ tab = 'Kehadiran'; return render(); }
-  bkCaw ||= infoCaw().id; langganBankin();
+  bkCaw ||= infoCaw().id; langganPadanBK();
+  const cs = bkCawSenarai(), gabung = bkCaw === 'gabung', jangka = bkJangka(), akaunL = bkAkaunBank; if(akaunL.length && !akaunL.some(a => a.id === bkAkaunPilih)) bkAkaunPilih = akaunL[0].id;
   const ST = {menunggu: '⏳ Menunggu semakan', disahkan: '✅ Disahkan', ditolak: '❌ Ditolak'};
-  const jum = st => bkList.filter(x => x.status === st).reduce((t, x) => t + (Number(x.amaun) || 0), 0);
+  // senarai bulan ini — rekod gabungan dipapar sekali (ikut kumpulan.id)
+  const semua = cs.flatMap(c => bkListC[c] || []), dilihat = new Set(), list = [];
+  semua.sort((x, y) => (y.masa || 0) - (x.masa || 0)).forEach(x => { const k = x.kumpulan?.id || `${x.cawangan}|${x.id}`; if(dilihat.has(k)) return; dilihat.add(k); list.push(x); });
+  const jumL = st => list.filter(x => x.status === st).reduce((t, x) => t + (Number(x.kumpulan && gabung ? x.kumpulan.jumlah : x.amaun) || 0), 0);
+  const hariHtml = c => { const calon = bkCalon(c); return (gabung ? `<div style="font-weight:700;margin:8px 0 2px">${esc(namaCawBK(c))}</div>` : '') + (calon.length ? calon.map(t => `<label class="row" style="gap:8px;margin:4px 0;font-weight:400;align-items:center"><input type="checkbox" data-bkhari="${c}|${t.id}" ${bkPilihHari.has(`${c}|${t.id}`) ? 'checked' : ''} style="width:22px;height:22px;margin:0;flex:none"> <span style="flex:1">${esc(fTarikhPendek(t.id))} <span class="muted">· ${Math.max(0, Math.round((Date.parse(hariIni()) - Date.parse(t.id)) / 864e5))} hari di tangan</span></span><b>${RM(t.laporan.bersih)}</b></label>`).join('')
+      : '<p class="muted" style="margin:4px 0">Tiada tutup kaunter yang belum dibank-in (45 hari terakhir).</p>'); };
   $('#app').innerHTML = `<div class="card"><h3 style="margin-top:0">🏦 Bank-in tunai jualan (CDM)</h3>
     <p class="muted" style="margin-top:0">Rekod setiap kali wang tunai jualan dimasukkan ke bank melalui mesin CDM. <b>Gambar resit CDM wajib.</b> Rekod dihantar ke Pentadbiran untuk disahkan oleh Dato' / Datin.</p>
-    <label>Cawangan (jualan dari)</label><div class="row" style="gap:6px">${CAWANGAN.map(c => `<button type="button" class="${c.id === bkCaw ? 'primary' : ''}" data-bkcaw="${c.id}">${esc(c.nama)}</button>`).join('')}</div>
+    <label>Cawangan (jualan dari)</label><div class="row" style="gap:6px;flex-wrap:wrap">${CAWANGAN.map(c => `<button type="button" class="${c.id === bkCaw ? 'primary' : ''}" data-bkcaw="${c.id}">${esc(c.nama)}</button>`).join('')}<button type="button" class="${gabung ? 'primary' : ''}" data-bkcaw="gabung">🔗 Kedua-dua (satu resit)</button></div>
+    ${gabung ? '<div class="muted" style="font-size:12px;margin-top:4px">Untuk tunai Mama Lion & Lion King yang dimasukkan sekali dalam satu transaksi CDM. Apps simpan bahagian setiap cawangan secara berasingan.</div>' : ''}
+    <label>Tutup kaunter yang dimasukkan ke bank <b style="color:#b91c1c">*</b></label>
+    <div class="muted" style="font-size:12px;margin:-2px 0 6px">Tunai bersih (NET CASH = tunai dikira − float) dari laporan Tutup Kaunter yang sudah dihantar. Tandakan hari yang wangnya dimasukkan dalam bank-in ini.</div>
+    ${cs.map(hariHtml).join('')}
+    <div id="bkJangkaBox" style="margin:6px 0 2px"></div>
     <div class="grid2"><div><label>Tarikh bank-in</label><input id="bkTarikh" type="date" value="${hariIni()}"></div>
-      <div><label>Amaun dimasukkan (RM)</label><input id="bkAmaun" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div></div>
-    <div class="grid2"><div><label>Jualan tunai dari tarikh</label><input id="bkDari" type="date" value="${tambahHari(hariIni(), -1)}"></div>
-      <div><label>hingga tarikh</label><input id="bkHingga" type="date" value="${tambahHari(hariIni(), -1)}"></div></div>
-    <div class="grid2"><div><label>Bank / lokasi CDM</label><input id="bkBank" placeholder="cth: Maybank CDM Kuantan" value="${esc(bkList[0]?.bank || '')}"></div>
+      <div><label>Amaun dalam resit CDM (RM)</label><input id="bkAmaun" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${jangka || ''}"></div></div>
+    <div id="bkBeza" class="muted" style="font-size:12px"></div>
+    <div id="bkBebanBox"></div>
+    <div class="grid2"><div><label>Akaun bank syarikat</label>${akaunL.length ? `<select id="bkAkaun">${akaunL.map(a => `<option value="${esc(a.id)}" ${a.id === bkAkaunPilih ? 'selected' : ''}>${esc(a.bank)} (${esc(a.akhir)})${a.nama ? ' · ' + esc(a.nama) : ''}</option>`).join('')}</select>` : `<input id="bkBank" placeholder="cth: Maybank CDM Kuantan" value="${esc(list[0]?.bank || '')}"><div class="muted" style="font-size:12px">Akaun bank belum ditetapkan di Pentadbiran.</div>`}</div>
       <div><label>No. rujukan / transaksi (jika ada)</label><input id="bkRuj" placeholder="pada resit"></div></div>
     <label>Gambar resit CDM <b style="color:#b91c1c">*</b></label>
     <input id="bkGambar" type="file" accept="image/*" capture="environment">
     <img id="bkPrev" class="${bkFoto ? '' : 'hidden'}" src="${bkFoto}" alt="" style="max-width:100%;max-height:260px;border-radius:10px;margin-top:6px">
     <label>Catatan</label><input id="bkCat" placeholder="cth: termasuk jualan Sabtu & Ahad">
     <button class="primary" id="bkHantar" style="margin-top:10px;width:100%">🏦 Hantar rekod bank-in</button></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><b>Bulan ini — ${esc(CAWANGAN.find(c => c.id === bkCaw)?.nama || '')}</b><span class="muted">Disahkan ${RM(jum('disahkan'))} · Menunggu ${RM(jum('menunggu'))}</span></div>
-    ${bkList.length ? bkList.map(x => `<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><b>${RM(x.amaun)}</b><span>${ST[x.status] || esc(x.status || '')}</span></div>
-      <div class="muted">${esc(fTarikhPendek(x.tarikh))} · ${esc(x.bank || '')}${x.rujukan ? ' · ruj ' + esc(x.rujukan) : ''} · jualan ${esc(fTarikhPendek(x.jualanDari || ''))}${x.jualanHingga && x.jualanHingga !== x.jualanDari ? '–' + esc(fTarikhPendek(x.jualanHingga)) : ''}</div>
-      <div class="muted">Oleh ${esc(x.oleh || '')}${x.semak?.catatan ? ' · Pentadbiran: ' + esc(x.semak.catatan) : ''}</div></div>`).join('') : '<p class="muted">Tiada rekod bank-in bulan ini.</p>'}</div>`;
+  <div class="card"><div class="row" style="justify-content:space-between"><b>Bulan ini — ${gabung ? 'Mama Lion & Lion King' : esc(namaCawBK(bkCaw))}</b><span class="muted">Disahkan ${RM(jumL('disahkan'))} · Menunggu ${RM(jumL('menunggu'))}</span></div>
+    ${list.length ? list.map(x => { const kp = x.kumpulan; return `<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><b>${RM(kp ? kp.jumlah : x.amaun)}</b><span>${ST[x.status] || esc(x.status || '')}</span></div>
+      ${kp ? `<div class="muted">🔗 Gabungan: ${Object.entries(kp.bahagian || {}).map(([c, v]) => `${esc(namaCawBK(c))} ${RM(v)}`).join(' + ')}</div>` : ''}
+      <div class="muted">${esc(fTarikhPendek(x.tarikh))} · ${esc(x.bankAkaun ? `${x.bankAkaun.bank} (${x.bankAkaun.akhir})` : x.bank || '')}${x.rujukan ? ' · ruj ' + esc(x.rujukan) : ''} · ${x.hari?.length ? `${kp ? 'hari tutup kedua-dua cawangan' : x.hari.length + ' hari tutup'}` : `jualan ${esc(fTarikhPendek(x.jualanDari || ''))}${x.jualanHingga && x.jualanHingga !== x.jualanDari ? '–' + esc(fTarikhPendek(x.jualanHingga)) : ''}`}${kp?.beza ? ` · beza ${RM(kp.beza)} (${esc(namaCawBK(kp.bebanBeza))})` : !kp && x.jangkaan != null && Math.abs((x.amaun || 0) - x.jangkaan) >= 0.01 ? ` · beza ${RM((x.amaun || 0) - x.jangkaan)}` : ''}</div>
+      <div class="muted">Oleh ${esc(x.oleh || '')}${x.semak?.catatan ? ' · Pentadbiran: ' + esc(x.semak.catatan) : ''}</div></div>`; }).join('') : '<p class="muted">Tiada rekod bank-in bulan ini.</p>'}</div>`;
   const sibuk = () => { $('#app').dataset.sibuk = '1'; };
-  $$('#app input').forEach(i => i.addEventListener('input', sibuk));
+  $$('#app input, #app select').forEach(i => i.addEventListener('input', sibuk));
   $$('[data-bkcaw]').forEach(b => b.onclick = () => { bkCaw = b.dataset.bkcaw; $('#app').dataset.sibuk = ''; render(); });
+  const cawDipilih = () => cs.filter(c => bkHariPilih(c).length);
+  const kemas = () => { const j = bkJangka(), a = num('#bkAmaun'), d = r2bk(a - j), ada = cawDipilih();
+    $('#bkJangkaBox').innerHTML = `${gabung ? cs.map(c => `<div class="row" style="justify-content:space-between"><span class="muted">${esc(namaCawBK(c))}</span><span>${RM(bkJangkaC(c))}</span></div>`).join('') : ''}<div class="row" style="justify-content:space-between"><span>Jumlah tunai bersih dipilih</span><b>${RM(j)}</b></div>`;
+    $('#bkBeza').innerHTML = !j ? '' : Math.abs(d) < 0.01 ? '✅ Amaun sama dengan tunai bersih dipilih' : `<b style="color:#b91c1c">⚠ Beza ${RM(d)} berbanding tunai bersih — tulis sebab dalam Catatan</b>`;
+    if(!ada.includes(bkBeban)) bkBeban = ada[0] || '';
+    $('#bkBebanBox').innerHTML = gabung && ada.length > 1 && Math.abs(d) >= 0.01 ? `<label>Beza ${RM(d)} daripada laci cawangan mana?</label><select id="bkBeban">${ada.map(c => `<option value="${c}" ${c === bkBeban ? 'selected' : ''}>${esc(namaCawBK(c))}</option>`).join('')}</select>` : '';
+    if($('#bkBeban')) $('#bkBeban').onchange = () => { bkBeban = $('#bkBeban').value; }; };
+  $$('[data-bkhari]').forEach(i => i.onchange = () => { sibuk(); i.checked ? bkPilihHari.add(i.dataset.bkhari) : bkPilihHari.delete(i.dataset.bkhari); if(!bkAmaunDiubah) $('#bkAmaun').value = bkJangka() || ''; kemas(); });
+  $('#bkAmaun').addEventListener('input', () => { bkAmaunDiubah = true; kemas(); });
+  if($('#bkAkaun')) $('#bkAkaun').onchange = () => { bkAkaunPilih = $('#bkAkaun').value; };
+  kemas();
   $('#bkGambar').onchange = async e => { const f = e.target.files[0]; if(!f) return; sibuk();
     try{ bkFoto = await capGambar(f, [`BANK-IN ${new Date().toLocaleString('en-GB')}`, `${saya.idStaf || ''} ${saya.nama}`], 1100, 0.66); $('#bkPrev').src = bkFoto; $('#bkPrev').classList.remove('hidden'); }catch(_){ toast('Gagal baca gambar'); } };
   $('#bkHantar').onclick = async () => {
-    const amaun = num('#bkAmaun'), tarikh = val('#bkTarikh'), dari = val('#bkDari'), hingga = val('#bkHingga') || dari;
+    const amaun = num('#bkAmaun'), tarikh = val('#bkTarikh'), ada = cawDipilih(), jangkaan = bkJangka(), beza = r2bk(amaun - jangkaan);
+    const akaun = bkAkaunBank.find(a => a.id === ($('#bkAkaun')?.value || ''));
+    if(!ada.length) return toast('Tandakan sekurang-kurangnya satu hari tutup kaunter');
     if(!(amaun > 0)) return toast('Isi amaun bank-in');
     if(!tarikh) return toast('Isi tarikh bank-in');
+    if(bkAkaunBank.length && !akaun) return toast('Pilih akaun bank');
     if(!bkFoto) return toast('Gambar resit CDM wajib');
-    if(dari && hingga && hingga < dari) return toast('Tarikh jualan "hingga" mesti selepas "dari"');
-    if(!confirm(`Hantar rekod bank-in ${RM(amaun)} (${CAWANGAN.find(c => c.id === bkCaw)?.nama}) ke Pentadbiran?`)) return;
+    if(Math.abs(beza) >= 0.01 && val('#bkCat').length < 5) return toast('Amaun berbeza dengan tunai bersih — tulis sebab dalam Catatan');
+    const beban = ada.includes(bkBeban) ? bkBeban : ada[0];
+    const bahagian = Object.fromEntries(ada.map(c => [c, r2bk(bkJangkaC(c) + (c === beban ? beza : 0))]));
+    if(Object.values(bahagian).some(v => !(v > 0))) return toast('Beza terlalu besar — bahagian satu cawangan menjadi RM0 atau kurang. Semak amaun.');
+    const dua = ada.length > 1;
+    if(!confirm(`Hantar rekod bank-in ${RM(amaun)}${dua ? ` (gabungan: ${ada.map(c => `${namaCawBK(c)} ${RM(bahagian[c])}`).join(' + ')})` : ` (${namaCawBK(ada[0])})`} ke Pentadbiran?`)) return;
     const b = $('#bkHantar'); b.disabled = true; b.textContent = '⏳ Menghantar…';
+    const id = `${tarikh}_${saya.id}_${Date.now().toString(36)}`, masa = Date.now();
+    const kumpulan = dua ? {id, jumlah: amaun, jangkaan, beza, bebanBeza: beza ? beban : '', bahagian, cawangan: ada} : null;
+    try{
+      for(const c of ada){
+        const hari = bkHariPilih(c), jc = bkJangkaC(c);
+        await setDoc(doc(K(c, 'bankin_resit'), id), {foto: bkFoto, olehId: saya.id, masa});
+        await setDoc(doc(K(c, 'bankin'), id), {cawangan: c, tarikh, bulan: tarikh.slice(0, 7), amaun: bahagian[c], jualanDari: hari[0]?.tarikh || '', jualanHingga: hari.at(-1)?.tarikh || '', hari, jangkaan: jc, beza: r2bk(bahagian[c] - jc),
+          ...(akaun ? {bankAkaun: {id: akaun.id, bank: akaun.bank, akhir: akaun.akhir}, bank: `${akaun.bank} (${akaun.akhir})`} : {bank: val('#bkBank')}), rujukan: val('#bkRuj'), catatan: val('#bkCat'),
+          ...(kumpulan ? {kumpulan} : {}), oleh: saya.nama, olehId: saya.id, idStaf: saya.idStaf || '', masa, status: 'menunggu', resit: true});
+      }
+      bkFoto = ''; bkPilihHari = new Set(); bkAmaunDiubah = false; bkBeban = ''; $('#app').dataset.sibuk = ''; toast(dua ? '✅ Bank-in gabungan dihantar (2 cawangan)' : '✅ Rekod bank-in dihantar ke Pentadbiran'); render();
+    }catch(e){ b.disabled = false; b.textContent = '🏦 Hantar rekod bank-in'; toast('⚠ ' + (e.code || e.message) + (dua ? ' — semak senarai: sebahagian rekod mungkin sudah dihantar' : '')); }
+  };
+}
+
+// ---------------- 🪙 BELANJA OPERASI (PETTY CASH) — pekerja berkuasa 🪙 ----------------
+// kakitangan/{c}/belanja/{id} {cawangan, tarikh, bulan, amaun, kategori, perkara, catatan, oleh, olehId, idStaf, masa, status 'menunggu', resit:true}
+// kakitangan/{c}/belanja_resit/{id} {foto} — disahkan di Pentadbiran → Petty Cash (masuk buku petty cash kaunter & Belanja operasi). BUKAN gaji / claim.
+let boCaw = null, boList = [], boUnsub = null, boFoto = '';
+function langganBelanjaOps(){
+  const c = boCaw || infoCaw().id, b = hariIni().slice(0, 7);
+  if(boUnsub && boUnsub.c === c && boUnsub.b === b) return;
+  boUnsub?.f?.(); boList = [];
+  boUnsub = {c, b, f: onSnapshot(query(K(c, 'belanja'), where('bulan', '==', b)), s => { boList = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.masa || 0) - (x.masa || 0)); if(tab === 'Belanja') render(); }, e => console.warn('belanja', e))};
+}
+function viewBelanjaOps(){
+  if(!adaKuasa(saya, 'belanja')){ tab = 'Kehadiran'; return render(); }
+  boCaw ||= infoCaw().id; langganBelanjaOps();
+  const ST = {menunggu: '⏳ Menunggu semakan', disahkan: '✅ Disahkan', ditolak: '❌ Ditolak'};
+  const jum = st => boList.filter(x => x.status === st).reduce((t, x) => t + (Number(x.amaun) || 0), 0);
+  $('#app').innerHTML = `<div class="card"><h3 style="margin-top:0">🪙 Belanja operasi (petty cash)</h3>
+    <p class="muted" style="margin-top:0">Untuk perbelanjaan <b>syarikat</b> yang dibayar dari petty cash / tunai kedai. <b>Gambar resit wajib.</b> Dihantar ke Pentadbiran untuk disahkan, kemudian masuk buku Petty Cash & Belanja operasi. Ini <b>bukan</b> gaji. Jika guna wang sendiri, hantar <b>Mohon → Claim</b>.</p>
+    <label>Cawangan</label><div class="row" style="gap:6px">${CAWANGAN.map(c => `<button type="button" class="${c.id === boCaw ? 'primary' : ''}" data-bocaw="${c.id}">${esc(c.nama)}</button>`).join('')}</div>
+    <div class="grid2"><div><label>Tarikh resit</label><input id="boTarikh" type="date" value="${hariIni()}"></div>
+      <div><label>Amaun (RM)</label><input id="boAmaun" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div></div>
+    <label>Kategori</label><select id="boKat">${KAT_BELANJA_OPS.map(k => `<option>${esc(k)}</option>`).join('')}</select>
+    <label>Perkara / dibeli dari</label><input id="boPerkara" placeholder="cth: Sabun 2 tong — Kedai ABC">
+    <label>Gambar resit <b style="color:#b91c1c">*</b></label>
+    <input id="boGambar" type="file" accept="image/*" capture="environment">
+    <img id="boPrev" class="${boFoto ? '' : 'hidden'}" src="${boFoto}" alt="" style="max-width:100%;max-height:260px;border-radius:10px;margin-top:6px">
+    <label>Catatan</label><input id="boCat" placeholder="pilihan">
+    <button class="primary" id="boHantar" style="margin-top:10px;width:100%">🪙 Hantar ke Pentadbiran</button></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>Bulan ini — ${esc(CAWANGAN.find(c => c.id === boCaw)?.nama || '')}</b><span class="muted">Disahkan ${RM(jum('disahkan'))} · Menunggu ${RM(jum('menunggu'))}</span></div>
+    ${boList.length ? boList.map(x => `<div class="item" style="display:block"><div class="row" style="justify-content:space-between"><b>${RM(x.amaun)}</b><span>${ST[x.status] || esc(x.status || '')}</span></div>
+      <div class="muted">${esc(fTarikhPendek(x.tarikh))} · ${esc(x.kategori || '')} · ${esc(x.perkara || '')}</div>
+      <div class="muted">Oleh ${esc(x.oleh || '')}${x.semak?.catatan ? ' · Pentadbiran: ' + esc(x.semak.catatan) : ''}</div></div>`).join('') : '<p class="muted">Tiada rekod belanja bulan ini.</p>'}</div>`;
+  const sibuk = () => { $('#app').dataset.sibuk = '1'; };
+  $$('#app input, #app select').forEach(i => i.addEventListener('input', sibuk));
+  $$('[data-bocaw]').forEach(b => b.onclick = () => { boCaw = b.dataset.bocaw; $('#app').dataset.sibuk = ''; render(); });
+  $('#boGambar').onchange = async e => { const f = e.target.files[0]; if(!f) return; sibuk();
+    try{ boFoto = await capGambar(f, [`BELANJA ${new Date().toLocaleString('en-GB')}`, `${saya.idStaf || ''} ${saya.nama}`], 1100, 0.66); $('#boPrev').src = boFoto; $('#boPrev').classList.remove('hidden'); }catch(_){ toast('Gagal baca gambar'); } };
+  $('#boHantar').onclick = async () => {
+    const amaun = num('#boAmaun'), tarikh = val('#boTarikh'), perkara = val('#boPerkara');
+    if(!(amaun > 0)) return toast('Isi amaun');
+    if(!tarikh) return toast('Isi tarikh resit');
+    if(!perkara) return toast('Isi perkara / dibeli dari');
+    if(!boFoto) return toast('Gambar resit wajib');
+    if(!confirm(`Hantar belanja ${RM(amaun)} (${val('#boKat')}) — ${CAWANGAN.find(c => c.id === boCaw)?.nama} ke Pentadbiran?`)) return;
+    const b = $('#boHantar'); b.disabled = true; b.textContent = '⏳ Menghantar…';
     const id = `${tarikh}_${saya.id}_${Date.now().toString(36)}`;
     try{
-      await setDoc(doc(K(bkCaw, 'bankin_resit'), id), {foto: bkFoto, olehId: saya.id, masa: Date.now()});
-      await setDoc(doc(K(bkCaw, 'bankin'), id), {cawangan: bkCaw, tarikh, bulan: tarikh.slice(0, 7), amaun, jualanDari: dari, jualanHingga: hingga, bank: val('#bkBank'), rujukan: val('#bkRuj'), catatan: val('#bkCat'),
+      await setDoc(doc(K(boCaw, 'belanja_resit'), id), {foto: boFoto, olehId: saya.id, masa: Date.now()});
+      await setDoc(doc(K(boCaw, 'belanja'), id), {cawangan: boCaw, tarikh, bulan: tarikh.slice(0, 7), amaun, kategori: val('#boKat'), perkara, catatan: val('#boCat'),
         oleh: saya.nama, olehId: saya.id, idStaf: saya.idStaf || '', masa: Date.now(), status: 'menunggu', resit: true});
-      bkFoto = ''; $('#app').dataset.sibuk = ''; toast('✅ Rekod bank-in dihantar ke Pentadbiran'); render();
-    }catch(e){ b.disabled = false; b.textContent = '🏦 Hantar rekod bank-in'; toast('⚠ ' + (e.code || e.message)); }
+      boFoto = ''; $('#app').dataset.sibuk = ''; toast('✅ Belanja dihantar ke Pentadbiran'); render();
+    }catch(e){ b.disabled = false; b.textContent = '🪙 Hantar ke Pentadbiran'; toast('⚠ ' + (e.code || e.message)); }
   };
 }
 

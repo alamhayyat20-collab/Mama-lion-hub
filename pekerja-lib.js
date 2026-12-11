@@ -62,11 +62,32 @@ export const JAM_BIASA_SEHARI = 8;
 //  tetap     — gaji pokok bulanan; dibayar ikut jam bekerja (pokok ÷ 30 ÷ 8 sejam), OT diluluskan
 //  pengurusan— gaji bulanan tetap + elaun; tiada OT; boleh "punch bebas"
 //  parttime  — kadar sejam terus; dibayar ikut jam bekerja
+//  obb       — kontrak harian peserta OBB (PBSL / CSI): kadar harian × hari hadir (dari punch), dibayar bulanan, berhenti pada tarikh bebas
 export const JENIS_PEKERJA = {
-  tetap:      {label:'Tetap (gaji ikut jam)', ikon:'👷'},
   pengurusan: {label:'Pengurusan (bulanan + elaun)', ikon:'🧑‍💼'},
-  parttime:   {label:'Part-time (kadar sejam)', ikon:'⏱'}
+  tetap:      {label:'Tetap — orang awam (gaji ikut jam)', ikon:'👷'},
+  parttime:   {label:'Part-time — orang awam (kadar sejam)', ikon:'⏱'},
+  obb:        {label:'Kontrak OBB (harian, bayar bulanan)', ikon:'🏛'}
 };
+// 🏛 Kontrak OBB: kira hari bekerja dari minit punch setiap hari.
+//   minit ≥ jamPenuh × 60 → 1 hari; ada punch tetapi kurang → ½ hari.
+//   Punch masuk tanpa keluar (minit 0) → `tiadaKeluar` (tidak dibayar; pinda jam dahulu).
+//   Hari selepas tarikh bebas (tamat) & sebelum tarikh mula tidak dibayar (dikira dalam `selepasBebas` / `sebelumMula`).
+export function hariKontrak(hariMinit = {}, {jamPenuh = 4, mula = '', tamat = ''} = {}){
+  const had = Math.max(0, Number(jamPenuh) || 0) * 60;
+  let hari = 0, penuh = 0, separuh = 0, selepasBebas = 0, sebelumMula = 0; const butiran = [], tiadaKeluar = [];
+  for(const t of Object.keys(hariMinit).sort()){
+    const m = Number(hariMinit[t]) || 0;
+    if(tamat && t > tamat){ selepasBebas++; continue; }
+    if(mula && t < mula){ sebelumMula++; continue; }
+    if(m <= 0){ tiadaKeluar.push(t); continue; }   // punch masuk tanpa keluar → tidak dibayar, perlu semakan / pinda jam
+    const n = m >= had ? 1 : 0.5;
+    hari += n; n === 1 ? penuh++ : separuh++; butiran.push({tarikh: t, minit: Math.round(m), hari: n});
+  }
+  return {hari, penuh, separuh, selepasBebas, sebelumMula, tiadaKeluar, butiran};
+}
+// Kadar OT lalai kontrak OBB: 1.5 × (kadar harian ÷ 8)
+export const kadarOTKontrak = kadarHarian => Math.round((Number(kadarHarian) || 0) / 8 * 1.5 * 100) / 100;
 
 export const SYIF_ASAL = [
   {kod:'P', nama:'Pagi', mula:'08:00', tamat:'16:00'},
@@ -84,6 +105,8 @@ export const JENIS_MOHON = {
 };
 // 🧳 Pendahuluan perjalanan / urusan luar — rekod di akaun/syarikat/pendahuluan/{id} (aset semasa, BUKAN gaji).
 // Pekerja hantar permohonan jenis pjMohon (minta pendahuluan) & pjTuntut (tuntutan + resit) — diluluskan Dato' / Datin di Apps Pentadbiran.
+// 🪙 Kategori belanja operasi (petty cash) — sama dengan kaunter Lion Safari V2 (KAT_PETTY)
+export const KAT_BELANJA_OPS = ['Makan & Minum Staff','Pengangkutan & Minyak','Alat Tulis','Barang Kecil / Runcit','Penyelenggaraan Kecil','Lain-lain'];
 export const KAT_PJ = 'Perjalanan & Urusan Luar';
 export const SUB_PJ = ['Penginapan', 'Petrol & Tol', 'Makan & Minum'];
 export const UNIT_PJ = [{id:'mama-lion', nama:'Mama Lion'}, {id:'lion-king', nama:'Lion King'}, {id:'pejabat', nama:'Pejabat / HQ'}, {id:'media', nama:'Pengiklanan & Media'}];
@@ -126,6 +149,7 @@ export const KUASA = [
   {k:'hebahan', ikon:'📲', label:'Hantar hebahan WhatsApp', ket:'Hantar kempen promosi & jemputan Safari Members dari kaunter (Safari Members → Hebahan) menggunakan WhatsApp kedai, satu demi satu. Kempen dicipta oleh Dato\' / Datin di Apps Pentadbiran'},
   {k:'cctv',    ikon:'📺', label:'CCTV kaunter (tidak digunakan lagi)', ket:'Sejak 3 Dis 2026 butang 📺 CCTV di Kaunter membuka Lion Watch dengan log masuk peranti (emel CCTV kedai) — tiada PIN pekerja. Urus peranti di Lion Watch → 📱 Peranti'},
   {k:'lionwatch', ikon:'🎥', label:'Lion Watch — pantau CCTV dari telefon', ket:'Buka apps Lion Watch dengan ID & PIN sendiri untuk lihat CCTV cawangan sendiri dari mana-mana (telefon perlu app Tailscale syarikat). Hanya Dato\' / Datin boleh beri. Setiap tontonan live direkod dalam log'},
+  {k:'belanja', ikon:'🪙', label:'Rekod belanja operasi (petty cash)', ket:'Rekod perbelanjaan syarikat yang dibayar dari petty cash / tunai kedai (barang kedai, minyak, makan tugasan dll.) dengan gambar resit wajib. Disahkan di Pentadbiran → masuk Petty Cash & Belanja operasi — bukan gaji. Guna wang sendiri? Hantar Mohon → Claim'},
   {k:'bankin',  ikon:'🏦', label:'Bank-in tunai jualan (CDM)', ket:'Rekod wang tunai jualan yang dimasukkan ke bank melalui mesin CDM — gambar resit wajib; disahkan oleh Dato\' / Datin di Akaun'},
   {k:'parol',   ikon:'🛡', label:'Lion Parol — pantau & hantar mesej', ket:'Buka Lion Parol (butang 🛡 dalam Apps Pekerja atau apps Lion Parol): lihat peserta OBB PBSL / CSI, kehadiran, CHECKERS & queue, dan hantar mesej / arahan kepada peserta. Tidak boleh beri markah atau urus aduan.'},
   {k:'penghubung', ikon:'🤝', label:'Penghubung Lion Crew', ket:'Tab 🤝 Crew dalam Apps Pekerja: beri markah prestasi (menunggu pengesahan 🎖), laporan harian / insiden, aduan, laporan kesihatan peserta, dan lihat paparan yang diterima Lion Crew (lihat sahaja). Semua dihantar ke Pegawai Parol & salinan ke Pentadbiran.'},
@@ -253,16 +277,17 @@ export function modulPengurusan(ctx){
     const lulus = st.mohonBulan.filter(m => m.stafId === id && m.status === 'lulus');
     const j = k => lulus.filter(m => m.jenis === k);
     const hari = {}; st.hadirBulan.filter(r => r.stafId === id).forEach(r => (hari[r.tarikh] ||= []).push(r));
-    let minit = 0, lewatKali = 0, lewatMinit = 0, minitBayar = 0; const ikutCaw = {};
+    let minit = 0, lewatKali = 0, lewatMinit = 0, minitBayar = 0; const ikutCaw = {}, hariMinit = {}, harian = [];
     for(const [t, l] of Object.entries(hari)){
       const k = jamKerja(l), pd = st.pindaBulan[idPinda(t, id)], mHari = pd ? Number(pd.minit) || 0 : k.minit;   // ⏱ pindaan manager / pemilik
-      minit += mHari; minitBayar += Math.min(mHari, JAM_BIASA_SEHARI * 60);
+      minit += mHari; minitBayar += Math.min(mHari, JAM_BIASA_SEHARI * 60); hariMinit[t] = mHari;
+      harian.push({tarikh: t, masuk: k.masuk ? masaMs(k.masuk) : 0, keluar: k.keluar ? masaMs(k.keluar) : 0, minit: mHari, dipinda: !!pd, masihMasuk: k.masihMasuk, cawangan: [...new Set(l.map(r => r.cawangan || PUSAT))]});
       for(const [m, kl, mm] of k.pasangan){ const c = m.cawangan || PUSAT; ikutCaw[c] = (ikutCaw[c] || 0) + mm; }
-      const lw = minitLewat(k.masuk, t, syifDari(st.tetapan, syifStaf(t, id))); if(lw > 5){ lewatKali++; lewatMinit += lw; }
+      const lw = minitLewat(k.masuk, t, syifDari(st.tetapan, syifStaf(t, id))); if(lw > 5){ lewatKali++; lewatMinit += lw; harian[harian.length - 1].lewat = lw; }
     }
     const pindaan = Object.values(st.pindaBulan).filter(p => p.stafId === id);
     return {pindaan, advance: j('advance').reduce((t,m) => t + (Number(m.amaunLulus ?? m.amaun)||0), 0), claim: j('claim').reduce((t,m) => t + (Number(m.amaunLulus ?? m.amaun)||0), 0),
-      otJam: j('ot').reduce((t,m) => t + (Number(m.jamLulus ?? m.jam)||0), 0), hariHadir: Object.keys(hari).length, minit, minitBayar, ikutCaw, lewatKali, lewatMinit, permohonan: lulus};
+      otJam: j('ot').reduce((t,m) => t + (Number(m.jamLulus ?? m.jam)||0), 0), hariHadir: Object.keys(hari).length, minit, minitBayar, hariMinit, harian: harian.sort((a, b) => a.tarikh.localeCompare(b.tarikh)), ikutCaw, lewatKali, lewatMinit, permohonan: lulus};
   }
 
   // ---------------- Paparan ----------------
@@ -651,11 +676,18 @@ const RMg = n => 'RM ' + r2g(n).toLocaleString('en-MY', {minimumFractionDigits: 
 const escg = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BULAN_G = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 export const fBulanGaji = b => b ? `${BULAN_G[+b.slice(5,7) - 1]} ${b.slice(0,4)}` : '';
+// 🧾 Claim pekerja (resit): bayaran balik perbelanjaan OPERASI — dibayar bersama gaji tetapi BUKAN pendapatan / kos gaji.
+//   Baris penyata {kos:'claim'} → dikecualikan dari kos "Gaji & Upah"; direkod ke Belanja ikut kategori operasi.
+//   Perubatan = faedah pekerja → kekal dalam kos gaji.
+export const KAT_CLAIM_BELANJA = {'Minyak / Tol': 'Pengangkutan & Minyak', 'Barang kedai': 'Penyelenggaraan', 'Makan (tugasan)': 'Makan & Minum Staff', 'Lain-lain': 'Lain-lain'};
+export const claimOperasi = kat => kat !== 'Perubatan';
+export const katBelanjaClaim = kat => KAT_CLAIM_BELANJA[kat] || 'Lain-lain';
 export function jumlahGaji(baris = []){
   const kasar = r2g(baris.filter(x => x.jenis === '+').reduce((s, x) => s + (Number(x.amaun) || 0), 0));
   const potong = r2g(baris.filter(x => x.jenis === '-').reduce((s, x) => s + (Number(x.amaun) || 0), 0));
   const kurangKos = r2g(baris.filter(x => x.jenis === '-' && x.kos === 'kurang').reduce((s, x) => s + (Number(x.amaun) || 0), 0));
-  return {kasar, potong, bersih: r2g(kasar - potong), kos: r2g(kasar - kurangKos)};
+  const claimOps = r2g(baris.filter(x => x.jenis === '+' && x.kos === 'claim').reduce((s, x) => s + (Number(x.amaun) || 0), 0));
+  return {kasar, potong, bersih: r2g(kasar - potong), kos: r2g(kasar - kurangKos - claimOps), claimOps};
 }
 export function htmlSlipGaji(s, {syarikat = 'Petunjuk Pictures Sdn. Bhd.', noSyarikat = '202101007513 (1407812-P)', unit = 'Mama Lion · Lion King'} = {}){
   const t = jumlahGaji(s.baris), st = STATUS_GAJI[s.status] || STATUS_GAJI.draf;

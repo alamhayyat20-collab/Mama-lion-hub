@@ -422,6 +422,20 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/kakitangan/$(cawangan)/bankin_resit/$(id))
         && olehKuasa(cawangan, 'bankin');
     }
+    // 🪙 Belanja operasi (petty cash) dari Apps Pekerja: pekerja berkuasa 'belanja' rekod + gambar resit (status menunggu); Pentadbiran (dalaman) sahkan / tolak
+    match /kakitangan/{cawangan}/belanja/{id} {
+      allow read: if staffApp();
+      allow create: if staffApp()
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.amaun is number && request.resource.data.amaun > 0 && request.resource.data.amaun < 20000
+        && request.resource.data.cawangan == cawangan
+        && exists(/databases/$(database)/documents/kakitangan/$(cawangan)/belanja_resit/$(id))
+        && olehKuasa(cawangan, 'belanja');
+    }
+    match /kakitangan/{cawangan}/belanja_resit/{id} {
+      allow create: if staffApp() && request.resource.data.foto is string && request.resource.data.foto.size() < 900000
+        && olehKuasa(cawangan, 'belanja');
+    }
     match /kakitangan/{cawangan}/bankin_resit/{id} {
       allow create: if staffApp() && request.resource.data.foto is string && request.resource.data.foto.size() < 900000
         && olehKuasa(cawangan, 'bankin');
@@ -792,6 +806,10 @@ service cloud.firestore {
         allow read, delete: if hrAdmin() && id.matches('gaji-.*');
         allow create, update: if hrAdmin() && id.matches('gaji-.*')
           && request.resource.data.kategori == 'Gaji & Upah' && request.resource.data.sumber == 'gaji';
+        // 🧾 Admin Gaji: claim operasi pekerja (resit) dari penyata gaji yang dibayar → Belanja ikut kategori (claim-{stafId}-{bulan}-{n})
+        allow read, delete: if hrAdmin() && id.matches('claim-.*');
+        allow create, update: if hrAdmin() && id.matches('claim-.*') && request.resource.data.sumber == 'claim' && request.resource.data.jenis == 'belanja'
+          && request.resource.data.kategori in ['Pengangkutan & Minyak', 'Penyelenggaraan', 'Makan & Minum Staff', 'Lain-lain'];
         allow read: if owner() || kewanganSyarikat() || assigned(resource.data);
         allow create: if owner() || kewanganSyarikat() || (assigned(request.resource.data) && validEntry(request.resource.data));
         allow update: if owner() || kewanganSyarikat() || (assigned(resource.data) && assigned(request.resource.data)
