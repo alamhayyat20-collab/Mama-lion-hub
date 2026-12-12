@@ -11,6 +11,27 @@ import { bukaPaparan } from './paparan-lib.js?v=2026.12.05-1';
 
 // Pekerja dikongsi kedua-dua cawangan: senarai staf & data kakitangan / gaji disimpan di cawangan PUSAT.
 // Kaunter (order, bayaran, stok, petty cash) kekal ikut cawangan masing-masing.
+// 📱 Rekod peranti (keputusan Dato' 12 Dis 2026): setiap telefon diberi kod rawak (cth TEL-7F3A2C) yang disimpan dalam telefon itu
+// (localStorage — dikongsi Geng Lion, Lion Crew & Lion Parol kerana asal laman sama). Tiada lokasi, nombor telefon atau isi telefon direkod.
+// Kegunaan: kesan "punch ganti" (satu telefon digunakan oleh lebih daripada satu ID pada hari sama) & telefon baharu bagi sesuatu ID.
+export function perantiSaya(stafId){
+  try{
+    let id = localStorage.getItem('ml_peranti');
+    if(!/^TEL-[0-9A-F]{6}$/.test(id || '')){ id = 'TEL-' + Array.from(crypto.getRandomValues(new Uint8Array(3)), b => b.toString(16).padStart(2, '0')).join('').toUpperCase(); localStorage.setItem('ml_peranti', id); }
+    let pernah = []; try{ pernah = JSON.parse(localStorage.getItem('ml_peranti_staf') || '[]'); }catch(_){}
+    const baru = !!stafId && !pernah.includes(stafId);
+    if(baru){ pernah.push(stafId); localStorage.setItem('ml_peranti_staf', JSON.stringify(pernah.slice(-50))); }
+    return {id, baru};
+  }catch(_){ return {id: '', baru: false}; }
+}
+// rekod[] (kehadiran satu hari) → {perantiId: Set(stafId)}
+export function petaPeranti(rekod){ const m = {}; (rekod || []).forEach(r => { if(r.perantiId) (m[r.perantiId] ||= new Set()).add(r.stafId); }); return m; }
+// Teks kecil untuk paparan: 📱 kod · ⚠ kongsi · 🆕 telefon baharu
+export function tagPeranti(r, peta, kelas = {bad: 'km-merah', warn: 'km-merah'}){
+  if(!r?.perantiId) return '';
+  const lain = peta?.[r.perantiId] ? peta[r.perantiId].size - 1 : 0;
+  return ` · 📱 ${r.perantiId}${lain > 0 ? ` <b class="${kelas.bad}">⚠ telefon sama dengan ${lain} ID lain</b>` : ''}${r.perantiBaru ? ` <b class="${kelas.warn}">🆕 telefon baharu</b>` : ''}`;
+}
 export const PUSAT = 'mama-lion';
 export const CAW = [{id:'mama-lion', nama:'Mama Lion', kod:'ML'}, {id:'lion-king', nama:'Lion King', kod:'LK'}];
 export const namaCaw = c => CAW.find(x => x.id === c)?.nama || c || '';
@@ -298,7 +319,7 @@ export function modulPengurusan(ctx){
     const aktif = st.staf.filter(s => s.aktif !== false);
     const ikut = {}; st.hadir.forEach(r => (ikut[r.stafId] ||= []).push(r));
     const ids = [...new Set([...aktif.map(s => s.id), ...Object.keys(ikut)])];
-    const kedai = st.tetapan.lokasi;
+    const kedai = st.tetapan.lokasi, petaP = petaPeranti(st.hadir);
     const baris = ids.map(id => {
       const s = st.staf.find(x => x.id === id) || {nama:'(staf dipadam)'}, l = ikut[id] || [], k = jamKerja(l);
       const kod = syifStaf(st.tarikh, id), sy = syifDari(st.tetapan, kod);
@@ -314,7 +335,7 @@ export function modulPengurusan(ctx){
         ${bolehP ? (st.pindaBuka?.id === id ? borangPinda(id, k, pd) : `<button class="km-btn" data-km-pinda="${id}" style="margin-top:4px">⏱ Pinda jam</button>`) : ''}</div>
         <div class="km-pics">${k.rekod.map(r => { const jr = r.jarak ?? jarakMeter(r.gps, kedai); const luar = kedai && jr != null && jr > (Number(st.tetapan.radius)||200);
           return `<div class="km-pic"><img data-km-img="${r.id}" alt=""><span class="km-tag ${r.jenis==='masuk'?'km-ok':''}">${r.jenis==='masuk'?'MASUK':'KELUAR'} ${fJam(masaMs(r))}</span>
-          <small>${r.stesenNama ? `${esc((CAW.find(c => c.id === r.cawangan)?.kod || '') + ' · ' + r.stesenNama)}${r.bukanJadual ? ' <b class="km-merah">bukan jadual</b>' : ''}<br>` : r.bebas ? 'Punch bebas<br>' : ''}${r.gps ? `📍${jr != null ? jr + 'm' : 'GPS'}${luar && !r.stesenNama ? ' <b class="km-merah">LUAR</b>' : ''}` : '📍 tiada GPS'}</small></div>`; }).join('')}</div></div>`;
+          <small>${r.stesenNama ? `${esc((CAW.find(c => c.id === r.cawangan)?.kod || '') + ' · ' + r.stesenNama)}${r.bukanJadual ? ' <b class="km-merah">bukan jadual</b>' : ''}<br>` : r.bebas ? 'Punch bebas<br>' : ''}${r.gps ? `📍${jr != null ? jr + 'm' : 'GPS'}${luar && !r.stesenNama ? ' <b class="km-merah">LUAR</b>' : ''}` : '📍 tiada GPS'}${r.perantiId ? '<br>' + tagPeranti(r, petaP).slice(3) : ''}</small></div>`; }).join('')}</div></div>`;
     }).filter(Boolean);
     return `<div class="km-card"><div class="km-between"><h3>🕘 Kehadiran</h3><input type="date" data-km-tarikh value="${st.tarikh}"></div>
       ${!kedai ? '<div class="km-notice">Lokasi kedai belum ditetapkan — jarak GPS tidak dapat disemak (Akaun → Pekerja → Tetapan Pekerja).</div>' : ''}

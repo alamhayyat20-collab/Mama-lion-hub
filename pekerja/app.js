@@ -7,14 +7,14 @@ import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo b
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateCurrentUser } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { JENIS_PEKERJA, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.11-6';
+import { JENIS_PEKERJA, perantiSaya, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.12-2';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.08-1';
 import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
-import { modulParol } from '../parol-lib.js?v=2026.12.11-2';
+import { modulParol } from '../parol-lib.js?v=2026.12.12-2';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -584,7 +584,7 @@ const pesertaAktif = () => (stafSemua[PUSAT] || []).filter(x => x.aktif !== fals
 const PR = modulParol({store, saya: () => saya, peserta: pesertaAktif, esc, toast, sahkanPin: (...a) => sahkanPin(...a), capGambar, hariIni, rerender: () => { if(saya && (['Parol','CHECKERS','OBB','Crew'].includes(tab) || (PAROL && NAV_PAROL[tab]))){ renderNav(); render(); } else if(saya) renderNav(); }, log: (...a) => logTindakan(...a), CAWANGAN, K, PUSAT,
   mod: CREW ? 'crew' : PAROL ? 'parol' : 'pekerja', akaunPantau: PAROL && dariAkaun, hariOperasi: () => hariOperasi(), LS: (c, n) => LS(c, n), htmlSlipGaji, fBulanGaji, jumlahGaji, tambahHari, fTarikhPendek,
   namaSyif: k => { const x = syifDari(tetapan, k); return x ? `${x.nama}${x.mula ? ' ' + x.mula + '–' + x.tamat : ''}` : k; }});
-const logTindakan = (tindakan, butiran = '') => setDoc(doc(K(saya.c,'log')), {stafId: saya.id, idStaf: saya.idStaf || '', nama: saya.nama, tindakan, butiran, tarikh: hariIni(), bulan: hariIni().slice(0,7), sumber: CREW ? 'lion-crew' : PAROL ? 'lion-parol' : 'apps-pekerja', masa: serverTimestamp(), ...tanda()}).catch(console.error);
+const logTindakan = (tindakan, butiran = '') => setDoc(doc(K(saya.c,'log')), {perantiId: perantiSaya().id, stafId: saya.id, idStaf: saya.idStaf || '', nama: saya.nama, tindakan, butiran, tarikh: hariIni(), bulan: hariIni().slice(0,7), sumber: CREW ? 'lion-crew' : PAROL ? 'lion-parol' : 'apps-pekerja', masa: serverTimestamp(), ...tanda()}).catch(console.error);
 const modulPG = modulPengurusan({store, fs:{collection, doc, query, where, onSnapshot, getDoc, getDocs, setDoc, updateDoc, serverTimestamp},
   cawangan: () => saya.c, pengguna: () => `${saya.nama} (${saya.idStaf || ''})`, esc, RM, toast, refresh: () => { if(tab === 'Pengelola' && ['Kehadiran','Permohonan','Roster'].includes(pgSeg)) render(); },
   bolehLulus: m => bolehLulusPG(m),
@@ -1444,6 +1444,7 @@ async function prosesPunch(jenis, fail, stesen){
     const t = hariIni(), ref = doc(K(saya.c,'kehadiran'));
     const d = {stafId:saya.id, idStaf:saya.idStaf||'', nama:saya.nama, cawangan:cw, jenis, tarikh:t, bulan:t.slice(0,7),
       masa: serverTimestamp(), masaPeranti: sekarang.getTime(), gps, luarKawasan: luar, peranti: navigator.userAgent.slice(0,120),
+      ...(() => { const p = perantiSaya(saya.id); return p.id ? {perantiId: p.id, perantiBaru: p.baru} : {}; })(),   // 📱 rekod peranti (12 Dis 2026)
       ...(stesen ? {stesenId: stesen.id, stesenNama: stesen.nama, bukanJadual} : {bebas: true})};
     if(jarak != null) d.jarak = jarak;
     await setDoc(ref, d);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.11-6">
+<meta name="app-versi" content="2026.12.12-2">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -163,7 +163,7 @@ pasangCssIkon();
 bannerPelayarDalaman({nama: 'Pentadbiran'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim } from '../pekerja-lib.js?v=2026.12.11-6';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim } from '../pekerja-lib.js?v=2026.12.12-2';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -3473,7 +3473,7 @@ function pasangKumpulanAk(){
 // ================================================================
 function viewLogPK(){
   return `<div class="card"><h3 style="margin-top:0">📜 Log pengelola — ${fmtBulan(bulan)}</h3><p class="muted" style="margin-top:0">Perubahan roster, kelulusan, memo dan promosi oleh pekerja yang diberi kuasa.</p>
-    ${logPK.length ? `<div class="scroll"><table>${logPK.map(l => `<tr><td>${l.masa?.seconds ? fMasaAk(l.masa.seconds*1000) : esc(l.tarikh||'')}</td><td><b>${esc(l.idStaf||'')} ${esc(l.nama||'')}</b><br><span class="muted">${l.sumber === 'kaunter' ? 'Kaunter V2' : 'Apps Pekerja'}</span></td><td><b>${esc(l.tindakan||'')}</b><br><span class="muted">${esc(l.butiran||'')}</span></td></tr>`).join('')}</table></div>` : '<p class="muted">Tiada perubahan bulan ini.</p>'}</div>`;
+    ${logPK.length ? `<div class="scroll"><table>${logPK.map(l => `<tr><td>${l.masa?.seconds ? fMasaAk(l.masa.seconds*1000) : esc(l.tarikh||'')}</td><td><b>${esc(l.idStaf||'')} ${esc(l.nama||'')}</b><br><span class="muted">${l.sumber === 'kaunter' ? 'Kaunter V2' : l.sumber === 'lion-crew' ? 'Lion Crew' : l.sumber === 'lion-parol' ? 'Lion Parol' : 'Geng Lion'}${l.perantiId ? ' · 📱 ' + esc(l.perantiId) : ''}</span></td><td><b>${esc(l.tindakan||'')}</b><br><span class="muted">${esc(l.butiran||'')}</span></td></tr>`).join('')}</table></div>` : '<p class="muted">Tiada perubahan bulan ini.</p>'}</div>`;
 }
 
 // ================================================================
