@@ -1,7 +1,7 @@
 // Apps Pekerja & Lion Crew — kod apps dikongsi (dipindah dari pekerja/index.html, 10 Dis 2026).
 // Lion Crew (lioncrew/index.html) memuatkan fail yang sama; mod ditentukan oleh laluan URL.
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.08-1';
-bannerPelayarDalaman({nama: /\/lioncrew\//.test(location.pathname) ? 'Lion Crew' : /\/lionparol\//.test(location.pathname) ? 'Lion Parol' : 'Apps Pekerja'});
+bannerPelayarDalaman({nama: /\/lioncrew\//.test(location.pathname) ? 'Lion Crew' : /\/lionparol\//.test(location.pathname) ? 'Lion Parol' : 'Geng Lion'});
 import { firebaseConfig } from '../firebase-config.js?v=2026.12.08-1';
 import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
@@ -34,7 +34,7 @@ const PAROL = /\/lionparol\//.test(location.pathname);
 const PROGRAM_CREW = ['PBSL', 'CSI'];
 const pesertaCrew = st => PROGRAM_CREW.includes(String(st?.obb || '').toUpperCase());
 const kuasaParol = st => !!(st?.kuasa?.parol || st?.kuasa?.parolPenuh);
-const NAMA_APPS = CREW ? 'Lion Crew' : PAROL ? 'Lion Parol' : 'Apps Pekerja';
+const NAMA_APPS = CREW ? 'Lion Crew' : PAROL ? 'Lion Parol' : 'Geng Lion';   // Apps Pekerja = "Geng Lion" (logo baharu 12 Dis 2026)
 const SUB_APPS = CREW ? 'Lion Crew · Mama Lion & Lion King' : PAROL ? 'Lion Parol · Mama Lion & Lion King' : 'Mama Lion & Lion King';
 const parameterMasuk = new URLSearchParams(location.search);
 const dariAkaun = parameterMasuk.get('dari') === 'akaun' || parameterMasuk.get('admin') === '1';
@@ -175,7 +175,7 @@ function skrinDaftarTelefon(ralat=''){
 function skrinLogin(msg=''){
   saya = null; $('#nav').classList.add('hidden'); $('#hLogo').classList.add('hidden'); $('#hSub').textContent = SUB_APPS;
   $('#hKanan').innerHTML = btnKeAkaun(); if($('#btnKeAkaun')) $('#btnKeAkaun').onclick = keAkaun;
-  $('#app').innerHTML = `<div class="card">${CREW ? '<img src="logo-lioncrew.png" alt="Lion Crew" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}${PAROL ? '<img data-lplogo src="' + esc((() => { try{ return localStorage.getItem('lp_logo'); }catch(_){ return ''; } })() || 'logo-lionparol.png') + '" alt="Lion Parol" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}<h3>🔑 Log masuk ${CREW ? 'Lion Crew' : PAROL ? 'Lion Parol' : 'pekerja'}</h3>
+  $('#app').innerHTML = `<div class="card">${!CREW && !PAROL ? '<img src="logo-genglion.png" alt="Geng Lion" style="display:block;width:190px;height:auto;margin:0 auto 6px">' : ''}${CREW ? '<img src="logo-lioncrew.png" alt="Lion Crew" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}${PAROL ? '<img data-lplogo src="' + esc((() => { try{ return localStorage.getItem('lp_logo'); }catch(_){ return ''; } })() || 'logo-lionparol.png') + '" alt="Lion Parol" style="display:block;width:160px;height:160px;object-fit:contain;margin:0 auto 6px">' : ''}<h3>🔑 Log masuk ${CREW ? 'Lion Crew' : PAROL ? 'Lion Parol' : 'pekerja'}</h3>
     <label>ID Staf</label><input id="lId" autocapitalize="characters" autocomplete="off" placeholder="cth ML001 / LK001" style="text-transform:uppercase;font-size:24px;font-weight:800;letter-spacing:1px">
     <div class="notice bad ${msg?'':'hidden'}">${esc(msg)}</div>
     <button class="btn pri big" id="btnId">SETERUSNYA → PIN</button>

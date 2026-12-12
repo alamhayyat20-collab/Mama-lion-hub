@@ -79,7 +79,7 @@ function staffSnapshot(h,staff){h.calls.snapshots[0]({docs:staff.map(s=>({id:s.i
 
 test('fresh phone can install before activation, without an Admin selector',async()=>{
   const h=harness();await start(h,null);
-  assert.match(h.element('app').innerHTML,/Pasang Apps Pekerja/);
+  assert.match(h.element('app').innerHTML,/Pasang Geng Lion/);
   assert.doesNotMatch(h.element('app').innerHTML,/Mod Admin/);
   assert.equal(typeof h.element('btnPasang').onclick,'function');
   await h.element('btnPasang').onclick();assert.equal(h.calls.installHelp,true);
@@ -90,7 +90,7 @@ test('owner session in Akaun does not turn a normal phone into an Admin login',a
   const h=harness({legacy:adminUser});await start(h,null);
   assert.equal(h.calls.auth===h.run('getAuth(fbAsal)'),false);
   assert.equal(h.calls.migrated.length,0);
-  assert.match(h.element('app').innerHTML,/Pasang Apps Pekerja/);
+  assert.match(h.element('app').innerHTML,/Pasang Geng Lion/);
   assert.equal(h.run('getAuth(fbAsal).currentUser.uid'),adminUser.uid);
 });
 test('legacy worker device session migrates without signing out the default app',async()=>{
