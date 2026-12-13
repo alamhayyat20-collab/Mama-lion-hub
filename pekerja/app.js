@@ -7,14 +7,14 @@ import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo b
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateCurrentUser } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { JENIS_PEKERJA, perantiSaya, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.12-2';
+import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.13-1';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.08-1';
 import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.08-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
-import { modulParol } from '../parol-lib.js?v=2026.12.12-2';
+import { modulParol } from '../parol-lib.js?v=2026.12.13-1';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -582,7 +582,7 @@ const tanda = () => ({olehId: saya.id, olehCaw: saya.c});
 // 🛡 Peserta Lion Crew (aktif, PBSL / CSI) & modul Lion Parol / CHECKERS (parol-lib.js)
 const pesertaAktif = () => (stafSemua[PUSAT] || []).filter(x => x.aktif !== false && pesertaCrew(x)).sort((a,b) => String(a.idStaf||'').localeCompare(String(b.idStaf||'')));
 const PR = modulParol({store, saya: () => saya, peserta: pesertaAktif, esc, toast, sahkanPin: (...a) => sahkanPin(...a), capGambar, hariIni, rerender: () => { if(saya && (['Parol','CHECKERS','OBB','Crew'].includes(tab) || (PAROL && NAV_PAROL[tab]))){ renderNav(); render(); } else if(saya) renderNav(); }, log: (...a) => logTindakan(...a), CAWANGAN, K, PUSAT,
-  mod: CREW ? 'crew' : PAROL ? 'parol' : 'pekerja', akaunPantau: PAROL && dariAkaun, hariOperasi: () => hariOperasi(), LS: (c, n) => LS(c, n), htmlSlipGaji, fBulanGaji, jumlahGaji, tambahHari, fTarikhPendek,
+  mod: CREW ? 'crew' : PAROL ? 'parol' : 'pekerja', akaunPantau: PAROL && dariAkaun, hariOperasi: () => hariOperasi(), LS: (c, n) => LS(c, n), htmlSlipGaji, bahagianDapur, idDapurSah, fBulanGaji, jumlahGaji, tambahHari, fTarikhPendek,
   namaSyif: k => { const x = syifDari(tetapan, k); return x ? `${x.nama}${x.mula ? ' ' + x.mula + '–' + x.tamat : ''}` : k; }});
 const logTindakan = (tindakan, butiran = '') => setDoc(doc(K(saya.c,'log')), {perantiId: perantiSaya().id, stafId: saya.id, idStaf: saya.idStaf || '', nama: saya.nama, tindakan, butiran, tarikh: hariIni(), bulan: hariIni().slice(0,7), sumber: CREW ? 'lion-crew' : PAROL ? 'lion-parol' : 'apps-pekerja', masa: serverTimestamp(), ...tanda()}).catch(console.error);
 const modulPG = modulPengurusan({store, fs:{collection, doc, query, where, onSnapshot, getDoc, getDocs, setDoc, updateDoc, serverTimestamp},
@@ -1579,8 +1579,42 @@ function viewRekod(){
     ${j('claim') ? `<div class="card"><div class="muted">Claim diluluskan</div><div class="metric">${RM(j('claim'))}</div></div>` : ''}
     <div class="card"><h3>Kehadiran harian</h3>${baris.map(b => `<div class="item"><div><b>${fTarikhPendek(b.t)}</b><small>${fJam(masaMs(b.k.masuk))} – ${b.k.keluar ? fJam(masaMs(b.k.keluar)) : '…'}${b.lw > 5 ? ` · <b style="color:var(--merah)">lewat ${b.lw} min</b>` : ''}${pindaSaya[b.t] ? `<br>⏱ <b>Jam dipinda</b> dari ${fMinit(pindaSaya[b.t].minitAsal)} oleh ${esc(pindaSaya[b.t].oleh || '')} — ${esc(pindaSaya[b.t].sebab || '')}` : ''}</small></div><b>${fMinit(mH(b))}</b></div>`).join('') || '<p class="muted">Tiada rekod bulan ini.</p>'}</div>`;
   $('#rBulan').onchange = e => { if(e.target.value){ bulanRekod = e.target.value; langganBulan(); } };
-  $('#app').insertAdjacentHTML('beforeend', '<div class="card" id="rSlip"><h3 style="margin-top:0">🧾 Slip gaji saya</h3><div class="muted">Memuatkan…</div></div>');
-  muatSlipSaya();
+  $('#app').insertAdjacentHTML('beforeend', '<div class="card" id="rDapur"></div><div class="card" id="rSlip"><h3 style="margin-top:0">🧾 Slip gaji saya</h3><div class="muted">Memuatkan…</div></div>');
+  muatDapurSaya(); muatSlipSaya();
+}
+// 🍳 Tabung Dapur asrama (13 Dis 2026): bahagian saya bagi setiap belian + resit; sahkan / bantah dengan PIN (dapur_sah/{dapurId__stafId})
+function borangSebab(tajuk, ket){
+  return new Promise(res => {
+    const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#0008;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px';
+    w.innerHTML = `<div class="card" style="width:100%;max-width:380px;margin:0"><h3 style="margin-top:0">${esc(tajuk)}</h3><div class="muted" style="margin-bottom:6px">${esc(ket || '')}</div>
+      <textarea id="bsT" rows="3" placeholder="Tulis sebab (sekurang-kurangnya 5 aksara)"></textarea>
+      <div class="grid2" style="margin-top:10px"><button class="btn" id="bsBatal">Batal</button><button class="btn pri" id="bsOk">Seterusnya</button></div></div>`;
+    document.body.appendChild(w);
+    w.querySelector('#bsBatal').onclick = () => { w.remove(); res(null); };
+    w.querySelector('#bsOk').onclick = () => { const t = w.querySelector('#bsT').value.trim(); if(t.length < 5) return toast('Sebab terlalu pendek'); w.remove(); res(t.slice(0, 500)); };
+  });
+}
+async function muatDapurSaya(){
+  const el = () => $('#rDapur'); if(!el()) return;
+  try{
+    const r = await getDocs(query(collection(store, 'dapur'), where('bulan', '==', bulanRekod)));
+    const L = r.docs.map(d => ({id: d.id, ...d.data()})).filter(d => (d.peserta || []).includes(saya.id)).sort((a, b) => String(b.tarikh).localeCompare(String(a.tarikh)));
+    if(!L.length){ el().remove(); return; }
+    const sah = {}; await Promise.all(L.map(async d => { try{ const z = await getDoc(doc(store, 'dapur_sah', idDapurSah(d.id, saya.id))); if(z.exists()) sah[d.id] = z.data(); }catch(_){} }));
+    const jum = Math.round(L.reduce((t, d) => t + bahagianDapur(d), 0) * 100) / 100;
+    if(!el()) return;
+    el().innerHTML = `<h3 style="margin-top:0">🍳 Belanja dapur asrama</h3><div class="muted" style="margin-bottom:6px">Bahagian saya bulan ini: <b>${RM(jum)}</b> (ditolak dalam gaji). Semak resit & sahkan setiap belian.</div>
+      ${L.map(d => { const z = sah[d.id]; return `<div class="item"><div><b>${fTarikhPendek(d.tarikh)} · ${esc(d.perkara || '')}</b><small>${RM(d.amaun)} ÷ ${(d.peserta || []).length} orang = <b>${RM(bahagianDapur(d))}</b>${z ? (z.status === 'sah' ? ' · ✅ telah disahkan' : ' · ✍ dibantah: ' + esc(z.sebab || '')) : ''}</small>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${d.adaResit ? `<button class="btn" data-dpr="${d.id}" style="padding:6px 10px">🧾 Resit</button>` : ''}${z ? '' : `<button class="btn pri" data-dps="${d.id}" style="padding:6px 10px">✅ Sahkan</button><button class="btn" data-dpb="${d.id}" style="padding:6px 10px">✍ Bantah</button>`}</div></div></div>`; }).join('')}`;
+    const tulis = async (d, status, sebab = '') => {
+      if(!await sahkanPinPG(`${status === 'sah' ? 'Sahkan' : 'Bantah'} bahagian dapur ${RM(bahagianDapur(d))} (${d.tarikh})`)) return;
+      try{ await setDoc(doc(store, 'dapur_sah', idDapurSah(d.id, saya.id)), {dapurId: d.id, stafId: saya.id, bulan: d.bulan, status, sebab, amaun: bahagianDapur(d), olehId: saya.id, perantiId: perantiSaya().id, masa: serverTimestamp()});
+        toast(status === 'sah' ? '✅ Disahkan' : '✍ Bantahan dihantar'); muatDapurSaya(); }catch(e){ onErr(e); } };
+    $$('[data-dps]').forEach(b => b.onclick = () => { const d = L.find(x => x.id === b.dataset.dps); if(d) tulis(d, 'sah'); });
+    $$('[data-dpb]').forEach(b => b.onclick = async () => { const d = L.find(x => x.id === b.dataset.dpb); if(!d) return; const t = await borangSebab('✍ Bantah belanja dapur', `${d.perkara || ''} · ${RM(bahagianDapur(d))}`); if(t) tulis(d, 'bantah', t); });
+    $$('[data-dpr]').forEach(b => b.onclick = async () => { try{ const z = await getDoc(doc(store, 'dapur_resit', b.dataset.dpr)); const src = z.data()?.data; if(!src) return toast('Resit tiada');
+      const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#000d;z-index:95;display:flex;align-items:center;justify-content:center;padding:10px'; w.innerHTML = `<img src="${src}" style="max-width:100%;max-height:100%">`; w.onclick = () => w.remove(); document.body.appendChild(w); }catch(e){ onErr(e); } });
+  }catch(e){ if(el()) el().remove(); console.warn('dapur', e); }
 }
 // 🧾 Slip gaji yang telah diluluskan Dato' / Datin (akaun/mama-lion/gaji)
 async function muatSlipSaya(){
@@ -1592,9 +1626,27 @@ async function muatSlipSaya(){
     el().innerHTML = '<h3 style="margin-top:0">🧾 Slip gaji saya</h3>' + (L.length ? L.map(x => { const t = jumlahGaji(x.baris), st = STATUS_GAJI[x.status]; return `<div class="item" data-slip="${x.id}" style="cursor:pointer"><div><b>${fBulanGaji(x.bulan)}</b><small>${st.label}${x.bayar ? ' · ' + esc(x.bayar.tarikh || '') : ''}</small></div><b>${RM(t.bersih)}</b></div>`; }).join('') : '<div class="muted">Belum ada slip gaji yang diluluskan.</div>');
     $$('[data-slip]').forEach(b => b.onclick = () => { const x = L.find(y => y.id === b.dataset.slip); if(!x) return;
       $('#app').dataset.sibuk = '1'; window.scrollTo(0, 0);
-      $('#app').innerHTML = `<div class="card"><div class="between"><h3 style="margin:0">🧾 Slip gaji</h3><button class="btn" id="slipTutup" style="padding:8px 12px">✕</button></div></div>${htmlSlipGaji(x)}<div class="card muted" style="font-size:13px">Ambil tangkapan skrin untuk simpanan. Pertanyaan gaji: hubungi Admin / Dato' / Datin.</div>`;
-      $('#slipTutup').onclick = () => { $('#app').dataset.sibuk = ''; render(); }; });
+      $('#app').innerHTML = `<div class="card"><div class="between"><h3 style="margin:0">🧾 Slip gaji</h3><button class="btn" id="slipTutup" style="padding:8px 12px">✕</button></div></div>${htmlSlipGaji(x)}<div class="card" id="slipSah"><div class="muted">Memuatkan status pengesahan…</div></div><div class="card muted" style="font-size:13px">Ambil tangkapan skrin untuk simpanan. Pertanyaan gaji: hubungi Admin / Dato' / Datin.</div>`;
+      $('#slipTutup').onclick = () => { $('#app').dataset.sibuk = ''; render(); };
+      pasangSahSlip(x); });
   }catch(e){ if(el()) el().innerHTML = '<h3 style="margin-top:0">🧾 Slip gaji saya</h3><div class="muted">Slip gaji belum tersedia.</div>'; console.warn('slip', e); }
+}
+
+// ✅ Pengesahan slip (13 Dis 2026): pekerja tekan Terima atau Bantah (dengan sebab) + PIN → gaji_sah/{penyataId}
+async function pasangSahSlip(x){
+  const el = () => $('#slipSah'); let z = null;
+  try{ const sn = await getDoc(doc(store, 'gaji_sah', x.id)); z = sn.exists() ? sn.data() : null; }catch(_){}
+  if(!el()) return;
+  const masaZ = z?.masa?.seconds ? new Date(z.masa.seconds * 1000).toLocaleString('en-GB', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  el().innerHTML = z?.status === 'terima' ? `<b>✅ Anda telah menerima & mengesahkan slip ini</b><div class="muted">${esc(masaZ)}</div>`
+    : `${z?.status === 'bantah' ? `<b style="color:var(--merah)">✍ Bantahan anda telah dihantar</b><div class="muted">${esc(masaZ)} · ${esc(z.sebab || '')}</div><div class="muted" style="margin:6px 0">Selepas pihak pengurusan menjelaskan, anda boleh tekan Terima.</div>` : '<b>Sila semak slip & lampiran harian di atas</b><div class="muted" style="margin:4px 0 8px">Tekan TERIMA jika betul, atau BANTAH dan nyatakan sebab.</div>'}
+      <div class="grid2"><button class="btn pri" id="ssTerima">✅ TERIMA</button>${z?.status === 'bantah' ? '' : '<button class="btn" id="ssBantah">✍ BANTAH</button>'}</div>`;
+  const tulis = async (status, sebab = '') => {
+    if(!await sahkanPinPG(`${status === 'terima' ? 'Terima' : 'Bantah'} slip gaji ${fBulanGaji(x.bulan)}`)) return;
+    try{ await setDoc(doc(store, 'gaji_sah', x.id), {penyataId: x.id, stafId: saya.id, bulan: x.bulan, status, sebab, olehId: saya.id, perantiId: perantiSaya().id, masa: serverTimestamp()});
+      toast(status === 'terima' ? '✅ Slip diterima' : '✍ Bantahan dihantar'); pasangSahSlip(x); }catch(e){ onErr(e); } };
+  if($('#ssTerima')) $('#ssTerima').onclick = () => tulis('terima');
+  if($('#ssBantah')) $('#ssBantah').onclick = async () => { const t = await borangSebab('✍ Bantah slip gaji', fBulanGaji(x.bulan)); if(t) tulis('bantah', t); };
 }
 
 // ---------------- Pasang apps ----------------

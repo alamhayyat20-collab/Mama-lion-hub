@@ -94,18 +94,19 @@ export const JENIS_PEKERJA = {
 //   minit ≥ jamPenuh × 60 → 1 hari; ada punch tetapi kurang → ½ hari.
 //   Punch masuk tanpa keluar (minit 0) → `tiadaKeluar` (tidak dibayar; pinda jam dahulu).
 //   Hari selepas tarikh bebas (tamat) & sebelum tarikh mula tidak dibayar (dikira dalam `selepasBebas` / `sebelumMula`).
-export function hariKontrak(hariMinit = {}, {jamPenuh = 4, mula = '', tamat = ''} = {}){
-  const had = Math.max(0, Number(jamPenuh) || 0) * 60;
+// prorata = true (keputusan Dato' 13 Dis 2026, aktif ikut Tetapan gaji OBB): hari = minit ÷ (jamSehari × 60), maks 1 — selaras SOP potongan ikut jam
+export function hariKontrak(hariMinit = {}, {jamPenuh = 4, mula = '', tamat = '', prorata = false, jamSehari = 8} = {}){
+  const had = Math.max(0, Number(jamPenuh) || 0) * 60, penuhMinit = Math.max(60, (Number(jamSehari) || 8) * 60);
   let hari = 0, penuh = 0, separuh = 0, selepasBebas = 0, sebelumMula = 0; const butiran = [], tiadaKeluar = [];
   for(const t of Object.keys(hariMinit).sort()){
     const m = Number(hariMinit[t]) || 0;
     if(tamat && t > tamat){ selepasBebas++; continue; }
     if(mula && t < mula){ sebelumMula++; continue; }
     if(m <= 0){ tiadaKeluar.push(t); continue; }   // punch masuk tanpa keluar → tidak dibayar, perlu semakan / pinda jam
-    const n = m >= had ? 1 : 0.5;
+    const n = prorata ? Math.round(Math.min(m, penuhMinit) / penuhMinit * 100) / 100 : (m >= had ? 1 : 0.5);
     hari += n; n === 1 ? penuh++ : separuh++; butiran.push({tarikh: t, minit: Math.round(m), hari: n});
   }
-  return {hari, penuh, separuh, selepasBebas, sebelumMula, tiadaKeluar, butiran};
+  return {hari: Math.round(hari * 100) / 100, penuh, separuh, selepasBebas, sebelumMula, tiadaKeluar, butiran};
 }
 // Kadar OT lalai kontrak OBB: 1.5 × (kadar harian ÷ 8)
 export const kadarOTKontrak = kadarHarian => Math.round((Number(kadarHarian) || 0) / 8 * 1.5 * 100) / 100;
@@ -725,9 +726,24 @@ export function htmlSlipGaji(s, {syarikat = 'Petunjuk Pictures Sdn. Bhd.', noSya
       <div style="padding:10px 16px;border-right:1px solid #e2e8f0"><b style="color:#166534">Pendapatan</b><table style="width:100%;font-size:13px;border-collapse:collapse">${baris('+')}<tr style="border-top:1px solid #cbd5e1;font-weight:700"><td>Jumlah kasar</td><td style="text-align:right">${RMg(t.kasar)}</td></tr></table></div>
       <div style="padding:10px 16px"><b style="color:#b91c1c">Potongan</b><table style="width:100%;font-size:13px;border-collapse:collapse">${baris('-')}<tr style="border-top:1px solid #cbd5e1;font-weight:700"><td>Jumlah potongan</td><td style="text-align:right">${RMg(t.potong)}</td></tr></table></div></div>
     <div style="background:#f8fafc;border-top:2px solid #1F3A68;padding:12px 16px;display:flex;justify-content:space-between;font-size:17px;font-weight:800"><span>GAJI BERSIH</span><span>${RMg(t.bersih)}</span></div>
+    ${htmlLampiranHarian(s)}
     ${s.perkesoMajikan ? `<div style="padding:6px 16px;font-size:12px;color:#475569">Caruman PERKESO majikan: ${RMg(s.perkesoMajikan)} (dibayar syarikat)</div>` : ''}
     <div style="padding:8px 16px 12px;font-size:12px;color:#475569">${s.lulus ? `Diluluskan oleh ${escg(s.lulus.oleh)} · ` : ''}${s.bayar ? `Dibayar ${escg(s.bayar.tarikh || '')} melalui ${escg(s.bayar.kaedah || '')}${s.bayar.rujukan ? ' (' + escg(s.bayar.rujukan) + ')' : ''}` : 'Belum dibayar'}${s.nota ? `<br>Nota: ${escg(s.nota)}` : ''}</div></div>`;
 }
+// 📅 Lampiran harian slip (13 Dis 2026): disimpan dalam penyata semasa Jana — {t tarikh, m masuk ms, k keluar ms, min minit, h hari dibayar, lw lewat, pd dipinda}
+export function htmlLampiranHarian(s){
+  const L = s?.harian || []; if(!L.length) return '';
+  const j = ms => ms ? new Date(ms).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '—';
+  const jm = m => { m = Math.max(0, Math.round(m || 0)); return `${Math.floor(m / 60)}j ${String(m % 60).padStart(2, '0')}m`; };
+  const jumMin = L.reduce((t, x) => t + (Number(x.min) || 0), 0), jumH = Math.round(L.reduce((t, x) => t + (Number(x.h) || 0), 0) * 100) / 100;
+  return `<div style="padding:10px 16px;border-top:1px solid #e2e8f0"><b style="font-size:13px">📅 Lampiran kehadiran harian</b>
+    <table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:4px"><tr style="background:#f1f5f9"><th style="text-align:left;padding:3px">Tarikh</th><th>Masuk</th><th>Keluar</th><th>Jam</th>${L.some(x => x.h != null) ? '<th>Hari dibayar</th>' : ''}<th style="text-align:left">Catatan</th></tr>
+    ${L.map(x => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:3px">${escg(x.t)}</td><td style="text-align:center">${j(x.m)}</td><td style="text-align:center">${x.k ? j(x.k) : (x.min ? '—' : '<b style="color:#b91c1c">tiada punch keluar</b>')}</td><td style="text-align:center">${jm(x.min)}</td>${L.some(y => y.h != null) ? `<td style="text-align:center">${x.h ?? 0}</td>` : ''}<td>${[x.lw > 5 ? `lewat ${x.lw} min` : '', x.pd ? 'jam dipinda (sebab direkod)' : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}
+    <tr style="border-top:2px solid #cbd5e1;font-weight:700"><td style="padding:3px">${L.length} hari punch</td><td></td><td></td><td style="text-align:center">${jm(jumMin)}</td>${L.some(x => x.h != null) ? `<td style="text-align:center">${jumH}</td>` : ''}<td></td></tr></table></div>`;
+}
+// 🍳 Tabung Dapur asrama (13 Dis 2026): belian dikongsi sama rata oleh peserta yang disenaraikan
+export const bahagianDapur = d => { const n = (d?.peserta || []).length; return n ? Math.round((Number(d.amaun) || 0) / n * 100) / 100 : 0; };
+export const idDapurSah = (dapurId, stafId) => `${dapurId}__${stafId}`;
 export function teksSlipGaji(s){
   const t = jumlahGaji(s.baris), l = j => (s.baris || []).filter(x => x.jenis === j && Number(x.amaun)).map(x => `  • ${x.label}: ${RMg(x.amaun)}`).join('\n');
   return `🧾 *SLIP GAJI — ${fBulanGaji(s.bulan)}*\nPetunjuk Pictures Sdn. Bhd. (Mama Lion · Lion King)\n\nNama: ${s.nama} (${s.idStaf || ''})\n\n*Pendapatan*\n${l('+') || '  -'}\nJumlah kasar: ${RMg(t.kasar)}\n\n*Potongan*\n${l('-') || '  -'}\nJumlah potongan: ${RMg(t.potong)}\n\n*GAJI BERSIH: ${RMg(t.bersih)}*\n${s.bayar ? `Dibayar ${s.bayar.tarikh || ''} (${s.bayar.kaedah || ''})` : 'Status: ' + (STATUS_GAJI[s.status]?.label || '')}\n\nSlip penuh juga boleh dilihat dalam Apps Pekerja → 📊 Rekod → Slip gaji.`;

@@ -589,6 +589,42 @@ service cloud.firestore {
         && request.resource.data.tindakan is string && request.resource.data.tindakan.size() <= 500
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'tindakan', 'urusOleh', 'urusOlehId', 'masaUrus']);
     }
+    // ✅ Pengesahan slip gaji oleh pekerja / peserta OBB (13 Dis 2026): Terima atau Bantah (dengan sebab) + PIN dalam apps.
+    // id = id penyata; hanya untuk penyata lulus/dibayar milik staf itu sendiri.
+    match /gaji_sah/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create, update: if staffApp() && request.resource.data.masa == request.time
+        && request.resource.data.penyataId == id
+        && request.resource.data.olehId == request.resource.data.stafId
+        && request.resource.data.status in ['terima', 'bantah']
+        && (request.resource.data.status == 'terima' || (request.resource.data.sebab is string && request.resource.data.sebab.size() >= 5 && request.resource.data.sebab.size() <= 500))
+        && get(/databases/$(database)/documents/akaun/mama-lion/gaji/$(id)).data.stafId == request.resource.data.stafId
+        && get(/databases/$(database)/documents/akaun/mama-lion/gaji/$(id)).data.status in ['lulus', 'dibayar']
+        && request.resource.data.keys().hasOnly(['penyataId', 'stafId', 'bulan', 'status', 'sebab', 'olehId', 'perantiId', 'masa']);
+    }
+    // 🍳 Tabung Dapur asrama (13 Dis 2026): belian direkod pemilik / Admin Gaji; peserta sahkan / bantah bahagian sendiri.
+    match /dapur/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create, update: if (pemilikAkaun() || hrAdmin())
+        && request.resource.data.amaun is number && request.resource.data.amaun > 0 && request.resource.data.amaun < 10000
+        && request.resource.data.peserta is list && request.resource.data.peserta.size() > 0 && request.resource.data.peserta.size() <= 60
+        && request.resource.data.bulan is string && request.resource.data.tarikh is string;
+      allow delete: if pemilikAkaun() || hrAdmin();
+    }
+    match /dapur_resit/{id} {
+      allow read: if staffApp() || dalaman();
+      allow write: if pemilikAkaun() || hrAdmin();
+    }
+    match /dapur_sah/{id} {
+      allow read: if staffApp() || dalaman();
+      allow create, update: if staffApp() && request.resource.data.masa == request.time
+        && id == request.resource.data.dapurId + '__' + request.resource.data.stafId
+        && request.resource.data.olehId == request.resource.data.stafId
+        && request.resource.data.status in ['sah', 'bantah']
+        && (request.resource.data.status == 'sah' || (request.resource.data.sebab is string && request.resource.data.sebab.size() >= 5 && request.resource.data.sebab.size() <= 500))
+        && request.resource.data.stafId in get(/databases/$(database)/documents/dapur/$(request.resource.data.dapurId)).data.peserta
+        && request.resource.data.keys().hasOnly(['dapurId', 'stafId', 'bulan', 'status', 'sebab', 'amaun', 'olehId', 'perantiId', 'masa']);
+    }
     // 📥 Makluman kemasukan OBB (🎖 → Akaun). No. IC dalam parol_kemasukan_sulit: ditulis dari Lion Parol tetapi dibaca oleh Akaun sahaja.
     match /parol_kemasukan/{id} {
       allow read: if staffApp() || dalaman();

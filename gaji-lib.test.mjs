@@ -28,3 +28,17 @@ test('kategori claim: perubatan = faedah pekerja, lain = operasi', () => {
   assert.equal(m.claimOperasi('Perubatan'), false); assert.equal(m.claimOperasi('Minyak / Tol'), true);
   assert.equal(m.katBelanjaClaim('Minyak / Tol'), 'Pengangkutan & Minyak'); assert.equal(m.katBelanjaClaim('xyz'), 'Lain-lain');
 });
+test('pro-rata jam (13 Dis 2026): minit ÷ jam sehari, maks 1 hari', () => {
+  const r = m.hariKontrak({'2026-12-01': 480, '2026-12-02': 420, '2026-12-03': 600, '2026-12-04': 239, '2026-12-05': 0}, {prorata: true, jamSehari: 8});
+  assert.equal(r.hari, 1 + 0.88 + 1 + 0.5); assert.equal(r.penuh, 2); assert.equal(r.separuh, 2); assert.deepEqual(r.tiadaKeluar, ['2026-12-05']);
+});
+test('bahagian dapur dibahagi sama rata', () => {
+  assert.equal(m.bahagianDapur({amaun: 100, peserta: ['a', 'b', 'c']}), 33.33); assert.equal(m.bahagianDapur({amaun: 50, peserta: []}), 0);
+  assert.equal(m.idDapurSah('D1', 'S1'), 'D1__S1');
+});
+test('lampiran harian slip: jumlah jam & hari dibayar', () => {
+  const h = m.htmlLampiranHarian({harian: [{t: '2026-12-01', m: 1, k: 2, min: 480, h: 1}, {t: '2026-12-02', m: 1, k: 0, min: 0, h: 0, lw: 30, pd: true}]});
+  assert.match(h, /Lampiran kehadiran harian/); assert.match(h, /16j 00m|8j 00m/); assert.match(h, /tiada punch keluar/); assert.match(h, /lewat 30 min/); assert.match(h, /jam dipinda/);
+  assert.equal(m.htmlLampiranHarian({}), '');
+  assert.match(m.htmlSlipGaji({bulan: '2026-12', nama: 'A', baris: [], harian: [{t: '2026-12-01', m: 1, k: 2, min: 480}]}), /Lampiran kehadiran harian/);
+});
