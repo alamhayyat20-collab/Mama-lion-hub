@@ -42,3 +42,9 @@ test('lampiran harian slip: jumlah jam & hari dibayar', () => {
   assert.equal(m.htmlLampiranHarian({}), '');
   assert.match(m.htmlSlipGaji({bulan: '2026-12', nama: 'A', baris: [], harian: [{t: '2026-12-01', m: 1, k: 2, min: 480}]}), /Lampiran kehadiran harian/);
 });
+test('senarai advance dalam slip & peratus potongan (14 Dis 2026)', () => {
+  const h = m.htmlSenaraiAdvance({advanceL: [{t: '2026-12-03', a: 50, s: 'apps', p: 'TEL-ABC123', oleh: 'Datin'}, {t: '2026-12-10', a: 30, s: 'manual', ket: 'petty cash'}]});
+  assert.match(h, /Dimohon sendiri di apps/); assert.match(h, /TEL-ABC123/); assert.match(h, /RM80\.00/); assert.match(h, /Rekod Akaun: petty cash/);
+  assert.equal(m.htmlSenaraiAdvance({}), '');
+  assert.equal(m.peratusPotongan(600, 1000), 60); assert.equal(m.peratusPotongan(0, 0), 0); assert.equal(m.peratusPotongan(50, 0), 100);
+});

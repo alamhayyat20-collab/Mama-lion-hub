@@ -501,6 +501,7 @@ export function modulPengurusan(ctx){
         const a = prompt(`Amaun ${JENIS_MOHON[m.jenis]?.label} diluluskan (RM):${had < Infinity ? `\nSudah diluluskan bulan ini: RM${sudah} · baki had: RM${had}` : ''}`, Math.min(Number(m.amaun) || 0, had)); if(a === null) return;
         const n = parseFloat(a); if(!(n > 0)) return ctx.toast('Amaun tidak sah');
         if(n > had) return ctx.toast(`Melebihi had — maksimum RM${had}. Lebih dari itu perlu Dato' / Datin`);
+        if(m.jenis === 'advance' && ctx.semakPotongan){ const amaran = ctx.semakPotongan(m.stafId, n); if(amaran && !confirm(amaran)) return; }   // ⚠ had potongan 50% (14 Dis 2026)
         d.amaunLulus = Math.round(n*100)/100; }
     } else { const c = prompt('Sebab ditolak (pilihan):', ''); if(c === null) return; if(c) d.catatanLulus = c; }
     if(!(await pinOk())) return;
@@ -726,6 +727,7 @@ export function htmlSlipGaji(s, {syarikat = 'Petunjuk Pictures Sdn. Bhd.', noSya
       <div style="padding:10px 16px;border-right:1px solid #e2e8f0"><b style="color:#166534">Pendapatan</b><table style="width:100%;font-size:13px;border-collapse:collapse">${baris('+')}<tr style="border-top:1px solid #cbd5e1;font-weight:700"><td>Jumlah kasar</td><td style="text-align:right">${RMg(t.kasar)}</td></tr></table></div>
       <div style="padding:10px 16px"><b style="color:#b91c1c">Potongan</b><table style="width:100%;font-size:13px;border-collapse:collapse">${baris('-')}<tr style="border-top:1px solid #cbd5e1;font-weight:700"><td>Jumlah potongan</td><td style="text-align:right">${RMg(t.potong)}</td></tr></table></div></div>
     <div style="background:#f8fafc;border-top:2px solid #1F3A68;padding:12px 16px;display:flex;justify-content:space-between;font-size:17px;font-weight:800"><span>GAJI BERSIH</span><span>${RMg(t.bersih)}</span></div>
+    ${htmlSenaraiAdvance(s)}
     ${htmlLampiranHarian(s)}
     ${s.perkesoMajikan ? `<div style="padding:6px 16px;font-size:12px;color:#475569">Caruman PERKESO majikan: ${RMg(s.perkesoMajikan)} (dibayar syarikat)</div>` : ''}
     <div style="padding:8px 16px 12px;font-size:12px;color:#475569">${s.lulus ? `Diluluskan oleh ${escg(s.lulus.oleh)} · ` : ''}${s.bayar ? `Dibayar ${escg(s.bayar.tarikh || '')} melalui ${escg(s.bayar.kaedah || '')}${s.bayar.rujukan ? ' (' + escg(s.bayar.rujukan) + ')' : ''}` : 'Belum dibayar'}${s.nota ? `<br>Nota: ${escg(s.nota)}` : ''}</div></div>`;
@@ -741,6 +743,18 @@ export function htmlLampiranHarian(s){
     ${L.map(x => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:3px">${escg(x.t)}</td><td style="text-align:center">${j(x.m)}</td><td style="text-align:center">${x.k ? j(x.k) : (x.min ? '—' : '<b style="color:#b91c1c">tiada punch keluar</b>')}</td><td style="text-align:center">${jm(x.min)}</td>${L.some(y => y.h != null) ? `<td style="text-align:center">${x.h ?? 0}</td>` : ''}<td>${[x.lw > 5 ? `lewat ${x.lw} min` : '', x.pd ? 'jam dipinda (sebab direkod)' : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}
     <tr style="border-top:2px solid #cbd5e1;font-weight:700"><td style="padding:3px">${L.length} hari punch</td><td></td><td></td><td style="text-align:center">${jm(jumMin)}</td>${L.some(x => x.h != null) ? `<td style="text-align:center">${jumH}</td>` : ''}<td></td></tr></table></div>`;
 }
+// 💵 Senarai pendahuluan (advance) gaji dalam slip (14 Dis 2026): {t tarikh, a amaun, s sumber 'apps'|'manual', mohon ms, oleh pelulus, p kod telefon, ket}
+export function htmlSenaraiAdvance(s){
+  const L = s?.advanceL || []; if(!L.length) return '';
+  const jm = ms => ms ? new Date(ms).toLocaleString('en-GB', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  const jum = Math.round(L.reduce((t, x) => t + (Number(x.a) || 0), 0) * 100) / 100;
+  return `<div style="padding:10px 16px;border-top:1px solid #e2e8f0"><b style="font-size:13px">💵 Pendahuluan gaji (advance) bulan ini</b>
+    <table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:4px"><tr style="background:#f1f5f9"><th style="text-align:left;padding:3px">Tarikh</th><th style="text-align:right">Amaun</th><th style="text-align:left">Butiran</th></tr>
+    ${L.map(x => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:3px">${escg(x.t)}</td><td style="text-align:right">RM${(Number(x.a) || 0).toFixed(2)}</td><td>${x.s === 'apps' ? `Dimohon sendiri di apps${x.mohon ? ' ' + jm(x.mohon) : ''}${x.p ? ' · 📱 ' + escg(x.p) : ''}${x.oleh ? ' · diluluskan ' + escg(x.oleh) : ''}` : `Rekod Akaun${x.ket ? ': ' + escg(x.ket) : ''}`}</td></tr>`).join('')}
+    <tr style="border-top:2px solid #cbd5e1;font-weight:700"><td style="padding:3px">${L.length} kali</td><td style="text-align:right">RM${jum.toFixed(2)}</td><td>ditolak sebagai "Advance gaji"</td></tr></table></div>`;
+}
+// ⚠ Peratus potongan bukan statutori (advance + dapur + potongan lain) berbanding gaji kasar — amaran jika > 50%
+export const peratusPotongan = (potongan, kasar) => kasar > 0 ? Math.round(potongan / kasar * 1000) / 10 : (potongan > 0 ? 100 : 0);
 // 🍳 Tabung Dapur asrama (13 Dis 2026): belian dikongsi sama rata oleh peserta yang disenaraikan
 export const bahagianDapur = d => { const n = (d?.peserta || []).length; return n ? Math.round((Number(d.amaun) || 0) / n * 100) / 100 : 0; };
 export const idDapurSah = (dapurId, stafId) => `${dapurId}__${stafId}`;
