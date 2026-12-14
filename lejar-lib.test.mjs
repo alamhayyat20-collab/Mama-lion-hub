@@ -1,0 +1,149 @@
+// Run: node --test lejar-lib.test.mjs  (lejar catatan bergu Fasa B; tanpa Firebase)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as L from './lejar-lib.js';
+
+const semuaSeimbang = J => J.every(L.seimbang);
+// Susut nilai ringkas untuk ujian: RM1,200 setiap TK
+const susut = () => ({caj: 1200});
+
+test('carta akaun: kod unik & baki biasa betul', () => {
+  const kod = L.AKAUN.map(a => a.kod);
+  assert.equal(new Set(kod).size, kod.length);
+  assert.equal(L.PETA_AKAUN['1010'].normal, 'dr'); assert.equal(L.PETA_AKAUN['4010'].normal, 'cr');
+  assert.equal(L.PETA_AKAUN['1590'].normal, 'cr'); assert.equal(L.PETA_AKAUN['2010'].normal, 'cr');
+  Object.values(L.PETA_KATEGORI).forEach(k => assert.ok(L.PETA_AKAUN[k], k));
+});
+
+test('cara bayar dipetakan, yang asing ke akaun penggantung', () => {
+  assert.equal(L.akaunBayar('Tunai').kod, '1010'); assert.equal(L.akaunBayar('Tunai laci Mama Lion').kod, '1010');
+  assert.equal(L.akaunBayar('Bank / Transfer').kod, '1030'); assert.equal(L.akaunBayar('Petty Cash').kod, '1020');
+  assert.equal(L.akaunBayar('Kredit (Hutang)').kod, '2010'); assert.equal(L.akaunBayar('Pendahuluan perjalanan').kod, '1050');
+  const x = L.akaunBayar('Cek'); assert.equal(x.kod, '2999'); assert.equal(x.dikenali, false);
+});
+
+test('jualan dipecah ikut cara bayar', () => {
+  const [j] = L.jurnalEntri({id: 'ls-2026-11-01', jenis: 'jualan', tarikh: '2026-11-01', tunai: 450, qr: 320, kad: 10, ewallet: 0, lain: 20, amaun: 800}, 'mama-lion');
+  assert.ok(L.seimbang(j)); assert.deepEqual(j.isu, []);
+  const by = k => j.baris.filter(b => b.kod === k).reduce((t, b) => t + b.dr - b.cr, 0);
+  assert.equal(by('1010'), 45000); assert.equal(by('1030'), 35000); assert.equal(by('4010'), -80000);
+});
+
+test('jualan tanpa pecahan dianggap tunai dan ditanda', () => {
+  const [j] = L.jurnalEntri({id: 'a', jenis: 'jualan', tarikh: '2026-01-05', amaun: 1000}, 'lion-king');
+  assert.ok(L.seimbang(j)); assert.equal(j.isu.length, 1);
+  assert.equal(j.baris.find(b => b.kod === '1010').dr, 100000);
+});
+
+test('jualan unit media masuk hasil media', () => {
+  const [j] = L.jurnalEntri({id: 'm', jenis: 'jualan', tarikh: '2026-06-01', lain: 5000, amaun: 5000}, 'media');
+  assert.ok(j.baris.some(b => b.kod === '4020' && b.cr === 500000));
+});
+
+test('pembelian kredit → pemiutang, lunas → bayaran bank', () => {
+  const J = L.jurnalEntri({id: 'p1', jenis: 'pembelian', tarikh: '2026-11-02', kategori: 'Tuala & Span', bayar: 'Kredit (Hutang)', amaun: 120, lunas: true, tarikh_lunas: '2026-11-20'}, 'mama-lion');
+  assert.equal(J.length, 2); assert.ok(semuaSeimbang(J));
+  const T = L.imbanganDuga(J);
+  assert.equal(T.baris.find(r => r.kod === '2010'), undefined, 'hutang sudah lunas');
+  assert.equal(T.baris.find(r => r.kod === '5040').dr, 12000);
+  assert.equal(T.baris.find(r => r.kod === '1030').cr, 12000);
+});
+
+test('pindahan minyak: kos di Pejabat, tunai keluar dari kedai, setiap unit seimbang', () => {
+  const [j] = L.jurnalEntri({id: 'tk-minyak-2026-11-03', jenis: 'pindahan', keUnit: 'pejabat', tarikh: '2026-11-03', kategori: 'Pengangkutan & Minyak', bayar: 'Tunai', amaun: 100}, 'mama-lion');
+  assert.ok(L.seimbang(j));
+  ['pejabat', 'mama-lion'].forEach(u => assert.ok(L.imbanganDuga([j], {unit: u}).seimbang, u));
+  assert.equal(j.baris.find(b => b.kod === '6090').unit, 'pejabat');
+  assert.equal(j.baris.find(b => b.kod === '1010').unit, 'mama-lion');
+  assert.equal(L.imbanganDuga([j]).baris.find(r => r.kod === '1900'), undefined, 'antara unit = 0 bagi syarikat');
+});
+
+test('petty cash: top-up dan belanja', () => {
+  const J = [...L.jurnalEntri({id: 'x', jenis: 'petty', petty_arah: 'masuk', tarikh: '2026-11-01', amaun: 200}, 'mama-lion'),
+    ...L.jurnalEntri({id: 'y', jenis: 'petty', petty_arah: 'keluar', kategori: 'Alat Tulis', tarikh: '2026-11-02', amaun: 15}, 'mama-lion')];
+  const T = L.imbanganDuga(J);
+  assert.equal(T.baris.find(r => r.kod === '1020').dr, 18500); assert.equal(T.baris.find(r => r.kod === '6140').dr, 1500);
+});
+
+test('kategori asing ditanda, entri batal & amaun sifar diabaikan', () => {
+  const [j] = L.jurnalEntri({id: 'z', jenis: 'belanja', tarikh: '2026-11-01', kategori: 'Hadiah', bayar: 'Tunai', amaun: 50}, 'pejabat');
+  assert.equal(j.baris[0].kod, '6990'); assert.equal(j.isu.length, 1);
+  assert.deepEqual(L.jurnalEntri({id: 'b', jenis: 'belanja', tarikh: '2026-11-01', amaun: 50, batal: true}, 'pejabat'), []);
+  assert.deepEqual(L.jurnalEntri({id: 'c', jenis: 'belanja', tarikh: '2026-11-01', amaun: 0}, 'pejabat'), []);
+});
+
+test('bank-in disahkan sahaja dikira', () => {
+  assert.equal(L.jurnalBankin({id: 'a', status: 'menunggu', tarikh: '2026-11-04', amaun: 500}, 'mama-lion').length, 0);
+  const [j] = L.jurnalBankin({id: 'a', status: 'disahkan', tarikh: '2026-11-04', amaun: 500}, 'mama-lion');
+  assert.equal(j.baris.find(b => b.kod === '1030').dr, 50000); assert.equal(j.baris.find(b => b.kod === '1010').cr, 50000);
+});
+
+test('pendahuluan perjalanan: diberi, dituntut (entri pj-), lebihan dipulang → baki 0', () => {
+  const p = {id: 'p1', tarikh: '2026-11-01', amaun: 500, sumber: 'Bank / Transfer', unit: 'pejabat', penerimaNama: 'Ali',
+    selesai: [{id: 'g1', tarikh: '2026-11-10', arah: 'pulang', amaun: 120, cara: 'Tunai'}]};
+  const J = [...L.jurnalPendahuluan(p), ...L.jurnalEntri({id: 'pj-p1-t1', jenis: 'belanja', tarikh: '2026-11-05', kategori: 'Perjalanan & Urusan Luar', bayar: 'Pendahuluan perjalanan', amaun: 380}, 'pejabat')];
+  assert.ok(semuaSeimbang(J));
+  const T = L.imbanganDuga(J);
+  assert.equal(T.baris.find(r => r.kod === '1050'), undefined);
+  assert.equal(T.baris.find(r => r.kod === '6100').dr, 38000);
+});
+
+test('aset: kos, susut nilai setiap TK & pelupusan', () => {
+  const a = {id: 'f', nama: 'Fortuner', tarikhBeli: '2024-03-30', kos: 10000, unit: 'pejabat'};
+  const J = L.jurnalAset(a, 2026, susut);
+  assert.ok(semuaSeimbang(J));
+  // TK2024 (beli Mac 2024), TK2025, TK2026
+  assert.equal(J.filter(j => j.sumber === 'susut').length, 3);
+  const T = L.imbanganDuga(J, {mula: '2025-04-01', akhir: '2026-03-31'});
+  assert.equal(T.baris.find(r => r.kod === '6900').dr, 120000);
+  assert.equal(T.baris.find(r => r.kod === '1590').cr, 360000);
+  assert.equal(T.baris.find(r => r.kod === '3020').dr, 240000, 'susut TK lama ditutup ke untung tertahan');
+  assert.ok(T.seimbang);
+  const D = L.jurnalAset({...a, tarikhLupus: '2026-06-01'}, 2026, susut);
+  const T2 = L.imbanganDuga(D);
+  assert.equal(T2.baris.find(r => r.kod === '1500'), undefined); assert.equal(T2.baris.find(r => r.kod === '1590'), undefined);
+  assert.equal(T2.baris.find(r => r.kod === '6910').dr, 1000000 - 360000);
+  assert.ok(T2.seimbang);
+  assert.deepEqual(L.jurnalAset({id: 'x', nama: 'D-Max', tarikhBeli: '', kos: 0}, 2026, susut), []);
+});
+
+test('jurnal manual: semakan borang', () => {
+  assert.deepEqual(L.semakManual({tarikh: '2026-04-01', perkara: 'Pinjaman TEKUN', baris: [{kod: '1030', dr: 10000}, {kod: '2040', cr: 10000}]}), []);
+  assert.ok(L.semakManual({tarikh: '2026-04-01', perkara: 'x', baris: [{kod: '1030', dr: 100}, {kod: '2040', cr: 90}]}).some(r => /tidak sama/.test(r)));
+  assert.ok(L.semakManual({tarikh: '2026-04-01', perkara: 'x', baris: [{kod: '9999', dr: 100}, {kod: '2040', cr: 100}]}).some(r => /pilih akaun/.test(r)));
+  assert.ok(L.semakManual({tarikh: '2026-04-01', perkara: 'x', baris: [{kod: '1030', dr: 100, cr: 100}, {kod: '2040', cr: 0}]}).length);
+  assert.ok(L.semakManual({tarikh: '', perkara: '', baris: []}).length >= 3);
+  const [j] = L.jurnalManual({id: 'm1', tarikh: '2026-04-01', perkara: 'Pinjaman', baris: [{kod: '1030', unit: 'pejabat', dr: 10000.10}, {kod: '2040', unit: 'pejabat', cr: 10000.10}]});
+  assert.ok(L.seimbang(j)); assert.equal(j.baris[0].dr, 1000010);
+});
+
+test('imbangan duga gabungan seimbang & untung tahun lama ke untung tertahan', () => {
+  const D = {
+    entri: {
+      'mama-lion': [
+        {id: 'j1', jenis: 'jualan', tarikh: '2026-03-15', tunai: 1000, amaun: 1000},
+        {id: 'j2', jenis: 'jualan', tarikh: '2026-05-01', tunai: 300, qr: 700, amaun: 1000},
+        {id: 'b1', jenis: 'belanja', tarikh: '2026-05-02', kategori: 'Elektrik', bayar: 'Bank / Transfer', amaun: 210},
+        {id: 'tk-minyak', jenis: 'pindahan', keUnit: 'pejabat', tarikh: '2026-05-03', kategori: 'Pengangkutan & Minyak', bayar: 'Tunai', amaun: 80}
+      ],
+      'pejabat': [{id: 'c', jenis: 'belanja', tarikh: '2026-05-04', kategori: 'Cukai Jalan', bayar: 'Cek', amaun: 90}]
+    },
+    bankin: {'mama-lion': [{id: 'k', status: 'disahkan', tarikh: '2026-05-05', amaun: 500}]},
+    pendahuluan: [], aset: [{id: 'a', nama: 'Mesin', tarikhBeli: '2026-04-10', kos: 6000, unit: 'mama-lion'}],
+    manual: [{id: 'm', tarikh: '2026-04-01', perkara: 'Pinjaman TEKUN', baris: [{kod: '1030', unit: 'pejabat', dr: 10000}, {kod: '2040', unit: 'pejabat', cr: 10000}]}]
+  };
+  const J = L.binaJurnal(D, 2027, susut);
+  assert.ok(semuaSeimbang(J));
+  for(let i = 1; i < J.length; i++) assert.ok(J[i - 1].tarikh <= J[i].tarikh, 'tersusun ikut tarikh');
+  const T = L.imbanganDuga(J, {mula: '2026-04-01', akhir: '2027-03-31'});
+  assert.ok(T.seimbang);
+  assert.equal(T.baris.find(r => r.kod === '3020').cr, 100000, 'jualan Mac 2026 = untung tertahan');
+  assert.equal(T.baris.find(r => r.kod === '4010').cr, 100000);
+  assert.equal(T.untungBersih, 100000 - 21000 - 8000 - 9000 - 120000);
+  assert.equal(L.senaraiIsu(J, {mula: '2026-04-01'}).length, 2, 'cara bayar Cek + kos aset belum dipadan');
+  for(const u of L.UNIT_LEJAR) assert.ok(L.imbanganDuga(J, {unit: u}).seimbang, u);
+  const G = L.lejarAm(J, '1010', {mula: '2026-04-01'});
+  assert.equal(G.bawa, 100000); assert.equal(G.akhir, 100000 + 30000 - 8000 - 50000);
+  const P = L.lejarAm(J, '4010', {mula: '2026-04-01'});
+  assert.equal(P.bawa, 0, 'akaun untung rugi tiada baki bawa');
+});

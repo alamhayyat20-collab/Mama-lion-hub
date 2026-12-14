@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.14-1">
+<meta name="app-versi" content="2026.12.14-2">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -165,6 +165,7 @@ import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1'
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
 import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.14-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
+import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual } from '../lejar-lib.js?v=2026.12.14-1';   // 📒 Fasa B lejar
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.08-1';
@@ -200,7 +201,7 @@ const CARA_BAYAR    = ['Tunai','Bank / Transfer','Petty Cash','Kredit (Hutang)']
 const CARA_BAYAR_B  = ['Tunai','Bank / Transfer','Petty Cash'];
 const KAEDAH_JUALAN = [['tunai','Tunai'],['qr','QR / DuitNow'],['kad','Kad Debit/Kredit'],['ewallet','e-Wallet (TNG/Grab)'],['lain','Lain-lain']];
 const TABS = ['Jualan','Pembelian','Belanja','Petty Cash','Import'];
-const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol', 'Galeri Apps'];
+const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol', 'Galeri Apps'];
 
 // ---------- Utiliti ----------
 const $ = s => document.querySelector(s);
@@ -248,8 +249,8 @@ const SYARIKAT = {nama: 'PETUNJUK PICTURES SDN. BHD.', noDaftar: '202101007513 (
 const UNIT_PEJABAT = {id:'pejabat', nama:'Pejabat / HQ', logo:'logo-pejabat.png'};
 const UNIT_MEDIA = {id:'media', nama:'Pengiklanan & Media', logo:'logo-media.png'};
 const UNIT_SYARIKAT = [UNIT_PEJABAT, UNIT_MEDIA];          // unit kewangan sahaja — pemilik & pegawai kewangan
-const TAB_KEW = ['Jualan', 'Pembelian', 'Belanja', 'Petty Cash', 'Laporan', 'Import', 'Laporan Tahunan', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun'];
-const TAB_SYARIKAT = ['Laporan Tahunan', 'Pendahuluan Perjalanan', 'Daftar Aset', 'Memo Akaun'];     // peringkat syarikat (tiada pilihan unit)
+const TAB_KEW = ['Jualan', 'Pembelian', 'Belanja', 'Petty Cash', 'Laporan', 'Import', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun'];
+const TAB_SYARIKAT = ['Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Daftar Aset', 'Memo Akaun'];     // peringkat syarikat (tiada pilihan unit)
 let isKewangan = false;                                     // pegawai kewangan syarikat (akaun/mama-lion/kewangan/{emel})
 let isHR = false;                                           // 🧾 Admin Gaji (akaun/mama-lion/hr_admin/{emel}): urus pekerja, kehadiran & penyata gaji
 const bolehHR = () => isOwner || isHR;
@@ -495,7 +496,7 @@ function refresh(){
   $('#errBox').innerHTML = dataError ? `<div class="notice">⚠ ${esc(dataError)}</div>` : '';
   const ae = document.activeElement;
   if(ae && $('#dataBox').contains(ae) && ((ae.dataset && ae.dataset.kekal) || ae.tagName === 'TEXTAREA')){ tangguhSegar(ae, refresh); return; }   // jangan ganggu semasa menaip
-  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
+  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
   $('#dataBox').innerHTML = r();
   if(tab === 'Pekerja') pasangPekerja();
   if(tab === 'Pelanggan') pasangPelanggan();
@@ -507,6 +508,7 @@ function refresh(){
   if(tab === 'Tetapan Apps') pasangTetapanApps();
   if(tab === 'Laporan Tahunan') pasangTahunan();
   if(tab === 'Daftar Aset') pasangAset();
+  if(tab === TAB_LJ) pasangLejar();
   if(tab === 'Memo Akaun') pasangMemo();
   if(tab === TAB_PJ) pasangPJ();
   if(tab === TAB_BK) pasangBankinAk();
@@ -515,7 +517,7 @@ function refresh(){
   if(tab === 'Galeri Apps') pasangGaleri();
   badgeArahan(); badgeQueue(); badgePJ(); badgeBK(); badgeLP();
   const csv = $('#btnCsv'); if(csv) csv.onclick = eksportCsv;
-  const pr = $('#btnPrint'); if(pr) pr.onclick = () => cetakHalaman(tab === 'Memo Akaun' ? 'Memo-Perakaunan-Petunjuk-Pictures' : tab === TAB_PJ ? `Pendahuluan-Perjalanan-Petunjuk-Pictures-${today()}` : tab === 'Laporan Tahunan' ? `Laporan-Tahunan-Petunjuk-Pictures-TK${fyAkhir}` : tab === 'Daftar Aset' ? `Daftar-Aset-Petunjuk-Pictures-TK${fyAkhir}` : `Laporan-${namaCawangan()}-${bulan}`);
+  const pr = $('#btnPrint'); if(pr) pr.onclick = () => cetakHalaman(tab === 'Memo Akaun' ? 'Memo-Perakaunan-Petunjuk-Pictures' : tab === TAB_PJ ? `Pendahuluan-Perjalanan-Petunjuk-Pictures-${today()}` : tab === 'Laporan Tahunan' ? `Laporan-Tahunan-Petunjuk-Pictures-TK${fyAkhir}` : tab === TAB_LJ ? `Imbangan-Duga-Petunjuk-Pictures-TK${fyAkhir}` : tab === 'Daftar Aset' ? `Daftar-Aset-Petunjuk-Pictures-TK${fyAkhir}` : `Laporan-${namaCawangan()}-${bulan}`);
 }
 
 // ---------- Borang ----------
@@ -1116,6 +1118,151 @@ function pasangAset(){
     const a = asetList.find(x => x.id === b.dataset.aspadam); if(!a || !confirm(`Padam aset "${a.nama}" dari daftar?\n(Jika aset dijual, isi "Tarikh lupus" sahaja.)`)) return;
     try{ await deleteDoc(doc(COL_ASET(), a.id)); asetList = null; asetPerluSegerak = true; refresh(); }catch(e){ toast('⚠ ' + (e.code || e.message)); }
   });
+}
+
+// ================================================================
+// 📒 LEJAR — catatan bergu & Imbangan Duga (Fasa B perakaunan). Logik dalam ../lejar-lib.js (diuji: node --test lejar-lib.test.mjs).
+// Jurnal diterbitkan daripada entri, bank-in disahkan, pendahuluan perjalanan & daftar aset (data asal tidak diubah)
+// + jurnal manual akaun/syarikat/jurnal/{id} {tarikh, bulan, perkara, rujukan, baris:[{kod, unit, dr, cr, nota}], oleh, dicipta}
+// ================================================================
+const TAB_LJ = 'Lejar';
+const COL_JURNAL = () => collection(store, 'akaun', 'syarikat', 'jurnal');
+const NAMA_UNIT_LJ = u => namaUnit(u);
+const RMs = s => RM(LJ_rm(s));
+const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual'};
+let LJ = {D: null, fy: null, muat: false, ralat: '', unit: '', akaun: '1010', borang: null, J: null};
+const barisKosongLJ = () => ({kod: '', unit: 'pejabat', dr: '', cr: '', nota: ''});
+async function muatLejar(){
+  if(LJ.muat) return; LJ.muat = true; LJ.ralat = ''; const y = fyAkhir, J = julatTK(y);
+  try{
+    const U = UNIT_TK();
+    const [ent, bk, pj, mj] = await Promise.all([
+      Promise.all(U.map(u => getDocs(query(collection(store, 'akaun', u.id, 'entri'), where('bulan', '<=', J.akhir))))),
+      Promise.all(CAWANGAN.map(c => getDocs(query(collection(store, 'kakitangan', c.id, 'bankin'), where('bulan', '<=', J.akhir))))),
+      getDocs(COL_PJ()), getDocs(COL_JURNAL())]);
+    if(!asetList){ await muatAset(); }
+    const ambil = s => s.docs.map(d => ({id: d.id, ...d.data()}));
+    if(y === fyAkhir){
+      LJ.D = {entri: Object.fromEntries(U.map((u, i) => [u.id, ambil(ent[i])])), bankin: Object.fromEntries(CAWANGAN.map((c, i) => [c.id, ambil(bk[i])])),
+        pendahuluan: ambil(pj), manual: ambil(mj), aset: asetList || []};
+      LJ.fy = y; LJ.J = null;
+    }
+  }catch(e){ LJ.ralat = e.code || e.message; }
+  LJ.muat = false; if(tab === TAB_LJ) refresh();
+}
+const jurnalLJ = () => { if(!LJ.J || LJ.Jaset !== asetList){ LJ.Jaset = asetList; LJ.J = binaJurnal({...LJ.D, aset: asetList || LJ.D.aset}, LJ.fy, susutAset); } return LJ.J; };
+function viewLejar(){
+  if(!bolehKew()) return '<div class="card muted">Lejar untuk pemilik & pegawai kewangan sahaja.</div>';
+  const J = julatTK(fyAkhir), mula = `${fyAkhir - 1}-04-01`, akhir = `${fyAkhir}-03-31`;
+  const pilihan = [...new Set([fyAkhir + 1, fyAkhir, fyAkhir - 1, fyAkhir - 2])].sort((a, b) => b - a);
+  const kepala = `<div class="row noprint" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><label style="margin:0">📒 Tahun kewangan berakhir</label>
+    <select id="ljFy" style="width:auto;margin:0">${pilihan.map(y => `<option value="${y}" ${y === fyAkhir ? 'selected' : ''}>31 Mac ${y}</option>`).join('')}</select>
+    <select id="ljUnit" style="width:auto;margin:0"><option value="">Semua unit (syarikat)</option>${UNIT_TK().map(u => `<option value="${u.id}" ${u.id === LJ.unit ? 'selected' : ''}>${esc(u.nama)}</option>`).join('')}</select>
+    <button id="ljSegar">↻ Muat semula</button><button id="ljExcel">⬇ Excel (pek audit)</button><button class="primary" id="btnPrint">🖨 Cetak / PDF</button></div>`;
+  if(LJ.ralat) return kepala + `<div class="notice">⚠ ${esc(LJ.ralat)}</div>`;
+  if(!LJ.D || LJ.fy !== fyAkhir){ setTimeout(muatLejar, 0); return kepala + '<div class="card muted">⏳ Memuatkan semua rekod sehingga 31 Mac ' + fyAkhir + '…</div>'; }
+  const JR = jurnalLJ(), opt = {mula, akhir, unit: LJ.unit || undefined}, T = imbanganDuga(JR, opt), isu = senaraiIsu(JR, {mula, akhir});
+  const dalamTK = JR.filter(j => j.tarikh >= mula && j.tarikh <= akhir).length;
+  const kumpIsu = {}; isu.forEach(j => j.isu.forEach(t => { const k = t.replace(/"[^"]*"/, '"…"'); (kumpIsu[k] ||= {bil: 0, amaun: 0, contoh: []}); kumpIsu[k].bil++; kumpIsu[k].amaun += Math.max(...j.baris.map(b => b.dr)); if(kumpIsu[k].contoh.length < 8) kumpIsu[k].contoh.push(j); }));
+  const kumpJenis = ['aset', 'liabiliti', 'ekuiti', 'hasil', 'kos', 'belanja'];
+  const tb = kumpJenis.map(jn => { const r = T.baris.filter(x => x.jenis === jn); if(!r.length) return '';
+    return `<tr class="sub"><td colspan="4">${esc(LJ_JENIS[jn])}</td></tr>` + r.map(x => `<tr><td>${x.kod}</td><td><a href="#" data-ljakaun="${x.kod}">${esc(x.nama)}</a></td><td class="r">${x.dr ? RMs(x.dr) : ''}</td><td class="r">${x.cr ? RMs(x.cr) : ''}</td></tr>`).join(''); }).join('');
+  const G = lejarAm(JR, LJ.akaun, opt);
+  const gl = `<div class="card"><div class="section-title"><h3>📗 Lejar Am</h3><select id="ljAkaun" style="width:auto;margin:0">${LJ_AKAUN.map(a => `<option value="${a.kod}" ${a.kod === LJ.akaun ? 'selected' : ''}>${a.kod} ${esc(a.nama)}</option>`).join('')}</select></div>
+    <div class="scroll"><table><tr><th>Tarikh</th><th>Perkara</th><th>Unit</th><th class="r">Debit</th><th class="r">Kredit</th><th class="r">Baki</th></tr>
+    <tr class="sub"><td>${fmtTarikh(mula)}</td><td>Baki bawa ke hadapan</td><td></td><td></td><td></td><td class="r">${RMs(G.bawa)}</td></tr>
+    ${G.baris.slice(-400).map(r => `<tr><td>${fmtTarikh(r.tarikh)} ${r.tarikh.slice(0, 4)}</td><td>${esc(r.perkara)}<br><span class="tag">${esc(LJ_SUMBER[r.sumber] || r.sumber)}</span></td><td>${esc(NAMA_UNIT_LJ(r.unit))}</td><td class="r">${r.dr ? RMs(r.dr) : ''}</td><td class="r">${r.cr ? RMs(r.cr) : ''}</td><td class="r">${RMs(r.baki)}</td></tr>`).join('')}
+    <tr class="tot"><td colspan="5">Baki akhir (debit +, kredit −)</td><td class="r">${RMs(G.akhir)}</td></tr></table></div>
+    ${G.baris.length > 400 ? `<p class="muted">Memapar 400 baris terakhir daripada ${G.baris.length}. Semua baris ada dalam fail Excel.</p>` : ''}</div>`;
+  const manual = (LJ.D.manual || []).filter(j => j.tarikh >= mula && j.tarikh <= akhir).sort((a, b) => (a.tarikh || '').localeCompare(b.tarikh || ''));
+  const B = LJ.borang ||= {tarikh: today(), perkara: '', rujukan: '', baris: [barisKosongLJ(), barisKosongLJ()]};
+  const optAk = sel => `<option value="">— akaun —</option>` + LJ_AKAUN.map(a => `<option value="${a.kod}" ${a.kod === sel ? 'selected' : ''}>${a.kod} ${esc(a.nama)}</option>`).join('');
+  const optU = sel => UNIT_TK().map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nama)}</option>`).join('');
+  const jm = `<div class="card noprint"><h3 style="margin-top:0">✍ Jurnal manual</h3>
+    <p class="muted" style="margin-top:0">Untuk urusan yang tiada dalam apps: pinjaman (TEKUN, Dato'), ansuran sewa beli, modal, akru gaji, PERKESO/KWSP/PCB belum bayar, pembetulan. Debit mesti sama dengan kredit.</p>
+    ${manual.length ? `<div class="scroll"><table><tr><th>Tarikh</th><th>Perkara</th><th>Baris</th><th class="r">Amaun</th><th></th></tr>${manual.map(j => `<tr><td>${fmtTarikh(j.tarikh)} ${j.tarikh.slice(0, 4)}</td><td>${esc(j.perkara)}${j.rujukan ? `<br><span class="muted">Ruj: ${esc(j.rujukan)}</span>` : ''}<br><span class="muted">oleh ${esc(j.oleh || '')}</span></td>
+      <td>${(j.baris || []).map(b => `${esc(b.kod)} ${esc(LJ_nama(b.kod))} (${esc(NAMA_UNIT_LJ(b.unit))}) ${+b.dr ? 'Dr ' + RM(b.dr) : 'Kr ' + RM(b.cr)}`).join('<br>')}</td>
+      <td class="r">${RM(sum(j.baris || [], b => +b.dr || 0))}</td><td><button class="small" data-ljpadam="${j.id}" title="Padam">🗑</button></td></tr>`).join('')}</table></div>` : '<p class="muted">Tiada jurnal manual dalam tahun kewangan ini.</p>'}
+    <div class="grid2" style="margin-top:10px"><div><label>Tarikh</label><input type="date" id="ljmTarikh" data-kekal="1" value="${esc(B.tarikh)}"></div><div><label>Rujukan (pilihan)</label><input id="ljmRuj" data-kekal="1" value="${esc(B.rujukan)}" placeholder="cth no. perjanjian / baucar"></div></div>
+    <label>Perkara</label><input id="ljmPerkara" data-kekal="1" value="${esc(B.perkara)}" placeholder="cth Pengeluaran pinjaman TEKUN">
+    <div class="scroll"><table><tr><th>Akaun</th><th>Unit</th><th class="r">Debit (RM)</th><th class="r">Kredit (RM)</th><th></th></tr>
+    ${B.baris.map((b, i) => `<tr><td><select data-ljm="kod" data-i="${i}" data-kekal="1">${optAk(b.kod)}</select></td><td><select data-ljm="unit" data-i="${i}" data-kekal="1">${optU(b.unit)}</select></td>
+      <td><input type="number" step="0.01" min="0" data-ljm="dr" data-i="${i}" data-kekal="1" value="${esc(b.dr)}"></td><td><input type="number" step="0.01" min="0" data-ljm="cr" data-i="${i}" data-kekal="1" value="${esc(b.cr)}"></td>
+      <td>${B.baris.length > 2 ? `<button class="small" data-ljmbuang="${i}">✕</button>` : ''}</td></tr>`).join('')}
+    <tr class="tot"><td colspan="2">Jumlah</td><td class="r" id="ljmDr"></td><td class="r" id="ljmCr"></td><td></td></tr></table></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button id="ljmTambah">+ Baris</button><button class="primary" id="ljmSimpan">💾 Simpan jurnal</button></div></div>`;
+  const perhatian = Object.keys(kumpIsu).length ? `<div class="card" style="border:2px solid #d97706"><h3 style="margin-top:0">⚠ Perlu perhatian (${isu.length} jurnal)</h3>
+    <p class="muted" style="margin-top:0">Rekod ini sudah masuk lejar menggunakan andaian. Betulkan rekod asal, atau buat jurnal manual pembetulan.</p>
+    ${Object.entries(kumpIsu).map(([k, v]) => `<details><summary><b>${esc(k)}</b> · ${v.bil} rekod · ${RMs(v.amaun)}</summary><div class="scroll"><table>${v.contoh.map(j => `<tr><td>${fmtTarikh(j.tarikh)} ${j.tarikh.slice(0, 4)}</td><td>${esc(j.perkara)}</td><td class="muted">${esc(j.isu.join('; '))}</td></tr>`).join('')}</table></div>${v.bil > v.contoh.length ? `<p class="muted">… dan ${v.bil - v.contoh.length} lagi (lihat Excel, helaian Jurnal).</p>` : ''}</details>`).join('')}</div>` : '';
+  const peta = `<details class="card"><summary style="font-weight:700;cursor:pointer">🗂 Carta akaun & cara padanan</summary>
+    <p class="muted">Kategori Pembelian/Belanja → akaun kos/belanja yang sama nama. Cara bayar: Tunai → 1010, Bank / Transfer → 1030, Petty Cash → 1020, Kredit (Hutang) → 2010 (bila ditanda lunas: dibayar melalui bank), Pendahuluan perjalanan → 1050. Jualan: tunai → 1010; QR, kad, e-wallet & lain-lain → 1030. Top-up petty cash dianggap dari tunai. Bank-in yang disahkan: 1010 → 1030. Aset dari Daftar Aset: kos → 1500 (sumber bayaran sementara di 2999), susut nilai → 6900 / 1590. Pindahan minyak: kos di Pejabat / HQ, tunai keluar dari kedai (akaun 1900 mengimbangkan antara unit). Untung rugi tahun-tahun sebelum → 3020 Untung tertahan.</p>
+    <div class="scroll"><table><tr><th>Kod</th><th>Akaun</th><th>Jenis</th><th>Kategori apps</th></tr>${LJ_AKAUN.map(a => `<tr><td>${a.kod}</td><td>${esc(a.nama)}</td><td>${esc(LJ_JENIS[a.jenis])}</td><td class="muted">${esc(Object.entries(LJ_KAT).filter(([, k]) => k === a.kod).map(([n]) => n).join(', '))}</td></tr>`).join('')}</table></div></details>`;
+  return kepala + `<div class="card">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:2px solid #b8860b;padding-bottom:10px;margin-bottom:10px">
+      <img src="${SYARIKAT.logo}" alt="Petunjuk Pictures" style="height:56px"><div><b style="font-size:17px">${esc(SYARIKAT.nama)}</b><br><span class="muted">No. Pendaftaran: ${esc(SYARIKAT.noDaftar)}</span></div></div>
+    <h3 style="margin:0">Imbangan Duga (Trial Balance) setakat 31 Mac ${fyAkhir}</h3>
+    <p class="muted" style="margin-top:4px">${LJ.unit ? 'Unit: ' + esc(NAMA_UNIT_LJ(LJ.unit)) : 'Gabungan semua unit'} · ${dalamTK} jurnal dalam TK ${fyAkhir} · ${T.seimbang ? '<b class="pos">✅ Seimbang</b>' : '<b class="neg">⚠ Tidak seimbang</b>'} · Untung / (rugi) TK ini: <b class="${T.untungBersih < 0 ? 'neg' : 'pos'}">${RMs(T.untungBersih)}</b></p>
+    <div class="scroll"><table><tr><th>Kod</th><th>Akaun</th><th class="r">Debit</th><th class="r">Kredit</th></tr>${tb}
+      <tr class="tot"><td colspan="2">JUMLAH</td><td class="r">${RMs(T.jumDr)}</td><td class="r">${RMs(T.jumCr)}</td></tr></table></div>
+    <p class="muted" style="font-size:12px">Draf pengurusan (Fasa B). <b>Belum termasuk baki pembukaan</b> daripada penyata teraudit, pinjaman, sewa beli dan liabiliti gaji: masukkan melalui jurnal manual atau tunggu Fasa C. Baki tunai & bank belum disesuaikan dengan penyata bank (Fasa D).</p></div>
+  ${perhatian}${gl}${jm}${peta}`;
+}
+function bacaBorangLJ(){
+  const B = LJ.borang; if(!B) return;
+  if($('#ljmTarikh')){ B.tarikh = $('#ljmTarikh').value; B.rujukan = $('#ljmRuj').value; B.perkara = $('#ljmPerkara').value; }
+  document.querySelectorAll('[data-ljm]').forEach(el => { const b = B.baris[+el.dataset.i]; if(b) b[el.dataset.ljm] = el.value; });
+}
+function jumBorangLJ(){
+  bacaBorangLJ(); const B = LJ.borang; if(!B || !$('#ljmDr')) return;
+  const dr = sum(B.baris, b => +b.dr || 0), cr = sum(B.baris, b => +b.cr || 0);
+  $('#ljmDr').textContent = RM(dr); $('#ljmCr').textContent = RM(cr);
+  [$('#ljmDr'), $('#ljmCr')].forEach(e => e.className = 'r ' + (Math.abs(dr - cr) < 0.005 ? 'pos' : 'neg'));
+}
+function pasangLejar(){
+  if($('#ljFy')) $('#ljFy').onchange = e => { fyAkhir = +e.target.value; fyData = null; LJ.D = null; refresh(); };
+  if($('#ljUnit')) $('#ljUnit').onchange = e => { LJ.unit = e.target.value; refresh(); };
+  if($('#ljAkaun')) $('#ljAkaun').onchange = e => { LJ.akaun = e.target.value; refresh(); };
+  if($('#ljSegar')) $('#ljSegar').onclick = () => { LJ.D = null; asetList = null; refresh(); };
+  if($('#ljExcel')) $('#ljExcel').onclick = eksportLejar;
+  document.querySelectorAll('[data-ljakaun]').forEach(a => a.onclick = ev => { ev.preventDefault(); LJ.akaun = a.dataset.ljakaun; refresh(); $('#ljAkaun')?.scrollIntoView({behavior: 'smooth', block: 'center'}); });
+  document.querySelectorAll('[data-ljm]').forEach(el => el.addEventListener('input', jumBorangLJ));
+  jumBorangLJ();
+  if($('#ljmTambah')) $('#ljmTambah').onclick = () => { bacaBorangLJ(); LJ.borang.baris.push(barisKosongLJ()); refresh(); };
+  document.querySelectorAll('[data-ljmbuang]').forEach(b => b.onclick = () => { bacaBorangLJ(); LJ.borang.baris.splice(+b.dataset.ljmbuang, 1); refresh(); });
+  if($('#ljmSimpan')) $('#ljmSimpan').onclick = async () => {
+    bacaBorangLJ(); const B = LJ.borang, ralat = semakManual(B);
+    if(ralat.length) return toast('⚠ ' + ralat[0]);
+    const baris = B.baris.filter(b => (+b.dr || 0) || (+b.cr || 0)).map(b => ({kod: b.kod, unit: b.unit, dr: Math.round((+b.dr || 0) * 100) / 100, cr: Math.round((+b.cr || 0) * 100) / 100, nota: b.nota || ''}));
+    if(!confirm(`Simpan jurnal "${B.perkara}" (${fmtTarikh(B.tarikh)} ${B.tarikh.slice(0, 4)}) — ${RM(sum(baris, b => b.dr))}?`)) return;
+    const btn = $('#ljmSimpan'); btn.disabled = true;
+    try{ const d = {tarikh: B.tarikh, bulan: B.tarikh.slice(0, 7), perkara: B.perkara.trim(), rujukan: (B.rujukan || '').trim(), baris, oleh: nama, olehUid: user.uid, dicipta: serverTimestamp()};
+      const r = await addDoc(COL_JURNAL(), d); LJ.D?.manual.push({id: r.id, ...d}); LJ.J = null; LJ.borang = null; toast('✅ Jurnal disimpan'); refresh(); }
+    catch(e){ btn.disabled = false; toast('⚠ ' + (e.code || e.message)); }
+  };
+  document.querySelectorAll('[data-ljpadam]').forEach(b => b.onclick = async () => {
+    const j = LJ.D?.manual.find(x => x.id === b.dataset.ljpadam); if(!j || !confirm(`Padam jurnal manual "${j.perkara}"?`)) return;
+    try{ await deleteDoc(doc(COL_JURNAL(), j.id)); LJ.D.manual = LJ.D.manual.filter(x => x.id !== j.id); LJ.J = null; toast('🗑 Dipadam'); refresh(); }catch(e){ toast('⚠ ' + (e.code || e.message)); }
+  });
+}
+// ⬇ Pek audit Excel: Imbangan Duga, Lejar Am (semua akaun), Jurnal, Carta Akaun
+async function eksportLejar(){
+  if(!LJ.D) return toast('Tunggu data dimuatkan');
+  try{
+    const X = await muatXLSX(), JR = jurnalLJ(), mula = `${fyAkhir - 1}-04-01`, akhir = `${fyAkhir}-03-31`, opt = {mula, akhir, unit: LJ.unit || undefined};
+    const T = imbanganDuga(JR, opt), r = s => LJ_rm(s), wb = X.utils.book_new(), tajuk = `${SYARIKAT.nama} · TK berakhir 31 Mac ${fyAkhir}${LJ.unit ? ' · ' + NAMA_UNIT_LJ(LJ.unit) : ''}`;
+    const tb = [[tajuk], ['Imbangan Duga (draf pengurusan)'], [], ['Kod', 'Akaun', 'Jenis', 'Debit', 'Kredit'], ...T.baris.map(x => [x.kod, x.nama, LJ_JENIS[x.jenis], r(x.dr), r(x.cr)]), ['', 'JUMLAH', '', r(T.jumDr), r(T.jumCr)]];
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(tb), 'Imbangan Duga');
+    const gl = [[tajuk], ['Lejar Am'], [], ['Kod', 'Akaun', 'Tarikh', 'Rujukan', 'Sumber', 'Perkara', 'Unit', 'Debit', 'Kredit', 'Baki']];
+    LJ_AKAUN.forEach(a => { const G = lejarAm(JR, a.kod, opt); if(!G.baris.length && !G.bawa) return;
+      gl.push([a.kod, a.nama, mula, '', '', 'Baki bawa ke hadapan', '', '', '', r(G.bawa)]);
+      G.baris.forEach(x => gl.push([a.kod, a.nama, x.tarikh, x.id, LJ_SUMBER[x.sumber] || x.sumber, x.perkara, NAMA_UNIT_LJ(x.unit), r(x.dr), r(x.cr), r(x.baki)])); });
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(gl), 'Lejar Am');
+    const jr = [['Tarikh', 'Rujukan', 'Sumber', 'Perkara', 'Kod', 'Akaun', 'Unit', 'Debit', 'Kredit', 'Perlu perhatian']];
+    JR.filter(j => j.tarikh >= mula && j.tarikh <= akhir).forEach(j => j.baris.filter(b => !LJ.unit || b.unit === LJ.unit).forEach((b, i) => jr.push([j.tarikh, j.id, LJ_SUMBER[j.sumber] || j.sumber, j.perkara, b.kod, LJ_nama(b.kod), NAMA_UNIT_LJ(b.unit), r(b.dr), r(b.cr), i ? '' : (j.isu || []).join('; ')])));
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(jr), 'Jurnal');
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Kod', 'Akaun', 'Jenis', 'Baki biasa'], ...LJ_AKAUN.map(a => [a.kod, a.nama, LJ_JENIS[a.jenis], a.normal === 'dr' ? 'Debit' : 'Kredit'])]), 'Carta Akaun');
+    X.writeFile(wb, `Pek-Audit-Lejar-Petunjuk-Pictures-TK${fyAkhir}${LJ.unit ? '-' + LJ.unit : ''}.xlsx`);
+  }catch(e){ toast('⚠ ' + (e.code || e.message)); }
 }
 
 // Data TK selepas pindahan: rekod 'pindahan' dari kedai menjadi belanja unit penerima
@@ -3206,7 +3353,7 @@ function csvGaji(){
 // ================================================================
 const KATEGORI = [
   {id:'kew', nama:'💰 Kewangan & Akaun', pendek:'💰 Kewangan', w:'biru', item:[
-    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
+    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Lejar', i:'📒', l:'Lejar & Imbangan Duga'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
   {id:'pek', nama:'👷 Pekerja', pendek:'👷 Pekerja', w:'jingga', item:[
     {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
     {t:'Pekerja', pk:'Penyata Gaji', i:'🧾', l:'Penyata gaji'}, {t:'Pekerja', pk:'Kehadiran', i:'🕘', l:'Kehadiran'}, {t:'Pekerja', pk:'Roster', i:'📅', l:'Roster'}, {t:'Pekerja', pk:'Permohonan', i:'📝', l:'Permohonan'},
