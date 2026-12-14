@@ -1,0 +1,18 @@
+{
+  "name": "mcp-kaunter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pelayan MCP baca sahaja untuk data Kaunter Lion Safari (custom connector Claude)",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "firebase-admin": "^14.6.0",
+    "zod": "^4.0.0"
+  }
+}
