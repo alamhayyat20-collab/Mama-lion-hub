@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.14-2">
+<meta name="app-versi" content="2026.12.15-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -165,7 +165,7 @@ import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1'
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
 import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.14-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
-import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual } from '../lejar-lib.js?v=2026.12.14-1';   // 📒 Fasa B lejar
+import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.15-1';   // 📒 Fasa B lejar
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.08-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.08-1';
@@ -362,6 +362,7 @@ function subscribeBulan(){
 function stopListeners(){ hentiPJ(); unsubPindah.forEach(f => f()); unsubPindah = []; modulPK.henti(); if(unsubOrderBulan){ unsubOrderBulan(); unsubOrderBulan = null; } [unsubBulan,unsubPetty,unsubHutang,unsubHRBulan,...unsubHR].forEach(f => f && f()); unsubBulan=unsubPetty=unsubHutang=unsubHRBulan=null; unsubHR=[]; }
 
 async function simpan(data){
+  if(await semakKunci(data.tarikh, ...(editing?.data?.tarikh ? [editing.data.tarikh] : []))) return;
   data.bulan = data.tarikh.slice(0,7);
   data.cawangan = cawangan;
   try {
@@ -378,6 +379,8 @@ async function simpan(data){
 }
 async function padam(id){
   if(!isOwner) return;
+  const e = entri.find(x => x.id === id) || hutangAll.find(x => x.id === id) || pettyAll.find(x => x.id === id);
+  if(e?.tarikh && await semakKunci(e.tarikh)) return;
   if(!confirm('Padam rekod ini? Tindakan ini tidak boleh dibatalkan.')) return;
   try { await deleteDoc(doc(COL, id)); toast('🗑 Rekod dipadam'); if(editing?.id===id){ editing=null; renderTab(); } }
   catch(e){ onErr(e); }
@@ -393,6 +396,7 @@ function mulaEdit(id){
 }
 async function tandaLunas(id){
   if(!confirm('Tandakan hutang ini sudah dibayar?')) return;
+  if(await semakKunci(today())) return;
   try { await updateDoc(doc(COL,id), {hutang:false, lunas:true, tarikh_lunas:today(), dikemaskini_oleh:nama}); toast('✅ Ditanda lunas'); }
   catch(e){ onErr(e); }
 }
@@ -1129,8 +1133,21 @@ const TAB_LJ = 'Lejar';
 const COL_JURNAL = () => collection(store, 'akaun', 'syarikat', 'jurnal');
 const NAMA_UNIT_LJ = u => namaUnit(u);
 const RMs = s => RM(LJ_rm(s));
-const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual'};
-let LJ = {D: null, fy: null, muat: false, ralat: '', unit: '', akaun: '1010', borang: null, J: null};
+const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual', pembukaan: 'Baki pembukaan'};
+let LJ = {D: null, fy: null, muat: false, ralat: '', unit: '', akaun: '1010', borang: null, J: null, buka: null, bank: []};
+// ⚙ Tetapan lejar (Fasa C): akaun/syarikat/lejar/tetapan {mula, pembukaan:{baris, oleh, masa}, kunciHingga, cap, kunciOleh, kunciMasa}
+const REF_TETAPAN_LJ = () => doc(store, 'akaun', 'syarikat', 'lejar', 'tetapan');
+let ljTetapan = null, ljTetapanMasa = 0;
+async function pastiTetapanLJ(){
+  if(ljTetapan && Date.now() - ljTetapanMasa < 600000) return ljTetapan;   // segar setiap 10 minit (kunci dari peranti lain)
+  try{ const d = await getDoc(REF_TETAPAN_LJ()); ljTetapan = d.exists() ? d.data() : {}; }catch(_){ ljTetapan = {}; }   // tiada akses (bukan pemilik / kewangan) = tiada kunci
+  ljTetapanMasa = Date.now(); return ljTetapan;
+}
+async function semakKunci(...tarikh){
+  const t = await pastiTetapanLJ(), k = tarikh.find(x => bulanDikunci(x, t.kunciHingga));
+  if(k){ toast(`🔒 ${fmtBulan(k.slice(0, 7))} sudah dikunci (lejar ditutup hingga ${fmtBulan(t.kunciHingga)}). Minta pemilik buka kunci dahulu.`); return true; }
+  return false;
+}
 const barisKosongLJ = () => ({kod: '', unit: 'pejabat', dr: '', cr: '', nota: ''});
 async function muatLejar(){
   if(LJ.muat) return; LJ.muat = true; LJ.ralat = ''; const y = fyAkhir, J = julatTK(y);
@@ -1140,6 +1157,8 @@ async function muatLejar(){
       Promise.all(U.map(u => getDocs(query(collection(store, 'akaun', u.id, 'entri'), where('bulan', '<=', J.akhir))))),
       Promise.all(CAWANGAN.map(c => getDocs(query(collection(store, 'kakitangan', c.id, 'bankin'), where('bulan', '<=', J.akhir))))),
       getDocs(COL_PJ()), getDocs(COL_JURNAL())]);
+    const [tt, bn] = await Promise.all([getDoc(REF_TETAPAN_LJ()), getDoc(doc(store, 'kakitangan', PUSAT, 'tetapan', 'bank')).catch(() => null)]);
+    ljTetapan = tt.exists() ? tt.data() : {}; ljTetapanMasa = Date.now(); LJ.bank = bn?.exists() ? (bn.data().akaun || []) : [];
     if(!asetList){ await muatAset(); }
     const ambil = s => s.docs.map(d => ({id: d.id, ...d.data()}));
     if(y === fyAkhir){
@@ -1150,7 +1169,7 @@ async function muatLejar(){
   }catch(e){ LJ.ralat = e.code || e.message; }
   LJ.muat = false; if(tab === TAB_LJ) refresh();
 }
-const jurnalLJ = () => { if(!LJ.J || LJ.Jaset !== asetList){ LJ.Jaset = asetList; LJ.J = binaJurnal({...LJ.D, aset: asetList || LJ.D.aset}, LJ.fy, susutAset); } return LJ.J; };
+const jurnalLJ = () => { if(!LJ.J || LJ.Jaset !== asetList){ LJ.Jaset = asetList; LJ.J = binaJurnal({...LJ.D, aset: asetList || LJ.D.aset}, LJ.fy, susutAset, ljTetapan?.mula ? {mula: ljTetapan.mula, pembukaan: ljTetapan.pembukaan} : {}); } return LJ.J; };
 function viewLejar(){
   if(!bolehKew()) return '<div class="card muted">Lejar untuk pemilik & pegawai kewangan sahaja.</div>';
   const J = julatTK(fyAkhir), mula = `${fyAkhir - 1}-04-01`, akhir = `${fyAkhir}-03-31`;
@@ -1205,7 +1224,94 @@ function viewLejar(){
     <div class="scroll"><table><tr><th>Kod</th><th>Akaun</th><th class="r">Debit</th><th class="r">Kredit</th></tr>${tb}
       <tr class="tot"><td colspan="2">JUMLAH</td><td class="r">${RMs(T.jumDr)}</td><td class="r">${RMs(T.jumCr)}</td></tr></table></div>
     <p class="muted" style="font-size:12px">Draf pengurusan (Fasa B). <b>Belum termasuk baki pembukaan</b> daripada penyata teraudit, pinjaman, sewa beli dan liabiliti gaji: masukkan melalui jurnal manual atau tunggu Fasa C. Baki tunai & bank belum disesuaikan dengan penyata bank (Fasa D).</p></div>
-  ${perhatian}${gl}${jm}${peta}`;
+  ${htmlKK(T, akhir)}${htmlKunciLJ(JR)}${perhatian}${gl}${jm}${htmlPembukaanLJ(JR)}${peta}`;
+}
+// 🏛 Kunci Kira-kira (draf pengurusan)
+function htmlKK(T, akhir){
+  const K = kunciKiraKira(T), b = id => K.bahagian.find(x => x.id === id);
+  const sek = x => x.baris.length ? `<tr class="sub"><td colspan="2">${esc(x.tajuk)}</td></tr>${x.baris.map(r => `<tr><td style="padding-left:14px">${r.kod ? r.kod + ' ' : ''}${esc(r.nama)}</td><td class="r">${RMs(r.amaun)}</td></tr>`).join('')}<tr><td><i>Jumlah ${esc(x.tajuk.toLowerCase())}</i></td><td class="r"><i>${RMs(x.jumlah)}</i></td></tr>` : '';
+  const penyelaras = T.baris.find(r => r.kod === AKAUN_PENYELARAS);
+  return `<div class="card"><h3 style="margin-top:0">🏛 Kunci Kira-kira setakat ${fmtTarikh(akhir)} ${akhir.slice(0, 4)}</h3>
+    <p class="muted" style="margin-top:4px">${LJ.unit ? 'Unit: ' + esc(NAMA_UNIT_LJ(LJ.unit)) : 'Gabungan semua unit'} · ${K.seimbang ? '<b class="pos">✅ Aset = Liabiliti + Ekuiti</b>' : '<b class="neg">⚠ Tidak seimbang</b>'}${ljTetapan?.mula ? ` · Tarikh potong: <b>${fmtTarikh(ljTetapan.mula)} ${ljTetapan.mula.slice(0, 4)}</b>` : ' · <b class="neg">Tarikh potong & baki pembukaan belum ditetapkan</b>'}</p>
+    <div class="scroll"><table>${sek(b('abs'))}${sek(b('as'))}<tr class="tot"><td>JUMLAH ASET</td><td class="r">${RMs(K.jumAset)}</td></tr>
+      ${sek(b('ls'))}${sek(b('lbs'))}<tr class="tot"><td>JUMLAH LIABILITI</td><td class="r">${RMs(K.jumLiab)}</td></tr>
+      ${sek(b('ek'))}<tr class="tot"><td>JUMLAH LIABILITI + EKUITI</td><td class="r">${RMs(K.jumLiab + K.jumEkuiti)}</td></tr></table></div>
+    ${penyelaras ? `<p class="muted" style="font-size:12px">⚖ <b>Penyelarasan Pembukaan ${RMs(-penyelaras.baki)}</b> ialah baki sementara bagi angka pembukaan yang belum disahkan (modal, pinjaman, akaun pengarah, untung tertahan lama). Apabila juruaudit memuktamadkan angka, pindahkan baki ini ke akaun sebenar dengan jurnal manual.</p>` : ''}</div>`;
+}
+// ⚙ Tarikh potong & baki pembukaan
+const TK_MULA_LJ = () => { const y = new Date().getFullYear(); return [y - 2, y - 1, y].map(t => `${t}-04-01`); };
+function barisAsalPembukaan(){
+  const bank = (LJ.bank || []).filter(a => a.aktif !== false).map(a => ({kod: '1030', unit: 'pejabat', dr: '', cr: '', nota: `${a.bank} (${a.akhir}) — baki penyata`}));
+  return [...(bank.length ? bank : [{kod: '1030', unit: 'pejabat', dr: '', cr: '', nota: 'Bank — baki penyata'}]),
+    ...CAWANGAN.flatMap(c => [{kod: '1010', unit: c.id, dr: '', cr: '', nota: `Tunai laci ${c.nama} — kiraan fizikal`}, {kod: '1020', unit: c.id, dr: '', cr: '', nota: `Petty cash ${c.nama} — kiraan fizikal`}])];
+}
+function htmlPembukaanLJ(JR){
+  const t = ljTetapan || {}, P = LJ.buka ||= {mula: t.mula || '2026-04-01', baris: (t.pembukaan?.baris?.length ? t.pembukaan.baris : barisAsalPembukaan()).map(b => ({...b}))};
+  const auto = t.mula ? JR.filter(j => j.sumber === 'pembukaan' && j.id !== 'pembukaan') : [];
+  const penyelaras = t.mula ? JR.filter(j => j.sumber === 'pembukaan').flatMap(j => j.baris).filter(b => b.kod === AKAUN_PENYELARAS).reduce((x, b) => x + b.cr - b.dr, 0) : 0;
+  const optAk = sel => LJ_AKAUN.filter(a => !['3990', '1900'].includes(a.kod) && !['hasil', 'kos', 'belanja'].includes(a.jenis)).map(a => `<option value="${a.kod}" ${a.kod === sel ? 'selected' : ''}>${a.kod} ${esc(a.nama)}</option>`).join('');
+  const optU = sel => UNIT_TK().map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.nama)}</option>`).join('');
+  const dikunci = bulanDikunci(t.mula, t.kunciHingga);
+  return `<details class="card noprint" ${t.mula ? '' : 'open'}><summary style="font-weight:700;cursor:pointer">⚙ Tarikh potong & baki pembukaan${t.mula ? ` — ${fmtTarikh(t.mula)} ${t.mula.slice(0, 4)}` : ' (belum ditetapkan)'}</summary>
+    <p class="muted">Lejar bermula pada <b>tarikh potong</b>. Rekod sebelum tarikh ini tidak masuk lejar. Isi hanya angka yang boleh dibuktikan: <b>bank ikut penyata</b> pada hari sebelum tarikh potong, <b>tunai & petty cash ikut kiraan fizikal</b>. Aset dalam Daftar Aset dan hutang pembekal yang belum lunas dimasukkan automatik, jadi jangan isi semula. Bezanya masuk <b>3990 Penyelarasan Pembukaan</b> sehingga juruaudit memuktamadkan angka.</p>
+    ${dikunci ? '<div class="notice">🔒 Bulan tarikh potong sudah dikunci. Buka kunci dahulu untuk mengubah baki pembukaan.</div>' : ''}
+    <label>Tarikh potong (awal tahun kewangan)</label><select id="ljbMula" data-kekal="1" style="width:auto">${TK_MULA_LJ().map(m => `<option value="${m}" ${m === P.mula ? 'selected' : ''}>1 April ${m.slice(0, 4)}</option>`).join('')}</select>
+    <div class="scroll"><table><tr><th>Akaun</th><th>Unit</th><th>Nota</th><th class="r">Debit (RM)</th><th class="r">Kredit (RM)</th><th></th></tr>
+    ${P.baris.map((b, i) => `<tr><td><select data-ljb="kod" data-i="${i}" data-kekal="1">${optAk(b.kod)}</select></td><td><select data-ljb="unit" data-i="${i}" data-kekal="1">${optU(b.unit)}</select></td>
+      <td><input data-ljb="nota" data-i="${i}" data-kekal="1" value="${esc(b.nota || '')}"></td>
+      <td><input type="number" step="0.01" min="0" data-ljb="dr" data-i="${i}" data-kekal="1" value="${esc(b.dr ?? '')}"></td><td><input type="number" step="0.01" min="0" data-ljb="cr" data-i="${i}" data-kekal="1" value="${esc(b.cr ?? '')}"></td>
+      <td><button class="small" data-ljbbuang="${i}">✕</button></td></tr>`).join('')}</table></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button id="ljbTambah">+ Baris</button><button class="primary" id="ljbSimpan" ${dikunci ? 'disabled' : ''}>💾 Simpan tarikh potong & baki pembukaan</button></div>
+    ${t.mula ? `<p class="muted" style="margin-bottom:0">Dimasukkan automatik: ${auto.filter(j => j.id.startsWith('pembukaan/aset')).length} aset (kos & susut nilai terkumpul) · ${auto.filter(j => j.id.startsWith('pembukaan/hutang')).length} hutang pembekal belum lunas. Penyelarasan Pembukaan kini: <b>${RMs(penyelaras)}</b> (kredit).${t.pembukaan?.oleh ? ` Disimpan oleh ${esc(t.pembukaan.oleh)}.` : ''}</p>` : ''}</details>`;
+}
+// 🔒 Kunci bulan
+function htmlKunciLJ(JR){
+  const t = ljTetapan || {};
+  if(!t.mula) return '';
+  const beza = bandingCap(t.cap, JR, t.kunciHingga, t.mula);
+  const kini = today().slice(0, 7), bulanL = []; for(let b = t.mula.slice(0, 7); b < kini; b = bulanSeterus(b)) bulanL.push(b);
+  return `<div class="card noprint"><h3 style="margin-top:0">🔒 Kunci bulan</h3>
+    <p class="muted" style="margin-top:0">Bulan yang dikunci tidak boleh ditambah, diubah atau dipadam dalam Akaun (Jualan, Pembelian, Belanja, Petty Cash, jurnal manual). Rekod automatik dari kaunter tidak disekat, tetapi sebarang perubahan pada bulan dikunci akan dikesan di sini.</p>
+    <p>${t.kunciHingga ? `Dikunci hingga <b>${fmtBulan(t.kunciHingga)}</b>${t.kunciOleh ? ` oleh ${esc(t.kunciOleh)}` : ''}.` : 'Belum ada bulan dikunci.'}</p>
+    ${beza.length ? `<div class="notice">⚠ Rekod dalam bulan dikunci telah berubah: ${beza.map(x => `${fmtBulan(x.bulan)} (${x.lama.bil} → ${x.kini.bil} jurnal, ${RMs(x.lama.jum)} → ${RMs(x.kini.jum)})`).join('; ')}. Semak rekod berkenaan.${isOwner ? ' <button class="small" id="ljkTerima">Terima perubahan</button>' : ''}</div>` : ''}
+    <div class="row" style="gap:8px;flex-wrap:wrap"><select id="ljkBulan" style="width:auto;margin:0">${bulanL.filter(b => !t.kunciHingga || b > t.kunciHingga).map(b => `<option value="${b}">${fmtBulan(b)}</option>`).join('') || '<option value="">—</option>'}</select>
+      <button class="primary" id="ljkKunci">🔒 Kunci hingga bulan ini</button>
+      ${isOwner && t.kunciHingga ? `<button id="ljkBuka">🔓 Buka kunci ${fmtBulan(t.kunciHingga)}</button>` : ''}</div></div>`;
+}
+const bulanSeterus = b => { const [y, m] = b.split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${pad2(m + 1)}`; };
+const bulanSebelum = b => { const [y, m] = b.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${pad2(m - 1)}`; };
+async function simpanTetapanLJ(d, mesej){
+  try{ await setDoc(REF_TETAPAN_LJ(), {...d, dikemaskini: serverTimestamp(), dikemaskiniOleh: nama}, {merge: true}); ljTetapan = {...(ljTetapan || {}), ...d}; LJ.J = null; toast(mesej); refresh(); return true; }
+  catch(e){ toast('⚠ ' + (e.code || e.message)); return false; }
+}
+function bacaPembukaanLJ(){
+  const P = LJ.buka; if(!P) return;
+  if($('#ljbMula')) P.mula = $('#ljbMula').value;
+  document.querySelectorAll('[data-ljb]').forEach(el => { const b = P.baris[+el.dataset.i]; if(b) b[el.dataset.ljb] = el.value; });
+}
+function pasangFasaC(){
+  if($('#ljbTambah')) $('#ljbTambah').onclick = () => { bacaPembukaanLJ(); LJ.buka.baris.push({kod: '1030', unit: 'pejabat', dr: '', cr: '', nota: ''}); refresh(); };
+  document.querySelectorAll('[data-ljbbuang]').forEach(b => b.onclick = () => { bacaPembukaanLJ(); LJ.buka.baris.splice(+b.dataset.ljbbuang, 1); refresh(); });
+  if($('#ljbSimpan')) $('#ljbSimpan').onclick = async () => {
+    bacaPembukaanLJ(); const P = LJ.buka;
+    if(!mulaSah(P.mula)) return toast('Tarikh potong mesti 1 April');
+    const baris = P.baris.map(b => ({kod: b.kod, unit: b.unit, nota: (b.nota || '').trim(), dr: Math.round((+b.dr || 0) * 100) / 100, cr: Math.round((+b.cr || 0) * 100) / 100})).filter(b => b.dr || b.cr);
+    if(baris.some(b => b.dr && b.cr)) return toast('Setiap baris: isi debit ATAU kredit sahaja');
+    if(baris.some(b => b.dr < 0 || b.cr < 0)) return toast('Amaun tidak boleh negatif');
+    if(!confirm(`Simpan tarikh potong ${fmtTarikh(P.mula)} ${P.mula.slice(0, 4)} dengan ${baris.length} baris baki pembukaan?\n\nRekod sebelum tarikh ini tidak lagi masuk lejar.`)) return;
+    if(await simpanTetapanLJ({mula: P.mula, pembukaan: {baris, oleh: nama, masa: Date.now()}}, '✅ Baki pembukaan disimpan')) LJ.buka = null;
+  };
+  if($('#ljkKunci')) $('#ljkKunci').onclick = async () => {
+    const b = $('#ljkBulan').value; if(!b) return toast('Tiada bulan untuk dikunci');
+    if(!confirm(`Kunci lejar hingga ${fmtBulan(b)}?\n\nRekod bulan ini dan sebelumnya tidak boleh diubah dalam Akaun selepas ini.`)) return;
+    simpanTetapanLJ({kunciHingga: b, cap: capBulan(jurnalLJ(), b, ljTetapan.mula), kunciOleh: nama, kunciMasa: Date.now()}, `🔒 Dikunci hingga ${fmtBulan(b)}`);
+  };
+  if($('#ljkBuka')) $('#ljkBuka').onclick = async () => {
+    const t = ljTetapan, baru = bulanSebelum(t.kunciHingga), kosong = baru < t.mula.slice(0, 7);
+    if(!confirm(`Buka kunci ${fmtBulan(t.kunciHingga)}?${kosong ? '' : `\nKunci kekal hingga ${fmtBulan(baru)}.`}`)) return;
+    simpanTetapanLJ({kunciHingga: kosong ? '' : baru, cap: kosong ? {} : capBulan(jurnalLJ(), baru, t.mula), kunciOleh: nama, kunciMasa: Date.now()}, '🔓 Kunci dibuka');
+  };
+  if($('#ljkTerima')) $('#ljkTerima').onclick = () => { if(confirm('Terima perubahan pada bulan dikunci sebagai angka baharu?')) simpanTetapanLJ({cap: capBulan(jurnalLJ(), ljTetapan.kunciHingga, ljTetapan.mula)}, '✅ Cap kunci dikemas kini'); };
 }
 function bacaBorangLJ(){
   const B = LJ.borang; if(!B) return;
@@ -1222,8 +1328,9 @@ function pasangLejar(){
   if($('#ljFy')) $('#ljFy').onchange = e => { fyAkhir = +e.target.value; fyData = null; LJ.D = null; refresh(); };
   if($('#ljUnit')) $('#ljUnit').onchange = e => { LJ.unit = e.target.value; refresh(); };
   if($('#ljAkaun')) $('#ljAkaun').onchange = e => { LJ.akaun = e.target.value; refresh(); };
-  if($('#ljSegar')) $('#ljSegar').onclick = () => { LJ.D = null; asetList = null; refresh(); };
+  if($('#ljSegar')) $('#ljSegar').onclick = () => { LJ.D = null; LJ.buka = null; ljTetapan = null; asetList = null; refresh(); };
   if($('#ljExcel')) $('#ljExcel').onclick = eksportLejar;
+  pasangFasaC();
   document.querySelectorAll('[data-ljakaun]').forEach(a => a.onclick = ev => { ev.preventDefault(); LJ.akaun = a.dataset.ljakaun; refresh(); $('#ljAkaun')?.scrollIntoView({behavior: 'smooth', block: 'center'}); });
   document.querySelectorAll('[data-ljm]').forEach(el => el.addEventListener('input', jumBorangLJ));
   jumBorangLJ();
@@ -1232,6 +1339,8 @@ function pasangLejar(){
   if($('#ljmSimpan')) $('#ljmSimpan').onclick = async () => {
     bacaBorangLJ(); const B = LJ.borang, ralat = semakManual(B);
     if(ralat.length) return toast('⚠ ' + ralat[0]);
+    if(ljTetapan?.mula && B.tarikh < ljTetapan.mula) return toast('Tarikh sebelum tarikh potong lejar');
+    if(await semakKunci(B.tarikh)) return;
     const baris = B.baris.filter(b => (+b.dr || 0) || (+b.cr || 0)).map(b => ({kod: b.kod, unit: b.unit, dr: Math.round((+b.dr || 0) * 100) / 100, cr: Math.round((+b.cr || 0) * 100) / 100, nota: b.nota || ''}));
     if(!confirm(`Simpan jurnal "${B.perkara}" (${fmtTarikh(B.tarikh)} ${B.tarikh.slice(0, 4)}) — ${RM(sum(baris, b => b.dr))}?`)) return;
     const btn = $('#ljmSimpan'); btn.disabled = true;
@@ -1240,7 +1349,7 @@ function pasangLejar(){
     catch(e){ btn.disabled = false; toast('⚠ ' + (e.code || e.message)); }
   };
   document.querySelectorAll('[data-ljpadam]').forEach(b => b.onclick = async () => {
-    const j = LJ.D?.manual.find(x => x.id === b.dataset.ljpadam); if(!j || !confirm(`Padam jurnal manual "${j.perkara}"?`)) return;
+    const j = LJ.D?.manual.find(x => x.id === b.dataset.ljpadam); if(!j || await semakKunci(j.tarikh) || !confirm(`Padam jurnal manual "${j.perkara}"?`)) return;
     try{ await deleteDoc(doc(COL_JURNAL(), j.id)); LJ.D.manual = LJ.D.manual.filter(x => x.id !== j.id); LJ.J = null; toast('🗑 Dipadam'); refresh(); }catch(e){ toast('⚠ ' + (e.code || e.message)); }
   });
 }
@@ -1252,6 +1361,10 @@ async function eksportLejar(){
     const T = imbanganDuga(JR, opt), r = s => LJ_rm(s), wb = X.utils.book_new(), tajuk = `${SYARIKAT.nama} · TK berakhir 31 Mac ${fyAkhir}${LJ.unit ? ' · ' + NAMA_UNIT_LJ(LJ.unit) : ''}`;
     const tb = [[tajuk], ['Imbangan Duga (draf pengurusan)'], [], ['Kod', 'Akaun', 'Jenis', 'Debit', 'Kredit'], ...T.baris.map(x => [x.kod, x.nama, LJ_JENIS[x.jenis], r(x.dr), r(x.cr)]), ['', 'JUMLAH', '', r(T.jumDr), r(T.jumCr)]];
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(tb), 'Imbangan Duga');
+    const K = kunciKiraKira(T), kk = [[tajuk], ['Kunci Kira-kira (draf pengurusan)'], []];
+    K.bahagian.forEach(x => { if(!x.baris.length) return; kk.push([x.tajuk]); x.baris.forEach(b => kk.push([b.kod, b.nama, r(b.amaun)])); kk.push(['', 'Jumlah ' + x.tajuk.toLowerCase(), r(x.jumlah)]); });
+    kk.push([], ['', 'JUMLAH ASET', r(K.jumAset)], ['', 'JUMLAH LIABILITI + EKUITI', r(K.jumLiab + K.jumEkuiti)]);
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(kk), 'Kunci Kira-kira');
     const gl = [[tajuk], ['Lejar Am'], [], ['Kod', 'Akaun', 'Tarikh', 'Rujukan', 'Sumber', 'Perkara', 'Unit', 'Debit', 'Kredit', 'Baki']];
     LJ_AKAUN.forEach(a => { const G = lejarAm(JR, a.kod, opt); if(!G.baris.length && !G.bawa) return;
       gl.push([a.kod, a.nama, mula, '', '', 'Baki bawa ke hadapan', '', '', '', r(G.bawa)]);

@@ -147,3 +147,53 @@ test('imbangan duga gabungan seimbang & untung tahun lama ke untung tertahan', (
   const P = L.lejarAm(J, '4010', {mula: '2026-04-01'});
   assert.equal(P.bawa, 0, 'akaun untung rugi tiada baki bawa');
 });
+
+// ---------- Fasa C ----------
+test('tarikh potong: rekod lama dibuang, baki pembukaan + aset + hutang belum lunas, beza ke 3990', () => {
+  const mula = '2026-04-01';
+  const D = {
+    entri: {'mama-lion': [
+      {id: 'lama', jenis: 'jualan', tarikh: '2026-03-10', tunai: 999, amaun: 999},
+      {id: 'h1', jenis: 'pembelian', tarikh: '2026-03-20', kategori: 'Sabun & Kimia', bayar: 'Kredit (Hutang)', amaun: 300, lunas: true, tarikh_lunas: '2026-04-15'},
+      {id: 'h2', jenis: 'pembelian', tarikh: '2026-02-01', kategori: 'Sabun & Kimia', bayar: 'Kredit (Hutang)', amaun: 50, lunas: true, tarikh_lunas: '2026-03-01'},
+      {id: 'baru', jenis: 'jualan', tarikh: '2026-04-02', tunai: 100, amaun: 100}]},
+    aset: [{id: 'f', nama: 'Fortuner', tarikhBeli: '2024-03-30', kos: 10000, unit: 'pejabat'}]
+  };
+  const pembukaan = {baris: [{kod: '1030', unit: 'pejabat', dr: 5000}, {kod: '1010', unit: 'mama-lion', dr: 200}]};
+  const J = L.binaJurnal(D, 2027, susut, {mula, pembukaan});
+  assert.ok(J.every(j => j.tarikh >= mula)); assert.ok(semuaSeimbang(J));
+  const T = L.imbanganDuga(J, {mula, akhir: '2027-03-31'});
+  assert.ok(T.seimbang);
+  const v = k => T.baris.find(r => r.kod === k)?.baki || 0;
+  assert.equal(v('1030'), 500000 - 30000, 'bank pembukaan − bayar hutang h1');
+  assert.equal(v('1010'), 20000 + 10000);
+  assert.equal(v('2010'), 0, 'hutang h1 dibuka & dilunaskan; h2 lunas sebelum potong');
+  assert.equal(v('1500'), 1000000); assert.equal(v('1590'), -(360000 + 120000), 'TK2024–2026 + TK2027');
+  assert.equal(v('3990'), -(500000 + 20000 + 1000000 - 360000 - 30000));
+  assert.equal(v('4010'), -10000, 'jualan Mac 2026 tidak masuk');
+  for(const u of L.UNIT_LEJAR) assert.ok(L.imbanganDuga(J, {unit: u}).seimbang, u);
+  assert.ok(L.mulaSah('2026-04-01')); assert.ok(!L.mulaSah('2027-01-01'));
+});
+
+test('Kunci Kira-kira seimbang: aset = liabiliti + ekuiti', () => {
+  const D = {entri: {'mama-lion': [{id: 'j', jenis: 'jualan', tarikh: '2026-05-01', tunai: 1000, amaun: 1000},
+    {id: 'b', jenis: 'belanja', tarikh: '2026-05-02', kategori: 'Elektrik', bayar: 'Kredit (Hutang)', amaun: 200}]},
+    manual: [{id: 'm', tarikh: '2026-04-01', perkara: 'TEKUN', baris: [{kod: '1030', unit: 'pejabat', dr: 10000}, {kod: '2040', unit: 'pejabat', cr: 10000}]}]};
+  const J = L.binaJurnal(D, 2027, susut, {mula: '2026-04-01', pembukaan: {baris: [{kod: '1030', unit: 'pejabat', dr: 3000}]}});
+  const K = L.kunciKiraKira(L.imbanganDuga(J, {mula: '2026-04-01', akhir: '2027-03-31'}));
+  assert.ok(K.seimbang);
+  assert.equal(K.jumAset, 1400000); assert.equal(K.jumLiab, 1020000); assert.equal(K.jumEkuiti, 380000);
+  assert.ok(K.bahagian.find(b => b.id === 'ek').baris.some(b => b.nama.startsWith('Untung') && b.amaun === 80000));
+});
+
+test('kunci bulan: cap jari mengesan perubahan selepas dikunci', () => {
+  const e = {id: 'j', jenis: 'jualan', tarikh: '2026-05-01', tunai: 100, amaun: 100};
+  const J1 = L.binaJurnal({entri: {'mama-lion': [e]}}, 2027);
+  const cap = L.capBulan(J1, '2026-05');
+  assert.deepEqual(cap['2026-05'], {bil: 1, jum: 10000});
+  assert.deepEqual(L.bandingCap(cap, J1, '2026-05'), []);
+  const J2 = L.binaJurnal({entri: {'mama-lion': [{...e, tunai: 120, amaun: 120}, {id: 'k', jenis: 'jualan', tarikh: '2026-06-01', tunai: 5, amaun: 5}]}}, 2027);
+  const beza = L.bandingCap(cap, J2, '2026-05');
+  assert.equal(beza.length, 1); assert.equal(beza[0].bulan, '2026-05');
+  assert.ok(L.bulanDikunci('2026-05-31', '2026-05')); assert.ok(!L.bulanDikunci('2026-06-01', '2026-05')); assert.ok(!L.bulanDikunci('2026-05-01', ''));
+});

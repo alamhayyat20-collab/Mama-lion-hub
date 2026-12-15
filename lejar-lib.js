@@ -2,7 +2,7 @@
 // Jurnal DITERBITKAN daripada data sedia ada (akaun/{unit}/entri, bank-in, pendahuluan perjalanan, daftar aset)
 // tanpa mengubah data asal, ditambah jurnal manual (akaun/syarikat/jurnal). Tiada Firebase di sini: semua fungsi tulen & diuji
 // (node --test lejar-lib.test.mjs). Amaun dikira dalam sen (integer) supaya Imbangan Duga sentiasa tepat.
-export const VERSI_LEJAR = '2026.12.14-1';
+export const VERSI_LEJAR = '2026.12.15-1';
 
 // ---------- Carta akaun (ringkas, ikut susunan MPERS) ----------
 // jenis: aset | liabiliti | ekuiti | hasil | kos | belanja · normal: baki biasa (dr / cr)
@@ -26,6 +26,7 @@ export const AKAUN = [
   {kod: '2999', nama: 'Akaun penggantung (belum dipadan)', jenis: 'liabiliti'},
   {kod: '3010', nama: 'Modal saham', jenis: 'ekuiti'},
   {kod: '3020', nama: 'Untung tertahan', jenis: 'ekuiti'},
+  {kod: '3990', nama: 'Penyelarasan Pembukaan (sementara)', jenis: 'ekuiti'},
   {kod: '4010', nama: 'Jualan cucian & detailing', jenis: 'hasil'},
   {kod: '4020', nama: 'Hasil pengiklanan & media', jenis: 'hasil'},
   {kod: '4090', nama: 'Pendapatan lain', jenis: 'hasil'},
@@ -208,7 +209,9 @@ export function semakManual(j){
 
 // Bina semua jurnal daripada data mentah
 // D = {entri: {unit: [e]}, bankin: {unit: [x]}, pendahuluan: [p], aset: [a], manual: [j]}, fyAkhir, susut
-export function binaJurnal(D, fyAkhir, susut){
+export function binaJurnal(D, fyAkhir, susut, {mula, pembukaan} = {}){
+  if(mula) return [...pembukaanAuto(D, mula, susut, pembukaan), ...binaJurnal(D, fyAkhir, susut).filter(j => j.tarikh >= mula)]
+    .sort((a, b) => a.tarikh.localeCompare(b.tarikh) || a.id.localeCompare(b.id));
   const out = [];
   Object.entries(D.entri || {}).forEach(([u, l]) => l.forEach(e => out.push(...jurnalEntri(e, u))));
   Object.entries(D.bankin || {}).forEach(([u, l]) => l.forEach(x => out.push(...jurnalBankin(x, u))));
@@ -258,3 +261,73 @@ export function senaraiIsu(J, {mula, akhir} = {}){
   return J.filter(j => j.isu?.length && (!mula || j.tarikh >= mula) && (!akhir || j.tarikh <= akhir));
 }
 export const UNIT_LEJAR = [...UNIT_KEDAI, 'pejabat', 'media'];
+
+// ================================================================
+// Fasa C — tarikh potong (cut-over), baki pembukaan, Kunci Kira-kira, kunci bulan
+// Tetapan: akaun/syarikat/lejar/tetapan {mula: 'YYYY-04-01', pembukaan: {baris:[{kod, unit, dr, cr, nota}]}, kunciHingga: 'YYYY-MM', cap: {bulan: {bil, jum}}}
+// Rekod sebelum `mula` tidak masuk lejar. Baki pembukaan = angka yang boleh dibuktikan (bank ikut penyata, tunai ikut kiraan);
+// aset Daftar Aset & hutang pembekal yang belum lunas pada tarikh potong dimasukkan automatik; bezanya ke 3990 Penyelarasan Pembukaan.
+// ================================================================
+export const AKAUN_PENYELARAS = '3990';
+// Tarikh potong mesti awal tahun kewangan (1 April) supaya susut nilai tahunan tidak bertindih
+export const mulaSah = t => /^\d{4}-04-01$/.test(t || '');
+export function pembukaanAuto(D, mula, susut, pembukaan){
+  const out = [];
+  // Baki pembukaan yang diisi (bank, tunai, petty cash, liabiliti diketahui)
+  const B = (pembukaan?.baris || []).map(b => ({kod: String(b.kod), unit: b.unit || 'pejabat', dr: sen(b.dr), cr: sen(b.cr)})).filter(b => (b.dr || b.cr) && PETA_AKAUN[b.kod]);
+  if(B.length) out.push(jurnalPenyelaras('pembukaan', mula, 'Baki pembukaan (diisi)', B));
+  // Aset dibeli sebelum tarikh potong: kos & susut nilai terkumpul hingga tarikh potong
+  if(susut) (D.aset || []).forEach(a => {
+    if(!a.tarikhBeli || a.tarikhBeli >= mula || !(+a.kos > 0) || (a.tarikhLupus && a.tarikhLupus < mula)) return;
+    const unit = a.unit || 'pejabat', lama = jurnalAset(a, +mula.slice(0, 4), susut).filter(j => j.sumber === 'susut' && j.tarikh < mula);
+    const terkumpul = lama.reduce((t, j) => t + j.baris.find(b => b.kod === '6900').dr, 0);
+    out.push(jurnalPenyelaras(`pembukaan/aset/${a.id}`, mula, `Baki pembukaan aset: ${a.nama || 'Aset'}`, [{kod: '1500', unit, dr: sen(a.kos), cr: 0}, {kod: '1590', unit, dr: 0, cr: terkumpul}]));
+  });
+  // Hutang pembekal (Kredit) sebelum tarikh potong yang belum lunas pada tarikh potong
+  Object.entries(D.entri || {}).forEach(([u, l]) => l.forEach(e => {
+    if(!e.tarikh || e.tarikh >= mula || e.batal || akaunBayar(e.bayar).kod !== '2010' || !['pembelian', 'belanja'].includes(e.jenis)) return;
+    if(e.lunas && (e.tarikh_lunas || e.tarikh) < mula) return;
+    const a = sen(e.amaun); if(!(a > 0)) return;
+    out.push(jurnalPenyelaras(`pembukaan/hutang/${u}/${e.id}`, mula, `Baki pembukaan hutang: ${e.perkara || e.pembekal || ''}`, [{kod: '2010', unit: u, dr: 0, cr: a}]));
+  }));
+  return out;
+}
+// Jurnal pembukaan: beza debit/kredit setiap unit ditutup dengan 3990
+function jurnalPenyelaras(id, tarikh, perkara, baris){
+  const beza = {};
+  baris.forEach(b => { beza[b.unit] = (beza[b.unit] || 0) + b.dr - b.cr; });
+  const tutup = Object.entries(beza).filter(([, v]) => v).map(([unit, v]) => ({kod: AKAUN_PENYELARAS, unit, dr: v < 0 ? -v : 0, cr: v > 0 ? v : 0}));
+  return {id, tarikh, sumber: 'pembukaan', perkara, baris: [...baris, ...tutup], isu: []};
+}
+// Kunci Kira-kira daripada Imbangan Duga (T dari imbanganDuga pada akhir tempoh). Amaun dalam sen, positif ikut baki biasa.
+export const SUSUNAN_KK = [
+  {id: 'abs', tajuk: 'Aset bukan semasa', kod: ['1500', '1590'], tanda: 1},
+  {id: 'as', tajuk: 'Aset semasa', kod: ['1010', '1020', '1030', '1050', '1060', '1070', '1080', '1900'], tanda: 1},
+  {id: 'ls', tajuk: 'Liabiliti semasa', kod: ['2010', '2020', '2030', '2999'], tanda: -1},
+  {id: 'lbs', tajuk: 'Liabiliti bukan semasa', kod: ['2040', '2050', '2060'], tanda: -1},
+  {id: 'ek', tajuk: 'Ekuiti', kod: ['3010', '3020', '3990'], tanda: -1}
+];
+export function kunciKiraKira(T){
+  const baki = Object.fromEntries(T.baris.map(r => [r.kod, r.baki]));
+  const bah = SUSUNAN_KK.map(s => { const baris = s.kod.filter(k => baki[k]).map(k => ({kod: k, nama: namaAkaun(k), amaun: s.tanda * baki[k]}));
+    return {...s, baris, jumlah: baris.reduce((t, b) => t + b.amaun, 0)}; });
+  const ek = bah.find(b => b.id === 'ek');
+  if(T.untungBersih){ ek.baris.push({kod: '', nama: 'Untung / (rugi) tahun semasa', amaun: T.untungBersih}); ek.jumlah += T.untungBersih; }
+  const J = id => bah.find(b => b.id === id).jumlah;
+  const jumAset = J('abs') + J('as'), jumLiab = J('ls') + J('lbs');
+  return {bahagian: bah, jumAset, jumLiab, jumEkuiti: J('ek'), seimbang: jumAset === jumLiab + J('ek')};
+}
+// 🔒 Kunci bulan: cap jari setiap bulan (bilangan jurnal & jumlah debit) disimpan semasa dikunci; perubahan kemudian dikesan
+export const bulanDikunci = (tarikh, kunciHingga) => !!(kunciHingga && tarikh && tarikh.slice(0, 7) <= kunciHingga);
+export function capBulan(J, hingga, mula){
+  const cap = {};
+  J.forEach(j => { const b = j.tarikh.slice(0, 7); if(b > hingga || (mula && j.tarikh < mula)) return;
+    (cap[b] ||= {bil: 0, jum: 0}); cap[b].bil++; cap[b].jum += j.baris.reduce((t, x) => t + (x.dr || 0), 0); });
+  return cap;
+}
+export function bandingCap(capLama, J, hingga, mula){
+  if(!capLama || !hingga) return [];
+  const kini = capBulan(J, hingga, mula), bulan = [...new Set([...Object.keys(capLama), ...Object.keys(kini)])].sort();
+  return bulan.filter(b => (capLama[b]?.bil || 0) !== (kini[b]?.bil || 0) || (capLama[b]?.jum || 0) !== (kini[b]?.jum || 0))
+    .map(b => ({bulan: b, lama: capLama[b] || {bil: 0, jum: 0}, kini: kini[b] || {bil: 0, jum: 0}}));
+}

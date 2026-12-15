@@ -1,5 +1,5 @@
 rules_version = '2';
-// Dipublish automatik oleh GitHub Actions (.github/workflows/deploy-rules.yml) - dikemas kini 10 Dis 2026 (dalaman() terhad kepada akaun dikenali; Hebahan WhatsApp, Lion Watch CCTV, pendahuluan perjalanan, pegawai kewangan, unit Pejabat & Media, daftar aset; 14 Dis: jurnal manual lejar)
+// Dipublish automatik oleh GitHub Actions (.github/workflows/deploy-rules.yml) - dikemas kini 10 Dis 2026 (dalaman() terhad kepada akaun dikenali; Hebahan WhatsApp, Lion Watch CCTV, pendahuluan perjalanan, pegawai kewangan, unit Pejabat & Media, daftar aset; 14 Dis: jurnal manual lejar; 15 Dis: tetapan & kunci lejar)
 service cloud.firestore {
   match /databases/{database}/documents {
     // Akaun Firebase khas telefon pekerja (Apps Pekerja) - akses terhad
@@ -76,11 +76,27 @@ service cloud.firestore {
       allow read, write: if pemilikAkaun() || kewanganSyarikat();
     }
     // 📒 Jurnal manual lejar (Fasa B perakaunan, 14 Dis 2026) — pemilik & pegawai kewangan
+    // 🔒 Bulan terakhir yang dikunci (Fasa C): akaun/syarikat/lejar/tetapan.kunciHingga 'YYYY-MM' ('' = tiada)
+    function lejarKunciHingga() {
+      return exists(/databases/$(database)/documents/akaun/syarikat/lejar/tetapan)
+        ? get(/databases/$(database)/documents/akaun/syarikat/lejar/tetapan).data.get('kunciHingga', '') : '';
+    }
     match /akaun/syarikat/jurnal/{id} {
-      allow read, delete: if pemilikAkaun() || kewanganSyarikat();
+      allow read: if pemilikAkaun() || kewanganSyarikat();
+      allow delete: if (pemilikAkaun() || kewanganSyarikat()) && resource.data.get('bulan', '9999-99') > lejarKunciHingga();
       allow create, update: if (pemilikAkaun() || kewanganSyarikat())
         && request.resource.data.tarikh is string && request.resource.data.tarikh.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.bulan is string && request.resource.data.tarikh.matches(request.resource.data.bulan + '-[0-9]{2}')
+        && request.resource.data.bulan > lejarKunciHingga()
+        && (resource == null || resource.data.get('bulan', '9999-99') > lejarKunciHingga())
         && request.resource.data.baris is list && request.resource.data.baris.size() >= 2 && request.resource.data.baris.size() <= 40;
+    }
+    // ⚙ Tetapan lejar (tarikh potong, baki pembukaan, kunci bulan). Pegawai kewangan boleh kunci, hanya pemilik boleh buka kunci.
+    match /akaun/syarikat/lejar/{id} {
+      allow read, create: if pemilikAkaun() || kewanganSyarikat();
+      allow update: if pemilikAkaun()
+        || (kewanganSyarikat() && request.resource.data.get('kunciHingga', '') >= resource.data.get('kunciHingga', ''));
+      allow delete: if pemilikAkaun();
     }
     // Memo perakaunan & audit (senarai semak dokumen, nota)
     match /akaun/syarikat/memo/{id} {
