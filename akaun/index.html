@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.16-1">
+<meta name="app-versi" content="2026.12.16-2">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -1423,6 +1423,7 @@ const MEMO_ASAL = [
   ['a2', 'A', 'Penyata bank syarikat (Maybank / CIMB) — semua akaun, April 2025 hingga sekarang', 1],
   ['a3', 'A', 'Penyata QR / DuitNow merchant untuk tempoh yang sama', 0],
   ['a4', 'A', 'Gaji pekerja: senarai & gaji bulanan, slip gaji, caruman KWSP / PERKESO / EIS / PCB', 1],
+  ['a4b', 'A', 'Surat pengesahan Pejabat Parol / KWSP: peserta OBB (PBSL / CSI) tidak dicarum KWSP (keputusan pengurusan 16 Dis 2026)', 1],
   ['a5', 'A', 'Sewa premis: perjanjian sewa & resit bayaran bulanan', 0],
   ['a6', 'A', 'Bil bulanan: TNB, air, internet, telefon', 0],
   ['a7', 'A', 'Kenderaan syarikat (Fortuner, D-Max, Mercedes): geran, harga & tarikh beli, perjanjian sewa beli (bank, ansuran, baki), insurans & cukai jalan', 1],
@@ -2795,7 +2796,7 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
         <div><label>No. rujukan / penjara</label><input id="pObbRuj" value="${esc(i.obbRuj || '')}" placeholder="cth: Penjara Bentong / no. surat"></div>
       </div></div>
     <div class="card" style="background:#ecfdf5;box-shadow:none"><b>🏛 Caruman berkanun (KWSP / PERKESO / SIP)</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Diisi oleh Pentadbiran. Setiap bulan, caruman <b>dikira automatik dalam penyata gaji</b> ikut jadual rasmi KWSP, PERKESO (termasuk LINDUNG 24 Jam) &amp; SIP berdasarkan gaji sebenar bulan itu. Umur dikira dari tarikh lahir / No. IC.</div>
-      <div class="two"><div><label>KWSP</label><select id="pKwsp">${[['', 'Tidak mencarum'], ['ya', 'Ya — potong & carum']].map(([v, l]) => `<option value="${v}" ${v === (i.kwsp || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="two"><div><label>KWSP</label><select id="pKwsp">${[['', 'Tidak mencarum'], ['ya', 'Ya — potong & carum']].map(([v, l]) => `<option value="${v}" ${v === (i.kwsp || '') ? 'selected' : ''}>${l}</option>`).join('')}</select><div id="pKwspNota" style="font-size:12px;margin-top:2px"></div></div>
         <div><label>No. ahli KWSP</label><input id="pKwspNo" value="${esc(i.kwspNo || '')}" placeholder="kosong = guna No. IC"></div>
         <div><label>Kewarganegaraan</label><select id="pWarga">${[['', 'Warganegara Malaysia'], ['bukan', 'Bukan warganegara (KWSP 2% + 2%)']].map(([v, l]) => `<option value="${v}" ${v === (i.warganegara || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         <div><label>PERKESO (Akta 4 + LINDUNG 24 Jam)</label><select id="pPerkeso">${[['', 'Tidak didaftarkan'], ['ya', 'Didaftarkan — potong & carum']].map(([v, l]) => `<option value="${v}" ${v === (i.perkeso || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -2823,7 +2824,11 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
       for(const f of fl){ try{ const d = await bacaLampiran(f); const ref = doc(collection(store, 'dokumen_staf')); const r = {...d, stafId: p.id, stafNama: p.nama, oleh: nama, masa: Date.now()};
         await setDoc(ref, r); dok.push({id: ref.id, ...r}); lukisDok(); toast('📎 ' + d.nama + ' disimpan'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } } });
   }
-  const gaji = () => { const jn = val('#pJenis');
+  const kunciKwsp = () => { const jn = val('#pJenis'), k = $('#pKwsp'), n = $('#pKwspNota'); if(!k || !n) return;
+    if(jn === 'obb'){ k.value = ''; k.disabled = true; n.innerHTML = `<span style="color:#475569">🔒 ${NOTA_KWSP_OBB}</span>`; }
+    else { k.disabled = false; n.innerHTML = k.value === 'ya' ? '' : '<span style="color:#b45309">⚠ Pekerja tetap / part-time / pengurusan orang awam biasanya wajib dicarum KWSP — tanda "Ya" atau simpan sebab dalam Catatan.</span>'; } };
+  if($('#pKwsp')) $('#pKwsp').addEventListener('change', kunciKwsp);
+  const gaji = () => { const jn = val('#pJenis'); kunciKwsp();
     $('#pGajiBox').innerHTML = jn === 'obb' ? `<label>Kadar harian (RM)</label><input id="pGaji" type="number" inputmode="decimal" step="0.01" value="${i.kadarHarian??''}">
         <label>Jam minimum sehari penuh</label><input id="pJamPenuh" type="number" inputmode="decimal" step="0.5" min="0" value="${i.jamPenuh ?? 4}">
         <label>Kadar OT sejam (RM, kosong = 1.5 × kadar harian ÷ 8)</label><input id="pOT" type="number" inputmode="decimal" step="0.01" value="${i.kadarOT || ''}">
@@ -2877,7 +2882,7 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
       gajiBulanan: ['tetap','pengurusan'].includes(jn) ? num('#pGaji') : 0, kadarHarian: (harian || kontrakOBB) ? num('#pGaji') : 0, jamPenuh: kontrakOBB ? (num('#pJamPenuh') || 4) : null, kadarJam: jn === 'parttime' ? num('#pKadarJam') : 0,
       elaunTetap: jn === 'pengurusan' ? num('#pElaun') : 0, kadarOT: $('#pOT') ? num('#pOT') : 0, bank:val('#pBank'), alamat:val('#pAlamat'), kecemasan:val('#pKecemasan'), catatan:val('#pCatatan'),
       obb: val('#pObb'), obbTamat: val('#pObbTamat'), obbRuj: val('#pObbRuj'), perkeso: val('#pPerkeso'), perkesoPekerja: num('#pPerkesoP'), perkesoMajikan: num('#pPerkesoM'),
-      kwsp: val('#pKwsp'), kwspNo: val('#pKwspNo'), warganegara: val('#pWarga'), sip: val('#pSip'), tarikhLahir: val('#pLahir'), carumanMod: val('#pCMod') || 'auto', kwspPekerja: num('#pKwspP'), kwspMajikan: num('#pKwspM'),
+      kwsp: kontrakOBB ? '' : val('#pKwsp'), kwspNo: val('#pKwspNo'), warganegara: val('#pWarga'), sip: val('#pSip'), tarikhLahir: val('#pLahir'), carumanMod: val('#pCMod') || 'auto', kwspPekerja: num('#pKwspP'), kwspMajikan: num('#pKwspM'),
       cawangan, dikemaskini: serverTimestamp(), dikemaskiniOleh: nama};
     $('#pSimpan').disabled = true;
     try{
@@ -3045,6 +3050,9 @@ function barisAuto(p){
   return b.map(x => ({...x, auto: true}));
 }
 const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const NOTA_KWSP_OBB = 'Kontrak OBB: tiada caruman KWSP — keputusan pengurusan 16 Dis 2026 (kontrak ikut tarikh bebas, tempoh pendek & tidak menentu). Rujuk surat pengesahan Pejabat Parol / KWSP dalam 📝 Memo Akaun. PERKESO disyorkan diteruskan.';
+const infoCaruman = info => jenisPekerja(info || {}) === 'obb' ? {...info, kwsp: ''} : (info || {});
+const perluKwsp = info => !!info && jenisPekerja(info) !== 'obb' && info.kwsp !== 'ya';
 const opsCaruman = b => ({bulan: b, otKwsp: !!tetapanOBB.otKwsp, otPerkeso: tetapanOBB.otPerkeso !== false});
 const akhirBulanG = b => { const [y, m] = b.split('-').map(Number); return `${b}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`; };
 const infoStaf = sid => senaraiPekerja().find(p => p.id === sid)?.info;
@@ -3053,7 +3061,7 @@ function dataPenyataBaru(p, lama){
   // kekalkan baris auto yang telah diubah & semua baris manual
   const baris = auto.map(a => { const l = lama?.baris?.find(x => x.k === a.k && x.auto); return l?.diubah ? {...a, amaun: l.amaun, diubah: l.diubah, asal: a.amaun} : a; })
     .concat((lama?.baris || []).filter(x => !x.auto));
-  const sc = segarCaruman(baris.filter(x => x.auto ? (Number(x.amaun) || x.diubah || ['asas'].includes(x.k)) : true), info, opsCaruman(bulan));   // 🏛 KWSP / PERKESO / SIP / LINDUNG
+  const sc = segarCaruman(baris.filter(x => x.auto ? (Number(x.amaun) || x.diubah || ['asas'].includes(x.k)) : true), infoCaruman(info), opsCaruman(bulan));   // 🏛 KWSP / PERKESO / SIP / LINDUNG
   return {bulan, stafId: p.id, idStaf: p.idStaf || '', nama: p.nama, jawatan: info.jawatan || '', telefon: info.telefon || p.telefon || '', jenisPK: jenisPekerja(info),
     jenisLabel: LABEL_JENIS_PK[jenisPekerja(info)] || '', ringkas: g.kontrak ? `Hari dibayar ${g.hari} · Hari punch ${g.pk.hariHadir || 0}${info.obb ? ' · OBB ' + info.obb : ''}${info.obbTamat ? ' · Tarikh bebas ' + fmtTarikh(info.obbTamat) : ''}${g.bebasBulanIni ? ' · PENYATA AKHIR' : ''}${g.hk.tiadaKeluar.length ? ` · ⚠ ${g.hk.tiadaKeluar.length} hari tiada punch keluar (tidak dibayar)` : ''}`
       : `Hari hadir ${g.pk.hariHadir || g.hari || 0} · Jam ${g.jamBayar || 0}${info.obb ? ' · OBB ' + info.obb : ''}`, penyataAkhir: !!g.bebasBulanIni,
@@ -3341,6 +3349,9 @@ function kadCaruman(L){
   const ada = AGENSI_C.filter(([a]) => R[a].p + R[a].m > 0 || carumanBayar[a]);
   return `<div class="card"><div class="section-title"><h3>🏛 Caruman berkanun — gaji ${fmtBulan(bulan)}</h3><span class="muted">Tarikh akhir bayar: <b>${fmtTarikh(akhir)}</b></span></div>
     ${belum ? `<p class="muted" style="margin-top:0">⚠ ${belum} penyata belum diluluskan — tidak dikira di bawah.</p>` : ''}
+    ${(() => { const T = L.filter(x => perluKwsp(infoStaf(x.stafId))), O = L.filter(x => jenisPekerja(infoStaf(x.stafId) || {}) === 'obb');
+      return (T.length ? `<p style="margin-top:0;color:#b45309">⚠ ${T.length} pekerja bukan OBB tanpa KWSP: ${T.map(x => esc(x.nama)).join(', ')}. Semak borang pekerja → 🏛 Caruman berkanun.</p>` : '')
+        + (O.length ? `<p class="muted" style="margin-top:0">🔒 ${O.length} peserta Kontrak OBB — tiada KWSP (keputusan pengurusan; rujuk surat dalam 📝 Memo Akaun).</p>` : ''); })()}
     ${ada.length ? `<div class="scroll"><table><tr><th>Agensi</th><th class="r">Syer pekerja</th><th class="r">Syer majikan</th><th class="r">Jumlah dibayar</th><th>Status</th><th class="noprint"></th></tr>
       ${ada.map(([a, n]) => { const r = R[a], jum = r2(r.p + r.m), b = carumanBayar[a], lewat = !b && jum > 0 && today() > akhir;
         return `<tr><td><b>${a}</b><br><span class="muted">${n} · ${r.bil} pekerja</span></td><td class="r">${RM(r.p)}</td><td class="r">${RM(r.m)}</td><td class="r"><b>${RM(jum)}</b></td>
@@ -3390,7 +3401,7 @@ function viewPenyata(){
       <button id="pnyArkib">📚 Arkib tahunan (EA / audit)</button><button id="pnyImport">📥 Import / betulkan slip (Excel)</button></div>
     <div class="grid2" style="margin-top:10px">${['draf','dihantar','lulus','dibayar'].map(st => `<div class="card" style="box-shadow:none;border:1px solid #e2e8f0;margin:0">${tag(st)}<div style="font-size:22px;font-weight:800">${kira(st)}</div></div>`).join('')}</div>
     ${L.length ? `<div class="scroll" style="margin-top:10px"><table><tr><th>Pekerja</th><th class="r">Kasar</th><th class="r">Potongan</th><th class="r">Bersih</th><th>Status</th><th class="noprint"></th></tr>
-      ${L.map(x => { const t = jumlahGaji(x.baris), ubah = (x.baris || []).some(b => b.diubah || !b.auto); return `<tr><td><b>${esc(x.idStaf)}</b> ${esc(x.nama)}<br><span class="muted">${esc(x.jenisLabel || '')}${ubah ? ' · ✏️ ada pindaan' : ''}</span>${tagPcPenyata(x)}${tagSahGaji(x)}</td>
+      ${L.map(x => { const t = jumlahGaji(x.baris), ubah = (x.baris || []).some(b => b.diubah || !b.auto); return `<tr><td><b>${esc(x.idStaf)}</b> ${esc(x.nama)}<br><span class="muted">${esc(x.jenisLabel || '')}${ubah ? ' · ✏️ ada pindaan' : ''}</span>${tagPcPenyata(x)}${tagSahGaji(x)}${perluKwsp(infoStaf(x.stafId)) ? '<br><span class="tag warn" title="Pekerja bukan OBB tanpa KWSP — semak borang pekerja → 🏛 Caruman berkanun">⚠ KWSP belum ditanda</span>' : ''}</td>
         <td class="r">${RM(t.kasar)}</td><td class="r neg">${t.potong ? '(' + RM(t.potong) + ')' : '-'}</td><td class="r"><b>${RM(t.bersih)}</b></td><td>${tag(x.status)}</td>
         <td class="r noprint" style="white-space:nowrap"><button class="small primary" data-pnybuka="${x.id}">${x.status === 'draf' || (isOwner && x.status !== 'dibayar') ? '✏️ Buka' : '👁 Lihat'}</button></td></tr>`; }).join('')}
       <tr class="tot"><td>Jumlah</td><td class="r">${RM(T('kasar'))}</td><td class="r">(${RM(T('potong'))})</td><td class="r">${RM(T('bersih'))}</td><td colspan="2"></td></tr></table></div>`
@@ -3479,7 +3490,7 @@ function bukaPenyata(id){
       const ubah = baris.some(b => b.diubahBaru || b.baru) || baris._ubah, sebab = ($('#pnySebab')?.value || '').trim();
       if(ubah && sebab.length < 5) { toast('Isi sebab pindaan (sekurang-kurangnya 5 aksara)'); return false; }
       const bersih = baris.map(({diubahBaru, baru, ...b}) => diubahBaru ? {...b, diubah: {dari: diubahBaru.dari, sebab, oleh: nama, masa: Date.now()}} : baru ? {...b, ket: b.ket || `Ditambah oleh ${nama}: ${sebab}`} : b);
-      const infoS = infoStaf(x0.stafId), sc = infoS ? segarCaruman(bersih, infoS, opsCaruman(x0.bulan)) : null;   // 🏛 caruman ikut baris terkini
+      const infoS = infoStaf(x0.stafId), sc = infoS ? segarCaruman(bersih, infoCaruman(infoS), opsCaruman(x0.bulan)) : null;   // 🏛 caruman ikut baris terkini
       if(statusBaru === 'lulus' && await semakKunci(akhirBulanG(x0.bulan))) return false;
       const d = {baris: sc ? sc.baris : bersih, ...(sc ? {caruman: sc.caruman, perkesoMajikan: r2((sc.caruman.perkeso?.m || 0) + (sc.caruman.sip?.m || 0))} : {}), nota: $('#pnyNota') ? $('#pnyNota').value.trim() : (x0.nota || ''), log: logP(x0, ubah ? 'Dipinda' : apa || 'Disimpan', ubah ? sebab : ''), dikemaskini: serverTimestamp()};
       if(statusBaru) d.status = statusBaru;
