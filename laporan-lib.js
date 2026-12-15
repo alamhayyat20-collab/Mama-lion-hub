@@ -230,7 +230,7 @@ function jagaMedan(st, pemilih){
   }));
 }
 const buangDraf = (st, ...sel) => sel.forEach(k => { if(st.tdraf) delete st.tdraf[k]; if(st.tfokus === k) st.tfokus = null; });
-const MEDAN_TUTUP = ['[data-lt-catatan]', '[data-lt-csemak]', '[data-lt-bperkara]', '[data-lt-bamaun]', '[data-lt-mamaun]', '[data-lt-mkend]', '[data-lt-mambil]', '[data-lt-pamaun]', '[data-lt-ptujuan]', '[data-lt-pambil]'];
+const MEDAN_TUTUP = ['[data-lt-catatan]', '[data-lt-csemak]', '[data-lt-bperkara]', '[data-lt-bamaun]', '[data-lt-mamaun]', '[data-lt-mkend]', '[data-lt-mambil]', '[data-lt-pamaun]', '[data-lt-ptujuan]', '[data-lt-pambil]', '[data-lt-k1jum]'];
 
 export function modulTutup(ctx){
   const {store, fs} = ctx;
@@ -350,8 +350,9 @@ export function modulTutup(ctx){
     let h1;
     if(k1 && !st.k1ubah) h1 = `<div class="lt-langkah ok"><span class="lt-no">✓</span><div><b>Kiraan 1 — juruwang: RM ${RMx(k1.jumlah)}</b><small>${esc(k1.oleh || '')} · ${new Date(k1.masa).toLocaleString('en-GB')}</small>
       ${ctx.mod === 'kaunter' && !k2 ? '<button class="lt-btn" data-lt-k1ulang style="margin-top:6px">↺ Kira semula</button>' : ''}</div></div>`;
-    else if(ctx.mod === 'kaunter') h1 = `<div class="lt-langkah belum"><span class="lt-no">B</span><div style="flex:1"><b>Kiraan 1 — juruwang (kiraan buta)</b><small>Kira semua wang dalam laci termasuk float. Isi bilangan keping bagi setiap nilai.</small>
-      ${gridPecahan('k1', k1?.pecahan)}<button class="lt-btn lt-pri" data-lt-k1simpan style="width:100%;margin-top:6px">💾 Simpan Kiraan 1</button></div></div>`;
+    else if(ctx.mod === 'kaunter') h1 = `<div class="lt-langkah belum"><span class="lt-no">B</span><div style="flex:1"><b>Kiraan 1 — juruwang (kiraan buta)</b><small>Kira semua wang tunai yang ada dalam laci sekarang (termasuk float), kemudian isi <b>jumlah keseluruhan</b>. Tidak perlu isi bilangan keping.</small>
+      <label style="margin-top:6px">Jumlah tunai dalam laci (RM)</label><input data-lt-k1jum type="number" inputmode="decimal" step="0.01" min="0" placeholder="cth: 715.50" style="font-size:20px;font-weight:700" value="${esc(st.draf.k1jum ?? (k1 ? k1.jumlah : ''))}">
+      <button class="lt-btn lt-pri" data-lt-k1simpan style="width:100%;margin-top:6px">💾 Simpan Kiraan 1</button></div></div>`;
     else h1 = `<div class="lt-langkah belum"><span class="lt-no">B</span><div><b>Menunggu Kiraan 1 oleh juruwang di kaunter</b><small>Kiraan penyelia dibuat selepas juruwang menyimpan kiraannya.</small></div></div>`;
     let h2 = '';
     if(k1 && !st.k1ubah){
@@ -438,9 +439,9 @@ export function modulTutup(ctx){
       cetak(htmlCetak(L, {...r, praCetak: pra}, '', {...pra, buta: !r.kiraan1}), `Pra-Tutup-${st.c}-${st.tarikh}-${no}`);
     };
     const k1s = q('[data-lt-k1simpan]'); if(k1s) k1s.onclick = async () => {
-      const pecahan = bacaPC('k1'), jumlah = jumPecahan(pecahan); if(!(jumlah > 0)) return ctx.toast('Isi bilangan wang bagi setiap nilai');
+      const jumlah = r2(parseFloat(q('[data-lt-k1jum]')?.value)); if(!(jumlah >= 0) || q('[data-lt-k1jum]')?.value === '') return ctx.toast('Isi jumlah tunai dalam laci');
       if(!confirm(`Simpan Kiraan 1: RM ${RMx(jumlah)}?`)) return;
-      try{ await simpanRekod({kiraan1: {pecahan, jumlah, oleh: ctx.pengguna(), masa: Date.now()}, status: st.rekod?.status || 'draf'}); st.k1ubah = false; delete st.draf.k1; ctx.toast('✅ Kiraan 1 disimpan'); }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
+      try{ await simpanRekod({kiraan1: {jumlah, kaedah: 'jumlah', oleh: ctx.pengguna(), masa: Date.now()}, status: st.rekod?.status || 'draf'}); st.k1ubah = false; delete st.draf.k1; delete st.draf.k1jum; buangDraf(st, '[data-lt-k1jum]'); ctx.toast('✅ Kiraan 1 disimpan'); }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
     };
     const k1u = q('[data-lt-k1ulang]'); if(k1u) k1u.onclick = () => { st.k1ubah = true; ctx.refresh(); };
     const k2m = q('[data-lt-k2mula]'); if(k2m) k2m.onclick = async () => {
