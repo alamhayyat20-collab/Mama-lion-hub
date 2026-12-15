@@ -41,7 +41,12 @@ export function kaunter(ctx){
       const s = await fs.getDocs(fs.query(col(c, 'order'), fs.where('tarikhBayar', '==', tarikh)));
       const paid = s.docs.map(d => d.data()).filter(o => o.status !== 'Batal' && o.bayar);
       const ref = fs.doc(fs.collection(store, 'akaun', c, 'entri'), 'ls-' + tarikh);
-      if(!paid.length) return;
+      if(!paid.length){
+        // Semua order hari itu dibatalkan → buang jualan auto lama (hanya rekod dari kaunter, bukan import Excel)
+        const lama = await fs.getDoc(ref).catch(() => null);
+        if(lama?.exists?.() && lama.data().sumber === 'lionsafari' && lama.data().auto) await fs.deleteDoc(ref).catch(e => console.warn('buang jualan auto', e));   // Apps Pekerja tiada izin padam — Akaun/Kaunter akan kemas
+        return;
+      }
       const by = k => r2(paid.filter(o => o.bayar.kaedah === k).reduce((t, o) => t + (Number(o.jumlah) || 0), 0));
       const tunai = by('Tunai'), qr = by('QR / eWallet'), kad = by('Kad'), lain = by('Transfer');
       await fs.setDoc(ref, {jenis:'jualan', tarikh, bulan: tarikh.slice(0,7), cawangan: c, tunai, qr, kad, ewallet: 0, lain,

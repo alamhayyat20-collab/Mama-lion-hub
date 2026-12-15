@@ -133,6 +133,11 @@ export function jurnalEntri(e, unit){
     const k = akaunKategori('belanja', e.kategori), isu = k.dikenali ? [] : [`Kategori "${e.kategori}" belum dipetakan`];
     return [jurnal(id, e.tarikh, 'petty', perkara, [{kod: k.kod, unit, dr: amaun, cr: 0}, {kod: '1020', unit, dr: 0, cr: amaun}], isu)];
   }
+  // 💼 Tunai kedai diambil Dato' / Datin (Tutup Kaunter): kurangkan akaun semasa pengarah, bukan untung rugi
+  if(e.jenis === 'pengarah'){
+    const b = akaunBayar(e.bayar || 'Tunai');
+    return [jurnal(id, e.tarikh, 'pengarah', perkara, [{kod: '2060', unit, dr: amaun, cr: 0}, {kod: b.kod, unit, dr: 0, cr: amaun}], b.dikenali ? [] : [`Cara bayar "${e.bayar || '—'}" tidak dikenali`])];
+  }
   if(!['pembelian', 'belanja', 'pindahan'].includes(e.jenis)) return [];
   const k = akaunKategori(e.jenis, e.kategori), b = akaunBayar(e.bayar), isu = [];
   if(!k.dikenali) isu.push(`Kategori "${e.kategori}" belum dipetakan`);

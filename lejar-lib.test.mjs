@@ -197,3 +197,12 @@ test('kunci bulan: cap jari mengesan perubahan selepas dikunci', () => {
   assert.equal(beza.length, 1); assert.equal(beza[0].bulan, '2026-05');
   assert.ok(L.bulanDikunci('2026-05-31', '2026-05')); assert.ok(!L.bulanDikunci('2026-06-01', '2026-05')); assert.ok(!L.bulanDikunci('2026-05-01', ''));
 });
+
+test('Tutup Kaunter: tunai diambil pengarah → Dr 2060 / Cr 1010, bukan untung rugi', () => {
+  const j = L.jurnalEntri({id: 'tk-pengarah-2026-12-14', jenis: 'pengarah', tarikh: '2026-12-14', amaun: 300, bayar: 'Tunai', perkara: 'Madam RM200, Dato\' RM100'}, 'mama-lion');
+  assert.equal(j.length, 1);
+  assert.ok(L.seimbang(j[0]));
+  assert.deepEqual(j[0].baris.map(b => [b.kod, b.dr, b.cr]), [['2060', 30000, 0], ['1010', 0, 30000]]);
+  assert.equal(j[0].isu.length, 0);
+  assert.ok(j[0].baris.every(b => !L.akaunUntungRugi(b.kod)));
+});

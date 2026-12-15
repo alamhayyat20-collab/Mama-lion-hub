@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.15-1">
+<meta name="app-versi" content="2026.12.15-2">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -165,8 +165,8 @@ import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1'
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
 import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.14-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
-import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.15-1';   // 📒 Fasa B lejar
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.08-1';
+import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.15-2';   // 📒 Fasa B lejar
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.15-2';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.08-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
@@ -424,6 +424,15 @@ function senaraiPindahan(){
     <div class="scroll"><table>${l.map(e => `<tr><td><b>${fmtTarikh(e.tarikh)}</b><br><span class="tag">${esc(e.kategori || '')}</span></td><td>${esc(e.perkara)}</td>
       <td class="r"><b>${RM(e.amaun)}</b>${bolehKew() ? `<br><button class="small" onclick="AK.batalPindah('${cawangan}','${e.id}')">↩ Jadikan belanja kedai</button>` : ''}</td></tr>`).join('')}</table></div></div>`;
 }
+// 💼 Tunai kedai diambil Dato' / Datin (dari Tutup Kaunter) — akaun semasa pengarah (2060), bukan belanja
+function senaraiPengarah(){
+  const l = entri.filter(e => e.jenis === 'pengarah');
+  if(!l.length) return '';
+  return `<div class="card"><div class="section-title"><h3>💼 Tunai diambil Dato' / Datin — ${fmtBulan(bulan)}</h3><b>${RM(sum(l, e => e.amaun))}</b></div>
+    <p class="muted" style="margin-top:0">Direkod semasa Tutup Kaunter ${esc(namaCawangan())} (PIN penyelia). Bukan kos kedai — dalam Lejar masuk <b>2060 Akaun semasa pengarah</b> (Dr) / 1010 Tunai (Cr), tidak menjejaskan Untung Rugi.</p>
+    <div class="scroll"><table>${l.map(e => `<tr><td><b>${fmtTarikh(e.tarikh)}</b></td><td>${(e.butiran || []).map(x => `${esc(x.pengambil)}${x.tujuan ? ' · ' + esc(x.tujuan) : ''} <b>${RM(x.amaun)}</b>${x.lulus ? ` <span class="muted">(lulus ${esc(x.lulus)})</span>` : ''}`).join('<br>') || esc(e.perkara)}</td>
+      <td class="r"><b>${RM(e.amaun)}</b></td></tr>`).join('')}</table></div></div>`;
+}
 window.AK = { padam, mulaEdit, tandaLunas, batal(){ editing=null; renderTab(); }, pindahPejabat: id => pindahPejabat(id), batalPindah };
 
 // ---------- Kiraan ----------
@@ -500,7 +509,7 @@ function refresh(){
   $('#errBox').innerHTML = dataError ? `<div class="notice">⚠ ${esc(dataError)}</div>` : '';
   const ae = document.activeElement;
   if(ae && $('#dataBox').contains(ae) && ((ae.dataset && ae.dataset.kekal) || ae.tagName === 'TEXTAREA')){ tangguhSegar(ae, refresh); return; }   // jangan ganggu semasa menaip
-  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
+  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan() + senaraiPengarah(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
   $('#dataBox').innerHTML = r();
   if(tab === 'Pekerja') pasangPekerja();
   if(tab === 'Pelanggan') pasangPelanggan();
@@ -1133,7 +1142,7 @@ const TAB_LJ = 'Lejar';
 const COL_JURNAL = () => collection(store, 'akaun', 'syarikat', 'jurnal');
 const NAMA_UNIT_LJ = u => namaUnit(u);
 const RMs = s => RM(LJ_rm(s));
-const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual', pembukaan: 'Baki pembukaan'};
+const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', pengarah: 'Diambil pengarah', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual', pembukaan: 'Baki pembukaan'};
 let LJ = {D: null, fy: null, muat: false, ralat: '', unit: '', akaun: '1010', borang: null, J: null, buka: null, bank: []};
 // ⚙ Tetapan lejar (Fasa C): akaun/syarikat/lejar/tetapan {mula, pembukaan:{baris, oleh, masa}, kunciHingga, cap, kunciOleh, kunciMasa}
 const REF_TETAPAN_LJ = () => doc(store, 'akaun', 'syarikat', 'lejar', 'tetapan');
@@ -1214,7 +1223,7 @@ function viewLejar(){
     <p class="muted" style="margin-top:0">Rekod ini sudah masuk lejar menggunakan andaian. Betulkan rekod asal, atau buat jurnal manual pembetulan.</p>
     ${Object.entries(kumpIsu).map(([k, v]) => `<details><summary><b>${esc(k)}</b> · ${v.bil} rekod · ${RMs(v.amaun)}</summary><div class="scroll"><table>${v.contoh.map(j => `<tr><td>${fmtTarikh(j.tarikh)} ${j.tarikh.slice(0, 4)}</td><td>${esc(j.perkara)}</td><td class="muted">${esc(j.isu.join('; '))}</td></tr>`).join('')}</table></div>${v.bil > v.contoh.length ? `<p class="muted">… dan ${v.bil - v.contoh.length} lagi (lihat Excel, helaian Jurnal).</p>` : ''}</details>`).join('')}</div>` : '';
   const peta = `<details class="card"><summary style="font-weight:700;cursor:pointer">🗂 Carta akaun & cara padanan</summary>
-    <p class="muted">Kategori Pembelian/Belanja → akaun kos/belanja yang sama nama. Cara bayar: Tunai → 1010, Bank / Transfer → 1030, Petty Cash → 1020, Kredit (Hutang) → 2010 (bila ditanda lunas: dibayar melalui bank), Pendahuluan perjalanan → 1050. Jualan: tunai → 1010; QR, kad, e-wallet & lain-lain → 1030. Top-up petty cash dianggap dari tunai. Bank-in yang disahkan: 1010 → 1030. Aset dari Daftar Aset: kos → 1500 (sumber bayaran sementara di 2999), susut nilai → 6900 / 1590. Pindahan minyak: kos di Pejabat / HQ, tunai keluar dari kedai (akaun 1900 mengimbangkan antara unit). Untung rugi tahun-tahun sebelum → 3020 Untung tertahan.</p>
+    <p class="muted">Kategori Pembelian/Belanja → akaun kos/belanja yang sama nama. Cara bayar: Tunai → 1010, Bank / Transfer → 1030, Petty Cash → 1020, Kredit (Hutang) → 2010 (bila ditanda lunas: dibayar melalui bank), Pendahuluan perjalanan → 1050. Jualan: tunai → 1010; QR, kad, e-wallet & lain-lain → 1030. Top-up petty cash dianggap dari tunai. Bank-in yang disahkan: 1010 → 1030. Aset dari Daftar Aset: kos → 1500 (sumber bayaran sementara di 2999), susut nilai → 6900 / 1590. Tunai laci diambil Dato' / Datin (Tutup Kaunter) → Dr 2060 / Cr 1010. Pindahan minyak: kos di Pejabat / HQ, tunai keluar dari kedai (akaun 1900 mengimbangkan antara unit). Untung rugi tahun-tahun sebelum → 3020 Untung tertahan.</p>
     <div class="scroll"><table><tr><th>Kod</th><th>Akaun</th><th>Jenis</th><th>Kategori apps</th></tr>${LJ_AKAUN.map(a => `<tr><td>${a.kod}</td><td>${esc(a.nama)}</td><td>${esc(LJ_JENIS[a.jenis])}</td><td class="muted">${esc(Object.entries(LJ_KAT).filter(([, k]) => k === a.kod).map(([n]) => n).join(', '))}</td></tr>`).join('')}</table></div></details>`;
   return kepala + `<div class="card">
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:2px solid #b8860b;padding-bottom:10px;margin-bottom:10px">
