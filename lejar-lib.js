@@ -80,6 +80,8 @@ export function akaunKategori(jenis, kategori){
 // Cara bayar → akaun kredit. Tidak dikenali → 2999 (akaun penggantung).
 export function akaunBayar(bayar){
   const b = String(bayar || '').toLowerCase();
+  if(/belum bayar|akruan/.test(b)) return {kod: '2020', dikenali: true};   // 🧾 kos gaji diakru bila penyata diluluskan
+  if(/pengarah|dato|datin/.test(b)) return {kod: '2060', dikenali: true};   // dibayar sendiri oleh Dato' / Datin bagi pihak syarikat
   if(/petty/.test(b)) return {kod: '1020', dikenali: true};
   if(/kredit|hutang/.test(b)) return {kod: '2010', dikenali: true};
   if(/pendahuluan/.test(b)) return {kod: '1050', dikenali: true};
@@ -132,6 +134,16 @@ export function jurnalEntri(e, unit){
     if(e.petty_arah === 'masuk') return [jurnal(id, e.tarikh, 'petty', perkara || 'Top-up petty cash', [{kod: '1020', unit, dr: amaun, cr: 0}, {kod: '1010', unit, dr: 0, cr: amaun}])];
     const k = akaunKategori('belanja', e.kategori), isu = k.dikenali ? [] : [`Kategori "${e.kategori}" belum dipetakan`];
     return [jurnal(id, e.tarikh, 'petty', perkara, [{kod: k.kod, unit, dr: amaun, cr: 0}, {kod: '1020', unit, dr: 0, cr: amaun}], isu)];
+  }
+  // 🧾 Jurnal auto (gaji: liabiliti caruman, pendahuluan & bayaran; caruman dibayar; bayaran staf dari laci)
+  //    e.baris = [{kod, dr, cr, unit?}] dalam RM. Tidak seimbang → beza ke 2999 (dipapar dalam "Perlu perhatian").
+  if(e.jenis === 'jurnal'){
+    const bs = (e.baris || []).map(b => ({kod: b.kod, unit: b.unit || unit, dr: sen(b.dr), cr: sen(b.cr)})).filter(b => b.kod && (b.dr || b.cr));
+    if(!bs.length) return [];
+    const isu = [], beza = bs.reduce((t, b) => t + b.dr - b.cr, 0);
+    bs.filter(b => !PETA_AKAUN[b.kod]).forEach(b => isu.push(`Akaun ${b.kod} tidak wujud`));
+    if(beza){ isu.push(`Jurnal tidak seimbang RM ${(beza / 100).toFixed(2)} — beza ke akaun penggantung`); bs.push({kod: '2999', unit, dr: beza < 0 ? -beza : 0, cr: beza > 0 ? beza : 0}); }
+    return [jurnal(id, e.tarikh, e.sumber || 'jurnal', perkara, bs, isu)];
   }
   // 💼 Tunai kedai diambil Dato' / Datin (Tutup Kaunter): kurangkan akaun semasa pengarah, bukan untung rugi
   if(e.jenis === 'pengarah'){

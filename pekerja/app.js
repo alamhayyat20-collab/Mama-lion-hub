@@ -11,8 +11,8 @@ import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STA
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.08-1';
-import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.15-2';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.15-2';
+import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.16-1';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.16-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.08-1';
 import { modulParol } from '../parol-lib.js?v=2026.12.13-1';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';

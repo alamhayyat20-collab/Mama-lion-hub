@@ -512,6 +512,13 @@ export function modulTutup(ctx){
         butiran: L.pengarahLaci.map(x => ({pengambil: x.pengambil, tujuan: x.tujuan || '', amaun: x.amaun, lulus: x.lulus || ''})), guna_petty: false, hutang: false,
         sumber: 'lionsafari', auto: true, oleh: ctx.pengguna(), dikemaskini: fs.serverTimestamp(), ...T()}).catch(e => console.warn('pengarah akaun', e));
       else await fs.deleteDoc(refP).catch(() => {});
+      // 👷 Bayaran staf (komisen / part-time) & advance dari laci → lejar: Dr 1060 Pendahuluan gaji / Cr 1010 Tunai
+      //    (ditolak semula dalam penyata gaji sebagai "Telah dibayar" / "Advance" → Cr 1060 bila penyata diluluskan)
+      const refS = fs.doc(fs.collection(store, 'akaun', st.c, 'entri'), 'tk-staf-' + st.tarikh), jumStaf = r2((L.jumKomisen || 0) + (L.jumPT || 0) + (L.jumAdvance || 0));
+      if(jumStaf > 0) await fs.setDoc(refS, {jenis: 'jurnal', tarikh: st.tarikh, bulan: st.tarikh.slice(0,7), cawangan: st.c, amaun: jumStaf,
+        perkara: `Bayaran staf dari laci ${fT(st.tarikh)}: ` + [...L.bayaran.filter(b => b.dibayar), ...L.advance.filter(a => a.dibayar).map(a => ({...a, jenis: 'Advance'}))].map(b => `${b.nama} (${b.jenis}) RM${RMx(b.amaun)}`).join(', '),
+        baris: [{kod: '1060', dr: jumStaf}, {kod: '1010', cr: jumStaf}], sumber: 'lionsafari', auto: true, oleh: ctx.pengguna(), dikemaskini: fs.serverTimestamp(), ...T()}).catch(e => console.warn('bayaran staf akaun', e));
+      else await fs.deleteDoc(refS).catch(() => {});
       // Advance dibayar dari laci
       for(const a of L.advance.filter(x => x.dibayar)) await fs.updateDoc(fs.doc(K('permohonan'), a.id), {dibayar: {tarikh: st.tarikh, cawangan: st.c, oleh: ctx.pengguna()}}).catch(e => console.warn('advance', e));
       ctx.toast('✅ Kaunter ditutup — laporan dihantar untuk semakan');

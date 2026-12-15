@@ -869,6 +869,16 @@ service cloud.firestore {
         allow read, delete: if hrAdmin() && id.matches('claim-.*');
         allow create, update: if hrAdmin() && id.matches('claim-.*') && request.resource.data.sumber == 'claim' && request.resource.data.jenis == 'belanja'
           && request.resource.data.kategori in ['Pengangkutan & Minyak', 'Penyelenggaraan', 'Makan & Minum Staff', 'Lain-lain'];
+        // 🧾 Admin Gaji (16 Dis 2026): jurnal akruan gaji (gajik-), bayaran gaji (gajib-), bayaran caruman berkanun (caruman-) → lejar 2020 / 2030 / 1060
+        allow read, delete: if hrAdmin() && (id.matches('gajik-.*') || id.matches('gajib-.*') || id.matches('caruman-.*') || id.matches('dapur-.*'));
+        allow create, update: if hrAdmin() && (id.matches('gajik-.*') || id.matches('gajib-.*') || id.matches('caruman-.*'))
+          && request.resource.data.jenis == 'jurnal' && request.resource.data.sumber in ['gaji', 'caruman']
+          && request.resource.data.amaun is number && request.resource.data.amaun > 0 && request.resource.data.amaun < 1000000
+          && request.resource.data.baris is list && request.resource.data.baris.size() <= 8;
+        // 🍳 Tabung Dapur dibayar dari bank / pengarah → Belanja "Makan & Minum Staff" (dapur-{id})
+        allow create, update: if hrAdmin() && id.matches('dapur-.*') && request.resource.data.jenis == 'belanja'
+          && request.resource.data.sumber == 'dapur' && request.resource.data.kategori == 'Makan & Minum Staff'
+          && request.resource.data.amaun is number && request.resource.data.amaun > 0 && request.resource.data.amaun < 10000;
         allow read: if owner() || kewanganSyarikat() || assigned(resource.data);
         allow create: if owner() || kewanganSyarikat() || (assigned(request.resource.data) && validEntry(request.resource.data));
         allow update: if owner() || kewanganSyarikat() || (assigned(resource.data) && assigned(request.resource.data)

@@ -729,7 +729,9 @@ export function htmlSlipGaji(s, {syarikat = 'Petunjuk Pictures Sdn. Bhd.', noSya
     <div style="background:#f8fafc;border-top:2px solid #1F3A68;padding:12px 16px;display:flex;justify-content:space-between;font-size:17px;font-weight:800"><span>GAJI BERSIH</span><span>${RMg(t.bersih)}</span></div>
     ${htmlSenaraiAdvance(s)}
     ${htmlLampiranHarian(s)}
-    ${s.perkesoMajikan ? `<div style="padding:6px 16px;font-size:12px;color:#475569">Caruman PERKESO majikan: ${RMg(s.perkesoMajikan)} (dibayar syarikat)</div>` : ''}
+    ${s.caruman ? (() => { const c = s.caruman, L = [['KWSP', c.kwsp?.m], ['PERKESO', c.perkeso?.m], ['SIP / EIS', c.sip?.m]].filter(x => x[1] > 0);
+      return L.length ? `<div style="padding:6px 16px;font-size:12px;color:#475569">Caruman majikan (dibayar syarikat, bukan potongan): ${L.map(x => `${x[0]} ${RMg(x[1])}`).join(' · ')}${c.gajiKwsp ? ` · gaji caruman KWSP ${RMg(c.gajiKwsp)} / PERKESO ${RMg(c.gajiPerkeso)}` : ''}</div>` : ''; })()
+      : s.perkesoMajikan ? `<div style="padding:6px 16px;font-size:12px;color:#475569">Caruman PERKESO majikan: ${RMg(s.perkesoMajikan)} (dibayar syarikat)</div>` : ''}
     <div style="padding:8px 16px 12px;font-size:12px;color:#475569">${s.lulus ? `Diluluskan oleh ${escg(s.lulus.oleh)} · ` : ''}${s.bayar ? `Dibayar ${escg(s.bayar.tarikh || '')} melalui ${escg(s.bayar.kaedah || '')}${s.bayar.rujukan ? ' (' + escg(s.bayar.rujukan) + ')' : ''}` : 'Belum dibayar'}${s.nota ? `<br>Nota: ${escg(s.nota)}` : ''}</div></div>`;
 }
 // 📅 Lampiran harian slip (13 Dis 2026): disimpan dalam penyata semasa Jana — {t tarikh, m masuk ms, k keluar ms, min minit, h hari dibayar, lw lewat, pd dipinda}

@@ -206,3 +206,29 @@ test('Tutup Kaunter: tunai diambil pengarah → Dr 2060 / Cr 1010, bukan untung 
   assert.equal(j[0].isu.length, 0);
   assert.ok(j[0].baris.every(b => !L.akaunUntungRugi(b.kod)));
 });
+
+test('Gaji: akruan (belum bayar → 2020) + jurnal liabiliti + bayaran: baki 2020 kosong', () => {
+  const u = 'mama-lion';
+  const J = [
+    ...L.jurnalEntri({id: 'gaji-s1-2026-12', jenis: 'belanja', kategori: 'Gaji & Upah', tarikh: '2026-12-31', amaun: 1712.25, bayar: 'Gaji belum bayar'}, u),
+    ...L.jurnalEntri({id: 'gajik-s1-2026-12', jenis: 'jurnal', sumber: 'gaji', tarikh: '2026-12-31', amaun: 600, baris: [
+      {kod: '2020', dr: 600}, {kod: '2030', cr: 400}, {kod: '1060', cr: 200}]}, u),
+    ...L.jurnalEntri({id: 'gajib-s1-2026-12', jenis: 'jurnal', sumber: 'gaji', tarikh: '2027-01-05', amaun: 1112.25, baris: [{kod: '2020', dr: 1112.25}, {kod: '1030', cr: 1112.25}]}, u),
+    ...L.jurnalEntri({id: 'tk-staf-2026-12-10', jenis: 'jurnal', sumber: 'lionsafari', tarikh: '2026-12-10', amaun: 200, baris: [{kod: '1060', dr: 200}, {kod: '1010', cr: 200}]}, u)];
+  assert.ok(J.every(L.seimbang));
+  assert.ok(J.every(j => !j.isu.length));
+  const T = L.imbanganDuga(J, {mula: '2026-04-01', akhir: '2027-03-31'});
+  const baki = k => T.baris.find(r => r.kod === k)?.baki || 0;
+  assert.equal(baki('2020'), 0);
+  assert.equal(baki('1060'), 0);
+  assert.equal(baki('2030'), -40000);
+  assert.equal(baki('6010'), 171225);
+  assert.ok(T.seimbang);
+});
+
+test('Jurnal tidak seimbang → beza ke 2999 dengan isu', () => {
+  const [j] = L.jurnalEntri({id: 'x', jenis: 'jurnal', tarikh: '2026-12-01', amaun: 10, baris: [{kod: '2020', dr: 10}, {kod: '2030', cr: 7}]}, 'mama-lion');
+  assert.ok(L.seimbang(j));
+  assert.equal(j.isu.length, 1);
+  assert.ok(j.baris.some(b => b.kod === '2999' && b.cr === 300));
+});
