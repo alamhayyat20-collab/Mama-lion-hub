@@ -49,10 +49,14 @@ Jika ditanya *"create Artifact Registry repository?"* jawab `Y`.
 
 ## Tambah di Claude
 
-1. claude.ai → **Customize → Connectors** → **Add** → **Add custom connector**.
-2. Nama: `Kaunter Lion Safari`. URL: `https://mcp-kaunter-….run.app/mcp`.
-3. Sign-in: **API key** (atau **No sign-in** + *Request headers*), header `Authorization`, nilai `Bearer <KUNCI>`.
-4. **Add** → **Connect**. Uji: *"Berapa jualan Mama Lion hari ini?"*
+Borang custom connector claude.ai tiada ruang header `Authorization`, jadi kunci diletak dalam URL.
+
+1. claude.ai → **Settings → Connectors** → **Add custom connector**.
+2. Nama: `Kaunter Lion Safari`. URL: `https://mcp-kaunter-….run.app/mcp/<KUNCI>` (kunci 64 aksara dari Secret Manager → `mcp-kunci`). Tiada OAuth / tiada log masuk.
+3. **Add** → **Connect**. Uji: *"Berapa jualan Mama Lion hari ini?"*
+
+⚠ URL penuh itu **rahsia** — jangan kongsi, jangan tampal dalam chat atau repo. Jika bocor, tukar kunci (lihat bawah).
+Cara lain (klien lain, cth Claude Code): `…/mcp` + header `Authorization: Bearer <KUNCI>`.
 
 ## Kemas kini / tukar kunci
 

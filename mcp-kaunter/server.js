@@ -60,8 +60,11 @@ export function binaHttp(db, kunci){
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if(url.pathname === '/' || url.pathname === '/sihat'){ res.writeHead(200, {'content-type': 'text/plain'}); return res.end('ok'); }
-    if(url.pathname !== '/mcp'){ res.writeHead(404); return res.end(); }
-    if(!kunciSah(req.headers.authorization, kunci)){ res.writeHead(401, {'content-type': 'application/json'}); return res.end('{"error":"unauthorized"}'); }
+    // Dua cara: /mcp + header "Authorization: Bearer <kunci>", atau /mcp/<kunci> (untuk custom connector claude.ai — URL itu sendiri rahsia)
+    const mKunci = /^\/mcp\/([^/]+)\/?$/.exec(url.pathname);
+    if(url.pathname !== '/mcp' && !mKunci){ res.writeHead(404); return res.end(); }
+    const auth = mKunci ? 'Bearer ' + decodeURIComponent(mKunci[1]) : req.headers.authorization;
+    if(!kunciSah(auth, kunci)){ res.writeHead(401, {'content-type': 'application/json'}); return res.end('{"error":"unauthorized"}'); }
     if(req.method !== 'POST'){ res.writeHead(405, {allow: 'POST'}); return res.end(); }
     let body = '';
     for await (const c of req){ body += c; if(body.length > 1e6){ res.writeHead(413); return res.end(); } }

@@ -103,3 +103,19 @@ test('HTTP hujung ke hujung: 401 tanpa kunci, alat boleh dipanggil dengan kunci'
     await client.close();
   } finally { srv.close(); }
 });
+
+test('HTTP: kunci dalam URL /mcp/<kunci> (custom connector claude.ai)', async () => {
+  const kunci = 'k'.repeat(48);
+  const srv = binaHttp(db, kunci); await new Promise(r => srv.listen(0, r));
+  const asas = `http://127.0.0.1:${srv.address().port}`;
+  try{
+    const salah = await fetch(`${asas}/mcp/${'x'.repeat(48)}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: '{}'});
+    assert.equal(salah.status, 401);
+    assert.equal((await fetch(`${asas}/mcp/${kunci}/lain`, {method: 'POST'})).status, 404);
+    const client = new Client({name: 'ujian-url', version: '1'});
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${asas}/mcp/${kunci}`)));
+    const { tools } = await client.listTools();
+    assert.equal(tools.length, 6);
+    await client.close();
+  } finally { srv.close(); }
+});
