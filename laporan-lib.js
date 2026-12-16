@@ -230,7 +230,7 @@ function jagaMedan(st, pemilih){
   }));
 }
 const buangDraf = (st, ...sel) => sel.forEach(k => { if(st.tdraf) delete st.tdraf[k]; if(st.tfokus === k) st.tfokus = null; });
-const MEDAN_TUTUP = ['[data-lt-catatan]', '[data-lt-csemak]', '[data-lt-bperkara]', '[data-lt-bamaun]', '[data-lt-mamaun]', '[data-lt-mkend]', '[data-lt-mambil]', '[data-lt-pamaun]', '[data-lt-ptujuan]', '[data-lt-pambil]', '[data-lt-k1jum]'];
+const MEDAN_TUTUP = ['[data-lt-catatan]', '[data-lt-csemak]', '[data-lt-bperkara]', '[data-lt-bamaun]', '[data-lt-mamaun]', '[data-lt-mkend]', '[data-lt-mambil]', '[data-lt-pamaun]', '[data-lt-ptujuan]', '[data-lt-pambil]', '[data-lt-k1jum]', '[data-lt-k2jum]'];
 
 export function modulTutup(ctx){
   const {store, fs} = ctx;
@@ -363,7 +363,7 @@ export function modulTutup(ctx){
       if(k2 && !st.k2oleh) h2 = `<div class="lt-langkah ok"><span class="lt-no">✓</span><div><b>Kiraan 2 — penyelia: RM ${RMx(k2.jumlah)}</b><small>${esc(k2.oleh || '')} · ${new Date(k2.masa).toLocaleString('en-GB')}${Math.abs(k2.jumlah - k1.jumlah) >= 0.01 ? ` · beza dengan Kiraan 1: ${k2.jumlah - k1.jumlah >= 0 ? '+' : '−'}RM ${RMx(Math.abs(k2.jumlah - k1.jumlah))}` : ' · sama dengan Kiraan 1'}</small>
         ${k2.sebab ? `<small>Sebab: ${esc(k2.sebab)}</small>` : ''}<button class="lt-btn" data-lt-k2mula style="margin-top:6px">↺ Kira semula (penyelia)</button></div></div>`;
       else if(bolehK2) h2 = `<div class="lt-langkah belum"><span class="lt-no">C</span><div style="flex:1"><b>Kiraan 2 — penyelia${st.k2oleh ? ': ' + esc(st.k2oleh) : ''}</b><small>Kiraan 1 juruwang: RM ${RMx(k1.jumlah)}${L && !sorokBOP ? ` · BOP (patut ada): RM ${RMx(L.bop)}` : ''}. Kira semula secara berasingan.</small>
-        ${gridPecahan('k2', k2?.pecahan)}<label style="margin-top:6px">Sebab jika berbeza dengan Kiraan 1</label><input data-lt-k2sebab placeholder="cth: tersilap kira RM10" value="${esc(st.draf.sebab ?? k2?.sebab ?? '')}">
+        <label style="margin-top:6px">Jumlah tunai dalam laci — kiraan penyelia (RM)</label><input data-lt-k2jum type="number" inputmode="decimal" step="0.01" min="0" placeholder="cth: 715.50" style="font-size:20px;font-weight:700" value="${esc(st.draf.k2jum ?? (k2 ? k2.jumlah : ''))}"><label style="margin-top:6px">Sebab jika berbeza dengan Kiraan 1</label><input data-lt-k2sebab placeholder="cth: tersilap kira RM10" value="${esc(st.draf.sebab ?? k2?.sebab ?? '')}">
         <button class="lt-btn lt-pri" data-lt-k2simpan style="width:100%;margin-top:6px">💾 Simpan Kiraan 2</button></div></div>`;
       else h2 = `<div class="lt-langkah belum"><span class="lt-no">C</span><div><b>Kiraan 2 — penyelia / pengurus / pekerja kuasa 🔐</b><small>Kira semula di sini dengan PIN, atau dalam Apps Pekerja → tab Tutup.</small>
         <button class="lt-btn lt-pri" data-lt-k2mula style="margin-top:6px">🔐 Kiraan penyelia (PIN)</button></div></div>`;
@@ -453,11 +453,11 @@ export function modulTutup(ctx){
       if(n){ st.k2oleh = n; ctx.refresh(); }
     };
     const k2s = q('[data-lt-k2simpan]'); if(k2s) k2s.onclick = async () => {
-      const pecahan = bacaPC('k2'), jumlah = jumPecahan(pecahan), k1 = st.rekod?.kiraan1, sebab = (q('[data-lt-k2sebab]')?.value || '').trim();
-      if(!(jumlah > 0)) return ctx.toast('Isi bilangan wang bagi setiap nilai');
+      const k2v = q('[data-lt-k2jum]')?.value ?? '', jumlah = r2(parseFloat(k2v)), k1 = st.rekod?.kiraan1, sebab = (q('[data-lt-k2sebab]')?.value || '').trim();
+      if(k2v === '' || !(jumlah >= 0)) return ctx.toast('Isi jumlah tunai dalam laci');
       if(k1 && Math.abs(jumlah - k1.jumlah) >= 0.01 && !sebab) return ctx.toast(`Kiraan 2 berbeza RM ${RMx(Math.abs(jumlah - k1.jumlah))} dengan Kiraan 1 — kira semula atau tulis sebab`);
       if(!confirm(`Simpan Kiraan 2: RM ${RMx(jumlah)}?`)) return;
-      try{ await simpanRekod({kiraan2: {pecahan, jumlah, oleh: st.k2oleh || ctx.pengguna(), masa: Date.now(), ...(sebab ? {sebab} : {})}, tunaiDikira: jumlah, status: st.rekod?.status || 'draf'}); st.k2oleh = null; delete st.draf.k2; delete st.draf.sebab; ctx.toast('✅ Kiraan 2 disimpan'); }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
+      try{ await simpanRekod({kiraan2: {jumlah, kaedah: 'jumlah', oleh: st.k2oleh || ctx.pengguna(), masa: Date.now(), ...(sebab ? {sebab} : {})}, tunaiDikira: jumlah, status: st.rekod?.status || 'draf'}); st.k2oleh = null; delete st.draf.k2; delete st.draf.k2jum; delete st.draf.sebab; buangDraf(st, '[data-lt-k2jum]'); ctx.toast('✅ Kiraan 2 disimpan'); }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
     };
     const bf = q('[data-lt-turunfoto]'); if(bf) bf.onclick = () => simpanFail(st.foto, `Tunai-${st.c}-${st.tarikh}`);
     qa('[data-lp-naik="tutup"]').forEach(x => x.onchange = async () => {
