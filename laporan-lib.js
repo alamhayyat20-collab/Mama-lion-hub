@@ -238,6 +238,9 @@ export function modulTutup(ctx){
   const PECAHAN = [100, 50, 20, 10, 5, 1, 0.5, 0.2, 0.1, 0.05];
   const jumPecahan = pc => r2(PECAHAN.reduce((t, d) => t + d * (Number(pc?.[d]) || 0), 0));
   const T = () => ctx.tanda ? ctx.tanda() : {};
+  // 16 Dis 2026 (Dato'): BOP & beza tunai tidak dipapar kepada juruwang / penyelia dan TIDAK menyekat Tutup Kaunter.
+  // Juruwang isi tunai dalam laci; BOP & beza dikira sistem dan disemak di Pentadbiran.
+  const sorokBOP = ctx.mod === 'kaunter' || ctx.mod === 'foto';
   const col = (c, n) => fs.collection(store, 'lionsafari', c, n);
   const K = n => fs.collection(store, 'kakitangan', 'mama-lion', n);
   const stop = () => { st.unsub.forEach(f => f && f()); st.unsub = []; };
@@ -323,7 +326,7 @@ export function modulTutup(ctx){
     const sk = semakan(L, r), siap = sk.every(x => x.ok || !x.wajib);
     const semakHtml = ed ? `<div class="lt-card lt-semak"><h3>✅ Senarai semak tutup kaunter</h3>${sk.map((x, i) => `<div class="lt-langkah ${x.ok ? 'ok' : x.wajib ? 'belum' : 'info'}"><span class="lt-no">${x.ok ? '✓' : i + 1}</span><div><b>${x.t}</b>${x.k ? `<small>${x.k}</small>` : ''}</div></div>`).join('')}</div>` : '';
     return kepala + semakHtml + jadual + ringkasHtml(L, r) + bayaranHtml + kiraanBox + fotoBox + lampiranBox +
-      `<div class="lt-card"><label>Nota / catatan${L.beza != null && Math.abs(L.beza) >= 1 ? ' * (wajib — terangkan beza tunai)' : ''}</label>${ed ? `<textarea data-lt-catatan rows="3" placeholder="Catatan juruwang / supervisor">${e(r.catatan || '')}</textarea>` : `<div class="lt-nota">${r.catatan ? e(r.catatan) : '<span class="lt-muted">Tiada nota daripada kaunter.</span>'}</div>`}
+      `<div class="lt-card"><label>Nota / catatan${L.beza != null && Math.abs(L.beza) >= 1 && !sorokBOP ? ' (terangkan beza tunai jika tahu)' : ''}</label>${ed ? `<textarea data-lt-catatan rows="3" placeholder="Catatan juruwang / supervisor">${e(r.catatan || '')}</textarea>` : `<div class="lt-nota">${r.catatan ? e(r.catatan) : '<span class="lt-muted">Tiada nota daripada kaunter.</span>'}</div>`}
       ${ed ? `<button class="lt-btn lt-pri lt-bigbtn" data-lt-hantar ${siap ? '' : 'disabled'}>✅ TUTUP KAUNTER & HANTAR</button>${siap ? '' : '<div class="lt-muted" style="text-align:center">Lengkapkan langkah bertanda dalam senarai semak dahulu.</div>'}` : ''}
       ${r.lewat ? `<div class="lt-notice">🕐 Ditutup lewat${r.lewatSebab ? ' — ' + e(r.lewatSebab) : ''}</div>` : ''}
       ${ctx.mod === 'kaunter' && status === 'dihantar' ? '<div class="lt-muted">Sudah dihantar — menunggu semakan.</div>' : ''}</div>` + butangKongsi(L);
@@ -359,7 +362,7 @@ export function modulTutup(ctx){
       const bolehK2 = ctx.mod === 'foto' || st.k2oleh;
       if(k2 && !st.k2oleh) h2 = `<div class="lt-langkah ok"><span class="lt-no">✓</span><div><b>Kiraan 2 — penyelia: RM ${RMx(k2.jumlah)}</b><small>${esc(k2.oleh || '')} · ${new Date(k2.masa).toLocaleString('en-GB')}${Math.abs(k2.jumlah - k1.jumlah) >= 0.01 ? ` · beza dengan Kiraan 1: ${k2.jumlah - k1.jumlah >= 0 ? '+' : '−'}RM ${RMx(Math.abs(k2.jumlah - k1.jumlah))}` : ' · sama dengan Kiraan 1'}</small>
         ${k2.sebab ? `<small>Sebab: ${esc(k2.sebab)}</small>` : ''}<button class="lt-btn" data-lt-k2mula style="margin-top:6px">↺ Kira semula (penyelia)</button></div></div>`;
-      else if(bolehK2) h2 = `<div class="lt-langkah belum"><span class="lt-no">C</span><div style="flex:1"><b>Kiraan 2 — penyelia${st.k2oleh ? ': ' + esc(st.k2oleh) : ''}</b><small>Kiraan 1 juruwang: RM ${RMx(k1.jumlah)}${L ? ` · BOP (patut ada): RM ${RMx(L.bop)}` : ''}. Kira semula secara berasingan.</small>
+      else if(bolehK2) h2 = `<div class="lt-langkah belum"><span class="lt-no">C</span><div style="flex:1"><b>Kiraan 2 — penyelia${st.k2oleh ? ': ' + esc(st.k2oleh) : ''}</b><small>Kiraan 1 juruwang: RM ${RMx(k1.jumlah)}${L && !sorokBOP ? ` · BOP (patut ada): RM ${RMx(L.bop)}` : ''}. Kira semula secara berasingan.</small>
         ${gridPecahan('k2', k2?.pecahan)}<label style="margin-top:6px">Sebab jika berbeza dengan Kiraan 1</label><input data-lt-k2sebab placeholder="cth: tersilap kira RM10" value="${esc(st.draf.sebab ?? k2?.sebab ?? '')}">
         <button class="lt-btn lt-pri" data-lt-k2simpan style="width:100%;margin-top:6px">💾 Simpan Kiraan 2</button></div></div>`;
       else h2 = `<div class="lt-langkah belum"><span class="lt-no">C</span><div><b>Kiraan 2 — penyelia / pengurus / pekerja kuasa 🔐</b><small>Kira semula di sini dengan PIN, atau dalam Apps Pekerja → tab Tutup.</small>
@@ -373,17 +376,17 @@ export function modulTutup(ctx){
       {t: q == null ? 'Semak Queue' : q ? `${q} kenderaan belum dibayar / dibatalkan` : 'Semua kenderaan dalam Queue sudah selesai', k: q ? 'Selesaikan bayaran atau batalkan order di tab Queue / Bayaran.' : '', ok: q === 0, wajib: true},
       {t: 'Rekod petty cash, consumables & bayaran staf hari ini', k: 'Tanda bayaran staf / advance yang diambil dari laci (jika ada).', ok: true, wajib: false},
       {t: !r.praCetak ? 'Cetak Laporan Pra-Tutup' : praTerkini(L, r) ? `Laporan Pra-Tutup dicetak (No. ${r.praCetak.no})` : 'Cetak semula Laporan Pra-Tutup (ada transaksi baru)', k: 'Rekod jualan & wang keluar terkini — untuk ditandatangani & dikepilkan bersama wang.', ok: praTerkini(L, r), wajib: true},
-      {t: r.kiraan1 ? `Kiraan 1 juruwang: RM ${RMx(r.kiraan1.jumlah)}` : 'Kiraan 1 — juruwang kira wang dalam laci', k: r.kiraan1 ? '' : 'Kiraan buta: BOP dipaparkan selepas kiraan disimpan.', ok: !!r.kiraan1, wajib: true},
+      {t: r.kiraan1 ? `Kiraan 1 juruwang: RM ${RMx(r.kiraan1.jumlah)}` : 'Kiraan 1 — juruwang kira wang dalam laci', k: r.kiraan1 ? '' : 'Isi jumlah tunai yang ada dalam laci.', ok: !!r.kiraan1, wajib: true},
       {t: r.kiraan2 ? `Kiraan 2 penyelia: RM ${RMx(r.kiraan2.jumlah)}` : 'Kiraan 2 — penyelia / pengurus / pekerja kuasa 🔐 kira semula', k: r.kiraan2 ? '' : 'Dengan PIN di kaunter atau dalam Apps Pekerja.', ok: !!r.kiraan2, wajib: true},
       {t: st.foto ? 'Gambar wang + laporan bertandatangan sudah diambil' : 'Ambil gambar wang bersama Laporan Pra-Tutup bertandatangan', k: '', ok: !!st.foto, wajib: true},
-      {t: beza == null ? 'Semak beza tunai' : Math.abs(beza) < 1 ? 'Tunai sepadan dengan BOP' : `Beza tunai ${beza >= 0 ? '+' : '−'}RM ${RMx(Math.abs(beza))} — tulis sebab dalam Nota`, k: '', ok: beza != null && (Math.abs(beza) < 1 || !!(r.catatan || '').trim()), wajib: beza != null && Math.abs(beza) >= 1},
+      ...(sorokBOP ? [] : [{t: beza == null ? 'Beza tunai' : Math.abs(beza) < 1 ? 'Tunai sepadan dengan BOP' : `Beza tunai ${beza >= 0 ? '+' : '−'}RM ${RMx(Math.abs(beza))} — disemak di Pentadbiran`, k: '', ok: beza != null && Math.abs(beza) < 1, wajib: false}]),
       {t: 'Tekan "TUTUP KAUNTER & HANTAR"', k: 'Laporan dikunci & dihantar ke Akaun untuk semakan.', ok: false, wajib: false}
     ];
   }
   function ringkasHtml(L, r){
-    const buta = ctx.mod === 'kaunter' && !kunci() && !r.kiraan1;
+    const buta = sorokBOP;
     if(buta) L = {...L, bop: null, dikira: null, beza: null, bersih: null};
-    return `<div class="lt-card"><h3>💰 Ringkasan</h3>${buta ? '<div class="lt-notice">🔒 BOP (tunai patut ada) & beza dipaparkan selepas Kiraan 1 juruwang disimpan — kiraan buta.</div>' : ''}<div class="lt-grid">
+    return `<div class="lt-card"><h3>💰 Ringkasan</h3>${buta ? '<div class="lt-notice">🔒 BOP (tunai patut ada) & beza tunai disemak di Pentadbiran — tidak menyekat Tutup Kaunter.</div>' : ''}<div class="lt-grid">
       <div><div class="lt-ln lt-big"><span>TOTAL SALES</span><b>RM ${RMx(L.jumlah)}</b></div><div class="lt-ln"><span>Cash</span><b>${RMx(L.tunai)}</b></div><div class="lt-ln"><span>QR / E-Wallet</span><b>${RMx(L.qr)}</b></div><div class="lt-ln"><span>Transfer</span><b>${RMx(L.tf)}</b></div><div class="lt-ln"><span>Card</span><b>${RMx(L.kad)}</b></div><div class="lt-ln"><span>FOC / LC (${L.foc.length})</span><b>${RMx(L.jumFoc)}</b></div></div>
       <div><div class="lt-ln"><span>Float / modal</span><b>${RMx(L.float)}</b></div><div class="lt-ln"><span>+ Jualan tunai</span><b>${RMx(L.tunai)}</b></div><div class="lt-ln"><span>− Cash paid out</span><b>${RMx(L.keluar)}</b></div>
       <div class="lt-ln lt-big"><span>BOP (patut ada)</span><b>${L.bop == null ? '🔒' : 'RM ' + RMx(L.bop)}</b></div><div class="lt-ln"><span>Tunai dikira</span><b>${L.dikira == null ? '—' : RMx(L.dikira)}</b></div>
@@ -436,7 +439,7 @@ export function modulTutup(ctx){
       const L = laporan(); if(!L) return; const r = st.rekod || {}, no = (r.praCetak?.no || 0) + 1, masa = Date.now(), oleh = ctx.pengguna();
       const pra = {no, masa, oleh, tanda: tandaL(L), jumlah: L.jumlah, kereta: L.kereta, keluar: L.keluar};
       try{ await simpanRekod({praCetak: pra, praSejarah: [...(r.praSejarah || []), pra], status: r.status || 'draf'}); }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
-      cetak(htmlCetak(L, {...r, praCetak: pra}, '', {...pra, buta: !r.kiraan1}), `Pra-Tutup-${st.c}-${st.tarikh}-${no}`);
+      cetak(htmlCetak(L, {...r, praCetak: pra}, '', {...pra, buta: sorokBOP || !r.kiraan1}), `Pra-Tutup-${st.c}-${st.tarikh}-${no}`);
     };
     const k1s = q('[data-lt-k1simpan]'); if(k1s) k1s.onclick = async () => {
       const jumlah = r2(parseFloat(q('[data-lt-k1jum]')?.value)); if(!(jumlah >= 0) || q('[data-lt-k1jum]')?.value === '') return ctx.toast('Isi jumlah tunai dalam laci');
@@ -488,9 +491,8 @@ export function modulTutup(ctx){
     if(!rr.kiraan1 || !rr.kiraan2) return ctx.toast('Perlu Kiraan 1 (juruwang) & Kiraan 2 (penyelia) dahulu');
     if(!st.foto || L.dikira == null) return ctx.toast('Perlu gambar wang + laporan dahulu');
     const cat = (document.querySelector('[data-lt-catatan]')?.value || st.rekod?.catatan || '').trim();
-    if(L.beza != null && Math.abs(L.beza) >= 1 && !cat) return ctx.toast('Tulis sebab beza tunai dalam Nota / catatan');
     if(st.queue) return ctx.toast(`${st.queue} kenderaan belum dibayar — selesaikan di Queue / Bayaran dahulu`);
-    if(!confirm(`Tutup kaunter ${fT(st.tarikh)}?\n\nTotal sales: RM ${RMx(L.jumlah)}\nBOP: RM ${RMx(L.bop)}\nTunai dikira: RM ${RMx(L.dikira)}\n${L.beza >= 0 ? 'Surplus' : 'Shortage'}: RM ${RMx(Math.abs(L.beza))}\n\nSelepas dihantar, laporan dikunci untuk semakan.`)) return;
+    if(!confirm(`Tutup kaunter ${fT(st.tarikh)}?\n\nTotal sales: RM ${RMx(L.jumlah)}\n${sorokBOP ? `Tunai dalam laci: RM ${RMx(L.dikira)}\n(BOP & beza disemak di Pentadbiran)` : `BOP: RM ${RMx(L.bop)}\nTunai dikira: RM ${RMx(L.dikira)}\n${L.beza >= 0 ? 'Surplus' : 'Shortage'}: RM ${RMx(Math.abs(L.beza))}`}\n\nSelepas dihantar, laporan dikunci untuk semakan.`)) return;
     try{
       const lewat = hariOperasi() !== st.tarikh;
       await simpanRekod({status: 'dihantar', laporan: L, ditutupOleh: ctx.pengguna(), masaTutup: Date.now(), catatanSemak: '', catatan: cat, ...(lewat ? {lewat: true} : {})});
