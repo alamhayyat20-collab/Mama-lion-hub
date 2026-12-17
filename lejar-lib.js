@@ -41,6 +41,7 @@ export const AKAUN = [
   {kod: '5070', nama: 'Barang Guna Habis (Laci)', jenis: 'kos'},
   {kod: '5090', nama: 'Lain-lain kos jualan', jenis: 'kos'},
   {kod: '6010', nama: 'Gaji & Upah', jenis: 'belanja'},
+  {kod: '6015', nama: 'Elaun pengurusan (pengarah / pihak berkaitan)', jenis: 'belanja'},
   {kod: '6020', nama: 'Komisen Staff', jenis: 'belanja'},
   {kod: '6030', nama: 'Sewa Premis', jenis: 'belanja'},
   {kod: '6040', nama: 'Elektrik', jenis: 'belanja'},
@@ -68,7 +69,7 @@ export const JENIS_LABEL = {aset: 'Aset', liabiliti: 'Liabiliti', ekuiti: 'Ekuit
 export const PETA_KATEGORI = {
   'Sabun & Kimia': '5010', 'Wax & Polish': '5020', 'Peralatan & Mesin': '5030', 'Tuala & Span': '5040', 'Barang Jualan (Minuman/Snek)': '5050',
   'Alat Ganti': '5060', 'Barang Guna Habis (Laci)': '5070',
-  'Gaji & Upah': '6010', 'Komisen Staff': '6020', 'Sewa Premis': '6030', 'Elektrik': '6040', 'Air': '6050', 'Internet & Telefon': '6060',
+  'Gaji & Upah': '6010', 'Elaun Pengurusan': '6015', 'Komisen Staff': '6020', 'Sewa Premis': '6030', 'Elektrik': '6040', 'Air': '6050', 'Internet & Telefon': '6060',
   'Penyelenggaraan': '6070', 'Penyelenggaraan Kecil': '6070', 'Pemasaran & Iklan': '6080', 'Pengangkutan & Minyak': '6090',
   'Perjalanan & Urusan Luar': '6100', 'Makan & Minum Staff': '6110', 'Lesen & Permit': '6120', 'Yuran Bank / Caj Online': '6130',
   'Alat Tulis': '6140', 'Barang Kecil / Runcit': '6150'

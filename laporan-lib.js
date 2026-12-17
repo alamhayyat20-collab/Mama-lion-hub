@@ -94,6 +94,8 @@ export function kiraLaporan(d){
   const minyakLaci = (rekod.minyakLaci || []).map(x => ({...x, amaun: r2(x.amaun)}));   // ⛽ minyak kenderaan syarikat → kos Pejabat / HQ
   // 💼 Duit diambil Dato' / Datin dari laci (bukan minyak, bukan kos kedai) → Akaun semasa pengarah (2060)
   const pengarahLaci = (rekod.pengarahLaci || []).map(x => ({...x, amaun: r2(x.amaun)}));
+  // 💼 Elaun harian pengurusan Dato' / Datin (17 Dis 2026): RM100 seorang bagi setiap cawangan, setiap kali bertugas → Belanja "Elaun Pengurusan"
+  const elaunLaci = (rekod.elaunLaci || []).map(x => ({...x, amaun: r2(x.amaun)}));
   const petty = (d.petty || []).filter(p => p.jenis === 'Belanja');
 
   const jumBayaranStaf = r2(bayaran.filter(b => b.dibayar).reduce((t,b) => t + b.amaun, 0));
@@ -102,12 +104,12 @@ export function kiraLaporan(d){
   const jumAdvance = r2(advance.filter(a => a.dibayar).reduce((t,a) => t + a.amaun, 0));
   const jumBelanja = r2(belanjaLaci.reduce((t,x) => t + x.amaun, 0));
   const jumMinyak = r2(minyakLaci.reduce((t,x) => t + x.amaun, 0));
-  const jumPengarah = r2(pengarahLaci.reduce((t,x) => t + x.amaun, 0));
-  const keluar = r2(jumBayaranStaf + jumAdvance + jumBelanja + jumMinyak + jumPengarah);
+  const jumPengarah = r2(pengarahLaci.reduce((t,x) => t + x.amaun, 0)), jumElaun = r2(elaunLaci.reduce((t,x) => t + x.amaun, 0));
+  const keluar = r2(jumBayaranStaf + jumAdvance + jumBelanja + jumMinyak + jumPengarah + jumElaun);
   const bop = r2(float + tunai - keluar);
   const dikira = rekod.tunaiDikira != null && rekod.tunaiDikira !== '' ? r2(rekod.tunaiDikira) : null;
   return {tarikh: d.tarikh, hari: namaHari(d.tarikh), c: d.c, namaKedai: NAMA_CAW[d.c] || d.c, baris, jumLajur, jumlah: r2(tunai + qr + kad + tf), kereta: baris.length,
-    tunai, qr, kad, tf, foc, jumFoc: r2(foc.reduce((t,x) => t + x.rm, 0)), bayaran, advance, belanjaLaci, minyakLaci, jumMinyak, pengarahLaci, jumPengarah, petty, jumPetty: r2(petty.reduce((t,p) => t + (Number(p.amaun)||0), 0)),
+    tunai, qr, kad, tf, foc, jumFoc: r2(foc.reduce((t,x) => t + x.rm, 0)), bayaran, advance, belanjaLaci, minyakLaci, jumMinyak, pengarahLaci, jumPengarah, elaunLaci, jumElaun, petty, jumPetty: r2(petty.reduce((t,p) => t + (Number(p.amaun)||0), 0)),
     jumKomisen, jumPT, jumAdvance, jumBelanja, keluar, float, bop, dikira, beza: dikira == null ? null : r2(dikira - bop), bersih: dikira == null ? null : r2(dikira - float),
     hariBayarMingguan: hariIni};
 }
@@ -129,7 +131,8 @@ export function teksWhatsApp(L, rekod = {}){
   if(adv.length){ b.push('', '💸 Advance staff:'); adv.forEach((x,i) => b.push(`${i+1}) ${x.nama} — RM ${RMx(x.amaun)}`)); }
   if(L.belanjaLaci.length){ b.push('', '🧾 Consumables / supplier (dari laci):'); L.belanjaLaci.forEach((x,i) => b.push(`${i+1}) ${x.perkara} — RM ${RMx(x.amaun)}`)); }
   if(L.minyakLaci?.length){ b.push('', '⛽ Minyak kenderaan syarikat (dari laci → Pejabat):'); L.minyakLaci.forEach((x,i) => b.push(`${i+1}) ${x.kenderaan} — ${x.pengambil} — RM ${RMx(x.amaun)}`)); }
-  if(L.pengarahLaci?.length){ b.push('', "💼 Diambil Dato' / Datin (akaun pengarah, bukan kos kedai):"); L.pengarahLaci.forEach((x,i) => b.push(`${i+1}) ${x.pengambil}${x.tujuan ? ' — ' + x.tujuan : ''} — RM ${RMx(x.amaun)}`)); }
+  if(L.elaunLaci?.length){ b.push('', "💼 Elaun harian pengurusan (bertugas):"); L.elaunLaci.forEach((x,i) => b.push(`${i+1}) ${x.pengambil} — RM ${RMx(x.amaun)}`)); }
+  if(L.pengarahLaci?.length){ b.push('', "💸 Pengeluaran lain Dato' / Datin (bukan elaun):"); L.pengarahLaci.forEach((x,i) => b.push(`${i+1}) ${x.pengambil}${x.tujuan ? ' — ' + x.tujuan : ''} — RM ${RMx(x.amaun)}`)); }
   b.push('', `📤 Cash paid out: RM ${RMx(L.keluar)}`, `🏦 Float: RM ${RMx(L.float)}`, `📊 Balance of payment (BOP): RM ${RMx(L.bop)}`);
   if(L.dikira != null){ b.push(`💵 Cash counted: RM ${RMx(L.dikira)}`, `${L.beza >= 0 ? '➕ Surplus' : '➖ Shortage'}: RM ${RMx(Math.abs(L.beza))}`, `*NET CASH BALANCE: RM ${RMx(L.bersih)}*`); }
   else b.push('💵 Cash counted: (belum)');
@@ -179,6 +182,7 @@ export function htmlCetak(L, rekod = {}, foto = '', pra = null){
       <p style="margin:8px 0 2px"><b>ADVANCE STAFF: (NAME &amp; RM)</b></p>${senarai(L.advance.filter(a => a.dibayar), x => `${esc(x.nama)} — RM ${RMx(x.amaun)}`, 2)}</div>
     <div class="box"><p style="margin:0 0 2px"><b>CONSUMABLES / SUPPLIER PRODUCT</b> <span class="small">*attach with receipt*</span></p>${senarai(L.belanjaLaci, x => `${esc(x.perkara)} — RM ${RMx(x.amaun)}`, 2)}
       ${L.minyakLaci?.length ? `<p style="margin:6px 0 2px"><b>FUEL — COMPANY VEHICLES</b> <span class="small">*receipt attached · charged to HQ*</span></p>${senarai(L.minyakLaci, x => `${esc(x.kenderaan)} · ${esc(x.pengambil)} — RM ${RMx(x.amaun)}`, 1)}` : ''}
+      ${L.elaunLaci?.length ? `<p style="margin:6px 0 2px"><b>MANAGEMENT DAILY ALLOWANCE</b></p>${senarai(L.elaunLaci, x => `${esc(x.pengambil)} — RM ${RMx(x.amaun)}`, 1)}` : ''}
       ${L.pengarahLaci?.length ? `<p style="margin:6px 0 2px"><b>DIRECTOR WITHDRAWAL</b> <span class="small">*director's current account · not a shop expense*</span></p>${senarai(L.pengarahLaci, x => `${esc(x.pengambil)}${x.tujuan ? ' · ' + esc(x.tujuan) : ''} — RM ${RMx(x.amaun)}`, 1)}` : ''}
       <div class="ln" style="margin-top:6px"><span>CASH PAID OUT (RM)</span><span>${RMx(L.keluar)}</span></div><div class="ln"><span>FLOAT / MODAL (RM)</span><span>${RMx(L.float)}</span></div>
       <div class="ln"><span>BALANCE OF PAYMENT (BOP) (RM)</span><span>${pra?.buta ? '________' : RMx(L.bop)}</span></div>
@@ -215,6 +219,7 @@ export async function kongsiWhatsApp(teks){
 export const KENDERAAN_SYARIKAT = ['Toyota Fortuner', 'Isuzu D-Max', 'Mercedes-Benz'];
 export const PENGAMBIL_MINYAK = ["Dato'", 'Datin / Madam', 'Office', 'Lain-lain'];
 export const PENGAMBIL_PENGARAH = ["Dato'", 'Datin / Madam'];
+export const KADAR_ELAUN = 100;   // RM seorang, setiap cawangan, setiap kali bertugas (keputusan Dato' 17 Dis 2026)
 // ✍️ Jaga teks yang sedang ditaip: paparan dilukis semula setiap kali data berubah (order, lampiran, rekod),
 // jadi nilai medan disimpan dalam draf & fokus/kursor dipulihkan selepas lukis semula.
 function jagaMedan(st, pemilih){
@@ -318,7 +323,10 @@ export function modulTutup(ctx){
       ${(L.minyakLaci || []).map((x,i) => `<div class="lt-chk"><span>⛽ <b>${e(x.kenderaan)}</b> · ${e(x.pengambil)}${x.resit ? ' 🧾' : ''}<small> · lulus ${e(x.lulus || '')}</small></span><b>RM ${RMx(x.amaun)}</b>${ed ? `<button class="lt-btn lt-x" data-lt-mbuang="${i}">✕</button>` : ''}</div>`).join('') || '<p class="lt-muted">Tiada.</p>'}
       ${ed ? `<div class="lt-row"><select data-lt-mkend style="flex:2;margin:0">${kenderaanSenarai().map(k => `<option>${e(k)}</option>`).join('')}</select><select data-lt-mambil style="flex:1;margin:0">${PENGAMBIL_MINYAK.map(k => `<option>${e(k)}</option>`).join('')}</select></div>
         <div class="lt-row"><input data-lt-mamaun type="number" inputmode="decimal" step="0.01" placeholder="RM" style="flex:1;margin:0"><label class="lt-btn" style="flex:1;text-align:center">📷 Resit *<input type="file" accept="image/*" capture="environment" data-lt-mresit style="display:none"></label><label class="lt-btn" style="flex:1;text-align:center">🖼 Galeri<input type="file" accept="image/*" data-lt-mresit style="display:none"></label><button class="lt-btn" data-lt-mtambah style="flex:1">+ Tambah</button></div>` : ''}
-      <h4>💼 Duit diambil Dato' / Datin (bukan minyak)</h4><div class="lt-muted">Tunai laci yang diambil Dato' / Datin untuk kegunaan sendiri atau urusan lain. Masuk ke <b>akaun semasa pengarah</b> — bukan kos kedai. Jika untuk minyak kenderaan syarikat, rekod di ⛽ di atas (dengan resit). PIN penyelia wajib.</div>
+      <h4>💼 Elaun harian pengurusan — Dato' / Datin bertugas</h4><div class="lt-muted">RM ${RMx(KADAR_ELAUN)} seorang bagi cawangan ini, setiap kali bertugas (mengurus, mencuci, ambil order, jaga kaunter). Diambil dari laci & direkod sebagai belanja kedai. PIN penyelia wajib.</div>
+      ${(L.elaunLaci || []).map((x,i) => `<div class="lt-chk"><span>💼 <b>${e(x.pengambil)}</b> bertugas<small> · lulus ${e(x.lulus || '')}</small></span><b>RM ${RMx(x.amaun)}</b>${ed ? `<button class="lt-btn lt-x" data-lt-ebuang="${i}">✕</button>` : ''}</div>`).join('') || '<p class="lt-muted">Tiada.</p>'}
+      ${ed ? `<div class="lt-row">${PENGAMBIL_PENGARAH.map(k => `<button class="lt-btn" data-lt-elaun="${e(k)}" style="flex:1" ${(L.elaunLaci || []).some(x => x.pengambil === k) ? 'disabled' : ''}>+ ${e(k)} bertugas (RM ${RMx(KADAR_ELAUN)})</button>`).join('')}</div>` : ''}
+      <h4>💸 Pengeluaran lain Dato' / Datin (selain elaun)</h4><div class="lt-muted">Hanya jika diambil LEBIH daripada elaun, untuk kegunaan sendiri atau urusan lain. Masuk ke <b>akaun semasa pengarah</b> — bukan kos kedai. Jika untuk minyak kenderaan syarikat, rekod di ⛽ di atas (dengan resit). PIN penyelia wajib.</div>
       ${(L.pengarahLaci || []).map((x,i) => `<div class="lt-chk"><span>💼 <b>${e(x.pengambil)}</b>${x.tujuan ? ' · ' + e(x.tujuan) : ''}<small> · lulus ${e(x.lulus || '')}</small></span><b>RM ${RMx(x.amaun)}</b>${ed ? `<button class="lt-btn lt-x" data-lt-pbuang="${i}">✕</button>` : ''}</div>`).join('') || '<p class="lt-muted">Tiada.</p>'}
       ${ed ? `<div class="lt-row"><select data-lt-pambil style="flex:1;margin:0">${PENGAMBIL_PENGARAH.map(k => `<option>${e(k)}</option>`).join('')}</select><input data-lt-ptujuan placeholder="Untuk apa? (pilihan)" style="flex:2;margin:0"></div>
         <div class="lt-row"><input data-lt-pamaun type="number" inputmode="decimal" step="0.01" placeholder="RM" style="flex:1;margin:0"><button class="lt-btn" data-lt-ptambah style="flex:1">+ Tambah</button></div>` : ''}
@@ -427,6 +435,10 @@ export function modulTutup(ctx){
       if(!lulus) return;
       try{ await simpanRekod({pengarahLaci: [...(st.rekod?.pengarahLaci || []), {pengambil, tujuan, amaun: r2(amaun), lulus, oleh: ctx.pengguna(), masa: Date.now()}], status: st.rekod?.status || 'draf'}); buangDraf(st, '[data-lt-pamaun]', '[data-lt-ptujuan]'); ctx.toast('💼 Direkod'); }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
     };
+    qa('[data-lt-elaun]').forEach(b => b.onclick = async () => { const pengambil = b.dataset.ltElaun;
+      const lulus = ctx.mintaPinTutup ? await ctx.mintaPinTutup(`Elaun harian ${pengambil} RM ${RMx(KADAR_ELAUN)} dari laci`, '💼 ELAUN HARIAN PENGURUSAN') : ctx.pengguna(); if(!lulus) return;
+      try{ await simpanRekod({elaunLaci: [...(st.rekod?.elaunLaci || []).filter(x => x.pengambil !== pengambil), {pengambil, amaun: KADAR_ELAUN, lulus, oleh: ctx.pengguna(), masa: Date.now()}], status: st.rekod?.status || 'draf'}); ctx.toast('💼 Elaun direkod'); }catch(err){ ctx.toast('⚠ ' + (err.code || err.message)); } });
+    qa('[data-lt-ebuang]').forEach(b => b.onclick = async () => { if(!confirm('Buang elaun ini?')) return; const l = [...(st.rekod?.elaunLaci || [])]; l.splice(+b.dataset.ltEbuang, 1); await simpanRekod({elaunLaci: l}).catch(err => ctx.toast('⚠ ' + err.message)); });
     qa('[data-lt-pbuang]').forEach(b => b.onclick = async () => { if(!confirm('Buang rekod ini?')) return; const l = [...(st.rekod?.pengarahLaci || [])]; l.splice(+b.dataset.ltPbuang, 1); await simpanRekod({pengarahLaci: l}).catch(e => ctx.toast('⚠ ' + e.message)); });
     qa('[data-lt-buang]').forEach(b => b.onclick = async () => { const l = [...(st.rekod?.belanjaLaci || [])]; l.splice(+b.dataset.ltBuang, 1); await simpanRekod({belanjaLaci: l}).catch(e => ctx.toast('⚠ ' + e.message)); });
     // ---- kiraan tunai 2 orang ----
@@ -508,6 +520,13 @@ export function modulTutup(ctx){
         butiran: L.minyakLaci.map(x => ({kenderaan: x.kenderaan, pengambil: x.pengambil, amaun: x.amaun, lulus: x.lulus || ''})), guna_petty: false, hutang: false,
         sumber: 'lionsafari', auto: true, oleh: ctx.pengguna(), dikemaskini: fs.serverTimestamp(), ...T()}).catch(e => console.warn('minyak akaun', e));
       else await fs.deleteDoc(refM).catch(() => {});
+      // 💼 Elaun harian pengurusan → Akaun: Belanja "Elaun Pengurusan" (Lejar 6015), dibayar tunai laci
+      const refE = fs.doc(fs.collection(store, 'akaun', st.c, 'entri'), 'tk-elaun-' + st.tarikh);
+      if(L.jumElaun > 0) await fs.setDoc(refE, {jenis: 'belanja', tarikh: st.tarikh, bulan: st.tarikh.slice(0,7), cawangan: st.c, kategori: 'Elaun Pengurusan',
+        perkara: `Elaun harian pengurusan ${fT(st.tarikh)}: ` + L.elaunLaci.map(x => `${x.pengambil} RM${RMx(x.amaun)}`).join(', '), amaun: L.jumElaun, bayar: 'Tunai',
+        butiran: L.elaunLaci.map(x => ({pengambil: x.pengambil, amaun: x.amaun, lulus: x.lulus || ''})), guna_petty: false, hutang: false,
+        sumber: 'lionsafari', auto: true, oleh: ctx.pengguna(), dikemaskini: fs.serverTimestamp(), ...T()}).catch(err => console.warn('elaun akaun', err));
+      else await fs.deleteDoc(refE).catch(() => {});
       // 💼 Duit diambil Dato' / Datin → Akaun: pengeluaran pengarah (lejar: Dr 2060 akaun semasa pengarah / Cr 1010 tunai), bukan untung rugi
       const refP = fs.doc(fs.collection(store, 'akaun', st.c, 'entri'), 'tk-pengarah-' + st.tarikh);
       if(L.jumPengarah > 0) await fs.setDoc(refP, {jenis: 'pengarah', tarikh: st.tarikh, bulan: st.tarikh.slice(0,7), cawangan: st.c, kategori: 'Pengeluaran Pengarah',

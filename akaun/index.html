@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.17-2">
+<meta name="app-versi" content="2026.12.17-3">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -165,9 +165,9 @@ import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1'
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
 import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.16-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
-import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.17-2';   // 📒 Fasa B lejar
+import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.17-3';   // 📒 Fasa B lejar
 import { segarCaruman, kiraCaruman, majikanPenyata, agensiPotongan, ringkasCaruman, tarikhAkhirCaruman, tarikhLahirIC } from '../caruman-lib.js?v=2026.12.16-1';   // 🏛 KWSP / PERKESO / SIP ikut jadual rasmi
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.16-5';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.17-3';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.08-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
@@ -196,7 +196,7 @@ function tandaSnapPutus(e){
 
 // ---------- Senarai kategori (boleh ubah di sini) ----------
 const KAT_PEMBELIAN = ['Sabun & Kimia','Wax & Polish','Peralatan & Mesin','Tuala & Span','Barang Jualan (Minuman/Snek)','Alat Ganti','Lain-lain'];
-const KAT_BELANJA   = ['Gaji & Upah','Komisen Staff','Sewa Premis','Elektrik','Air','Internet & Telefon','Penyelenggaraan','Pemasaran & Iklan','Pengangkutan & Minyak','Perjalanan & Urusan Luar','Makan & Minum Staff','Lesen & Permit','Yuran Bank / Caj Online','Lain-lain'];
+const KAT_BELANJA   = ['Gaji & Upah','Elaun Pengurusan','Komisen Staff','Sewa Premis','Elektrik','Air','Internet & Telefon','Penyelenggaraan','Pemasaran & Iklan','Pengangkutan & Minyak','Perjalanan & Urusan Luar','Makan & Minum Staff','Lesen & Permit','Yuran Bank / Caj Online','Lain-lain'];
 const KAT_PETTY     = ['Makan & Minum Staff','Pengangkutan & Minyak','Alat Tulis','Barang Kecil / Runcit','Penyelenggaraan Kecil','Lain-lain'];
 // 🤝 Dibayar pihak berkaitan bagi pihak syarikat (17 Dis 2026) → Lejar: Dato' 2061, Datin 2060, syarikat berkaitan 2062 (dibayar balik berperingkat)
 const BAYAR_DATO = "Dibayar Dato' (peribadi)", BAYAR_DATIN = 'Dibayar Datin (peribadi)', BAYAR_SYK = 'Dibayar syarikat berkaitan';
@@ -504,6 +504,71 @@ function senaraiPindahan(){
     <div class="scroll"><table>${l.map(e => `<tr><td><b>${fmtTarikh(e.tarikh)}</b><br><span class="tag">${esc(e.kategori || '')}</span></td><td>${esc(e.perkara)}</td>
       <td class="r"><b>${RM(e.amaun)}</b>${bolehKew() ? `<br><button class="small" onclick="AK.batalPindah('${cawangan}','${e.id}')">↩ Jadikan belanja kedai</button>` : ''}</td></tr>`).join('')}</table></div></div>`;
 }
+// 💼 ELAUN HARIAN PENGURUSAN (17 Dis 2026): RM100 seorang (Dato' / Datin) bagi setiap cawangan, setiap kali bertugas — dibayar tunai laci
+//   Tutup Kaunter → akaun/{c}/entri/tk-elaun-{tarikh} (Belanja "Elaun Pengurusan", Lejar 6015). Pendapatan bercukai penerima → rekod Borang EA / E.
+//   🔧 Pembetulan rekod lama: catatan Tutup Kaunter ("Madam : RM200", "Dato : RM100") & "duit diambil" (tk-pengarah-) → tk-elaun-{tarikh}.
+const EL = {bulan: '', c: '', muat: false, baris: null, buka: false};
+const pengambilElaun = t => /dato/i.test(t) && !/datin/i.test(t) ? "Dato'" : 'Datin / Madam';
+function huraiCatatanElaun(cat){
+  const R = {"Dato'": 0, 'Datin / Madam': 0}, nota = [];
+  String(cat || '').split(/\n|\s\/\s/).forEach(seg => { if(/minyak/i.test(seg)) return;
+    const m = seg.match(/(madam|datin|dato'*)\W*:?\s*rm\s*([\d,]+(?:\.\s*\d+)?)/i); if(!m) return;
+    const a = r2(parseFloat(m[2].replace(/[,\s]/g, ''))); if(a > 0){ R[pengambilElaun(m[1])] = r2(R[pengambilElaun(m[1])] + a); nota.push(seg.trim()); } });
+  return {R, nota};
+}
+async function muatElaunLama(){
+  if(EL.muat) return; EL.muat = true; EL.bulan = bulan; EL.c = cawangan; refresh();
+  try{
+    const [y, m] = bulan.split('-').map(Number), hari = new Date(y, m, 0).getDate(), T = Array.from({length: hari}, (_, i) => `${bulan}-${String(i + 1).padStart(2, '0')}`);
+    const tut = await Promise.all(T.map(t => getDoc(doc(store, 'lionsafari', cawangan, 'tutup', t)).catch(() => null)));
+    EL.baris = T.map((t, i) => { const s = tut[i]; if(!s?.exists?.()) return null; const d = s.data(), h = huraiCatatanElaun(d.catatan);
+      (d.pengarahLaci || []).forEach(x => { h.R[pengambilElaun(x.pengambil)] = r2(h.R[pengambilElaun(x.pengambil)] + (Number(x.amaun) || 0)); h.nota.push(`Duit diambil: ${x.pengambil} RM${x.amaun}`); });
+      const ada = entri.find(e => e.id === 'tk-elaun-' + t), elaunApps = (d.elaunLaci || []).length;
+      if(!h.nota.length && !ada) return null;
+      return {t, catatan: d.catatan || '', nota: h.nota, dato: h.R["Dato'"], datin: h.R['Datin / Madam'], ada, elaunApps, adaPengarah: (d.pengarahLaci || []).length > 0};
+    }).filter(Boolean);
+  }catch(e){ toast('⚠ ' + (e.code || e.message)); EL.baris = []; }
+  EL.muat = false; refresh();
+}
+function senaraiElaun(){
+  if(!CAWANGAN.some(c => c.id === cawangan)) return '';
+  const L = entri.filter(e => e.kategori === 'Elaun Pengurusan'), P = {};
+  L.forEach(e => (e.butiran?.length ? e.butiran : [{pengambil: 'Datin / Madam', amaun: e.amaun}]).forEach(x => { const k = pengambilElaun(x.pengambil); (P[k] ||= {hari: 0, jum: 0}); P[k].hari++; P[k].jum = r2(P[k].jum + (Number(x.amaun) || 0)); }));
+  const kad = `<div class="card"><div class="section-title"><h3>💼 Elaun harian pengurusan — ${esc(namaCawangan())} · ${fmtBulan(bulan)}</h3><b>${RM(sum(L, e => e.amaun))}</b></div>
+    ${Object.keys(P).length ? `<div class="scroll"><table><tr><th>Penerima</th><th class="r">Hari bertugas</th><th class="r">Jumlah elaun</th></tr>${Object.entries(P).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td class="r">${v.hari}</td><td class="r"><b>${RM(v.jum)}</b></td></tr>`).join('')}</table></div>` : '<p class="muted">Tiada elaun direkod bulan ini.</p>'}
+    <p class="muted" style="font-size:12px">RM100 seorang bagi setiap cawangan, setiap kali bertugas — direkod di Tutup Kaunter (PIN penyelia) sebagai belanja kedai (Lejar 6015). Elaun ialah <b>pendapatan bercukai</b> penerima: jumlah tahunan untuk Borang EA / Borang E syarikat.</p>
+    ${isOwner ? `<button class="small" id="elBuka">🔧 Pembetulan rekod lama → elaun (${fmtBulan(bulan)})</button>` : ''}</div>`;
+  if(!isOwner || !EL.buka) return kad;
+  if(EL.bulan !== bulan || EL.c !== cawangan){ EL.baris = null; setTimeout(muatElaunLama, 0); }
+  if(!EL.baris) return kad + '<div class="card muted">⏳ Membaca Tutup Kaunter bulan ini…</div>';
+  return kad + `<div class="card"><h3 style="margin-top:0">🔧 Pembetulan rekod lama → elaun — ${esc(namaCawangan())} · ${fmtBulan(bulan)}</h3>
+    <p class="muted" style="margin-top:0">Dibaca daripada catatan Tutup Kaunter (cth. "Madam : RM200", "Dato : RM100") & rekod "duit diambil". Baris yang menyebut <b>minyak</b> tidak dikira. Semak & ubah amaun jika perlu, kemudian tukar kepada elaun. "Duit diambil" pada hari itu akan diganti.</p>
+    ${EL.baris.length ? `<div class="scroll"><table><tr><th>Tarikh</th><th>Catatan asal</th><th class="r">Dato' (RM)</th><th class="r">Datin / Madam (RM)</th><th></th></tr>
+      ${EL.baris.map((r, i) => `<tr><td><b>${fmtTarikh(r.t)}</b></td><td style="font-size:12px">${esc(r.nota.join(' · ') || '—')}</td>
+        <td class="r"><input type="number" step="0.01" data-eldato="${i}" value="${r.ada ? '' : r.dato || ''}" style="width:90px" ${r.ada ? 'disabled' : ''}></td>
+        <td class="r"><input type="number" step="0.01" data-eldatin="${i}" value="${r.ada ? '' : r.datin || ''}" style="width:90px" ${r.ada ? 'disabled' : ''}></td>
+        <td>${r.ada ? `<span class="tag ok">✅ Elaun ${RM(r.ada.amaun)}</span>` : `<button class="small primary" data-eltukar="${i}">Tukar</button>`}</td></tr>`).join('')}</table></div>
+      ${EL.baris.some(r => !r.ada) ? '<button class="primary" id="elSemua" style="margin-top:8px">✅ Tukar semua yang belum</button>' : ''}` : `<p class="muted">Tiada catatan Madam / Dato' dalam Tutup Kaunter bulan ini.</p>`}</div>`;
+}
+async function tukarElaun(i){
+  const r = EL.baris[i]; if(!r || r.ada) return;
+  const dato = r2(parseFloat($(`[data-eldato="${i}"]`)?.value) || 0), datin = r2(parseFloat($(`[data-eldatin="${i}"]`)?.value) || 0), jum = r2(dato + datin);
+  if(!(jum > 0)) return toast(`${fmtTarikh(r.t)}: tiada amaun`);
+  if(await semakKunci(r.t)) return false;
+  const butiran = [...(dato ? [{pengambil: "Dato'", amaun: dato}] : []), ...(datin ? [{pengambil: 'Datin / Madam', amaun: datin}] : [])];
+  await setDoc(doc(COL, 'tk-elaun-' + r.t), {jenis: 'belanja', tarikh: r.t, bulan: r.t.slice(0, 7), cawangan, kategori: 'Elaun Pengurusan', amaun: jum, bayar: 'Tunai',
+    perkara: `Elaun harian pengurusan ${fmtTarikh(r.t)}: ` + butiran.map(x => `${x.pengambil} RM${x.amaun}`).join(', '), butiran, guna_petty: false, hutang: false,
+    sumber: 'lionsafari', auto: true, pembetulan: {oleh: nama, masa: Date.now(), catatanAsal: r.nota.join(' · ').slice(0, 300)}, oleh: nama, dicipta: serverTimestamp()});
+  if(r.adaPengarah || entri.some(e => e.id === 'tk-pengarah-' + r.t)) await deleteDoc(doc(COL, 'tk-pengarah-' + r.t)).catch(() => {});
+  r.ada = {amaun: jum}; return true;
+}
+function pasangElaun(){
+  if($('#elBuka')) $('#elBuka').onclick = () => { EL.buka = !EL.buka; refresh(); };
+  document.querySelectorAll('[data-eltukar]').forEach(b => b.onclick = async () => { b.disabled = true; try{ if(await tukarElaun(+b.dataset.eltukar)){ toast('✅ Ditukar kepada elaun'); refresh(); } }catch(e){ toast('⚠ ' + (e.code || e.message)); } finally{ b.disabled = false; } });
+  if($('#elSemua')) $('#elSemua').onclick = async () => { const L = EL.baris.map((r, i) => i).filter(i => !EL.baris[i].ada);
+    if(!confirm(`Tukar ${L.length} hari kepada elaun harian pengurusan (${namaCawangan()}, ${fmtBulan(bulan)})?`)) return;
+    let n = 0; for(const i of L){ try{ if(await tukarElaun(i)) n++; }catch(e){ toast('⚠ ' + (e.code || e.message)); break; } } toast(`✅ ${n} hari ditukar kepada elaun`); refresh(); };
+}
 // 💼 Tunai kedai diambil Dato' / Datin (dari Tutup Kaunter) — akaun semasa pengarah (2060), bukan belanja
 function senaraiPengarah(){
   const l = entri.filter(e => e.jenis === 'pengarah');
@@ -589,7 +654,7 @@ function refresh(){
   $('#errBox').innerHTML = dataError ? `<div class="notice">⚠ ${esc(dataError)}</div>` : '';
   const ae = document.activeElement;
   if(ae && $('#dataBox').contains(ae) && ((ae.dataset && ae.dataset.kekal) || ae.tagName === 'TEXTAREA')){ tangguhSegar(ae, refresh); return; }   // jangan ganggu semasa menaip
-  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan() + senaraiPengarah(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Pinjaman Pihak Berkaitan':viewPB, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
+  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senaraiElaun() + senarai('belanja') + senaraiPindahan() + senaraiPengarah(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Pinjaman Pihak Berkaitan':viewPB, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
   $('#dataBox').innerHTML = r();
   if(tab === 'Pekerja') pasangPekerja();
   if(tab === 'Pelanggan') pasangPelanggan();
@@ -606,6 +671,7 @@ function refresh(){
   if(tab === TAB_PJ) pasangPJ();
   if(tab === TAB_BK) pasangBankinAk();
   if(tab === TAB_PB) pasangPB();
+  if(tab === 'Belanja') pasangElaun();
   if(tab === 'Petty Cash') pasangBoSemua();
   if(tab === TAB_LP) pasangLP();
   if(tab === 'Galeri Apps') pasangGaleri();

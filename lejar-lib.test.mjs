@@ -243,3 +243,9 @@ test('Pihak berkaitan: dibayar Dato\' → 2061, Datin → 2060, syarikat berkait
   assert.ok(L.seimbang(j));
   assert.deepEqual(j.baris.map(b => [b.kod, b.dr, b.cr]), [['2060', 20000, 0], ['2061', 10000, 0], ['1010', 0, 30000]]);
 });
+
+test('Elaun Pengurusan → 6015 (belanja), dibayar tunai laci', () => {
+  const [j] = L.jurnalEntri({id: 'tk-elaun-2026-12-17', jenis: 'belanja', kategori: 'Elaun Pengurusan', tarikh: '2026-12-17', amaun: 100, bayar: 'Tunai'}, 'lion-king');
+  assert.deepEqual(j.baris.map(b => [b.kod, b.dr, b.cr]), [['6015', 10000, 0], ['1010', 0, 10000]]);
+  assert.equal(j.isu.length, 0);
+});
