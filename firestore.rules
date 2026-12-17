@@ -396,6 +396,16 @@ service cloud.firestore {
       allow read, write: if !(cawangan in ['pejabat', 'media']) && cawangan != 'mama-lion' && dalaman();
     }
 
+    // 📎 Slip bayaran bank / transfer bagi rekod Belanja & Pembelian (17 Dis 2026): akaun/{unit}/entri_slip/{entriId}
+    match /akaun/{cawangan}/entri_slip/{id} {
+      allow read, delete: if pemilikAkaun() || kewanganSyarikat()
+        || (!(cawangan in ['pejabat', 'media']) && cawangan != 'mama-lion' && dalaman());
+      allow create, update: if (pemilikAkaun() || kewanganSyarikat()
+          || (!(cawangan in ['pejabat', 'media']) && cawangan != 'mama-lion' && dalaman()))
+        && request.resource.data.jenis in ['pdf', 'gambar']
+        && request.resource.data.data is string && request.resource.data.data.size() < 1040000;
+    }
+
     // Rekod pekerja (IC, gaji, bank) & advance/OT manual: pemilik sahaja
     match /akaun/{cawangan}/pekerja/{id} {
       allow read, write: if pemilikAkaun() || hrAdmin();

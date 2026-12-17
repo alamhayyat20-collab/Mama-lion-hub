@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.17-2">
+<meta name="app-versi" content="2026.12.17-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -362,18 +362,77 @@ function subscribeBulan(){
 }
 function stopListeners(){ hentiPJ(); unsubPindah.forEach(f => f()); unsubPindah = []; modulPK.henti(); if(unsubOrderBulan){ unsubOrderBulan(); unsubOrderBulan = null; } [unsubBulan,unsubPetty,unsubHutang,unsubHRBulan,...unsubHR].forEach(f => f && f()); unsubBulan=unsubPetty=unsubHutang=unsubHRBulan=null; unsubHR=[]; }
 
+// 📎 BAYARAN BANK / TRANSFER (17 Dis 2026): akaun bank syarikat (MBB / CIMB…), no. rujukan & slip transfer (PDF / gambar)
+//   Slip disimpan berasingan: akaun/{unit}/entri_slip/{entriId} {data (dataURL), jenis 'pdf'|'gambar', nama, saiz} — entri hanya simpan slip {jenis, nama, saiz}
+const SLIP_MAKS = 750 * 1024;   // had dokumen Firestore 1 MB (base64 +33%)
+let slipDraf = null;
+const COL_SLIP = () => collection(store, 'akaun', cawangan, 'entri_slip');
+function htmlBayarBank(d){
+  langganAkaunBank();
+  const bank = (akaunBank || []).filter(a => a.aktif !== false), pilih = d.bankAkaun?.id || '';
+  return `<div id="bankBox" class="card" style="background:#eff6ff;box-shadow:none;${d.bayar === 'Bank / Transfer' ? '' : 'display:none'}"><b>🏦 Bayaran bank / transfer</b>
+    <div class="two"><div><label>Dari akaun bank syarikat</label><select id="f_bankAkaun"><option value="">— pilih akaun —</option>${bank.map(a => `<option value="${esc(a.id)}" ${a.id === pilih ? 'selected' : ''}>${esc(a.bank)} (${esc(a.akhir)})${a.nama ? ' · ' + esc(a.nama) : ''}</option>`).join('')}</select>
+        ${bank.length ? '' : '<div class="muted" style="font-size:11px">Tiada akaun bank — tambah di 💰 Kewangan → 🏦 Bank-in Tunai → Akaun bank syarikat.</div>'}</div>
+      <div><label>No. rujukan transaksi</label><input id="f_rujukan" value="${esc(d.rujukan || '')}" placeholder="cth: MBB 2612170001234"></div></div>
+    <label>Slip transfer (PDF atau gambar) — wajib</label><input type="file" id="f_slip" accept="application/pdf,image/*">
+    <div id="slipStatus" class="muted" style="font-size:12px">${slipDraf ? `✅ ${esc(slipDraf.nama)} (${slipDraf.jenis === 'pdf' ? 'PDF' : 'gambar'}, ${Math.round(slipDraf.saiz / 1024)} KB) — akan disimpan bersama rekod.` : d.slip ? `📎 Slip sedia ada: ${esc(d.slip.nama || d.slip.jenis)}${editing ? ` · <a href="#" onclick="AK.lihatSlip('${editing.id}');return false">Lihat</a>` : ''} — pilih fail baharu untuk ganti.` : 'PDF ≤ 750 KB, atau gambar / screenshot (dikecilkan automatik).'}</div></div>`;
+}
+async function bacaSlip(f){
+  if(f.type === 'application/pdf' || /\.pdf$/i.test(f.name)){
+    if(f.size > SLIP_MAKS) throw new Error(`PDF terlalu besar (${Math.round(f.size / 1024)} KB, had 750 KB) — ambil screenshot slip & muat naik sebagai gambar`);
+    const data = await new Promise((ok, gagal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = gagal; r.readAsDataURL(f); });
+    return {data, jenis: 'pdf', nama: f.name.slice(0, 80), saiz: f.size};
+  }
+  if(!/^image\//.test(f.type)) throw new Error('Hanya PDF atau gambar');
+  const data = await capGambar(f, null, 1400, 0.72);
+  return {data, jenis: 'gambar', nama: f.name.slice(0, 80), saiz: Math.round(data.length * 0.75)};
+}
+function pasangBayarBank(){
+  const by = $('#f_bayar'), box = $('#bankBox'); if(!by || !box) return;
+  by.addEventListener('change', () => { box.style.display = by.value === 'Bank / Transfer' ? '' : 'none'; });
+  $('#f_slip').onchange = async e => { const f = e.target.files[0]; if(!f) return; const st = $('#slipStatus');
+    try{ st.textContent = 'Membaca fail…'; slipDraf = await bacaSlip(f); st.innerHTML = `✅ ${esc(slipDraf.nama)} (${slipDraf.jenis === 'pdf' ? 'PDF' : 'gambar'}, ${Math.round(slipDraf.saiz / 1024)} KB) — akan disimpan bersama rekod.`; }
+    catch(err){ slipDraf = null; e.target.value = ''; st.innerHTML = `<span class="neg">⚠ ${esc(err.message)}</span>`; } };
+}
+function dataBayarBank(data){
+  if(data.bayar !== 'Bank / Transfer'){ data.bankAkaun = null; data.rujukan = ''; data.slip = null; return true; }
+  const id = val('#f_bankAkaun'), a = (akaunBank || []).find(x => x.id === id);
+  data.bankAkaun = a ? {id: a.id, bank: a.bank, akhir: a.akhir} : null; data.rujukan = val('#f_rujukan');
+  data.slip = editing?.data?.slip || null;
+  if(!a && (akaunBank || []).length && !confirm('Akaun bank syarikat belum dipilih. Simpan juga?')) return false;
+  if(!slipDraf && !data.slip && !confirm('Tiada slip transfer dilampirkan.\n\nSimpan juga? Rekod akan ditanda "⚠ tiada slip" sehingga slip dimuat naik.')) return false;
+  return true;
+}
+async function lihatSlip(id, unit = cawangan){
+  try{ const sn = await getDoc(doc(collection(store, 'akaun', unit, 'entri_slip'), id)); if(!sn.exists()) return toast('Slip tidak dijumpai');
+    const x = sn.data();
+    if(x.jenis === 'pdf'){ const b = await (await fetch(x.data)).blob(), u = URL.createObjectURL(b), w = window.open(u, '_blank');
+      if(!w){ const a = document.createElement('a'); a.href = u; a.download = x.nama || 'slip.pdf'; a.click(); } setTimeout(() => URL.revokeObjectURL(u), 60000); return; }
+    bukaModal(`<h3 style="margin-top:0">📎 Slip transfer</h3><img src="${x.data}" alt="Slip" style="max-width:100%;border-radius:8px"><div class="row" style="margin-top:8px"><a href="${x.data}" download="${esc(x.nama || 'slip.jpg')}" style="padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;text-decoration:none;font-size:13px">⬇ Muat turun</a><button class="small" id="slTutup">Tutup</button></div>`);
+    $('#slTutup').onclick = tutupModal;
+  }catch(e){ toast('⚠ ' + (e.code || e.message)); }
+}
 async function simpan(data){
   if(await semakKunci(data.tarikh, ...(editing?.data?.tarikh ? [editing.data.tarikh] : []))) return;
   data.bulan = data.tarikh.slice(0,7);
   data.cawangan = cawangan;
+  const slip = slipDraf;
   try {
+    let id;
     if(editing){
+      id = editing.id;
       await updateDoc(doc(COL, editing.id), {...data, dikemaskini_oleh:nama, dikemaskini:serverTimestamp()});
       toast('✅ Rekod dikemas kini');
     } else {
-      await addDoc(COL, {...data, assignedUid:user.uid, oleh:nama, dicipta:serverTimestamp()});
+      id = (await addDoc(COL, {...data, assignedUid:user.uid, oleh:nama, dicipta:serverTimestamp()})).id;
       toast('✅ Rekod disimpan');
     }
+    if(slip && data.bayar === 'Bank / Transfer'){
+      try{ await setDoc(doc(COL_SLIP(), id), {...slip, entriId: id, oleh: nama, masa: Date.now()});
+        await updateDoc(doc(COL, id), {slip: {jenis: slip.jenis, nama: slip.nama, saiz: slip.saiz, oleh: nama, masa: Date.now()}}); toast('📎 Slip transfer disimpan'); }
+      catch(e){ toast('⚠ Rekod disimpan tetapi slip gagal dimuat naik: ' + (e.code || e.message)); }
+    }
+    slipDraf = null;
     editing = null;
     renderTab();
   } catch(e){ onErr(e); toast('⚠ Gagal simpan: '+(e.code||e.message)); }
@@ -383,12 +442,13 @@ async function padam(id){
   const e = entri.find(x => x.id === id) || hutangAll.find(x => x.id === id) || pettyAll.find(x => x.id === id);
   if(e?.tarikh && await semakKunci(e.tarikh)) return;
   if(!confirm('Padam rekod ini? Tindakan ini tidak boleh dibatalkan.')) return;
-  try { await deleteDoc(doc(COL, id)); toast('🗑 Rekod dipadam'); if(editing?.id===id){ editing=null; renderTab(); } }
+  try { await deleteDoc(doc(COL, id)); if(e?.slip) await deleteDoc(doc(COL_SLIP(), id)).catch(() => {}); toast('🗑 Rekod dipadam'); if(editing?.id===id){ editing=null; renderTab(); } }
   catch(e){ onErr(e); }
 }
 function mulaEdit(id){
   const e = entri.find(x => x.id===id) || hutangAll.find(x => x.id===id) || pettyAll.find(x => x.id===id);
   if(!e) return;
+  slipDraf = null;
   editing = {id, data:e};
   const peta = {jualan:'Jualan', pembelian:'Pembelian', belanja:'Belanja', petty:'Petty Cash'};
   tab = peta[e.jenis] || tab;
@@ -434,7 +494,7 @@ function senaraiPengarah(){
     <div class="scroll"><table>${l.map(e => `<tr><td><b>${fmtTarikh(e.tarikh)}</b></td><td>${(e.butiran || []).map(x => `${esc(x.pengambil)}${x.tujuan ? ' · ' + esc(x.tujuan) : ''} <b>${RM(x.amaun)}</b>${x.lulus ? ` <span class="muted">(lulus ${esc(x.lulus)})</span>` : ''}`).join('<br>') || esc(e.perkara)}</td>
       <td class="r"><b>${RM(e.amaun)}</b></td></tr>`).join('')}</table></div></div>`;
 }
-window.AK = { padam, mulaEdit, tandaLunas, batal(){ editing=null; renderTab(); }, pindahPejabat: id => pindahPejabat(id), batalPindah };
+window.AK = { padam, mulaEdit, lihatSlip, tandaLunas, batal(){ editing=null; slipDraf=null; renderTab(); }, pindahPejabat: id => pindahPejabat(id), batalPindah };
 
 // ---------- Kiraan ----------
 function kira(list){
@@ -565,6 +625,7 @@ function formPembelian(){
       <div><label>Amaun (RM)</label><input type="number" inputmode="decimal" step="0.01" id="f_amaun" value="${d.amaun??''}" placeholder="0.00"></div>
       <div><label>Cara bayar</label><select id="f_bayar">${opts(CARA_BAYAR, d.bayar)}</select></div>
     </div>
+    ${htmlBayarBank(d)}
     <p class="muted" style="margin-top:-4px">Pilih "Petty Cash" jika dibayar dari tabung petty cash (baki akan ditolak). Pilih "Kredit (Hutang)" jika belum bayar pembekal.</p>
     <button class="primary" style="width:100%;padding:14px" id="btnSimpan">${editing?'Kemas Kini':'Simpan Pembelian'}</button>
   </div>`;
@@ -583,6 +644,7 @@ function formBelanja(){
       <div><label>Amaun (RM)</label><input type="number" inputmode="decimal" step="0.01" id="f_amaun" value="${d.amaun??''}" placeholder="0.00"></div>
       <div><label>Cara bayar</label><select id="f_bayar">${opts(CARA_BAYAR_B, d.bayar)}</select></div>
     </div>
+    ${htmlBayarBank(d)}
     <button class="primary" style="width:100%;padding:14px" id="btnSimpan">${editing?'Kemas Kini':'Simpan Belanja'}</button>
   </div>`;
 }
@@ -611,6 +673,7 @@ function pasangForm(){
   // petty arah
   const setArah = a => { $('#f_arah').value = a; $('#arahKeluar').className = a==='keluar'?'primary':''; $('#arahMasuk').className = a==='masuk'?'primary':''; $('#katBox').style.display = a==='masuk'?'none':''; };
   if($('#arahKeluar')){ $('#arahKeluar').onclick = () => setArah('keluar'); $('#arahMasuk').onclick = () => setArah('masuk'); }
+  pasangBayarBank();
 
   $('#btnSimpan').onclick = async () => {
     const tarikh = val('#f_tarikh');
@@ -630,12 +693,14 @@ function pasangForm(){
         guna_petty: bayar==='Petty Cash', petty_arah: bayar==='Petty Cash' ? 'keluar' : null,
         hutang: bayar==='Kredit (Hutang)' && !(editing?.data?.lunas), lunas: editing?.data?.lunas || false};
       if(!data.perkara) return toast('Sila isi perkara / item');
+      if(!dataBayarBank(data)) return;
     } else if(tab==='Belanja'){
       const bayar = val('#f_bayar');
       data = {jenis:'belanja', tarikh, kategori:val('#f_kategori'), perkara:val('#f_perkara'), amaun:num('#f_amaun'), bayar,
         guna_petty: bayar==='Petty Cash', petty_arah: bayar==='Petty Cash' ? 'keluar' : null, hutang:false};
       if($('#f_kenderaan')){ data.kenderaan = val('#f_kenderaan'); data.pengambil = val('#f_pengambil'); }
       if(!data.perkara) return toast('Sila isi perkara');
+      if(!dataBayarBank(data)) return;
     } else {
       const arah = val('#f_arah');
       data = {jenis:'petty', tarikh, petty_arah:arah, kategori: arah==='masuk' ? 'Top-up' : val('#f_kategori'), perkara:val('#f_perkara'), amaun:num('#f_amaun'), bayar:'Petty Cash', guna_petty:true, hutang:false};
@@ -654,6 +719,9 @@ function barisAksi(e){
     ? `<button class="small" onclick="AK.pindahPejabat('${e.id}')" title="Kos kenderaan syarikat — catat di Pejabat / HQ">➡ Pejabat</button>` : '';
   return `<div class="aksi">${pindah}<button class="small" onclick="AK.mulaEdit('${e.id}')">Edit</button>${isOwner ? `<button class="small danger" onclick="AK.padam('${e.id}')">Padam</button>` : ''}</div>`;
 }
+const tagSlip = e => e.bayar !== 'Bank / Transfer' || e.sumber ? '' : e.slip
+  ? `<button class="small" onclick="AK.lihatSlip('${e.id}')" title="${esc(e.slip.nama || '')}">📎 Slip${e.slip.jenis === 'pdf' ? ' (PDF)' : ''}</button>${e.rujukan ? ` <span class="muted">Ruj: ${esc(e.rujukan)}</span>` : ''} `
+  : `<span class="tag bad" title="Edit rekod untuk muat naik slip transfer">⚠ tiada slip</span>${e.rujukan ? ` <span class="muted">Ruj: ${esc(e.rujukan)}</span>` : ''} `;
 function senarai(jenis){
   const list = entri.filter(e => e.jenis===jenis);
   const tot = sum(list, e => e.amaun);
@@ -665,7 +733,7 @@ function senarai(jenis){
       <td class="r"><b>${RM(e.amaun)}</b><br>${barisAksi(e)}</td></tr>`).join('');
   } else {
     rows = list.map(e => `<tr><td><b>${fmtTarikh(e.tarikh)}</b><br><span class="tag">${esc(e.kategori)}</span></td>
-      <td>${esc(e.perkara)}${e.pembekal?`<br><span class="muted">${esc(e.pembekal)}${e.invois?' • '+esc(e.invois):''}</span>`:''}<br><span class="tag ${e.hutang?'warn':''}">${esc(e.bayar)}${e.hutang?' — belum bayar':''}${e.lunas?' — lunas':''}</span></td>
+      <td>${esc(e.perkara)}${e.pembekal?`<br><span class="muted">${esc(e.pembekal)}${e.invois?' • '+esc(e.invois):''}</span>`:''}<br>${tagSlip(e)}<span class="tag ${e.hutang?'warn':''}">${esc(e.bayar)}${e.bankAkaun ? ' · ' + esc(e.bankAkaun.bank) + ' (' + esc(e.bankAkaun.akhir) + ')' : ''}${e.hutang?' — belum bayar':''}${e.lunas?' — lunas':''}</span></td>
       <td class="r"><b>${RM(e.amaun)}</b><br>${barisAksi(e)}</td></tr>`).join('');
   }
   return `<div class="card"><div class="section-title"><h3>Rekod ${fmtBulan(bulan)}</h3><b>${RM(tot)}</b></div>
