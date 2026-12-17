@@ -32,10 +32,12 @@ export function modulPelanggan(ctx){
   // 📇 Pindah kad lama: kaunter sehingga KAD_LAMA_TAMAT; Akaun (pemilik) bila-bila masa
   const hariMY = () => new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kuala_Lumpur'});
   const bolehKadLama = a => !a.kadLama && (AKAUN || hariMY() <= KAD_LAMA_TAMAT);
+  // Geng Lion (ctx.tanpaProfil): selepas tindakan / batal, tutup borang — tidak buka profil (elak muat semua ahli)
+  const kembali = id => ctx.tanpaProfil ? ctx.tutup?.() : bukaProfil({ahli: id});
   const TINDAKAN_KAD = ['Dicop "DIPINDAH" & dipulangkan kepada pelanggan', 'Dikutip oleh kaunter', 'Dikoyak / dimusnahkan'];
   // Jimat kuota: kemas kini SATU ahli dalam senarai (bukan muat semula semua ahli selepas setiap tindakan)
   async function segarSatu(id){
-    if(!ahli) return pastikanAhli();
+    if(!ahli) return ctx.tanpaProfil ? null : pastikanAhli();
     try{ const s = await fs.getDoc(fs.doc(store, 'ahli', id)); const i = ahli.findIndex(x => x.id === id);
       if(s.exists()){ const v = {id, ...s.data()}; if(i >= 0) ahli[i] = v; else ahli.push(v); } else if(i >= 0) ahli.splice(i, 1);
     }catch(e){ console.warn('segarSatu', e); }
@@ -217,18 +219,18 @@ export function modulPelanggan(ctx){
       ${ctx.mintaPinCop ? '<div class="muted" style="font-size:12.5px;margin-top:4px">🔒 Perlu PIN Supervisor / Manager / Admin selepas tekan butang di bawah.</div>' : ''}
       <button class="primary" data-cm="ok" style="width:100%;padding:13px;margin-top:10px">⭐ BERI 1 COP</button></div>`);
     const q = s => document.querySelector(s);
-    q('[data-cm-tutup]').onclick = () => bukaProfil({ahli: a.id});
+    q('[data-cm-tutup]').onclick = () => kembali(a.id);
     q('[data-cm="ok"]').onclick = async () => {
       const sebab = q('[data-cm="sebab"]').value.trim(), plat = q('[data-cm="plat"]').value;
       if(sebab.length < 5) return ctx.toast('Sila tulis sebab cop diberi (sekurang-kurangnya 5 huruf)');
       let pelulus = ctx.pengguna();
-      if(ctx.mintaPinCop){ pelulus = await ctx.mintaPinCop(); if(!pelulus) return bukaProfil({ahli: a.id}); }
+      if(ctx.mintaPinCop){ pelulus = await ctx.mintaPinCop(); if(!pelulus) return kembali(a.id); }
       try{
         const s0 = await fs.getDoc(fs.doc(store, 'ahli', a.id)); const b = s0.exists() ? {id: a.id, ...s0.data()} : a, t = Date.now();
         const r = tambahCop(b, {orderId: 'manual-' + t, plat: plat || 'MANUAL' + t, cawangan: ctx.cawangan(), tarikh: 'manual-' + t, paksa: true});
         await fs.updateDoc(fs.doc(store, 'ahli', a.id), {...r.data, logManual: [...(b.logManual || []), {t, oleh: pelulus, apa: '+1 cop', sebab, plat}], dikemaskini: t});
         log(a, '+1 cop manual', `${sebab}${plat ? ' · ' + plat : ''} · diluluskan ${pelulus}`); ctx.logLuar?.('Cop manual Safari Members', `${a.nama} · ${a.kod} · ${sebab} · lulus ${pelulus}`);
-        ctx.toast(r.dapatFreeWash ? '✅ Cop ditambah — dapat 1 Free Wash' : '✅ Cop ditambah'); await segarSatu(a.id); ctx.selepasUbah?.(); bukaProfil({ahli: a.id});
+        ctx.toast(r.dapatFreeWash ? '✅ Cop ditambah — dapat 1 Free Wash' : '✅ Cop ditambah'); await segarSatu(a.id); ctx.selepasUbah?.(); kembali(a.id);
       }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
     };
   }
@@ -271,7 +273,7 @@ export function modulPelanggan(ctx){
       lukisTuntut(); kira(); });
     q('[data-kl-foto]').onchange = async e => { const f = e.target.files[0]; if(!f) return;
       try{ foto = await kecilFoto(f); const im = q('[data-kl-prev]'); im.src = foto; im.style.display = 'block'; }catch(_){ ctx.toast('Gagal baca gambar'); } };
-    q('[data-kl-tutup]').onclick = () => bukaProfil({ahli: a.id});
+    q('[data-kl-tutup]').onclick = () => kembali(a.id);
     q('[data-kl-ok]').onclick = async () => {
       if(n == null) return ctx.toast('Pilih bilangan cop pada kad lama');
       if(!foto) return ctx.toast('Ambil gambar kad lama sebagai bukti');
@@ -284,13 +286,13 @@ export function modulPelanggan(ctx){
       try{
         const s0 = await fs.getDoc(fs.doc(store, 'ahli', a.id)), b = s0.exists() ? {id: a.id, ...s0.data()} : a, t = Date.now();
         const r = pindahKadLama(b, {bilCop: n, tuntut1: t1, tuntut2: t2, cawangan: ctx.cawangan?.() || '', oleh: pelulus, tindakan, kini: t});
-        if(!r.ok){ ctx.toast('⚠ ' + r.sebab); return bukaProfil({ahli: a.id}); }
+        if(!r.ok){ ctx.toast('⚠ ' + r.sebab); return kembali(a.id); }
         const butiran = `${n} cop${t1 ? ' · FW cop ke-' + g1 + ' sudah dituntut' : ''}${t2 ? ' · FW cop ke-' + g2 + ' sudah dituntut' : ''} → ${r.copMasuk} cop + ${r.dapatFreeWash} Free Wash · ${tindakan}`;
         await fs.setDoc(fs.doc(store, 'ahli', a.id, 'kadlama', 'utama'), {gambar: foto, t, oleh: pelulus, cawangan: ctx.cawangan?.() || '', bilCop: n, tuntut1: t1, tuntut2: t2, tindakan, kod: a.kod || '', nama: a.nama || ''});
         await fs.updateDoc(fs.doc(store, 'ahli', a.id), {...r.data, logManual: [...(b.logManual || []), {t, oleh: pelulus, apa: '📇 Pindah kad lama', sebab: butiran}]});
         log(a, '📇 Pindah kad lama', `${butiran} · diluluskan ${pelulus}`); ctx.logLuar?.('Pindah kad lama Safari Members', `${a.nama} · ${a.kod} · ${butiran} · lulus ${pelulus}`);
         ctx.toast(`✅ Kad lama dipindah — ${r.copMasuk} cop${r.dapatFreeWash ? ' + ' + r.dapatFreeWash + ' Free Wash' : ''}`);
-        await segarSatu(a.id); ctx.selepasUbah?.(); bukaProfil({ahli: a.id});
+        await segarSatu(a.id); ctx.selepasUbah?.(); kembali(a.id);
       }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); if(btn){ btn.disabled = false; btn.textContent = '📇 PINDAH KAD LAMA'; } }
     };
   }
@@ -300,7 +302,7 @@ export function modulPelanggan(ctx){
     ctx.buka(`<div class="cp-p"><div class="section-title between"><h3>📷 Kad lama — ${esc(a.nama || '')}</h3><button class="small" data-kl-tutup>✕</button></div>
       ${d?.gambar ? `<img src="${d.gambar}" style="max-width:100%;border-radius:10px">` : '<div class="muted">Tiada gambar.</div>'}
       ${d ? `<div class="muted" style="font-size:13px;margin-top:6px">${d.bilCop} cop · ${esc(fT(d.t))} · oleh ${esc(d.oleh || '')} · ${esc(d.tindakan || '')}</div>` : ''}</div>`);
-    document.querySelector('[data-kl-tutup]').onclick = () => bukaProfil({ahli: a.id});
+    document.querySelector('[data-kl-tutup]').onclick = () => kembali(a.id);
   }
   // Senarai kad lama yang sudah dipindah (Akaun)
   async function bukaSenaraiKadLama(){
@@ -329,7 +331,7 @@ export function modulPelanggan(ctx){
     lukisK();
     const q = s => document.querySelector(s), v = n => (q(`[data-ub="${n}"]`).value || '').trim();
     const baca = () => { kend = kend.map((x, i) => ({...x, plat: (q(`[data-ub-plat="${i}"]`)?.value || '').trim().toUpperCase(), model: (q(`[data-ub-model="${i}"]`)?.value || '').trim()})); };
-    q('[data-ub-tutup]').onclick = () => bukaProfil({ahli: a.id});
+    q('[data-ub-tutup]').onclick = () => kembali(a.id);
     q('[data-ub-tambah]').onclick = () => { baca(); kend.push({plat: '', model: ''}); lukisK(); pasangK(); };
     const pasangK = () => document.querySelectorAll('[data-ub-buang]').forEach(b => b.onclick = () => { baca(); kend.splice(+b.dataset.ubBuang, 1); lukisK(); pasangK(); });
     pasangK();
@@ -352,7 +354,7 @@ export function modulPelanggan(ctx){
         if(tel !== a.telefon){ await fs.deleteDoc(fs.doc(store, 'ahli_telefon', a.telefon)).catch(() => {}); await fs.setDoc(fs.doc(store, 'ahli_telefon', tel), {token: a.id}); }
         const beza = [v('nama') !== a.nama && 'nama', tel !== a.telefon && 'telefon', plat.join() !== (a.plat || []).join() && 'kenderaan', v('emel') !== (a.emel || '') && 'e-mel'].filter(Boolean);
         log(a, 'Ubah maklumat', beza.join(', ') || 'tiada perubahan utama');
-        ctx.toast('✅ Maklumat dikemas kini'); await segarSatu(a.id); ctx.selepasUbah?.(); bukaProfil({ahli: a.id});
+        ctx.toast('✅ Maklumat dikemas kini'); await segarSatu(a.id); ctx.selepasUbah?.(); kembali(a.id);
       }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
     };
   }
@@ -378,7 +380,7 @@ export function modulPelanggan(ctx){
       await fs.setDoc(fs.doc(store, 'ahli_telefon', b.telefon), {token: a.id});
       await fs.deleteDoc(fs.doc(store, 'ahli', b.id));
       log(a, 'Gabung rekod', `${b.kod} · ${b.nama} · ${paparTelefon(b.telefon)} digabung`);
-      ctx.toast('✅ Rekod digabung'); await pastikanAhli(true); ctx.selepasUbah?.(); bukaProfil({ahli: a.id});
+      ctx.toast('✅ Rekod digabung'); await pastikanAhli(true); ctx.selepasUbah?.(); kembali(a.id);
     }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
   }
 

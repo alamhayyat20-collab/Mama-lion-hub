@@ -18,6 +18,7 @@ import { modulParol } from '../parol-lib.js?v=2026.12.13-1';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.17-1';   // ⭐ Pindah kad lama & +1 Cop dari Queue (kuasa 🎁)
 import { KAMUS_UMUM, KAMUS_PEKERJA } from '../kamus-en.js?v=2026.12.08-1';
 pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA], kunci: 'bahasa', tempat: '#bahasaBox', ringkas: true});
 
@@ -868,7 +869,8 @@ function viewQueue(){
         ${ke ? `<button class="btn" data-qedit="${o.id}">✏️ Edit</button>` : ''}
         <button class="btn" data-qfoto="${o.id}">📷 Gambar${fotoKQ.some(f => f.orderId === o.id) ? ` (${fotoKQ.filter(f => f.orderId === o.id).length})` : ''}</button>
         ${o.freeWash ? (kfw ? `<button class="btn emas" data-qfw="${o.id}">🎁 Tebus Free Wash</button>` : kk ? '<span class="tag">🎁 Free Wash: tebus di kaunter / pekerja berkuasa 🎁</span>' : '') : !kk ? '' : `<button class="btn emas" data-qbayar="${o.id}">💳 Bayar</button>`}</div>`}
-      ${!kp && kfw && o.freeWash ? `<div class="row"><button class="btn emas" data-qfw="${o.id}">🎁 Tebus Free Wash</button></div>` : ''}</div>`; }).join('');
+      ${!kp && kfw && o.freeWash ? `<div class="row"><button class="btn emas" data-qfw="${o.id}">🎁 Tebus Free Wash</button></div>` : ''}
+      ${kfw && o.ahli && !o.freeWash && o.pakejId !== 'bike-wash' ? `<div class="row"><button class="btn" data-qahli="${o.id}" style="border:2px solid var(--emas)">⭐ Kad ahli: 🎁 Free Wash · 📇 Kad lama · ⭐ Cop</button></div>` : ''}</div>`; }).join('');
   $('#app').innerHTML = pilihCawHtml() + `<div class="muted center" style="margin:-4px 0 8px">Queue kaunter <b>${esc(namaCaw(cawO))}</b> — dikemas kini serentak dengan kaunter</div>` + tp + (q || (tp ? '' : '<div class="card muted center" style="padding:30px">Tiada kenderaan dalam queue.</div>'));
   pasangPilihCaw(); muatOG();
   $$('[data-dkberi]').forEach(b => b.onclick = () => { const [id, a] = b.dataset.dkberi.split('|'); beriDiskaunPK(aktifQ.find(o => o.id === id), +a); });
@@ -877,6 +879,7 @@ function viewQueue(){
   $$('[data-qbay]').forEach(x => x.onchange = () => KT.tukarBay(aktifQ.find(o => o.id === x.dataset.qbay), cawO, x.value).catch(onErr));
   $$('[data-qbayar]').forEach(b => b.onclick = () => bayarQ(aktifQ.find(o => o.id === b.dataset.qbayar)));
   $$('[data-qfw]').forEach(b => b.onclick = () => bayarQ(aktifQ.find(o => o.id === b.dataset.qfw), true));
+  $$('[data-qahli]').forEach(b => b.onclick = () => bukaAhliQ(aktifQ.find(o => o.id === b.dataset.qahli)));
   $$('[data-qfoto]').forEach(b => b.onclick = () => fotoKeadaanQ(aktifQ.find(o => o.id === b.dataset.qfoto)));
   $$('[data-qedit]').forEach(b => b.onclick = () => editQ(aktifQ.find(o => o.id === b.dataset.qedit)));
   $$('[data-tpok]').forEach(b => b.onclick = async () => { const t = tempahanQ.find(x => x.id === b.dataset.tpok); b.disabled = true;
@@ -975,6 +978,61 @@ function editQ(o){
       KT.cermin({...o, ...data, sejarahEdit: undefined}, cawO); logTindakan('Edit queue', `${plat}: ${ubah.join(', ')}`);
       toast(`✅ ${plat} dikemas kini`); delete $('#app').dataset.sibuk; render();
     }catch(e){ $('#eqSimpan').disabled = false; onErr(e); }
+  };
+}
+// ⭐ Butang ahli dalam Queue Geng Lion (17 Dis 2026, keputusan Dato') — pekerja berkuasa 🎁 sahaja; motosikal tidak layak.
+// 🎁 Tebus Free Wash pada order biasa (tukar order → Free Wash, kemudian bayar/tebus dengan PIN) · 📇 Pindah kad lama · ⭐ +1 Cop (PIN sendiri)
+function modalGL(html){
+  tutupModalGL();
+  const w = document.createElement('div'); w.id = 'glModal'; w.style.cssText = 'position:fixed;inset:0;background:#0008;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto';
+  w.innerHTML = `<div class="card" style="width:100%;max-width:460px;margin:20px 0">${html}</div>`;
+  w.onclick = e => { if(e.target === w) tutupModalGL(); };
+  document.body.appendChild(w);
+}
+const tutupModalGL = () => document.getElementById('glModal')?.remove();
+let MPG = null;
+const mpg = () => MPG ||= modulPelanggan({store, mod: 'pekerja', log: false, tanpaProfil: true,
+  fs: {collection, doc, getDoc, getDocs, query, where, arrayUnion, deleteDoc,
+    setDoc: (r, d, o) => o ? setDoc(r, {...d, ...tanda()}, o) : setDoc(r, {...d, ...tanda()}),
+    updateDoc: (r, d) => updateDoc(r, {...d, ...tanda()})},
+  buka: modalGL, tutup: tutupModalGL, toast, pengguna: () => saya.nama, cawangan: () => cawO,
+  pautanKad: id => new URL('../pelanggan/#k=' + id, location.href).href,
+  copManual: () => adaKuasa(saya, 'freewash'), logLuar: (t, b) => logTindakan(t, b),
+  mintaPinCop: async () => (await sahkanPinPG('Sahkan dengan PIN anda (kuasa 🎁)')) ? `${saya.nama} (PIN)` : null,
+  selepasUbah: () => render()});
+async function bukaAhliQ(o){
+  if(!o?.ahli) return;
+  if(!adaKuasa(saya, 'freewash')) return toast('Tiada kuasa 🎁 — minta Dato\' / Datin tanda di Pentadbiran → Pekerja');
+  if(o.pakejId === 'bike-wash') return toast('Motosikal tidak layak Free Wash / cop');
+  let a = null;
+  try{ const sn = await getDoc(doc(store, 'ahli', o.ahli.id)); if(sn.exists()) a = {id: sn.id, ...sn.data()}; }catch(e){ return onErr(e); }
+  if(!a) return toast('Ahli tidak dijumpai');
+  const k = keadaanKad(a), pfw = itemTK('pakej').find(p => p.id === TK.pakejFreeWash) || itemTK('pakej')[0];
+  const samaPakej = o.pakejId === pfw?.id, adaDiskaun = !!(o.diskaunBeri || o.diskaunMinta);
+  const kadLamaBoleh = !a.kadLama && hariIni() <= '2026-12-31';
+  modalGL(`<div class="between"><h3 style="margin:0">⭐ ${esc(a.nama || '')} <small class="muted">${esc(a.kod || '')}</small></h3><button class="btn" id="ahQTutup" style="padding:6px 10px">✕</button></div>
+    <div class="muted" style="margin:6px 0">${esc(o.plat)} · ${esc(o.pakej)} · Cop dalam kad: <b>${k.bil}/${KAD.saiz}</b> · 🎁 Free Wash sedia: <b>${k.freeWash.length}</b>${a.kadLama ? ` · 📇 kad lama sudah dipindah (${a.kadLama.bilCop} cop)` : ''}</div>
+    ${k.freeWash.length ? `<button class="btn emas" id="ahQFW" style="width:100%;margin-top:6px">🎁 TEBUS FREE WASH<br><small>${samaPakej ? `Pakej ${esc(o.pakej)} jadi RM0 · sahkan dengan PIN` : `Hanya untuk pakej ${esc(pfw?.nama || '')} — order ini ${esc(o.pakej)} (✏️ Edit pakej dahulu)`}</small></button>`
+      : '<div class="card muted" style="margin:6px 0;padding:10px">Tiada Free Wash dalam kad digital. Pelanggan bawa kad cop lama? Pindah kad lama dahulu.</div>'}
+    <div class="grid2" style="margin-top:8px">${kadLamaBoleh ? '<button class="btn" id="ahQKL">📇 Pindah kad lama</button>' : '<button class="btn" disabled title="Sudah dipindah / tarikh akhir 31 Dis 2026 telah lepas">📇 Kad lama —</button>'}<button class="btn" id="ahQCop">⭐ +1 Cop</button></div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">Semua tindakan disahkan dengan PIN anda dan direkod dalam log. ⭐ +1 Cop hanya untuk cop yang tertinggal (sebab wajib).</p>`);
+  $('#ahQTutup').onclick = tutupModalGL;
+  if($('#ahQKL')) $('#ahQKL').onclick = () => mpg().aksiAhli(a.id, 'kadlama', o.plat);
+  $('#ahQCop').onclick = () => mpg().aksiAhli(a.id, 'cop', o.plat);
+  if($('#ahQFW')) $('#ahQFW').onclick = async () => {
+    if(!samaPakej) return toast(`Free Wash hanya untuk pakej ${pfw?.nama || ''} — tekan ✏️ Edit untuk tukar pakej dahulu`);
+    if(adaDiskaun) return toast('Batalkan diskaun dahulu — Free Wash tidak boleh digabung dengan diskaun');
+    const c = aktifQ.find(x => x.id === o.id) || o;
+    if(c.freeWash || c.bayar) return toast('Order ini sudah dikemas kini — muat semula');
+    const nilai = r2((Number(c.hargaPakej) || 0) + (Number(c.tambahanKenderaan) || 0)), jk = r2((Number(c.jumlahKasar) || 0) - nilai);
+    if(jk < 0) return toast('Jumlah order tidak sah — semak di kaunter');
+    if(!confirm(`Tebus Free Wash untuk ${c.plat} (${a.kod || ''})?\nPakej ${c.pakej} ${RM(nilai)} → RM0.00${jk > 0 ? `\nBaki add-on perlu dibayar: ${RM(jk)}` : ''}`)) return;
+    const fwId = [...k.freeWash].sort((x, y) => x.tamat - y.tamat)[0].id;
+    const upd = {freeWash: {fwId, nilai}, hargaPakej: 0, tambahanKenderaan: 0, jumlahKasar: jk, jumlah: jk,
+      ...(c.mo ? {komisen: r2(Math.max(0, (Number(c.komisen) || 0) - (Number(KOM[c.pakejId]) || 0)))} : {}), dikemaskiniOleh: saya.nama, ...tanda()};
+    try{ await updateDoc(doc(store, 'lionsafari', cawO, 'order', c.id), upd); logTindakan('Pilih Free Wash (Queue)', `${c.plat} ${a.kod || ''}`);
+      tutupModalGL(); toast('🎁 Free Wash dipilih — sahkan tebus dengan PIN'); bayarQ({...c, ...upd}, true); }
+    catch(e){ onErr(e); }
   };
 }
 function bayarQ(o, tebus = false){

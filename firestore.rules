@@ -253,6 +253,21 @@ service cloud.firestore {
         && request.resource.data.freeWash.fwId == resource.data.freeWash.fwId
         && request.resource.data.freeWash.nilai == resource.data.freeWash.nilai
         && request.resource.data.freeWash.lulusId == request.resource.data.olehId;
+      // Kuasa 🎁 (Geng Lion, 17 Dis 2026): pilih Free Wash bagi order ahli biasa sebelum bayaran — pakej + caj kenderaan jadi RM0
+      allow update: if staffApp()
+        && olehKuasa(cawangan, 'freewash')
+        && resource.data.aktif == true && !('bayar' in resource.data)
+        && resource.data.get('freeWash', null) == null && resource.data.get('ahli', null) != null
+        && resource.data.get('diskaunBeri', null) == null && resource.data.get('pakejId', '') != 'bike-wash'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['freeWash', 'hargaPakej', 'tambahanKenderaan', 'jumlahKasar', 'jumlah', 'komisen',
+          'dikemaskiniOleh', 'olehId', 'olehCaw'])
+        && request.resource.data.hargaPakej == 0 && request.resource.data.tambahanKenderaan == 0
+        && request.resource.data.freeWash.keys().hasOnly(['fwId', 'nilai']) && request.resource.data.freeWash.fwId is string
+        && request.resource.data.freeWash.nilai == resource.data.hargaPakej + resource.data.get('tambahanKenderaan', 0)
+        && request.resource.data.jumlah == request.resource.data.jumlahKasar
+        && request.resource.data.jumlahKasar >= 0
+        && request.resource.data.jumlahKasar <= resource.data.jumlahKasar - request.resource.data.freeWash.nilai + 0.01
+        && request.resource.data.jumlahKasar >= resource.data.jumlahKasar - request.resource.data.freeWash.nilai - 0.01;
       // Kuasa ✏️ Edit: betulkan butiran order dalam queue (sebelum bayaran; jumlah = jumlah kasar)
       allow update: if staffApp()
         && olehKuasa(cawangan, 'edit')
@@ -746,11 +761,20 @@ service cloud.firestore {
         || (staffApp() && request.resource.data.olehCaw in ['mama-lion', 'lion-king'] && olehKuasa(request.resource.data.olehCaw, 'freewash')
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['freeWash', 'dikemaskini', 'olehId', 'olehCaw'])
             && request.resource.data.freeWash.size() == resource.data.freeWash.size())
+        // ⭐ Geng Lion kuasa 🎁 (17 Dis 2026): +1 cop manual & pindah kad lama (sekali sahaja); Free Wash tidak boleh dibuang
+        || (staffApp() && request.resource.data.olehCaw in ['mama-lion', 'lion-king'] && olehKuasa(request.resource.data.olehCaw, 'freewash')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cop', 'ganjaran', 'freeWash', 'kadSelesai', 'copTerakhir', 'jumlahServis', 'lawatan',
+              'kadAktif', 'kadAktifMasa', 'kadLama', 'logManual', 'dikemaskini', 'olehId', 'olehCaw'])
+            && request.resource.data.freeWash.size() >= resource.data.get('freeWash', []).size()
+            && (resource.data.get('kadLama', null) == null || request.resource.data.get('kadLama', null) == resource.data.kadLama))
         // 📤 Tanda kad digital sudah dihantar (senarai Belum terima kad di kaunter)
         || (staffApp() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kadDihantar']) && request.resource.data.kadDihantar is map);
       // 📇 Gambar kad cop fizikal lama (bukti pindah kad) — dalaman sahaja
       match /kadlama/{id} {
         allow read, write: if dalaman();
+        // Geng Lion kuasa 🎁: simpan gambar kad lama semasa pindah (sekali sahaja, tidak boleh ditimpa)
+        allow create: if staffApp() && request.resource.data.olehCaw in ['mama-lion', 'lion-king'] && olehKuasa(request.resource.data.olehCaw, 'freewash')
+          && request.resource.data.gambar is string && request.resource.data.gambar.size() < 900000;
       }
       match /sejarah/{id} {
         allow read: if true;
