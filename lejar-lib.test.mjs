@@ -249,3 +249,12 @@ test('Elaun Pengurusan → 6015 (belanja), dibayar tunai laci', () => {
   assert.deepEqual(j.baris.map(b => [b.kod, b.dr, b.cr]), [['6015', 10000, 0], ['1010', 0, 10000]]);
   assert.equal(j.isu.length, 0);
 });
+
+test('Hutang pembekal ditanda lunas ikut cara bayar sebenar (Dato\' → 2061, tunai → 1010, lama → 1030 + isu)', () => {
+  const asas = {id: 'h', jenis: 'pembelian', kategori: 'Sabun & Kimia', tarikh: '2026-12-01', amaun: 497, bayar: 'Kredit (Hutang)', lunas: true, tarikh_lunas: '2026-12-10'};
+  const kr = e => { const j = L.jurnalEntri(e, 'mama-lion').find(x => x.id.endsWith('/lunas')); return [j.baris.find(b => b.cr).kod, j.isu.length]; };
+  assert.deepEqual(kr({...asas, bayar_lunas: "Dibayar Dato' (peribadi)"}), ['2061', 0]);
+  assert.deepEqual(kr({...asas, bayar_lunas: 'Tunai'}), ['1010', 0]);
+  assert.deepEqual(kr({...asas, bayar_lunas: 'Bank / Transfer'}), ['1030', 0]);
+  assert.deepEqual(kr(asas), ['1030', 1]);
+});

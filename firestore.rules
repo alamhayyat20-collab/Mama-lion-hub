@@ -406,6 +406,16 @@ service cloud.firestore {
         && request.resource.data.data is string && request.resource.data.data.size() < 1040000;
     }
 
+    // 📄 Invois / resit pembekal (dokumen sokongan) bagi rekod Belanja & Pembelian (18 Dis 2026): akaun/{unit}/entri_dok/{id}
+    match /akaun/{cawangan}/entri_dok/{id} {
+      allow read, delete: if pemilikAkaun() || kewanganSyarikat()
+        || (!(cawangan in ['pejabat', 'media']) && cawangan != 'mama-lion' && dalaman());
+      allow create, update: if (pemilikAkaun() || kewanganSyarikat()
+          || (!(cawangan in ['pejabat', 'media']) && cawangan != 'mama-lion' && dalaman()))
+        && request.resource.data.data is string && request.resource.data.data.size() < 1040000
+        && request.resource.data.entriId is string;
+    }
+
     // Rekod pekerja (IC, gaji, bank) & advance/OT manual: pemilik sahaja
     match /akaun/{cawangan}/pekerja/{id} {
       allow read, write: if pemilikAkaun() || hrAdmin();

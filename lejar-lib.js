@@ -167,8 +167,9 @@ export function jurnalEntri(e, unit){
   // Hutang pembekal yang ditanda lunas → bayaran (dianggap melalui bank)
   if(b.kod === '2010' && e.lunas){
     const t = e.tarikh_lunas || e.tarikh;
-    out.push(jurnal(id + '/lunas', t, 'lunas', `Bayar hutang: ${perkara}`, [{kod: '2010', unit, dr: amaun, cr: 0}, {kod: '1030', unit, dr: 0, cr: amaun}],
-      ['Bayaran hutang dianggap melalui bank']));
+    const bl = akaunBayar(e.bayar_lunas || 'Bank / Transfer');   // cara bayar sebenar semasa "Tanda lunas" (lama: dianggap bank)
+    out.push(jurnal(id + '/lunas', t, 'lunas', `Bayar hutang: ${perkara}`, [{kod: '2010', unit, dr: amaun, cr: 0}, {kod: bl.kod === '2010' ? '1030' : bl.kod, unit, dr: 0, cr: amaun}],
+      e.bayar_lunas ? [] : ['Bayaran hutang dianggap melalui bank']));
   }
   return out;
 }
