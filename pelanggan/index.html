@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.05-1">
+<meta name="app-versi" content="2026.12.17-2">
 <meta name="theme-color" content="#0d2a20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -276,7 +276,7 @@ import { firebaseConfig } from '../firebase-config.js?v=2026.12.05-1';
 import { pasangLogoApps } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getFirestore, collection, doc, getDoc, getDocs, onSnapshot, updateDoc, setDoc, addDoc, writeBatch, query, orderBy, limit, arrayUnion, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { pasangSync } from '../sync-lib.js?v=2026.12.05-1';
+import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.05-1';
 import { kadPromoHtml, pasangCssKad } from '../promo-kad.js?v=2026.12.05-1';
 import { KAMUS, POLA } from './kamus-en.js?v=2026.12.05-1';
@@ -961,7 +961,7 @@ onSnapshot(doc(db, 'tetapan_ahli', 'kad'), s => { terapTetapanKad(s.data()); if(
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Butang 🔄 Sync: tarik data kad terkini & pastikan apps pelanggan versi terbaru
-pasangSync({store: db, tempat: '#syncBox', awalan: 'safari-members-'});
+pasangSync({store: db, tempat: '#syncBox', awalan: 'safari-members-', sebelum: () => sedangIsiBorang() ? 'Borang sedang diisi.' : ''});
 </script>
 </body>
 </html>

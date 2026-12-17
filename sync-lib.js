@@ -9,6 +9,10 @@
 //      buang cache lama & muat semula supaya semua telefon selari
 // Versi apps dibaca dari <meta name="app-versi" content="..."> setiap index.html.
 // Semakan versi juga dibuat sendiri setiap 5 minit & bila apps dibuka semula.
+// ⬆ KEMAS KINI AUTOMATIK (17 Dis 2026, permintaan Dato'): selain <meta app-versi>, setiap fail apps yang dimuatkan (HTML, JS, CSS)
+//   dipantau melalui ETag / Last-Modified GitHub Pages — sebarang push ke repo dikesan tanpa perlu naikkan versi secara manual.
+//   Bila ada perubahan, apps memuat semula SENDIRI apabila selamat: skrin dibuka, tiada borang / modal / medan sedang ditaip
+//   (fungsi `sebelum` setiap apps), data offline telah dihantar. Jika tidak selamat, cuba lagi setiap 60 s. Had: sekali setiap 10 minit (elak gelung).
 // =====================================================================
 import { waitForPendingWrites, disableNetwork, enableNetwork } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
 
@@ -90,7 +94,20 @@ export function pasangJam(tempat, {sebelum = null} = {}){
   return c;
 }
 
-export function pasangSync({store = null, tempat, awalan = '', sebelum = null} = {}){
+// ---- ⬆ Pemantauan fail apps (ETag / Last-Modified) ----
+const KUNCI_AUTO = 'ml_autoMuat';
+function failDipantau(){
+  const s = new Set([location.pathname]);
+  try{ performance.getEntriesByType('resource').forEach(e => { try{ const u = new URL(e.name); if(u.origin === location.origin && /\.(js|mjs|css|html|json)$/i.test(u.pathname)) s.add(u.pathname); }catch(_){} }); }catch(_){}
+  document.querySelectorAll('script[src],link[rel="stylesheet"]').forEach(x => { try{ const u = new URL(x.src || x.href, location.href); if(u.origin === location.origin) s.add(u.pathname); }catch(_){} });
+  return [...s].filter(p => !/\/sw\.js$/.test(p)).slice(0, 40);
+}
+async function tagFail(p){
+  try{ const r = await fetch(p, {method: 'HEAD', cache: 'no-store'}); if(!r.ok) return ''; return r.headers.get('etag') || r.headers.get('last-modified') || ''; }catch(_){ return ''; }
+}
+const sedangTaip = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
+
+export function pasangSync({store = null, tempat, awalan = '', sebelum = null, auto = true} = {}){
   if(!document.getElementById('syncCss')) document.head.insertAdjacentHTML('beforeend', `<style id="syncCss">${CSS}</style>`);
   const versi = versiApps();
   let btn = document.createElement('button');
@@ -108,18 +125,42 @@ export function pasangSync({store = null, tempat, awalan = '', sebelum = null} =
   // Jam digital di sebelah butang Sync (kecuali apps yang ada jam sendiri: #jam)
   if(!document.getElementById('jam')){ const el = typeof tempat === 'string' ? document.querySelector(tempat) : tempat; if(el) pasangJam(el, {sebelum: btn}); }
 
+  let jejak = null;   // Map laluan → ETag semasa apps dimuatkan
+  async function failBerubah(){
+    const L = failDipantau(), T = await Promise.all(L.map(tagFail));
+    if(!jejak){ jejak = new Map(L.map((p, i) => [p, T[i]])); return false; }
+    let ubah = false;
+    L.forEach((p, i) => { if(!T[i]) return; if(!jejak.has(p)) jejak.set(p, T[i]); else if(jejak.get(p) && jejak.get(p) !== T[i]) ubah = true; });
+    return ubah;
+  }
   async function semakVersi(diam = true){
-    if(!navigator.onLine || !versi) return false;
+    if(!navigator.onLine) return false;
     try{
-      const v = await versiPelayan();
-      adaBaru = !!v && v !== versi;
+      let v = '';
+      if(versi){ try{ v = await versiPelayan(); }catch(_){} }
+      const ubah = await failBerubah();
+      adaBaru = adaBaru || (!!v && v !== versi) || ubah;
       if(!sibuk) asal();
-      if(adaBaru && !diam) papar(`⬆ Versi baru apps tersedia (${v}). Tekan "Kemas kini".`);
+      if(adaBaru && auto) cubaAuto();
+      else if(adaBaru && !diam) papar(`⬆ Versi baru apps tersedia${v && v !== versi ? ' (' + v + ')' : ''}. Tekan "Kemas kini".`);
       return adaBaru;
     }catch(_){ return false; }
   }
+  // ⬆ Muat semula automatik bila selamat
+  let tAuto = null;
+  function cubaAuto(){
+    clearTimeout(tAuto);
+    if(!adaBaru || !auto) return;
+    let akhir = 0; try{ akhir = Number(sessionStorage.getItem(KUNCI_AUTO)) || 0; }catch(_){}
+    if(Date.now() - akhir < 10 * 60 * 1000){ if(!sibuk) asal(); return; }   // baru dimuat semula — tunggu tekan Kemas kini / semakan seterusnya
+    const halang = document.visibilityState !== 'visible' ? 'tersembunyi' : sibuk ? 'sibuk' : sedangTaip() ? 'taip' : (sebelum ? sebelum() : '');
+    if(halang){ tAuto = setTimeout(cubaAuto, 60 * 1000); return; }
+    try{ sessionStorage.setItem(KUNCI_AUTO, String(Date.now())); }catch(_){}
+    papar('⬆ Apps dikemas kini — memuat semula…', 3000);
+    sync({auto: true});
+  }
 
-  async function sync(){
+  async function sync({auto: modAuto = false} = {}){
     if(sibuk) return;
     if(!navigator.onLine){ set('gagal', 'Offline'); papar('📴 Tiada internet. Data yang dimasukkan disimpan dalam telefon dan akan dihantar sendiri bila online.', 4500); setTimeout(asal, 3000); return; }
     sibuk = true; set('jalan', 'Menyegerak…');
@@ -135,7 +176,8 @@ export function pasangSync({store = null, tempat, awalan = '', sebelum = null} =
       if(store){ await disableNetwork(store); await tidur(300); await enableNetwork(store); }
       if(baru){
         const amaran = sebelum ? sebelum() : '';
-        if(amaran && !confirm(`${amaran}\n\nMuat semula apps sekarang untuk versi baru?`)){ terakhir = jam(); sibuk = false; asal(); return; }
+        if(amaran && (modAuto || !confirm(`${amaran}\n\nMuat semula apps sekarang untuk versi baru?`))){ terakhir = jam(); sibuk = false; asal(); if(modAuto) tAuto = setTimeout(cubaAuto, 60 * 1000); return; }
+        try{ sessionStorage.setItem('ml_autoBaru', '1'); }catch(_){}
         set('jalan', 'Memuat versi baru…');
         await segarkanFail(awalan);
         location.reload();
@@ -152,11 +194,12 @@ export function pasangSync({store = null, tempat, awalan = '', sebelum = null} =
     }finally{ sibuk = false; }
   }
 
-  btn.onclick = sync;
+  btn.onclick = () => sync();
+  try{ if(sessionStorage.getItem('ml_autoBaru')){ sessionStorage.removeItem('ml_autoBaru'); setTimeout(() => papar(`✅ Apps telah dikemas kini (versi ${versi || 'terkini'})`, 3500), 1500); } }catch(_){}
   // semakan automatik: bila dibuka, setiap 5 minit & bila apps kembali ke depan
   setTimeout(() => semakVersi(false), 4000);
   setInterval(() => semakVersi(true), 5 * 60 * 1000);
-  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') semakVersi(true); });
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ if(adaBaru) cubaAuto(); else semakVersi(true); } });
   addEventListener('online', () => semakVersi(true));
   return {btn, letak, sync, semakVersi};
 }
