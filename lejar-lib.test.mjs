@@ -232,3 +232,14 @@ test('Jurnal tidak seimbang → beza ke 2999 dengan isu', () => {
   assert.equal(j.isu.length, 1);
   assert.ok(j.baris.some(b => b.kod === '2999' && b.cr === 300));
 });
+
+test('Pihak berkaitan: dibayar Dato\' → 2061, Datin → 2060, syarikat berkaitan → 2062; laci dipecah ikut pengambil', () => {
+  const u = 'mama-lion', kodCr = e => L.jurnalEntri(e, u)[0].baris.find(b => b.cr).kod;
+  assert.equal(kodCr({id: 'a', jenis: 'belanja', kategori: 'Penyelenggaraan', tarikh: '2026-12-01', amaun: 100, bayar: "Dibayar Dato' (peribadi)"}), '2061');
+  assert.equal(kodCr({id: 'b', jenis: 'belanja', kategori: 'Penyelenggaraan', tarikh: '2026-12-01', amaun: 100, bayar: 'Dibayar Datin (peribadi)'}), '2060');
+  assert.equal(kodCr({id: 'c', jenis: 'pembelian', kategori: 'Bahan Cucian', tarikh: '2026-12-01', amaun: 100, bayar: 'Dibayar syarikat berkaitan'}), '2062');
+  assert.equal(kodCr({id: 'd', jenis: 'belanja', kategori: 'Makan & Minum Staff', tarikh: '2026-12-01', amaun: 100, bayar: 'Dibayar pengarah'}), '2060');
+  const [j] = L.jurnalEntri({id: 'tk-pengarah-x', jenis: 'pengarah', tarikh: '2026-12-01', amaun: 300, bayar: 'Tunai', butiran: [{pengambil: "Dato'", amaun: 100}, {pengambil: 'Datin / Madam', amaun: 200}]}, u);
+  assert.ok(L.seimbang(j));
+  assert.deepEqual(j.baris.map(b => [b.kod, b.dr, b.cr]), [['2060', 20000, 0], ['2061', 10000, 0], ['1010', 0, 30000]]);
+});

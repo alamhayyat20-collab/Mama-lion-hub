@@ -22,7 +22,9 @@ export const AKAUN = [
   {kod: '2030', nama: 'PERKESO / KWSP / PCB belum bayar', jenis: 'liabiliti'},
   {kod: '2040', nama: 'Pinjaman TEKUN', jenis: 'liabiliti'},
   {kod: '2050', nama: 'Hutang sewa beli', jenis: 'liabiliti'},
-  {kod: '2060', nama: 'Akaun semasa pengarah / pinjaman Dato\'', jenis: 'liabiliti'},
+  {kod: '2060', nama: 'Amaun terhutang kepada pengarah (Datin)', jenis: 'liabiliti'},
+  {kod: '2061', nama: 'Amaun terhutang kepada Dato\' (pihak berkaitan)', jenis: 'liabiliti'},
+  {kod: '2062', nama: 'Amaun terhutang kepada syarikat berkaitan', jenis: 'liabiliti'},
   {kod: '2999', nama: 'Akaun penggantung (belum dipadan)', jenis: 'liabiliti'},
   {kod: '3010', nama: 'Modal saham', jenis: 'ekuiti'},
   {kod: '3020', nama: 'Untung tertahan', jenis: 'ekuiti'},
@@ -81,7 +83,11 @@ export function akaunKategori(jenis, kategori){
 export function akaunBayar(bayar){
   const b = String(bayar || '').toLowerCase();
   if(/belum bayar|akruan/.test(b)) return {kod: '2020', dikenali: true};   // 🧾 kos gaji diakru bila penyata diluluskan
-  if(/pengarah|dato|datin/.test(b)) return {kod: '2060', dikenali: true};   // dibayar sendiri oleh Dato' / Datin bagi pihak syarikat
+  // 🤝 Dibayar pihak berkaitan bagi pihak syarikat (17 Dis 2026) → syarikat berhutang kepada pembayar
+  if(/syarikat berkaitan/.test(b)) return {kod: '2062', dikenali: true};
+  if(/datin/.test(b)) return {kod: '2060', dikenali: true};
+  if(/\bdato/.test(b)) return {kod: '2061', dikenali: true};
+  if(/pengarah/.test(b)) return {kod: '2060', dikenali: true};
   if(/petty/.test(b)) return {kod: '1020', dikenali: true};
   if(/kredit|hutang/.test(b)) return {kod: '2010', dikenali: true};
   if(/pendahuluan/.test(b)) return {kod: '1050', dikenali: true};
@@ -148,7 +154,8 @@ export function jurnalEntri(e, unit){
   // 💼 Tunai kedai diambil Dato' / Datin (Tutup Kaunter): kurangkan akaun semasa pengarah, bukan untung rugi
   if(e.jenis === 'pengarah'){
     const b = akaunBayar(e.bayar || 'Tunai');
-    return [jurnal(id, e.tarikh, 'pengarah', perkara, [{kod: '2060', unit, dr: amaun, cr: 0}, {kod: b.kod, unit, dr: 0, cr: amaun}], b.dikenali ? [] : [`Cara bayar "${e.bayar || '—'}" tidak dikenali`])];
+    const dt = (e.butiran || []).filter(x => /dato/i.test(x.pengambil || '') && !/datin/i.test(x.pengambil || '')).reduce((t, x) => t + sen(x.amaun), 0), dn = amaun - Math.min(dt, amaun);
+    return [jurnal(id, e.tarikh, 'pengarah', perkara, [...(dn ? [{kod: '2060', unit, dr: dn, cr: 0}] : []), ...(amaun - dn ? [{kod: '2061', unit, dr: amaun - dn, cr: 0}] : []), {kod: b.kod, unit, dr: 0, cr: amaun}], b.dikenali ? [] : [`Cara bayar "${e.bayar || '—'}" tidak dikenali`])];
   }
   if(!['pembelian', 'belanja', 'pindahan'].includes(e.jenis)) return [];
   const k = akaunKategori(e.jenis, e.kategori), b = akaunBayar(e.bayar), isu = [];
@@ -320,8 +327,8 @@ function jurnalPenyelaras(id, tarikh, perkara, baris){
 export const SUSUNAN_KK = [
   {id: 'abs', tajuk: 'Aset bukan semasa', kod: ['1500', '1590'], tanda: 1},
   {id: 'as', tajuk: 'Aset semasa', kod: ['1010', '1020', '1030', '1050', '1060', '1070', '1080', '1900'], tanda: 1},
-  {id: 'ls', tajuk: 'Liabiliti semasa', kod: ['2010', '2020', '2030', '2999'], tanda: -1},
-  {id: 'lbs', tajuk: 'Liabiliti bukan semasa', kod: ['2040', '2050', '2060'], tanda: -1},
+  {id: 'ls', tajuk: 'Liabiliti semasa', kod: ['2010', '2020', '2030', '2060', '2061', '2062', '2999'], tanda: -1},   // amaun terhutang kepada pihak berkaitan: tanpa faedah, dibayar balik atas permintaan
+  {id: 'lbs', tajuk: 'Liabiliti bukan semasa', kod: ['2040', '2050'], tanda: -1},
   {id: 'ek', tajuk: 'Ekuiti', kod: ['3010', '3020', '3990'], tanda: -1}
 ];
 export function kunciKiraKira(T){

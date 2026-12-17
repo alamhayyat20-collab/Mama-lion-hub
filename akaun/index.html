@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.17-1">
+<meta name="app-versi" content="2026.12.17-2">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -165,7 +165,7 @@ import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1'
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
 import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.16-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
-import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.16-1';   // 📒 Fasa B lejar
+import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.17-2';   // 📒 Fasa B lejar
 import { segarCaruman, kiraCaruman, majikanPenyata, agensiPotongan, ringkasCaruman, tarikhAkhirCaruman, tarikhLahirIC } from '../caruman-lib.js?v=2026.12.16-1';   // 🏛 KWSP / PERKESO / SIP ikut jadual rasmi
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.16-5';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
@@ -198,11 +198,16 @@ function tandaSnapPutus(e){
 const KAT_PEMBELIAN = ['Sabun & Kimia','Wax & Polish','Peralatan & Mesin','Tuala & Span','Barang Jualan (Minuman/Snek)','Alat Ganti','Lain-lain'];
 const KAT_BELANJA   = ['Gaji & Upah','Komisen Staff','Sewa Premis','Elektrik','Air','Internet & Telefon','Penyelenggaraan','Pemasaran & Iklan','Pengangkutan & Minyak','Perjalanan & Urusan Luar','Makan & Minum Staff','Lesen & Permit','Yuran Bank / Caj Online','Lain-lain'];
 const KAT_PETTY     = ['Makan & Minum Staff','Pengangkutan & Minyak','Alat Tulis','Barang Kecil / Runcit','Penyelenggaraan Kecil','Lain-lain'];
-const CARA_BAYAR    = ['Tunai','Bank / Transfer','Petty Cash','Kredit (Hutang)'];
-const CARA_BAYAR_B  = ['Tunai','Bank / Transfer','Petty Cash'];
+// 🤝 Dibayar pihak berkaitan bagi pihak syarikat (17 Dis 2026) → Lejar: Dato' 2061, Datin 2060, syarikat berkaitan 2062 (dibayar balik berperingkat)
+const BAYAR_DATO = "Dibayar Dato' (peribadi)", BAYAR_DATIN = 'Dibayar Datin (peribadi)', BAYAR_SYK = 'Dibayar syarikat berkaitan';
+const BAYAR_PIHAK = [BAYAR_DATO, BAYAR_DATIN, BAYAR_SYK];
+const CARA_BAYAR    = ['Tunai','Bank / Transfer','Petty Cash','Kredit (Hutang)', ...BAYAR_PIHAK];
+const CARA_BAYAR_B  = ['Tunai','Bank / Transfer','Petty Cash', ...BAYAR_PIHAK];
+const perluBukti = b => b === 'Bank / Transfer' || BAYAR_PIHAK.includes(b);
+const SYK_LALAI = ['Alam Hayyat Group Sdn. Bhd.'];
 const KAEDAH_JUALAN = [['tunai','Tunai'],['qr','QR / DuitNow'],['kad','Kad Debit/Kredit'],['ewallet','e-Wallet (TNG/Grab)'],['lain','Lain-lain']];
 const TABS = ['Jualan','Pembelian','Belanja','Petty Cash','Import'];
-const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol', 'Galeri Apps'];
+const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol', 'Galeri Apps'];
 
 // ---------- Utiliti ----------
 const $ = s => document.querySelector(s);
@@ -250,8 +255,8 @@ const SYARIKAT = {nama: 'PETUNJUK PICTURES SDN. BHD.', noDaftar: '202101007513 (
 const UNIT_PEJABAT = {id:'pejabat', nama:'Pejabat / HQ', logo:'logo-pejabat.png'};
 const UNIT_MEDIA = {id:'media', nama:'Pengiklanan & Media', logo:'logo-media.png'};
 const UNIT_SYARIKAT = [UNIT_PEJABAT, UNIT_MEDIA];          // unit kewangan sahaja — pemilik & pegawai kewangan
-const TAB_KEW = ['Jualan', 'Pembelian', 'Belanja', 'Petty Cash', 'Laporan', 'Import', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Daftar Aset', 'Memo Akaun'];
-const TAB_SYARIKAT = ['Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Daftar Aset', 'Memo Akaun'];     // peringkat syarikat (tiada pilihan unit)
+const TAB_KEW = ['Jualan', 'Pembelian', 'Belanja', 'Petty Cash', 'Laporan', 'Import', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun'];
+const TAB_SYARIKAT = ['Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun'];     // peringkat syarikat (tiada pilihan unit)
 let isKewangan = false;                                     // pegawai kewangan syarikat (akaun/mama-lion/kewangan/{emel})
 let isHR = false;                                           // 🧾 Admin Gaji (akaun/mama-lion/hr_admin/{emel}): urus pekerja, kehadiran & penyata gaji
 const bolehHR = () => isOwner || isHR;
@@ -370,11 +375,14 @@ const COL_SLIP = () => collection(store, 'akaun', cawangan, 'entri_slip');
 function htmlBayarBank(d){
   langganAkaunBank();
   const bank = (akaunBank || []).filter(a => a.aktif !== false), pilih = d.bankAkaun?.id || '';
-  return `<div id="bankBox" class="card" style="background:#eff6ff;box-shadow:none;${d.bayar === 'Bank / Transfer' ? '' : 'display:none'}"><b>🏦 Bayaran bank / transfer</b>
-    <div class="two"><div><label>Dari akaun bank syarikat</label><select id="f_bankAkaun"><option value="">— pilih akaun —</option>${bank.map(a => `<option value="${esc(a.id)}" ${a.id === pilih ? 'selected' : ''}>${esc(a.bank)} (${esc(a.akhir)})${a.nama ? ' · ' + esc(a.nama) : ''}</option>`).join('')}</select>
+  const syk = [...new Set([...SYK_LALAI, ...pbSyarikatDikenali(), ...(d.pemberi?.k === 'syk' && d.pemberi.nama ? [d.pemberi.nama] : [])])];
+  return `<div id="bankBox" class="card" style="background:#eff6ff;box-shadow:none;${perluBukti(d.bayar) ? '' : 'display:none'}"><b id="bankTajuk">${BAYAR_PIHAK.includes(d.bayar) ? '🤝 Dibayar pihak berkaitan bagi pihak syarikat' : '🏦 Bayaran bank / transfer'}</b>
+    <div id="pihakNota" class="muted" style="font-size:12px;${BAYAR_PIHAK.includes(d.bayar) ? '' : 'display:none'}">Belanja ini dicatat sebagai belanja syarikat, dan syarikat <b>berhutang</b> kepada pembayar. Baki dibayar balik berperingkat di 💰 Kewangan → 🤝 Pinjaman Pihak Berkaitan.</div>
+    <div id="sykBox" style="${d.bayar === BAYAR_SYK ? '' : 'display:none'}"><label>Syarikat yang membayar</label><select id="f_syk">${syk.map(n => `<option ${n === d.pemberi?.nama ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__baru">+ Syarikat lain…</option></select></div>
+    <div class="two"><div id="bankPilih" style="${d.bayar === 'Bank / Transfer' ? '' : 'display:none'}"><label>Dari akaun bank syarikat</label><select id="f_bankAkaun"><option value="">— pilih akaun —</option>${bank.map(a => `<option value="${esc(a.id)}" ${a.id === pilih ? 'selected' : ''}>${esc(a.bank)} (${esc(a.akhir)})${a.nama ? ' · ' + esc(a.nama) : ''}</option>`).join('')}</select>
         ${bank.length ? '' : '<div class="muted" style="font-size:11px">Tiada akaun bank — tambah di 💰 Kewangan → 🏦 Bank-in Tunai → Akaun bank syarikat.</div>'}</div>
       <div><label>No. rujukan transaksi</label><input id="f_rujukan" value="${esc(d.rujukan || '')}" placeholder="cth: MBB 2612170001234"></div></div>
-    <label>Slip transfer (PDF atau gambar) — wajib</label><input type="file" id="f_slip" accept="application/pdf,image/*">
+    <label id="slipLabel">${BAYAR_PIHAK.includes(d.bayar) ? 'Bukti bayaran — slip transfer / resit / penyata (PDF atau gambar) — wajib' : 'Slip transfer (PDF atau gambar) — wajib'}</label><input type="file" id="f_slip" accept="application/pdf,image/*">
     <div id="slipStatus" class="muted" style="font-size:12px">${slipDraf ? `✅ ${esc(slipDraf.nama)} (${slipDraf.jenis === 'pdf' ? 'PDF' : 'gambar'}, ${Math.round(slipDraf.saiz / 1024)} KB) — akan disimpan bersama rekod.` : d.slip ? `📎 Slip sedia ada: ${esc(d.slip.nama || d.slip.jenis)}${editing ? ` · <a href="#" onclick="AK.lihatSlip('${editing.id}');return false">Lihat</a>` : ''} — pilih fail baharu untuk ganti.` : 'PDF ≤ 750 KB, atau gambar / screenshot (dikecilkan automatik).'}</div></div>`;
 }
 async function bacaSlip(f){
@@ -389,18 +397,29 @@ async function bacaSlip(f){
 }
 function pasangBayarBank(){
   const by = $('#f_bayar'), box = $('#bankBox'); if(!by || !box) return;
-  by.addEventListener('change', () => { box.style.display = by.value === 'Bank / Transfer' ? '' : 'none'; });
+  by.addEventListener('change', () => { const v = by.value, pihak = BAYAR_PIHAK.includes(v);
+    box.style.display = perluBukti(v) ? '' : 'none'; $('#bankPilih').style.display = v === 'Bank / Transfer' ? '' : 'none'; $('#sykBox').style.display = v === BAYAR_SYK ? '' : 'none';
+    $('#pihakNota').style.display = pihak ? '' : 'none'; $('#bankTajuk').textContent = pihak ? '🤝 Dibayar pihak berkaitan bagi pihak syarikat' : '🏦 Bayaran bank / transfer';
+    $('#slipLabel').textContent = pihak ? 'Bukti bayaran — slip transfer / resit / penyata (PDF atau gambar) — wajib' : 'Slip transfer (PDF atau gambar) — wajib'; });
+  const sk = $('#f_syk'); if(sk) sk.onchange = () => { if(sk.value !== '__baru') return; const n = (prompt('Nama syarikat berkaitan yang membayar:', '') || '').trim();
+    if(!n){ sk.selectedIndex = 0; return; } const o = document.createElement('option'); o.textContent = n; sk.insertBefore(o, sk.lastElementChild); sk.value = n; };
   $('#f_slip').onchange = async e => { const f = e.target.files[0]; if(!f) return; const st = $('#slipStatus');
     try{ st.textContent = 'Membaca fail…'; slipDraf = await bacaSlip(f); st.innerHTML = `✅ ${esc(slipDraf.nama)} (${slipDraf.jenis === 'pdf' ? 'PDF' : 'gambar'}, ${Math.round(slipDraf.saiz / 1024)} KB) — akan disimpan bersama rekod.`; }
     catch(err){ slipDraf = null; e.target.value = ''; st.innerHTML = `<span class="neg">⚠ ${esc(err.message)}</span>`; } };
 }
 function dataBayarBank(data){
-  if(data.bayar !== 'Bank / Transfer'){ data.bankAkaun = null; data.rujukan = ''; data.slip = null; return true; }
-  const id = val('#f_bankAkaun'), a = (akaunBank || []).find(x => x.id === id);
-  data.bankAkaun = a ? {id: a.id, bank: a.bank, akhir: a.akhir} : null; data.rujukan = val('#f_rujukan');
-  data.slip = editing?.data?.slip || null;
-  if(!a && (akaunBank || []).length && !confirm('Akaun bank syarikat belum dipilih. Simpan juga?')) return false;
-  if(!slipDraf && !data.slip && !confirm('Tiada slip transfer dilampirkan.\n\nSimpan juga? Rekod akan ditanda "⚠ tiada slip" sehingga slip dimuat naik.')) return false;
+  if(!perluBukti(data.bayar)){ data.bankAkaun = null; data.rujukan = ''; data.slip = null; data.pemberi = null; return true; }
+  data.rujukan = val('#f_rujukan'); data.slip = editing?.data?.slip || null;
+  if(data.bayar === 'Bank / Transfer'){
+    const id = val('#f_bankAkaun'), a = (akaunBank || []).find(x => x.id === id);
+    data.bankAkaun = a ? {id: a.id, bank: a.bank, akhir: a.akhir} : null; data.pemberi = null;
+    if(!a && (akaunBank || []).length && !confirm('Akaun bank syarikat belum dipilih. Simpan juga?')) return false;
+  } else {
+    data.bankAkaun = null;
+    data.pemberi = data.bayar === BAYAR_DATO ? {k: 'dato', nama: "Dato' Muhammad Aris"} : data.bayar === BAYAR_DATIN ? {k: 'datin', nama: 'Datin Nur Safarini (pengarah)'} : {k: 'syk', nama: val('#f_syk') || SYK_LALAI[0]};
+    if(data.pemberi.nama === '__baru') return toast('Pilih nama syarikat'), false;
+  }
+  if(!slipDraf && !data.slip && !confirm(`Tiada ${data.bankAkaun || data.bayar === 'Bank / Transfer' ? 'slip transfer' : 'bukti bayaran'} dilampirkan.\n\nSimpan juga? Rekod akan ditanda "⚠ tiada slip" sehingga bukti dimuat naik.`)) return false;
   return true;
 }
 async function lihatSlip(id, unit = cawangan){
@@ -427,7 +446,7 @@ async function simpan(data){
       id = (await addDoc(COL, {...data, assignedUid:user.uid, oleh:nama, dicipta:serverTimestamp()})).id;
       toast('✅ Rekod disimpan');
     }
-    if(slip && data.bayar === 'Bank / Transfer'){
+    if(slip && perluBukti(data.bayar)){
       try{ await setDoc(doc(COL_SLIP(), id), {...slip, entriId: id, oleh: nama, masa: Date.now()});
         await updateDoc(doc(COL, id), {slip: {jenis: slip.jenis, nama: slip.nama, saiz: slip.saiz, oleh: nama, masa: Date.now()}}); toast('📎 Slip transfer disimpan'); }
       catch(e){ toast('⚠ Rekod disimpan tetapi slip gagal dimuat naik: ' + (e.code || e.message)); }
@@ -570,7 +589,7 @@ function refresh(){
   $('#errBox').innerHTML = dataError ? `<div class="notice">⚠ ${esc(dataError)}</div>` : '';
   const ae = document.activeElement;
   if(ae && $('#dataBox').contains(ae) && ((ae.dataset && ae.dataset.kekal) || ae.tagName === 'TEXTAREA')){ tangguhSegar(ae, refresh); return; }   // jangan ganggu semasa menaip
-  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan() + senaraiPengarah(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
+  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senarai('belanja') + senaraiPindahan() + senaraiPengarah(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Pinjaman Pihak Berkaitan':viewPB, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
   $('#dataBox').innerHTML = r();
   if(tab === 'Pekerja') pasangPekerja();
   if(tab === 'Pelanggan') pasangPelanggan();
@@ -586,6 +605,7 @@ function refresh(){
   if(tab === 'Memo Akaun') pasangMemo();
   if(tab === TAB_PJ) pasangPJ();
   if(tab === TAB_BK) pasangBankinAk();
+  if(tab === TAB_PB) pasangPB();
   if(tab === 'Petty Cash') pasangBoSemua();
   if(tab === TAB_LP) pasangLP();
   if(tab === 'Galeri Apps') pasangGaleri();
@@ -719,7 +739,7 @@ function barisAksi(e){
     ? `<button class="small" onclick="AK.pindahPejabat('${e.id}')" title="Kos kenderaan syarikat — catat di Pejabat / HQ">➡ Pejabat</button>` : '';
   return `<div class="aksi">${pindah}<button class="small" onclick="AK.mulaEdit('${e.id}')">Edit</button>${isOwner ? `<button class="small danger" onclick="AK.padam('${e.id}')">Padam</button>` : ''}</div>`;
 }
-const tagSlip = e => e.bayar !== 'Bank / Transfer' || e.sumber ? '' : e.slip
+const tagSlip = e => !perluBukti(e.bayar) || e.sumber ? '' : e.slip
   ? `<button class="small" onclick="AK.lihatSlip('${e.id}')" title="${esc(e.slip.nama || '')}">📎 Slip${e.slip.jenis === 'pdf' ? ' (PDF)' : ''}</button>${e.rujukan ? ` <span class="muted">Ruj: ${esc(e.rujukan)}</span>` : ''} `
   : `<span class="tag bad" title="Edit rekod untuk muat naik slip transfer">⚠ tiada slip</span>${e.rujukan ? ` <span class="muted">Ruj: ${esc(e.rujukan)}</span>` : ''} `;
 function senarai(jenis){
@@ -733,7 +753,7 @@ function senarai(jenis){
       <td class="r"><b>${RM(e.amaun)}</b><br>${barisAksi(e)}</td></tr>`).join('');
   } else {
     rows = list.map(e => `<tr><td><b>${fmtTarikh(e.tarikh)}</b><br><span class="tag">${esc(e.kategori)}</span></td>
-      <td>${esc(e.perkara)}${e.pembekal?`<br><span class="muted">${esc(e.pembekal)}${e.invois?' • '+esc(e.invois):''}</span>`:''}<br>${tagSlip(e)}<span class="tag ${e.hutang?'warn':''}">${esc(e.bayar)}${e.bankAkaun ? ' · ' + esc(e.bankAkaun.bank) + ' (' + esc(e.bankAkaun.akhir) + ')' : ''}${e.hutang?' — belum bayar':''}${e.lunas?' — lunas':''}</span></td>
+      <td>${esc(e.perkara)}${e.pembekal?`<br><span class="muted">${esc(e.pembekal)}${e.invois?' • '+esc(e.invois):''}</span>`:''}<br>${tagSlip(e)}<span class="tag ${e.hutang?'warn':''}">${esc(e.bayar)}${e.bankAkaun ? ' · ' + esc(e.bankAkaun.bank) + ' (' + esc(e.bankAkaun.akhir) + ')' : ''}${e.pemberi?.k === 'syk' ? ' · ' + esc(e.pemberi.nama) : ''}${e.hutang?' — belum bayar':''}${e.lunas?' — lunas':''}</span></td>
       <td class="r"><b>${RM(e.amaun)}</b><br>${barisAksi(e)}</td></tr>`).join('');
   }
   return `<div class="card"><div class="section-title"><h3>Rekod ${fmtBulan(bulan)}</h3><b>${RM(tot)}</b></div>
@@ -1211,7 +1231,7 @@ const TAB_LJ = 'Lejar';
 const COL_JURNAL = () => collection(store, 'akaun', 'syarikat', 'jurnal');
 const NAMA_UNIT_LJ = u => namaUnit(u);
 const RMs = s => RM(LJ_rm(s));
-const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', pengarah: 'Diambil pengarah', gaji: 'Gaji', caruman: 'Caruman berkanun', lionsafari: 'Tutup Kaunter', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual', pembukaan: 'Baki pembukaan'};
+const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', pengarah: 'Diambil pengarah', gaji: 'Gaji', caruman: 'Caruman berkanun', pinjaman: 'Pinjaman pihak berkaitan', lionsafari: 'Tutup Kaunter', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual', pembukaan: 'Baki pembukaan'};
 let LJ = {D: null, fy: null, muat: false, ralat: '', unit: '', akaun: '1010', borang: null, J: null, buka: null, bank: []};
 // ⚙ Tetapan lejar (Fasa C): akaun/syarikat/lejar/tetapan {mula, pembukaan:{baris, oleh, masa}, kunciHingga, cap, kunciOleh, kunciMasa}
 const REF_TETAPAN_LJ = () => doc(store, 'akaun', 'syarikat', 'lejar', 'tetapan');
@@ -1644,6 +1664,129 @@ function pasangBoSemua(){
 // kakitangan/{c}/bankin/{id} {cawangan, tarikh, bulan, amaun, jualanDari, jualanHingga, bank, rujukan, catatan, oleh, olehId, idStaf, masa, status menunggu|disahkan|ditolak, semak{oleh, masa, catatan}}
 // kakitangan/{c}/bankin_resit/{id} {foto}. Pekerja berkuasa 🏦 rekod dari Apps Pekerja; pemilik / pegawai kewangan sahkan di sini.
 // Bank-in = pindahan tunai → bank (bukan jualan / belanja), jadi tiada entri untung rugi; dipadankan dengan tunai jualan kaunter.
+// 🤝 PINJAMAN PIHAK BERKAITAN (17 Dis 2026) — belanja syarikat yang dibayar Dato' / Datin (akaun peribadi) atau syarikat berkaitan,
+//   dan bayaran balik berperingkat oleh Petunjuk Pictures. Sumber data (semua unit, semua tahun):
+//   • entri Belanja / Pembelian bayar = "Dibayar Dato' / Datin / syarikat berkaitan" (+ "Dibayar pengarah" lama) → tambah hutang
+//   • entri jenis 'pengarah' (tunai laci diambil Dato' / Datin di Tutup Kaunter) → kurang hutang
+//   • akaun/mama-lion/entri sumber 'pinjaman' (💸 bayar balik: Dr 2060/2061/2062 / Cr 1030) → kurang hutang
+//   • baki pembukaan Lejar (2060 / 2061 / 2062)
+const TAB_PB = 'Pinjaman Pihak Berkaitan';
+const PB = {muat: false, ralat: '', data: null, pilih: '', masa: 0};
+const PB_KOD = {dato: '2061', datin: '2060', syk: '2062'};
+const pbKunci = p => p.k === 'syk' ? 'syk:' + (p.nama || 'Syarikat berkaitan') : p.k;
+const pbNama = k => k === 'dato' ? "Dato' Muhammad Aris" : k === 'datin' ? 'Datin Nur Safarini (pengarah)' : k.slice(4);
+const pbDariBayar = e => e.pemberi?.k ? e.pemberi : e.bayar === BAYAR_DATO ? {k: 'dato'} : e.bayar === BAYAR_SYK ? {k: 'syk', nama: 'Syarikat berkaitan'} : {k: 'datin'};
+function pbSyarikatDikenali(){ return [...new Set((PB.data || []).filter(r => r.k.startsWith('syk:') && !r.pembukaan).map(r => r.k.slice(4)))]; }
+async function muatPB(paksa = false){
+  if(PB.muat || (!paksa && PB.data && Date.now() - PB.masa < 120000)) return;
+  PB.muat = true; PB.ralat = ''; if(tab === TAB_PB) refresh();
+  try{
+    const U = UNIT_TK(), bayarL = [...BAYAR_PIHAK, 'Dibayar pengarah'];
+    const [ent, lc, bb, tt] = await Promise.all([
+      Promise.all(U.map(u => getDocs(query(colFor(u.id), where('bayar', 'in', bayarL))).catch(() => ({docs: []})))),
+      Promise.all(CAWANGAN.map(c => getDocs(query(colFor(c.id), where('jenis', '==', 'pengarah'))).catch(() => ({docs: []})))),
+      getDocs(query(colFor(PUSAT), where('sumber', '==', 'pinjaman'))), pastiTetapanLJ()]);
+    const R = [];
+    ent.forEach((sn, i) => sn.docs.forEach(d => { const e = {id: d.id, ...d.data()}; if(e.batal || !['belanja', 'pembelian'].includes(e.jenis)) return;
+      R.push({k: pbKunci(pbDariBayar(e)), tarikh: e.tarikh, unit: U[i].id, id: e.id, perkara: e.perkara || e.kategori, kategori: e.kategori, jenisR: e.jenis === 'pembelian' ? 'Pembelian dibayar bagi pihak syarikat' : 'Belanja dibayar bagi pihak syarikat',
+        tambah: r2(e.amaun), kurang: 0, slip: e.slip, rujukan: e.rujukan || ''}); }));
+    lc.forEach((sn, i) => sn.docs.forEach(d => { const e = {id: d.id, ...d.data()};
+      (e.butiran?.length ? e.butiran : [{pengambil: 'Datin / Madam', amaun: e.amaun}]).forEach(x => { const dato = /dato/i.test(x.pengambil || '') && !/datin/i.test(x.pengambil || '');
+        R.push({k: dato ? 'dato' : 'datin', tarikh: e.tarikh, unit: CAWANGAN[i].id, id: e.id, perkara: `Tunai laci diambil (Tutup Kaunter)${x.tujuan ? ' — ' + x.tujuan : ''}`, jenisR: 'Diambil dari laci kedai', tambah: 0, kurang: r2(x.amaun)}); }); }));
+    bb.docs.forEach(d => { const e = {id: d.id, ...d.data()};
+      R.push({k: pbKunci(e.pemberi || {k: 'datin'}), tarikh: e.tarikh, unit: PUSAT, id: e.id, perkara: e.perkara, jenisR: 'Bayaran balik', tambah: 0, kurang: r2(e.amaun), slip: e.slip, rujukan: e.rujukan || '', bayarBalik: true, bankAkaun: e.bankAkaun}); });
+    const pb = tt?.pembukaan?.baris || [], mula = tt?.mula || '2026-04-01';
+    [['2061', 'dato'], ['2060', 'datin'], ['2062', 'syk:Baki pembukaan (syarikat berkaitan)']].forEach(([kod, k]) => {
+      const n = r2(pb.filter(b => String(b.kod) === kod).reduce((t, b) => t + (Number(b.cr) || 0) - (Number(b.dr) || 0), 0));
+      if(n) R.push({k, tarikh: mula, unit: '', id: 'pembukaan-' + kod, perkara: `Baki pembukaan Lejar (${kod})`, jenisR: 'Baki pembukaan', tambah: n > 0 ? n : 0, kurang: n < 0 ? -n : 0, pembukaan: true}); });
+    PB.data = R.sort((a, b) => (a.tarikh || '').localeCompare(b.tarikh || '') || (b.pembukaan ? 1 : 0) - (a.pembukaan ? 1 : 0)); PB.masa = Date.now();
+  }catch(e){ PB.ralat = e.code || e.message; }
+  PB.muat = false; if(tab === TAB_PB) refresh();
+}
+function ringkasPB(){
+  const M = {};
+  (PB.data || []).forEach(r => { const m = M[r.k] ||= {k: r.k, tambah: 0, kurang: 0, bil: 0, akhir: ''}; m.tambah = r2(m.tambah + r.tambah); m.kurang = r2(m.kurang + r.kurang); m.bil++; if((r.tarikh || '') > m.akhir) m.akhir = r.tarikh; });
+  return Object.values(M).map(m => ({...m, baki: r2(m.tambah - m.kurang)})).sort((a, b) => b.baki - a.baki);
+}
+function viewPB(){
+  if(!isOwner && !isKewangan) return '<div class="card muted">Untuk pemilik & pegawai kewangan sahaja.</div>';
+  if(!PB.data && !PB.muat && !PB.ralat) setTimeout(() => muatPB(), 0);
+  if(PB.ralat) return `<div class="card"><p class="neg">⚠ ${esc(PB.ralat)}</p><button id="pbMuat">🔄 Cuba lagi</button></div>`;
+  if(!PB.data) return '<div class="card muted">⏳ Memuatkan rekod pinjaman pihak berkaitan…</div>';
+  const S = ringkasPB(), jum = r2(sum(S, m => m.baki)), sel = S.find(m => m.k === PB.pilih) || S[0];
+  const kad = S.length ? `<div class="grid">${S.map(m => `<div class="card" style="cursor:pointer;${sel && m.k === sel.k ? 'outline:2px solid #C9A646' : ''}" data-pbpilih="${esc(m.k)}">
+      <div class="muted">${m.k === 'dato' ? '👤' : m.k === 'datin' ? '👩‍💼' : '🏢'} ${esc(pbNama(m.k))}</div><div class="metric ${m.baki < 0 ? 'neg' : ''}">${RM(m.baki)}</div>
+      <div class="muted" style="font-size:12px">${m.baki < 0 ? '⚠ Baki terbalik — syarikat telah membayar lebih' : 'Syarikat berhutang'} · ${m.bil} rekod${m.akhir ? ' · terakhir ' + fmtTarikh(m.akhir) : ''}</div></div>`).join('')}</div>`
+    : '<div class="card muted">Belum ada belanja yang dibayar oleh Dato\', Datin atau syarikat berkaitan. Pilih cara bayar "Dibayar …" semasa merekod Belanja / Pembelian.</div>';
+  let jadual = '';
+  if(sel){ let b = 0; const L = PB.data.filter(r => r.k === sel.k);
+    jadual = `<div class="card"><div class="section-title"><h3>📒 ${esc(pbNama(sel.k))}</h3><b>Baki: ${RM(sel.baki)}</b></div>
+      <div class="row noprint" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="primary" id="pbBayar" ${sel.baki > 0 && !sel.k.startsWith('syk:Baki') ? '' : 'disabled'}>💸 Bayar balik</button><button id="pbCetak">🖨 Penyata akaun (pengesahan baki)</button><button id="pbMuat">🔄 Muat semula</button></div>
+      <div class="scroll"><table><tr><th>Tarikh</th><th>Butiran</th><th class="r">Dibayar bagi pihak syarikat</th><th class="r">Bayar balik / diambil</th><th class="r">Baki</th><th class="noprint">Bukti</th></tr>
+      ${L.map(r => { b = r2(b + r.tambah - r.kurang);
+        return `<tr><td>${fmtTarikh(r.tarikh)}<br><span class="muted" style="font-size:11px">${esc(r.unit ? namaUnit(r.unit) : '')}</span></td><td><b>${esc(r.jenisR)}</b><br>${esc(r.perkara || '')}${r.kategori ? ` <span class="tag">${esc(r.kategori)}</span>` : ''}${r.rujukan ? `<br><span class="muted">Ruj: ${esc(r.rujukan)}</span>` : ''}${r.bankAkaun ? `<span class="muted"> · ${esc(r.bankAkaun.bank)} (${esc(r.bankAkaun.akhir)})</span>` : ''}</td>
+          <td class="r">${r.tambah ? RM(r.tambah) : ''}</td><td class="r">${r.kurang ? RM(r.kurang) : ''}</td><td class="r"><b class="${b < 0 ? 'neg' : ''}">${RM(b)}</b></td>
+          <td class="noprint" style="white-space:nowrap">${r.slip ? `<button class="small" data-pbslip="${esc(r.unit)}|${esc(r.id)}">📎</button>` : r.pembukaan || r.jenisR === 'Diambil dari laci kedai' ? '' : '<span class="tag bad">⚠ tiada</span>'}${r.bayarBalik && isOwner ? ` <button class="small danger" data-pbbatal="${esc(r.id)}">🗑</button>` : ''}</td></tr>`; }).join('')}</table></div>
+      ${sel.baki < 0 ? `<p class="neg" style="font-size:13px">⚠ Baki negatif bermaksud syarikat telah membayar / memberi lebih daripada yang dihutang kepada ${esc(pbNama(sel.k))}. Ini boleh dianggap <b>pinjaman syarikat kepada pengarah / orang berkaitan</b> (Akta Syarikat 2016 s.224 / s.225) — rujuk setiausaha syarikat & juruaudit.</p>` : ''}</div>`; }
+  return `<div class="card"><div class="section-title"><h3>🤝 Pinjaman Pihak Berkaitan</h3><b>Jumlah terhutang: ${RM(jum)}</b></div>
+    <p class="muted" style="margin-top:0">Belanja Petunjuk Pictures yang dibayar oleh Dato' / Datin (akaun peribadi) atau syarikat berkaitan, untuk pusingan modal. Syarikat membayar balik berperingkat bila kewangan mencukupi. Dalam penyata kewangan: <b>Liabiliti semasa — amaun terhutang kepada pengarah / pihak berkaitan / syarikat berkaitan</b> (tanpa faedah, tanpa cagaran, dibayar balik atas permintaan) &amp; Nota Pihak Berkaitan (MPERS s.33). Lejar: Datin 2060 · Dato' 2061 · syarikat berkaitan 2062.</p></div>
+    ${kad}${jadual}
+    <div class="card muted" style="font-size:12px">📌 Dokumen sokongan untuk juruaudit: invois / resit atas <b>nama syarikat</b>, bukti bayaran dari akaun pembayar (📎), surat akuan pinjaman (tanpa faedah, dibayar balik bila mampu), dan <b>penyata akaun ini ditandatangani</b> pada 31 Mac setiap tahun.</div>`;
+}
+function pasangPB(){
+  if($('#pbMuat')) $('#pbMuat').onclick = () => muatPB(true);
+  document.querySelectorAll('[data-pbpilih]').forEach(c => c.onclick = () => { PB.pilih = c.dataset.pbpilih; refresh(); });
+  document.querySelectorAll('[data-pbslip]').forEach(b => b.onclick = () => { const [u, id] = b.dataset.pbslip.split('|'); lihatSlip(id, u); });
+  document.querySelectorAll('[data-pbbatal]').forEach(b => b.onclick = async () => { const r = PB.data.find(x => x.id === b.dataset.pbbatal); if(!r || !confirm(`Batalkan rekod bayaran balik ${RM(r.kurang)} (${fmtTarikh(r.tarikh)})?`)) return;
+    if(await semakKunci(r.tarikh)) return;
+    try{ await deleteDoc(doc(colFor(PUSAT), r.id)); await deleteDoc(doc(collection(store, 'akaun', PUSAT, 'entri_slip'), r.id)).catch(() => {}); toast('↩ Dibatalkan'); muatPB(true); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+  const S = ringkasPB(), sel = S.find(m => m.k === PB.pilih) || S[0];
+  if($('#pbCetak') && sel) $('#pbCetak').onclick = () => cetakPenyataPB(sel);
+  if($('#pbBayar') && sel) $('#pbBayar').onclick = () => borangBayarPB(sel);
+}
+function borangBayarPB(sel){
+  langganAkaunBank(); slipDraf = null;
+  const bank = (akaunBank || []).filter(a => a.aktif !== false);
+  bukaModal(`<h3 style="margin-top:0">💸 Bayar balik — ${esc(pbNama(sel.k))}</h3><p class="muted" style="margin-top:0">Baki terhutang: <b>${RM(sel.baki)}</b>. Bayaran balik mengurangkan hutang syarikat (bukan belanja, tidak menjejaskan untung rugi).</p>
+    <div class="two"><div><label>Tarikh bayaran</label><input type="date" id="pbT" value="${today()}"></div><div><label>Amaun (RM)</label><input type="number" step="0.01" inputmode="decimal" id="pbA" value="${sel.baki.toFixed(2)}"></div>
+      <div><label>Dari akaun bank syarikat</label><select id="pbBank"><option value="">— pilih —</option>${bank.map(a => `<option value="${esc(a.id)}">${esc(a.bank)} (${esc(a.akhir)})</option>`).join('')}</select></div>
+      <div><label>No. rujukan transaksi</label><input id="pbR" placeholder="pilihan"></div></div>
+    <label>Slip transfer (PDF atau gambar)</label><input type="file" id="pbSlip" accept="application/pdf,image/*"><div id="pbSlipSt" class="muted" style="font-size:12px"></div>
+    <label>Catatan</label><input id="pbC" placeholder="cth: bayaran balik ansuran Disember">
+    <div class="row" style="margin-top:10px;gap:6px"><button class="primary" id="pbSimpan">💾 Simpan bayaran balik</button><button id="pbTutup">Batal</button></div>`);
+  $('#pbTutup').onclick = tutupModal;
+  $('#pbSlip').onchange = async e => { const f = e.target.files[0]; if(!f) return; try{ slipDraf = await bacaSlip(f); $('#pbSlipSt').textContent = `✅ ${slipDraf.nama} (${Math.round(slipDraf.saiz / 1024)} KB)`; }catch(err){ slipDraf = null; e.target.value = ''; $('#pbSlipSt').innerHTML = `<span class="neg">⚠ ${esc(err.message)}</span>`; } };
+  $('#pbSimpan').onclick = async () => {
+    const tarikh = $('#pbT').value, amaun = r2(parseFloat($('#pbA').value)), a = bank.find(x => x.id === $('#pbBank').value);
+    if(!tarikh || !(amaun > 0)) return toast('Isi tarikh & amaun');
+    if(amaun > sel.baki + 0.005 && !confirm(`Amaun ${RM(amaun)} melebihi baki terhutang ${RM(sel.baki)}. Lebihan akan menjadi pinjaman syarikat kepada ${pbNama(sel.k)}. Teruskan?`)) return;
+    if(!slipDraf && !confirm('Tiada slip transfer. Simpan juga?')) return;
+    if(await semakKunci(tarikh)) return;
+    const k = sel.k.startsWith('syk:') ? 'syk' : sel.k, pemberi = {k, nama: k === 'syk' ? sel.k.slice(4) : pbNama(k)};
+    try{ const ref = await addDoc(colFor(PUSAT), {jenis: 'jurnal', sumber: 'pinjaman', pemberi, tarikh, bulan: tarikh.slice(0, 7), cawangan: PUSAT, amaun, bayar: 'Bank / Transfer',
+        bankAkaun: a ? {id: a.id, bank: a.bank, akhir: a.akhir} : null, rujukan: $('#pbR').value.trim(), catatan: $('#pbC').value.trim(),
+        perkara: `Bayar balik pinjaman — ${pemberi.nama}${$('#pbC').value.trim() ? ' (' + $('#pbC').value.trim() + ')' : ''}`, baris: [{kod: PB_KOD[k], dr: amaun}, {kod: '1030', cr: amaun}], assignedUid: user.uid, oleh: nama, dicipta: serverTimestamp()});
+      if(slipDraf){ await setDoc(doc(collection(store, 'akaun', PUSAT, 'entri_slip'), ref.id), {...slipDraf, entriId: ref.id, oleh: nama, masa: Date.now()});
+        await updateDoc(ref, {slip: {jenis: slipDraf.jenis, nama: slipDraf.nama, saiz: slipDraf.saiz, oleh: nama, masa: Date.now()}}); }
+      slipDraf = null; tutupModal(); toast('✅ Bayaran balik direkod'); muatPB(true);
+    }catch(e){ toast('⚠ ' + (e.code || e.message)); }
+  };
+}
+function cetakPenyataPB(sel){
+  const L = PB.data.filter(r => r.k === sel.k), hingga = prompt('Penyata akaun sehingga tarikh (YYYY-MM-DD):', today()); if(!hingga) return;
+  let b = 0; const baris = L.filter(r => r.tarikh <= hingga).map(r => { b = r2(b + r.tambah - r.kurang);
+    return `<tr><td>${fmtTarikh(r.tarikh)}</td><td>${esc(r.jenisR)} — ${esc(r.perkara || '')}${r.rujukan ? ' (Ruj: ' + esc(r.rujukan) + ')' : ''}</td><td class="r">${r.tambah ? RM(r.tambah) : ''}</td><td class="r">${r.kurang ? RM(r.kurang) : ''}</td><td class="r">${RM(b)}</td></tr>`; }).join('');
+  const w = window.open('', '_blank'); if(!w) return toast('Benarkan tetingkap pop-up untuk mencetak');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Penyata akaun — ${esc(pbNama(sel.k))}</title><style>body{font-family:Arial,sans-serif;font-size:12px;margin:28px;color:#111}h2{margin:0}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #999;padding:5px;vertical-align:top}th{background:#eee}.r{text-align:right}.ttd{display:flex;gap:40px;margin-top:50px}.ttd div{flex:1;border-top:1px solid #000;padding-top:4px}</style></head><body>
+    <h2>PETUNJUK PICTURES SDN. BHD.</h2><div>No. Syarikat 202101007513 (1407812-P)</div><hr>
+    <h3>PENYATA AKAUN — AMAUN TERHUTANG KEPADA ${esc(pbNama(sel.k).toUpperCase())}</h3><div>Sehingga ${fmtTarikh(hingga)} ${hingga.slice(0, 4)} · Dicetak ${new Date().toLocaleString('en-GB')}</div>
+    <table><tr><th>Tarikh</th><th>Butiran</th><th>Dibayar bagi pihak syarikat (RM)</th><th>Bayar balik / diambil (RM)</th><th>Baki (RM)</th></tr>${baris}
+      <tr><td colspan="4" class="r"><b>BAKI TERHUTANG OLEH SYARIKAT</b></td><td class="r"><b>${RM(b)}</b></td></tr></table>
+    <p>Terma: tanpa faedah, tanpa cagaran, dibayar balik atas permintaan / bila kedudukan kewangan syarikat mengizinkan.</p>
+    <p>Saya mengesahkan baki di atas adalah betul.</p>
+    <div class="ttd"><div>Bagi pihak Petunjuk Pictures Sdn. Bhd.<br>Nama / jawatan / tarikh</div><div>${esc(pbNama(sel.k))}<br>Tandatangan / cop / tarikh</div></div>
+    <script>setTimeout(() => print(), 400)<\/script></body></html>`); w.document.close();
+}
 const TAB_BK = 'Bank-in Tunai';
 let bkAk = [], bkAkKey = '', bkAkUnsub = null, bkTunggu = {}, unsubBK = [], bkTungguL = {};
 const ST_BK = {menunggu: '⏳ Menunggu', disahkan: '✅ Disahkan', ditolak: '❌ Ditolak'};
@@ -3322,7 +3465,8 @@ const SUMBER_DAPUR = {
   'laci-mama-lion': {label: 'Tunai laci Mama Lion', nota: '⚠ Rekod juga di Tutup Kaunter Mama Lion → 🧾 Consumables ("Barang dapur asrama") supaya baki laci sepadan. Belanja masuk Akaun melalui Tutup Kaunter.'},
   'laci-lion-king': {label: 'Tunai laci Lion King', nota: '⚠ Rekod juga di Tutup Kaunter Lion King → 🧾 Consumables ("Barang dapur asrama") supaya baki laci sepadan. Belanja masuk Akaun melalui Tutup Kaunter.'},
   'bank': {label: 'Bank / Transfer syarikat', cawangan: PUSAT, bayar: 'Bank / Transfer', nota: 'Direkod automatik ke Belanja Mama Lion → "Makan & Minum Staff" (Bank).'},
-  'pengarah': {label: "Dibayar sendiri oleh Dato' / Datin", cawangan: PUSAT, bayar: 'Dibayar pengarah', nota: 'Direkod ke Belanja "Makan & Minum Staff"; dalam Lejar syarikat berhutang kepada pengarah (2060).'}};
+  'dato': {label: "Dibayar Dato' (akaun peribadi)", cawangan: PUSAT, bayar: BAYAR_DATO, nota: "Direkod ke Belanja \"Makan & Minum Staff\"; syarikat berhutang kepada Dato' (🤝 Pinjaman Pihak Berkaitan, Lejar 2061)."},
+  'datin': {label: 'Dibayar Datin (akaun peribadi)', cawangan: PUSAT, bayar: BAYAR_DATIN, nota: 'Direkod ke Belanja "Makan & Minum Staff"; syarikat berhutang kepada pengarah (🤝 Pinjaman Pihak Berkaitan, Lejar 2060).'}};
 const pesertaDapurLalai = () => senaraiPekerja().filter(p => p.aktif !== false && jenisPekerja(p.info) === 'obb').map(p => p.id);
 function viewDapur(){
   const P = senaraiPekerja().filter(p => p.aktif !== false), f = dapurDraf || {tarikh: today(), perkara: 'Belian bahan mentah mingguan', amaun: '', peserta: pesertaDapurLalai(), resit: '', sumber: 'laci-mama-lion'};
@@ -3669,7 +3813,7 @@ function csvGaji(){
 // ================================================================
 const KATEGORI = [
   {id:'kew', nama:'💰 Kewangan & Akaun', pendek:'💰 Kewangan', w:'biru', item:[
-    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Lejar', i:'📒', l:'Lejar & Imbangan Duga'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
+    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Lejar', i:'📒', l:'Lejar & Imbangan Duga'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Pinjaman Pihak Berkaitan', i:'🤝', l:'Pinjaman pihak berkaitan'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
   {id:'pek', nama:'👷 Pekerja', pendek:'👷 Pekerja', w:'jingga', item:[
     {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
     {t:'Pekerja', pk:'Penyata Gaji', i:'🧾', l:'Penyata gaji'}, {t:'Pekerja', pk:'Kehadiran', i:'🕘', l:'Kehadiran'}, {t:'Pekerja', pk:'Roster', i:'📅', l:'Roster'}, {t:'Pekerja', pk:'Permohonan', i:'📝', l:'Permohonan'},
