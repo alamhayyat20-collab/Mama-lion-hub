@@ -10,7 +10,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import * as A from './alat.js';
 
-const VERSI = '1.0.0';
+const VERSI = '1.1.0';
 const cawEnum = z.enum(['mama-lion', 'lion-king', 'semua']).optional().describe('mama-lion, lion-king atau semua (lalai: semua)');
 const tarikh = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -46,6 +46,10 @@ export function binaServer(db){
     description: 'Cari ahli ikut nombor plat: cop, Free Wash sedia, lawatan & belanja 12 bulan. Telefon disorok; tiada IC/e-mel (PDPA).',
     inputSchema: {plat: z.string().min(3).describe('Nombor plat, cth WXY1234')}, annotations: ro},
     balas(a => A.cariAhli(db, a)));
+  s.registerTool('ringkasan_akaun_julat', {title: 'Ringkasan apps Akaun bagi julat tarikh',
+    description: 'Dari apps Akaun: jualan, pembelian, belanja (termasuk petty cash keluar), untung kasar & bersih, jumlah ikut kategori dan pecahan ikut hari (maks 62 hari). Jumlah sahaja; tiada nama pembekal atau penerima.',
+    inputSchema: {cawangan: cawEnum, dari: tarikh.describe('YYYY-MM-DD'), hingga: tarikh.describe('YYYY-MM-DD')}, annotations: ro},
+    balas(a => A.ringkasanAkaun(db, a)));
   return s;
 }
 

@@ -31,6 +31,13 @@ const db = palsu({
   [`${ML}/g`]: {no: 'ML010', plat: 'JKL4', pakej: 'Basic Wash', status: 'Selesai', aktif: false, tarikh: '2026-12-10', tarikhBayar: '2026-12-10', jumlah: 15, bayar: {kaedah: 'Kad'}},
   [`${LK}/h`]: {no: 'LK001', plat: 'MNO5', pakej: 'Premium Wash', status: 'Selesai', aktif: false, tarikh: '2026-12-14', tarikhBayar: '2026-12-14', jumlah: 30, bayar: {kaedah: 'Transfer'}},
   'lionsafari/mama-lion/tutup/2026-12-13': {tarikh: '2026-12-13', status: 'disahkan', ditutupOleh: 'Siti', masaTutup: KINI - 86400e3, laporan: {jumlah: 500, kereta: 20, tunai: 300, qr: 200, kad: 0, tf: 0, keluar: 50, bop: 350, dikira: 349, beza: -1, bayaran: [{nama: 'Ali', amaun: 40}]}},
+  'akaun/mama-lion/entri/ls-2026-12-14': {jenis: 'jualan', tarikh: '2026-12-14', bulan: '2026-12', amaun: 40, kereta: 2},
+  'akaun/mama-lion/entri/p1': {jenis: 'pembelian', tarikh: '2026-12-14', kategori: 'Sabun & Kimia', pembekal: 'Kedai Rahsia Sdn Bhd', amaun: 120, hutang: true},
+  'akaun/mama-lion/entri/b1': {jenis: 'belanja', tarikh: '2026-12-13', kategori: 'Elektrik', perkara: 'Bil TNB', amaun: 300.5},
+  'akaun/mama-lion/entri/pc1': {jenis: 'petty', petty_arah: 'keluar', tarikh: '2026-12-14', kategori: 'Makan', amaun: 20},
+  'akaun/mama-lion/entri/pc2': {jenis: 'petty', petty_arah: 'masuk', tarikh: '2026-12-14', kategori: 'Top-up', amaun: 500},
+  'akaun/mama-lion/entri/pd1': {jenis: 'pindahan', tarikh: '2026-12-14', kategori: 'Pengangkutan & Minyak', amaun: 80, keUnit: 'pejabat'},
+  'akaun/mama-lion/entri/lama': {jenis: 'belanja', tarikh: '2026-11-01', kategori: 'Sewa', amaun: 2000},
   'ahli/TOKENRAHSIA': {kod: 'SMABC123', nama: 'Ahmad', telefon: '60123456789', ic: '900101-01-1234', emel: 'a@b.c', tarikhLahir: '1990-01-01', plat: ['WXY1234'], cop: [{t: KINI - 10 * 86400e3}, {t: KINI - 400 * 86400e3}], freeWash: [{guna: false, tamat: KINI + 1e9}, {guna: true, tamat: KINI + 1e9}], jumlahServis: 7, lawatan: [{t: KINI - 86400e3, rm: 25}, {t: KINI - 500 * 86400e3, rm: 99}], cawanganUtama: 'mama-lion'}
 });
 
@@ -76,6 +83,18 @@ test('cari ahli: PDPA — tiada token, IC, e-mel; telefon disorok', async () => 
   await assert.rejects(A.cariAhli(db, {plat: 'W'}), /plat/);
 });
 
+test('ringkasan akaun: jualan, pembelian, belanja + petty keluar; tiada pindahan/top-up/nama pembekal', async () => {
+  const [ml] = await A.ringkasanAkaun(db, {cawangan: 'mama-lion', dari: '2026-12-08', hingga: '2026-12-14'});
+  assert.equal(ml.jualan, 40); assert.equal(ml.pembelian, 120); assert.equal(ml.belanja, 320.5);
+  assert.equal(ml.untungKasar, -80); assert.equal(ml.untungBersih, -400.5); assert.equal(ml.hutangPembekal, 120);
+  assert.deepEqual(ml.belanjaIkutKategori, [{kategori: 'Elektrik', jumlah: 300.5}, {kategori: 'Makan', jumlah: 20}]);
+  assert.deepEqual(ml.ikutHari, [{tarikh: '2026-12-13', jualan: 0, pembelian: 0, belanja: 300.5}, {tarikh: '2026-12-14', jualan: 40, pembelian: 120, belanja: 20}]);
+  const s = JSON.stringify(ml); for(const x of ['Kedai Rahsia', 'Bil TNB']) assert.ok(!s.includes(x), x);
+  const [lk] = await A.ringkasanAkaun(db, {cawangan: 'lion-king', dari: '2026-12-08', hingga: '2026-12-14'});
+  assert.equal(lk.belanja, 0); assert.deepEqual(lk.ikutHari, []);
+  await assert.rejects(A.ringkasanAkaun(db, {dari: '2026-01-01', hingga: '2026-12-31'}), /62 hari/);
+});
+
 test('kunci: tolak tanpa/salah/pendek', () => {
   const k = 'x'.repeat(40);
   assert.equal(kunciSah('Bearer ' + k, k), true);
@@ -94,7 +113,7 @@ test('HTTP hujung ke hujung: 401 tanpa kunci, alat boleh dipanggil dengan kunci'
     const client = new Client({name: 'ujian', version: '1'});
     await client.connect(new StreamableHTTPClientTransport(new URL(url), {requestInit: {headers: {Authorization: 'Bearer ' + kunci}}}));
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(t => t.name).sort(), ['cari_ahli', 'order_tertunggak', 'queue_semasa', 'ringkasan_jualan_hari', 'ringkasan_jualan_julat', 'status_tutup_kaunter']);
+    assert.deepEqual(tools.map(t => t.name).sort(), ['cari_ahli', 'order_tertunggak', 'queue_semasa', 'ringkasan_akaun_julat', 'ringkasan_jualan_hari', 'ringkasan_jualan_julat', 'status_tutup_kaunter']);
     assert.ok(tools.every(t => t.annotations?.readOnlyHint));
     const h = await client.callTool({name: 'ringkasan_jualan_hari', arguments: {cawangan: 'lion-king', tarikh: '2026-12-14'}});
     assert.equal(JSON.parse(h.content[0].text)[0].jualan, 30);
@@ -115,7 +134,7 @@ test('HTTP: kunci dalam URL /mcp/<kunci> (custom connector claude.ai)', async ()
     const client = new Client({name: 'ujian-url', version: '1'});
     await client.connect(new StreamableHTTPClientTransport(new URL(`${asas}/mcp/${kunci}`)));
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 6);
+    assert.equal(tools.length, 7);
     await client.close();
   } finally { srv.close(); }
 });

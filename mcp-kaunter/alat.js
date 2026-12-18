@@ -150,3 +150,38 @@ export async function cariAhli(db, {plat} = {}, kini = Date.now()){
       setujuPromosi: !!a.setujuPromosi, ahliSejak: a.daftarMasa ? masaMY(a.daftarMasa).slice(0, 10) : null};
   });
 }
+
+// ---------------------------------------------------------------------
+// 7) Ringkasan apps Akaun bagi julat tarikh: jualan, pembelian & belanja (jumlah ikut hari & kategori sahaja)
+//    Sama seperti kira() dalam akaun/index.html: belanja = jenis 'belanja' + petty cash keluar.
+//    Entri 'pindahan' (dipindah ke Pejabat) tidak dikira di cawangan. Tiada nama pembekal / penerima / perkara (PDPA).
+const colAkaun = (db, c) => db.collection('akaun').doc(c).collection('entri');
+const amaun = e => r2(e.amaun);
+export async function ringkasanAkaun(db, {cawangan, dari, hingga} = {}){
+  if(!tarikhSah(dari) || !tarikhSah(hingga)) throw new Error('Tarikh mesti dalam format YYYY-MM-DD');
+  if(dari > hingga) throw new Error('"dari" mesti sebelum "hingga"');
+  if((Date.parse(hingga) - Date.parse(dari)) / HARI_MS + 1 > 62) throw new Error('Julat maksimum 62 hari');
+  const hasil = [];
+  for(const c of senaraiCaw(cawangan)){
+    const semua = dok(await colAkaun(db, c).where('tarikh', '>=', dari).where('tarikh', '<=', hingga).get());
+    const jualan = semua.filter(e => e.jenis === 'jualan');
+    const beli = semua.filter(e => e.jenis === 'pembelian');
+    const belanja = semua.filter(e => e.jenis === 'belanja' || (e.jenis === 'petty' && e.petty_arah === 'keluar'));
+    const jum = l => r2(l.reduce((t, e) => t + amaun(e), 0));
+    const ikutKat = l => { const k = {}; for(const e of l){ const x = e.kategori || 'Lain-lain'; k[x] = r2((k[x] || 0) + amaun(e)); }
+      return Object.entries(k).sort((a, b) => b[1] - a[1]).map(([kategori, jumlah]) => ({kategori, jumlah})); };
+    const hari = {};
+    const h = t => hari[t] || (hari[t] = {tarikh: t, jualan: 0, pembelian: 0, belanja: 0});
+    for(const e of jualan){ const x = h(e.tarikh); x.jualan = r2(x.jualan + amaun(e)); }
+    for(const e of beli){ const x = h(e.tarikh); x.pembelian = r2(x.pembelian + amaun(e)); }
+    for(const e of belanja){ const x = h(e.tarikh); x.belanja = r2(x.belanja + amaun(e)); }
+    const J = jum(jualan), P = jum(beli), B = jum(belanja);
+    hasil.push({cawangan: CAWANGAN[c] || c, dari, hingga, jualan: J, pembelian: P, belanja: B,
+      untungKasar: r2(J - P), untungBersih: r2(J - P - B),
+      pembelianIkutKategori: ikutKat(beli), belanjaIkutKategori: ikutKat(belanja),
+      hutangPembekal: r2(beli.filter(e => e.hutang && !e.lunas).reduce((t, e) => t + amaun(e), 0)),
+      bilEntri: {jualan: jualan.length, pembelian: beli.length, belanja: belanja.length},
+      ikutHari: Object.values(hari).sort((a, b) => a.tarikh.localeCompare(b.tarikh))});
+  }
+  return hasil;
+}

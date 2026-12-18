@@ -13,6 +13,7 @@ Ia **tidak boleh menulis** apa-apa: akaun servisnya hanya ada peranan `Cloud Dat
 | `order_tertunggak` | Order aktif dari hari sebelumnya (punca Tutup Kaunter tersekat) |
 | `status_tutup_kaunter` | Status & jumlah Tutup Kaunter (lalai 7 hari) |
 | `cari_ahli` | Ahli Safari Members ikut plat: cop, Free Wash, lawatan |
+| `ringkasan_akaun_julat` | Dari apps Akaun: jualan, pembelian, belanja (+ petty cash keluar), untung, ikut kategori & ikut hari (maks 62 hari) |
 
 **PDPA:** token kad ahli, IC, e-mel, tarikh lahir dan butiran bayaran staf tidak pernah dipulangkan. Telefon disorok (`6012****789`). Data mod latihan diabaikan.
 
