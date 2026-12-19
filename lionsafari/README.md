@@ -85,3 +85,10 @@ Peraturan Akaun sedia ada (pemilik / pengurusan) kekal; blok kedua hanya membena
 - PIN staf disimpan sebagai hash (SHA-256), bukan nombor asal.
 - Tanpa internet: order & bayaran tetap boleh dibuat dan dihantar automatik bila online semula.
 - Gunakan **satu sistem kaunter sahaja** (V2). Jika V1/V1.7 lama masih digunakan serentak, jualan boleh dikira dua kali.
+
+## 🔎 Sejarah pelanggan & 📸 Galeri gambar order (20 Dis 2026)
+- Butang di tab **Bayaran** (kad 🗂 Rekod pelanggan & gambar) dan tab **Laporan**. Untuk **Supervisor / Manager / Admin**, atau pekerja kuasa **🔎 Sejarah** (ditanda Dato' / Datin di Akaun → Pekerja). Tidak dipaparkan dalam mod latihan.
+- **Sejarah pelanggan**: cari no. plat (JUT4001 / JUT 4001) atau no. telefon, satu atau kedua-dua cawangan → bil. lawatan, jumlah dibayar, Free Wash, pakej kerap, setiap lawatan (item, bayaran, MO, catatan) + gambar.
+- **Galeri gambar order**: pilih cawangan & tarikh (lalai semalam) → gambar plat, emblem, calar & keadaan setiap order; tapis ⚠ tiada emblem / calar / batal; tekan untuk skrin penuh & ⬇ simpan.
+- Baca sahaja (`rekod-lib.js`). Setiap carian direkod dalam log (`kakitangan/mama-lion/log`).
+- **Lokasi gambar**: Firestore `lionsafari/{cawangan}/order_gambar/{orderId}` (plat, emblem, calar[] — JPEG 720px dikodkan dalam dokumen) dan `lionsafari/{cawangan}/foto_keadaan/{id}`. Rules: cipta sahaja, tiada ubah / padam.

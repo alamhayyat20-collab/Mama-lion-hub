@@ -49,3 +49,6 @@ Apps Akaun juga **membaca** dokumen `branches/mama-lion` (data LionSafari) untuk
 ## Struktur data
 Semua rekod disimpan di `akaun/mama-lion/entri/{id}` dengan medan `jenis` = `jualan` | `pembelian` | `belanja` | `petty`.
 Kategori boleh diubah di bahagian atas skrip dalam `index.html` (`KAT_PEMBELIAN`, `KAT_BELANJA`, `KAT_PETTY`).
+
+## 🔎 Sejarah pelanggan & 📸 Galeri gambar order (20 Dis 2026)
+Menu **🦁 Operasi Kaunter → 🔎 Sejarah pelanggan / 📸 Galeri gambar order**. Sama seperti di kaunter (`../rekod-lib.js`): carian ikut plat / telefon merentas cawangan, dan galeri gambar order ikut tarikh. Kuasa **🔎 Sejarah** untuk pekerja hanya boleh ditanda oleh Dato' / Datin (Pekerja → borang pekerja).
