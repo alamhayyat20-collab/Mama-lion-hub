@@ -168,6 +168,7 @@ export const KUASA = [
   {k:'promosi', ikon:'🎁', label:'Promosi Apps Pelanggan', ket:'Urus promosi & iklan dalam Apps Pelanggan'},
   {k:'chat',    ikon:'💬', label:'Chat & arahan pemilik', ket:'Terima tugasan & chat terus dengan Dato\' / Datin'},
   {k:'ahli',    ikon:'⭐', label:'Safari Members di kaunter', ket:'Buka tab Safari Members dengan PIN: lihat rekod pelanggan & hantar jemputan keahlian'},
+  {k:'sejarah', ikon:'🔎', label:'Sejarah pelanggan & galeri gambar order', ket:'Cari sejarah lawatan pelanggan ikut no. plat / telefon (kedua-dua cawangan) dan lihat gambar plat, emblem, calar & keadaan kenderaan ikut tarikh. Baca sahaja; setiap carian direkod dalam log. Apps Pekerja: tab 🔎 Rekod. Kaunter: butang 🔎 / 📸 di tab Bayaran & Laporan. Ditanda oleh Dato\' / Datin sahaja.'},
   {k:'hebahan', ikon:'📲', label:'Hantar hebahan WhatsApp', ket:'Hantar kempen promosi & jemputan Safari Members dari kaunter (Safari Members → Hebahan) menggunakan WhatsApp kedai, satu demi satu. Kempen dicipta oleh Dato\' / Datin di Apps Pentadbiran'},
   {k:'cctv',    ikon:'📺', label:'CCTV kaunter (tidak digunakan lagi)', ket:'Sejak 3 Dis 2026 butang 📺 CCTV di Kaunter membuka Lion Watch dengan log masuk peranti (emel CCTV kedai) — tiada PIN pekerja. Urus peranti di Lion Watch → 📱 Peranti'},
   {k:'lionwatch', ikon:'🎥', label:'Lion Watch — pantau CCTV dari telefon', ket:'Buka apps Lion Watch dengan ID & PIN sendiri untuk lihat CCTV cawangan sendiri dari mana-mana (telefon perlu app Tailscale syarikat). Hanya Dato\' / Datin boleh beri. Setiap tontonan live direkod dalam log'},

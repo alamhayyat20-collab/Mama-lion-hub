@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.17-3">
+<meta name="app-versi" content="2026.12.20-1">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -198,9 +198,10 @@ function tandaSnapPutus(e){
 }
 import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.05-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.05-1';
-import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.05-1';
+import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.20-1';
 import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.17-3';
 import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.16-1';
+import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.20-1';
 import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.17-2';
 import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.05-1';
 import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.05-1';
@@ -249,6 +250,12 @@ const KETERANGAN_PERANAN = {
 };
 const PERANAN_LAMA = {'Pengurus':'Admin', 'Juruwang':'Cashier'};   // data staf versi lama
 const PELULUS = ['Admin','Manager','Supervisor'];                    // boleh beri kelulusan PIN
+// 📸 Galeri gambar order & 🔎 Sejarah pelanggan (rekod-lib.js): Supervisor / Manager / Admin, atau pekerja kuasa 🔎 'sejarah'. Bukan mod latihan.
+const bolehRekod = () => !!staf && !latihan && (PELULUS.includes(staf.peranan) || adaKuasa(staf, 'sejarah'));
+const btnRekod = (kecil = false, tarikh = '') => bolehRekod() ? `<button class="btn-gold${kecil ? ' small' : ''}" data-rekod="sejarah">🔎 Sejarah pelanggan</button> <button class="btn-gold${kecil ? ' small' : ''}" data-rekod="galeri"${tarikh ? ` data-rtarikh="${tarikh}"` : ''}>📸 Galeri gambar order</button>` : '';
+const ctxRekod = () => ({store, fs: {collection, query, where, getDocs, doc, getDoc}, cawangan, log: logKaunter, toast});
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-rekod]'); if(!b || !bolehRekod()) return;
+  if(b.dataset.rekod === 'galeri') bukaGaleri(ctxRekod(), {tarikh: b.dataset.rtarikh || ''}); else bukaSejarah(ctxRekod(), {cari: b.dataset.rcari || ''}); });
 const PENGURUS_STOK = ['Admin','Manager'];                           // tambah/ubah/laras item stok
 const tahap = r => ({Admin:4, Manager:3, Supervisor:2, Cashier:1, Sales:1, Pekerja:0})[r] ?? 0;
 
@@ -1977,6 +1984,8 @@ VIEWS['Bayaran'] = {
         <td><span class="tag ${o.status==='Siap'?'ok':'gold'}">${esc(o.status)}</span></td><td class="r"><b>${RM(o.jumlah)}</b><br><button class="${o.freeWash ? 'btn-gold' : 'btn-ok'} small" data-bayar="${o.id}" style="margin-top:4px">${o.freeWash ? '🎁 Tebus' : 'Bayar'}</button></td></tr>`).join('')}</table>` : '<p class="muted">Tiada bayaran tertunggak.</p>'}</div>
       <div class="card"><div class="between"><h3 style="margin:0">🧾 Resit pendua</h3><button class="btn-gold" id="kCariResit">🔍 Cari resit (no. kereta / tarikh)</button></div>
         <p class="muted" style="margin:6px 0 0;font-size:13px">Untuk pelanggan yang minta salinan resit cucian lepas — cetak Bluetooth, PDF atau WhatsApp.</p></div>
+      ${bolehRekod() ? `<div class="card"><div class="between" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">🗂 Rekod pelanggan & gambar</h3><div>${btnRekod()}</div></div>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">Semak sejarah lawatan pelanggan (plat / telefon, kedua-dua cawangan) dan gambar plat, emblem & calar setiap order ikut tarikh.</p></div>` : ''}
       <div class="card"><h3>✅ Dibayar hari ini (${bayarHari.filter(o=>o.status!=='Batal').length})</h3>${bayarHari.length ? `<table>${bayarHari.map(o => `<tr><td>${fMasa(o.masaBayar)}<br><span class="muted">${esc(o.no)}</span></td>
         <td><b>${esc(o.plat)}</b><br>${o.status==='Batal'?`<span class="tag bad">Batal: ${esc(o.batal?.sebab||'')}</span>`:`<span class="tag">${esc(o.bayar?.kaedah)}</span>`}${o.diskaun?` <span class="tag gold">Diskaun ${RM(o.diskaun)}</span>`:''}${tagAhli(o)}${o.copInfo ? `<br><span class="muted">${esc(o.copInfo)}</span>` : ''}${o.copGagal && o.status !== 'Batal' ? `<br><button class="small" data-copsemula="${o.id}">⚠ Cop belum diberi — cuba lagi</button>` : ''}</td>
         <td class="r"><b>${RM(o.jumlah)}</b><br>${o.status!=='Batal'?`<button class="small" data-resit="${o.id}">🧾 Resit</button> <button class="small btn-bad" data-batalb="${o.id}">Batal</button>`:''}</td></tr>`).join('')}</table>` : '<p class="muted">Belum ada.</p>'}</div>`;
@@ -2342,7 +2351,7 @@ function gerakStok(s, jenis){
 let lMod = 'Harian', lTarikh = today(), lBulan = today().slice(0,7), lData = null;
 VIEWS['Laporan'] = {
   statik: () => `<div class="card noprint"><div class="row"><button id="lmH" class="${lMod==='Harian'?'btn-dark':''}">Harian</button><button id="lmB" class="${lMod==='Bulanan'?'btn-dark':''}">Bulanan</button>
-    <input id="lTarikh" type="date" value="${lTarikh}" style="width:auto;margin:0" class="${lMod==='Harian'?'':'hidden'}"><input id="lBulan" type="month" value="${lBulan}" style="width:auto;margin:0" class="${lMod==='Bulanan'?'':'hidden'}"></div></div>
+    <input id="lTarikh" type="date" value="${lTarikh}" style="width:auto;margin:0" class="${lMod==='Harian'?'':'hidden'}"><input id="lBulan" type="month" value="${lBulan}" style="width:auto;margin:0" class="${lMod==='Bulanan'?'':'hidden'}">${btnRekod(true, lMod==='Harian' ? lTarikh : '')}</div></div>
     <div id="lapBox"><div class="card muted">Memuatkan…</div></div>`,
   pasang(){
     $('#lmH').onclick = () => { lMod = 'Harian'; renderShell(); };
