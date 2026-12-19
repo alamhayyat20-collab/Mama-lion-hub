@@ -185,3 +185,26 @@ export async function ringkasanAkaun(db, {cawangan, dari, hingga} = {}){
   }
   return hasil;
 }
+
+// ---------------------------------------------------------------------
+// 8) Kad ahli belum dihantar (bilangan sahaja — tiada nama, telefon atau kod ahli)
+//    Sama seperti senarai "📋 Belum terima kad" di kaunter (pelanggan-lib.js) & kotak Akaun → Pelanggan:
+//    didaftar oleh kaunter / Akaun / import rekod lama (bukan daftar sendiri), belum ditanda kadDihantar, telefon sah.
+//    Bilangan cawangan termasuk ahli tanpa cawangan utama (seperti kaunter), jadi Mama Lion + Lion King boleh bertindih.
+const telefonSah = t => /^601\d{8,9}$/.test(t || '');   // sama seperti safari-lib.js
+export const kadBelumHantar = a => !a.kadDihantar && !!a.daftarOleh && a.daftarOleh !== 'pelanggan' && telefonSah(a.telefon);
+const HARI_KAD = 7, LEWAT_KAD_MS = 2 * 3600e3;   // sama seperti akaun/index.html
+export async function kadBelumDihantar(db, {cawangan} = {}, kini = Date.now()){
+  let q = db.collection('ahli');
+  if(typeof q.select === 'function') q = q.select('kadDihantar', 'daftarOleh', 'telefon', 'cawanganUtama', 'daftarMasa', 'sumber');
+  const belum = (await q.get()).docs.map(d => d.data()).filter(kadBelumHantar);
+  const pecah = l => {
+    const baru = l.filter(a => (a.daftarMasa || 0) >= kini - HARI_KAD * HARI_MS);
+    return {jumlah: l.length, baharu7Hari: baru.length, baharuLewatLebih2Jam: baru.filter(a => kini - a.daftarMasa > LEWAT_KAD_MS).length,
+      rekodLamaMONZ: l.filter(a => a.sumber === 'monz').length, daftarDiKaunterAtauAkaun: l.filter(a => a.sumber !== 'monz').length,
+      tanpaCawanganUtama: l.filter(a => !a.cawanganUtama).length};
+  };
+  const ikutCawangan = senaraiCaw(cawangan).map(c => ({cawangan: CAWANGAN[c] || c, ...pecah(belum.filter(a => !a.cawanganUtama || a.cawanganUtama === c))}));
+  return {semasa: masaMY(kini), keseluruhanTanpaBertindih: pecah(belum), ikutCawangan,
+    nota: 'Bilangan cawangan termasuk ahli tanpa cawangan utama (sama seperti butang Belum terima kad di kaunter), jadi jumlah dua cawangan boleh bertindih.'};
+}

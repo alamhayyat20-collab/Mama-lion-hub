@@ -10,7 +10,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import * as A from './alat.js';
 
-const VERSI = '1.1.0';
+const VERSI = '1.2.0';
 const cawEnum = z.enum(['mama-lion', 'lion-king', 'semua']).optional().describe('mama-lion, lion-king atau semua (lalai: semua)');
 const tarikh = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -50,6 +50,10 @@ export function binaServer(db){
     description: 'Dari apps Akaun: jualan, pembelian, belanja (termasuk petty cash keluar), untung kasar & bersih, jumlah ikut kategori dan pecahan ikut hari (maks 62 hari). Jumlah sahaja; tiada nama pembekal atau penerima.',
     inputSchema: {cawangan: cawEnum, dari: tarikh.describe('YYYY-MM-DD'), hingga: tarikh.describe('YYYY-MM-DD')}, annotations: ro},
     balas(a => A.ringkasanAkaun(db, a)));
+  s.registerTool('kad_belum_dihantar', {title: 'Kad ahli belum dihantar',
+    description: 'Bilangan ahli Safari Members yang didaftar di kaunter / Akaun / rekod lama tetapi kad digital belum dihantar (sama seperti butang "Belum terima kad" di kaunter), ikut cawangan: jumlah, baharu 7 hari, lewat lebih 2 jam, rekod lama MONZ. Bilangan sahaja; tiada nama, telefon atau kod ahli (PDPA).',
+    inputSchema: {cawangan: cawEnum}, annotations: ro},
+    balas(a => A.kadBelumDihantar(db, a)));
   return s;
 }
 
