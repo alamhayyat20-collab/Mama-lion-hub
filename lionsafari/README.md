@@ -47,7 +47,7 @@ Gambar pakej/servis disimpan di `lionsafari/{cawangan}/gambar/{id}` (dikecilkan 
 
 ## Safari Members (kad cop)
 - 1 cop bagi setiap pakej **berbayar**, maksimum 1 cop / plat / hari — diberi automatik semasa bayaran.
-- Cop ke-4 & ke-8 = 1 **Free Wash** (pakej Basic yang dipilih di Tetapan). Selepas cop ke-8 kad bermula semula. Cop & Free Wash luput 12 bulan.
+- Cop ke-5 & ke-10 = 1 **Free Wash** (pakej Basic yang dipilih di Tetapan). Selepas cop ke-10 kad bermula semula. Cop & Free Wash luput 12 bulan.
 - Tebus: di Order Baru tanda **🎁 Guna Free Wash** → semasa bayar perlu **PIN Supervisor / Manager / Admin**. Add-on tetap dibayar. Tiada komisen pakej untuk Free Wash.
 - Batal order yang sudah dibayar → cop / Free Wash dipulangkan automatik.
 
