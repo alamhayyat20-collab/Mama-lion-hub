@@ -1,0 +1,70 @@
+// =====================================================================
+// server.js — "Kad WA": hantar kad Safari Members ke WhatsApp secara automatik selepas daftar
+//   Hos: Google Cloud Run (projek lion-safari). Firestore melalui akaun servis Cloud Run (kad-wa).
+//   POST /jalan     ← Cloud Scheduler setiap 2 minit, header  X-Kunci: <KAD_WA_KUNCI>
+//   GET  /webhook   ← pengesahan webhook Meta (hub.verify_token = KAD_WA_KUNCI)
+//   POST /webhook   ← status mesej dari Meta (disahkan dengan X-Hub-Signature-256 + WA_APP_SECRET)
+//   Rahsia (WA_TOKEN, WA_APP_SECRET, KAD_WA_KUNCI) dari Secret Manager — JANGAN simpan dalam repo.
+// =====================================================================
+import http from 'node:http';
+import { timingSafeEqual, createHash, createHmac } from 'node:crypto';
+import { bacaTetapan, jalan, terimaStatus } from './hantar.js';
+import { klienWA } from './wa.js';
+
+export const VERSI = '1.0.0';
+const cincang = x => createHash('sha256').update(String(x)).digest();
+export const samaSelamat = (a, b) => !!a && !!b && timingSafeEqual(cincang(a), cincang(b));
+export function tandatanganSah(raw, header, rahsia){
+  if(!rahsia || !header) return false;
+  const jangka = 'sha256=' + createHmac('sha256', rahsia).update(raw).digest('hex');
+  return samaSelamat(header, jangka);
+}
+
+export function binaHttp(db, {kunci, appSecret, wa, env = process.env, log = console}){
+  return http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    const balas = (k, o, jenis = 'application/json') => { res.writeHead(k, {'content-type': jenis}); res.end(typeof o === 'string' ? o : JSON.stringify(o)); };
+    try{
+      if(url.pathname === '/' || url.pathname === '/sihat') return balas(200, 'ok', 'text/plain');
+      if(url.pathname === '/jalan'){
+        if(req.method !== 'POST') return balas(405, {error: 'POST sahaja'});
+        if(!samaSelamat(req.headers['x-kunci'], kunci)) return balas(401, {error: 'unauthorized'});
+        const r = await jalan(db, {wa, t: bacaTetapan(env), log});
+        log.info?.(JSON.stringify(r));
+        return balas(r.ok ? 200 : 500, r);
+      }
+      if(url.pathname === '/webhook'){
+        if(req.method === 'GET'){
+          const q = url.searchParams;
+          if(q.get('hub.mode') === 'subscribe' && samaSelamat(q.get('hub.verify_token'), kunci)) return balas(200, q.get('hub.challenge') || '', 'text/plain');
+          return balas(403, 'forbidden', 'text/plain');
+        }
+        if(req.method !== 'POST') return balas(405, {error: 'GET/POST sahaja'});
+        const bah = []; let n = 0;
+        for await (const c of req){ n += c.length; if(n > 1e6) return balas(413, {error: 'terlalu besar'}); bah.push(c); }
+        const raw = Buffer.concat(bah);
+        if(!tandatanganSah(raw, req.headers['x-hub-signature-256'], appSecret)) return balas(401, {error: 'tandatangan tidak sah'});
+        let j; try{ j = JSON.parse(raw.toString('utf8')); }catch(_){ return balas(400, {error: 'bad json'}); }
+        await terimaStatus(db, j, {log});
+        return balas(200, {ok: true});
+      }
+      return balas(404, {error: 'tiada'});
+    }catch(e){ log.error?.(e); if(!res.headersSent) balas(500, {error: 'ralat dalaman'}); }
+  });
+}
+
+if(process.argv[1] && import.meta.url === `file://${process.argv[1]}`){
+  const { initializeApp } = await import('firebase-admin/app');
+  const { getFirestore } = await import('firebase-admin/firestore');
+  initializeApp({projectId: process.env.FIREBASE_PROJECT || 'lion-safari'});
+  const kunci = (process.env.KAD_WA_KUNCI || '').trim();
+  if(kunci.length < 32){ console.error('KAD_WA_KUNCI tiada atau terlalu pendek (min 32 aksara)'); process.exit(1); }
+  const t = bacaTetapan();
+  // Tanpa token Meta, pelayan masih boleh jalan dalam mod cubaan (AKTIF bukan 'ya')
+  const wa = (process.env.WA_TOKEN && process.env.WA_PHONE_ID)
+    ? klienWA({token: process.env.WA_TOKEN.trim(), phoneId: process.env.WA_PHONE_ID.trim(), versi: process.env.WA_VERSI || undefined})
+    : {hantar: async () => { throw {kod: 190, mesej: 'WA_TOKEN / WA_PHONE_ID belum ditetapkan'}; }};
+  const port = Number(process.env.PORT) || 8080;
+  binaHttp(getFirestore(), {kunci, appSecret: (process.env.WA_APP_SECRET || '').trim(), wa})
+    .listen(port, () => console.log(`Kad WA v${VERSI} di port ${port} · ${t.aktif ? 'AKTIF' : 'mod cubaan (tiada mesej dihantar)'} · mula ${t.mula ? new Date(t.mula).toISOString() : 'BELUM DITETAPKAN'}`));
+}

@@ -450,6 +450,12 @@ export function modulPelanggan(ctx){
     return list.filter(a => !a.kadDihantar && a.daftarOleh && a.daftarOleh !== 'pelanggan' && telefonSah(a.telefon) && (!c || !a.cawanganUtama || a.cawanganUtama === c))
       .sort((x, y) => (y.daftarMasa || 0) - (x.daftarMasa || 0));
   }
+  // 🤖 Status WhatsApp automatik (perkhidmatan kad-wa): elak staf hantar dua kali / tunjuk sebab gagal
+  const tagWA = a => { const w = a.waAuto; if(!w?.status) return '';
+    const L = {'menghantar': ['🤖 Sedang dihantar automatik — tunggu', '#e0f2fe', '#075985'], 'cuba-lagi': ['🤖 WhatsApp automatik akan cuba lagi', '#e0f2fe', '#075985'],
+      'gagal': ['⚠ WhatsApp automatik gagal — hantar manual', '#fee2e2', '#991b1b'], 'gagal-sampai': ['⚠ WhatsApp automatik tidak sampai — hantar manual', '#fee2e2', '#991b1b'],
+      'tidak-pasti': ['⚠ Tidak pasti sampai — semak dengan pelanggan', '#fee2e2', '#991b1b']}[w.status];
+    return L ? `<span class="cp-tag" style="background:${L[1]};color:${L[2]}" title="${esc(w.sebab || '')}">${L[0]}</span>` : ''; };
   async function kiraBelumKad(){ try{ return (await senaraiBelumKad()).length; }catch(_){ return null; } }
   async function bukaBelumKad(){
     ctx.buka('<div class="cp-p"><h3>📋 Belum terima kad</h3><div class="muted">⏳ Memuat senarai…</div></div>');
@@ -458,7 +464,7 @@ export function modulPelanggan(ctx){
     const baris = a => { const ok = siap.has(a.id);
       return `<div class="cp-kad" style="cursor:default${ok ? ';opacity:.55' : ''}"><span class="cp-av" style="background:${warna(a.id)}">${esc(inisial(a.nama))}</span><span style="flex:1;min-width:0">
         <b>${esc(a.nama || '—')} · ${esc(telP(a.telefon))}</b><small>🚗 ${(a.plat || []).map(esc).join(', ') || '—'} · daftar ${esc(fT(a.daftarMasa))}</small>
-        <span class="cp-tag cp-ahli">${esc(a.kod || '')}</span>${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">Rekod lama</span>' : '<span class="cp-tag cp-belum">Daftar di kaunter</span>'}${ok ? '' : '<span class="cp-tag" style="background:#fef3c7;color:#92400e">⏳ Kad belum dihantar</span>'}</span>
+        <span class="cp-tag cp-ahli">${esc(a.kod || '')}</span>${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">Rekod lama</span>' : '<span class="cp-tag cp-belum">Daftar di kaunter</span>'}${ok ? '' : '<span class="cp-tag" style="background:#fef3c7;color:#92400e">⏳ Kad belum dihantar</span>'}${ok ? '' : tagWA(a)}</span>
         ${ok ? '<b style="color:#15803d;white-space:nowrap">✅ Dihantar</b>' : `<span style="display:flex;flex-direction:column;gap:4px"><button class="lt-btn" data-bk-hantar="${esc(a.id)}" style="background:#16a34a;color:#fff;border:0;border-radius:10px;padding:10px 12px;font-weight:700;white-space:nowrap;cursor:pointer">📤 Hantar kad</button>
         <button data-bk-sudah="${esc(a.id)}" title="Hanya jika kad PERNAH dihantar sebelum ini (cth WhatsApp manual) — tiada mesej dihantar" style="background:transparent;border:1px dashed #94a3b8;color:#475569;border-radius:10px;padding:5px 8px;font-size:11px;cursor:pointer;white-space:nowrap">☐ Tanda: pernah dihantar</button></span>`}</div>`; };
     const lukis = () => {
