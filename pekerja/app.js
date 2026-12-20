@@ -296,7 +296,7 @@ function onErr(e){ console.error(e); toast(e.code === 'permission-denied' ? '⚠
 // Lion Parol V1.0: menu bawah Utama | Senarai | Laporan | Mesej | Profil (ikon Lucide)
 const NAV_PAROL = {Utama: 'Utama', Senarai: 'Pekerja', Laporan: 'Laporan', Mesej: 'Komunikasi'};
 let navParol = null;
-const TABS = () => PAROL ? [['Utama','layout-dashboard'], ['Senarai','users'], ['Laporan','file-text'], ['Mesej','messages-square'], ['Profil','user']] : [['Kehadiran','🕘'], ...(CREW ? [['OBB','📋']] : []), ...(CREW && PR.sayaChecker() ? [['CHECKERS','✅']] : []), ...(!CREW && kuasaParol(saya) ? [['Parol','🛡']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'penghubung') ? [['Crew','🤝']] : []), ...(adaKuasa(saya,'chat') ? [['Arahan','💬']] : []), ...(saya?.mo ? [['Order','🧾']] : []), ...((adaKuasa(saya,'kaunter') || adaKuasa(saya,'diskaun') || adaKuasa(saya,'progress') || adaKuasa(saya,'edit') || adaKuasa(saya,'freewash')) ? [['Queue', adaKuasa(saya,'kaunter') ? '💳' : adaKuasa(saya,'progress') ? '🔧' : adaKuasa(saya,'edit') ? '✏️' : adaKuasa(saya,'freewash') ? '🎁' : '🎟']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'sejarah') ? [['Rekod','🔎']] : []), ...(adaKuasa(saya,'urus') ? [['Pekerja','👥']] : []), ...((adaKuasa(saya,'tutup') || adaKuasa(saya,'semak')) ? [['Tutup','🔐']] : []), ...(pengelola(saya) ? [['Pengelola','🛠']] : []), ...(adaKuasa(saya,'bankin') ? [['Bank-in','🏦']] : []), ...(adaKuasa(saya,'belanja') ? [['Belanja','🪙']] : []), ['Harga','🏷'], ['Info','📢'], ['Mohon','📝'], ['Roster','📅'], ['Rekod','📊'], ['ID','🪪']];
+const TABS = () => PAROL ? [['Utama','layout-dashboard'], ['Senarai','users'], ['Laporan','file-text'], ['Mesej','messages-square'], ['Profil','user']] : [['Kehadiran','🕘'], ...(CREW ? [['OBB','📋']] : []), ...(CREW && PR.sayaChecker() ? [['CHECKERS','✅']] : []), ...(!CREW && kuasaParol(saya) ? [['Parol','🛡']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'penghubung') ? [['Crew','🤝']] : []), ...(adaKuasa(saya,'chat') ? [['Arahan','💬']] : []), ...(saya?.mo ? [['Order','🧾']] : []), ...((adaKuasa(saya,'kaunter') || adaKuasa(saya,'diskaun') || adaKuasa(saya,'progress') || adaKuasa(saya,'edit') || adaKuasa(saya,'freewash')) ? [['Queue', adaKuasa(saya,'kaunter') ? '💳' : adaKuasa(saya,'progress') ? '🔧' : adaKuasa(saya,'edit') ? '✏️' : adaKuasa(saya,'freewash') ? '🎁' : '🎟']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'sejarah') ? [['Sejarah','🔎']] : []), ...(adaKuasa(saya,'urus') ? [['Pekerja','👥']] : []), ...((adaKuasa(saya,'tutup') || adaKuasa(saya,'semak')) ? [['Tutup','🔐']] : []), ...(pengelola(saya) ? [['Pengelola','🛠']] : []), ...(adaKuasa(saya,'bankin') ? [['Bank-in','🏦']] : []), ...(adaKuasa(saya,'belanja') ? [['Belanja','🪙']] : []), ['Harga','🏷'], ['Info','📢'], ['Mohon','📝'], ['Roster','📅'], ['Rekod','📊'], ['ID','🪪']];
 const arahanBaru = () => tugasSaya.filter(t => t.status === 'baru').length + mesejSaya.filter(m => m.dari === 'pemilik' && !m.dibaca).length;
 const memoBaru = () => infoList.filter(x => x.jenis === 'memo' && !bacaSaya.has(x.id)).length;
 function renderNav(){
@@ -318,7 +318,7 @@ function render(){
   if(tab === 'CHECKERS'){ $('#app').innerHTML = PR.viewCheckers(); PR.pasangCheckers(); return; }
   if(tab === 'OBB'){ $('#app').innerHTML = PR.viewOBB(); PR.pasangOBB(); return; }
   if(tab === 'Crew'){ $('#app').innerHTML = PR.viewCrew(); PR.pasangCrew(); return; }
-  ({Rekod:viewRekod, Tutup:viewTutup, Pekerja:viewPekerja, Queue:viewQueue, Kehadiran:viewKehadiran, Arahan:viewArahan, Pengelola:viewPengelola, Order:viewOrder, Harga:viewHarga, Info:viewInfo, Mohon:viewMohon, Roster:viewRoster, Rekod:viewRekod, ID:viewID, 'Bank-in':viewBankin, Belanja:viewBelanjaOps})[tab]();
+  ({Sejarah:viewSejarah, Tutup:viewTutup, Pekerja:viewPekerja, Queue:viewQueue, Kehadiran:viewKehadiran, Arahan:viewArahan, Pengelola:viewPengelola, Order:viewOrder, Harga:viewHarga, Info:viewInfo, Mohon:viewMohon, Roster:viewRoster, Rekod:viewRekod, ID:viewID, 'Bank-in':viewBankin, Belanja:viewBelanjaOps})[tab]();
 }
 
 
@@ -489,7 +489,7 @@ function viewBelanjaOps(){
 // ---------------- 🔎 REKOD: Sejarah pelanggan & 📸 Galeri gambar order (kuasa 'sejarah', ditanda Dato' / Datin) ----------------
 const ctxRekod = () => ({store, fs: {collection, query, where, getDocs, doc, getDoc}, cawangan: saya.c, sorokTelefon: true, toast,
   log: (t, b) => logTindakan(t, b).catch?.(() => {})});
-function viewRekod(){
+function viewSejarah(){
   if(!adaKuasa(saya, 'sejarah')){ tab = 'Kehadiran'; return render(); }
   $('#app').innerHTML = `<div class="card"><b style="font-size:17px">🔎 Rekod pelanggan & gambar</b>
     <p class="muted" style="margin:6px 0 12px">Baca sahaja. No. telefon pelanggan disorok (PDPA). Setiap carian direkod dalam log.</p>
