@@ -42,6 +42,15 @@ main{max-width:1000px;margin:auto;padding:12px;padding-bottom:40px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .metric{font-size:22px;font-weight:800;margin-top:3px}
 .muted{color:var(--muted);font-size:13px}
+.smd-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.smd-head h3{margin:0}
+.smd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.smd-tile{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;text-align:left;font:inherit;color:inherit}
+.smd-tile.klik{cursor:pointer}.smd-tile.klik:hover{border-color:var(--gold)}.smd-tile.amaran{background:#fff7ed;border-color:#fdba74}
+.smd-tile small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.smd-jadual{overflow-x:auto;margin:6px 0}.smd-jadual table{font-size:13px;min-width:460px}.smd-jadual th{font-size:12px;text-align:right;padding:4px 6px;color:var(--muted)}
+.smd-jadual th:first-child{text-align:left}.smd-jadual td{padding:5px 6px;border-bottom:1px solid #f1f5f9}.smd-jadual td.ini,.smd-jadual th.ini{background:var(--gold2)}
+.smd-jadual tr.sub td:first-child{padding-left:16px;color:var(--muted)}
+.smd-fw{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--line);font-size:13px}.smd-fw > span{flex:1;min-width:0}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -204,7 +213,8 @@ import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.16-1';
 import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.20-1';
 import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.17-2';
 import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.05-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.05-1';
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.22-1';
+import { ringkasanAhli, senaraiHampirFW } from '../mcp-kaunter/ringkasan-ahli.js?v=2026.12.22-1';   // 📊 Dashboard Safari Members (sama dengan laporan Claude)
 import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.05-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.05-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.05-1';
@@ -709,7 +719,7 @@ function kunci(){ modulPK.henti(); staf = null; try{ localStorage.removeItem('ls
 const PANDUAN = {
   'Ringkasan': {ms: ['Paparan ringkas jualan, bilangan kenderaan dan bayaran hari operasi ini.', 'Hari operasi bermula 4:00 pagi hingga 3:59 pagi esok — bayaran selepas 12 malam masih dikira hari ini.', 'Tekan tab lain di atas untuk mula bekerja.'],
     en: ["A quick view of this operating day's sales, vehicles and payments.", "The operating day runs from 4:00 am to 3:59 am the next day — payments after midnight still count as today.", 'Tap another tab above to start working.']},
-  'Safari Members': {ms: ['Tab ini berkunci — tekan BUKA DENGAN PIN (pekerja berkuasa ⭐ Safari Members atau Admin).', 'Cari pelanggan: nama, telefon, plat atau kod ahli (termasuk rekod lama MONZ).', 'Tekan pelanggan untuk lihat rekod, peringkat kad & sejarah cucian.', 'Hantar jemputan keahlian / kad digital melalui WhatsApp — setiap jemputan direkod dalam log.', 'Tab dikunci semula bila keluar dari tab atau selepas 5 minit.'], en: ['This tab is locked — tap UNLOCK WITH PIN (staff with ⭐ Safari Members permission or Admin).', 'Search customers by name, phone, plate or member code (incl. old MONZ records).', 'Tap a customer to view records, card tier & wash history.', 'Send membership invites / digital cards via WhatsApp — every invite is logged.', 'The tab relocks when you leave it or after 5 minutes.']},
+  'Safari Members': {ms: ['Tab ini berkunci — tekan BUKA DENGAN PIN (pekerja berkuasa ⭐ Safari Members atau Admin).', '📊 Dashboard: jumlah ahli ikut cawangan, ahli baharu, kad belum dihantar, ahli aktif / senyap, hampir Free Wash & Free Wash ditebus bulan ini. Tekan kotak Kad belum dihantar untuk terus hantar kad.', 'Cari pelanggan: nama, telefon, plat atau kod ahli (termasuk rekod lama MONZ).', 'Tekan pelanggan untuk lihat rekod, peringkat kad & sejarah cucian.', 'Hantar jemputan keahlian / kad digital melalui WhatsApp — setiap jemputan direkod dalam log.', 'Tab dikunci semula bila keluar dari tab atau selepas 5 minit.'], en: ['This tab is locked — tap UNLOCK WITH PIN (staff with ⭐ Safari Members permission or Admin).', '📊 Dashboard: members per branch, new members, cards not yet sent, active / quiet members, close to a Free Wash & Free Wash redeemed this month. Tap the Cards not sent box to send cards.', 'Search customers by name, phone, plate or member code (incl. old MONZ records).', 'Tap a customer to view records, card tier & wash history.', 'Send membership invites / digital cards via WhatsApp — every invite is logged.', 'The tab relocks when you leave it or after 5 minutes.']},
   'Order Baru': {ms: ['Masukkan no. plat kenderaan (atau imbas kad Safari Members).', 'Pilih jenis kenderaan, kemudian pakej. Tambah servis tambahan atau item manual jika perlu.', 'Ambil gambar plat & emblem (wajib) dan calar jika ada.', 'Pilih MO jika order dibawa oleh Marketing Officer.', 'Tekan Simpan — order masuk ke Queue.'],
     en: ['Enter the vehicle plate no. (or scan the Safari Members card).', 'Choose the vehicle type, then the package. Add add-ons or manual items if needed.', 'Take photos of the plate & emblem (required) and any scratches.', 'Choose the MO if the order was brought in by a Marketing Officer.', 'Tap Save — the order goes to the Queue.']},
   'Queue': {ms: ['Senarai kenderaan sedang diservis. Tekan status (Cuci → Kering → QC → Siap) untuk kemas kini — pelanggan nampak dalam Apps Pelanggan.', 'Pilih Bay untuk setiap kenderaan.', '✏️ Edit untuk betulkan plat, pakej, add-on, item manual atau catatan.', '💲 Betulkan harga perlu PIN Supervisor / pekerja kuasa 🏷 dan sebab.', '📷 Gambar untuk rekod keadaan asal kenderaan sebelum servis.', 'Tempahan dari Apps Pelanggan muncul di atas — tekan Terima atau Tolak.', 'Kenderaan ahli Safari Members ada baris ⭐: +1 Cop 🔒, 📇 Kad lama 🔒, 🎁 Tebus Free Wash & 👤 Kad ahli. Tekan ❓ pada baris itu untuk panduan pelanggan kad lama.'],
@@ -1425,13 +1435,57 @@ function kadMenu(){
 // ---------- ORDER BARU (MO / Cashier) ----------
 let draf = {};
 const pakejFW = () => { const l = aktifSahaja('pakej'); return l.find(p => p.id === T.pakejFreeWash) || l[0]; };
+// ---------- 📊 DASHBOARD SAFARI MEMBERS ----------
+// Guna senarai ahli yang sama dengan carian & "Belum terima kad" (tiada bacaan Firestore tambahan).
+// Pengiraan dalam ../mcp-kaunter/ringkasan-ahli.js — sama dengan laporan Claude (alat ringkasan_ahli).
+let smDashBuka = (() => { try{ return localStorage.getItem('ls_smDash') !== '0'; }catch(_){ return true; } })();
+const tarikhMY = ms => ms ? new Date(ms).toLocaleDateString('en-CA', {timeZone: 'Asia/Kuala_Lumpur'}) : '';
+function htmlDashAhli(r, hampir){
+  const J = r.jumlah, K = r.ikutCawangan, ini = c => c.id === cawangan ? 'ini' : '';
+  const brs = (label, k, sub = false) => `<tr class="${sub ? 'sub' : ''}"><td>${label}</td>${K.map(c => `<td class="r ${ini(c)}">${c[k]}</td>`).join('')}<td class="r"><b>${J[k]}</b></td></tr>`;
+  const fw = r.freeWashDitebusBulanIni, bln = fTarikh(r.bulan + '-01').replace(/^1 /, '');
+  return `<div class="smd-grid">
+      <div class="smd-tile"><small>Jumlah ahli</small><div class="metric">${J.ahli}</div><small>${J.kadAktif} kad aktif</small></div>
+      <div class="smd-tile"><small>Ahli baharu ${esc(bln)}</small><div class="metric">${J.baharuBulanIni}</div><small>${J.baharu7Hari} dalam 7 hari · ${J.baharuHariIni} hari ini</small></div>
+      <button class="smd-tile klik ${J.kadBelumLewat2Jam ? 'amaran' : ''}" id="smdBelumKad"><small>📋 Kad belum dihantar</small><div class="metric">${J.kadBelumDihantar}</div><small>${J.kadBelumBaharu7Hari} ahli baharu, ${J.kadBelumLewat2Jam} lewat lebih 2 jam · tekan untuk hantar</small></button>
+      <div class="smd-tile"><small>Aktif 30 hari</small><div class="metric">${J.aktif30Hari}</div><small>${J.senyapLebih60Hari} senyap lebih 60 hari</small></div>
+      <div class="smd-tile"><small>🎁 Free Wash ditebus ${esc(bln)}</small><div class="metric">${fw.jumlah}</div><small>Mama Lion ${fw['Mama Lion']} · Lion King ${fw['Lion King']}${fw['Lain / tidak direkod'] ? ` · lain ${fw['Lain / tidak direkod']}` : ''}</small></div>
+    </div>
+    <div class="smd-jadual"><table><tr><th>Ikut cawangan utama</th>${K.map(c => `<th class="${ini(c)}">${esc(c.cawangan)}</th>`).join('')}<th>Jumlah</th></tr>
+      ${brs('Jumlah ahli', 'ahli')}${brs('Baharu hari ini', 'baharuHariIni', true)}${brs('Baharu 7 hari', 'baharu7Hari', true)}${brs('Baharu bulan ini', 'baharuBulanIni', true)}
+      ${brs('Kad belum dihantar', 'kadBelumDihantar')}${brs('Ahli baharu, lewat &gt; 2 jam', 'kadBelumLewat2Jam', true)}
+      ${brs('Aktif 30 hari', 'aktif30Hari')}${brs('Senyap 31–60 hari', 'senyap31hingga60Hari', true)}${brs('Senyap &gt; 60 hari', 'senyapLebih60Hari', true)}${brs('Tiada rekod lawatan', 'tiadaRekodLawatan', true)}
+      ${brs('🎯 Hampir Free Wash (tinggal 1 cop)', 'hampirFreeWash')}${brs('🎁 Free Wash belum ditebus', 'freeWashBelumTebus')}${brs('Rekod lama MONZ', 'rekodLamaMONZ')}
+    </table></div>
+    <details style="margin-top:6px"><summary><b>🎯 Hampir Free Wash — ${esc(infoCaw().nama)}</b> <span class="muted">(${hampir.length}${hampir.length >= 30 ? '+' : ''}, ingatkan bila datang)</span></summary>
+      ${hampir.map(h => `<div class="smd-fw"><span><b>${esc(h.nama || '—')}</b> · ${esc(h.telefon)}<br><span class="muted">🚗 ${h.plat.map(esc).join(', ') || '—'} · ${h.cop} cop, Free Wash pada cop ke-${h.keFreeWash}${h.lawatanTerakhir ? ` · datang ${esc(fTarikh(tarikhMY(h.lawatanTerakhir)))}` : ''}</span></span>
+        <button class="small" data-smd-profil="${esc(h.id)}">👤 Profil</button></div>`).join('') || '<p class="muted">Tiada ahli yang tinggal 1 cop.</p>'}</details>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Kemas kini ${esc(r.semasa.slice(11))}. Cawangan ikut cawangan utama ahli; butang 📋 Belum terima kad di kaunter ini kira ${esc(infoCaw().nama)} + ahli tanpa cawangan. Aktif / senyap ikut lawatan yang direkod dalam apps sahaja (rekod lama MONZ tiada sejarah lawatan).</p>`;
+}
+async function pasangDashAhli(paksa = false){
+  const box = $('#smDash'); if(!box || !MPS) return;
+  const isi = box.querySelector('.smd-isi');
+  box.querySelector('#smdTogol').onclick = () => { smDashBuka = !smDashBuka; try{ localStorage.setItem('ls_smDash', smDashBuka ? '1' : '0'); }catch(_){} pasangDashAhli(); };
+  box.querySelector('#smdTogol').textContent = smDashBuka ? '▾ Sorok' : '▸ Papar';
+  box.querySelector('#smdSegar').onclick = () => pasangDashAhli(true);
+  if(!smDashBuka){ isi.innerHTML = ''; return; }
+  isi.innerHTML = '<p class="muted">⏳ Mengira ahli…</p>';
+  try{
+    const list = paksa ? await MPS.muatSemula() : await MPS.semuaAhli(), kini = Date.now();
+    if(!$('#smDash')) return;   // pengguna sudah tukar tab
+    isi.innerHTML = htmlDashAhli(ringkasanAhli(list, {kini, kad: KAD}), senaraiHampirFW(list, {kini, kad: KAD, cawangan}));
+    $('#smdBelumKad').onclick = () => MPS.bukaBelumKad();
+    $$('[data-smd-profil]').forEach(b => b.onclick = () => MPS.bukaProfil({ahli: b.dataset.smdProfil}));
+    if(paksa) MPS.kiraBelumKad().then(n => { const e = $('#smBelumBil'); if(e && n != null) e.textContent = `(${n})`; });
+  }catch(e){ isi.innerHTML = `<p class="muted">⚠ ${esc(e.code || e.message)}</p>`; }
+}
 VIEWS['Safari Members'] = {
   statik(){
     if(!ahliTerbuka()) return `<div class="card sm-kunci"><div class="ik">🔒</div><h3>Safari Members dikunci</h3>
       <p class="muted">Untuk hantar jemputan keahlian & melihat rekod pelanggan. Buka dengan PIN pekerja berkuasa <b>⭐ Safari Members</b> atau Admin.</p>
       <button class="btn-gold big" id="smBuka" style="max-width:320px">🔓 BUKA DENGAN PIN</button></div>`;
     return `<div class="card"><div class="between" style="flex-wrap:wrap;gap:8px"><div><b>⭐ Safari Members ${esc(infoCaw().nama)}</b><br><span class="muted" style="font-size:13px">${staf.akaun ? `ID Akaun: ${esc(staf.nama)}` : `Dibuka oleh ${esc(ahliBuka.oleh)} · dikunci semula ${new Date(ahliBuka.sampai).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})}`}</span></div>
-      <div class="row"><button class="btn-ok" id="smJemput">💌 Jemput pelanggan baru</button><button class="btn-gold" id="smBelumKad">📋 Belum terima kad <span id="smBelumBil">…</span></button>${staf.akaun ? '' : '<button class="small" id="smKunci">🔒 Kunci</button>'}</div></div></div>${bolehHebahan() ? '<div id="smHebahan"></div>' : ''}<div id="smCari"></div>`;
+      <div class="row"><button class="btn-ok" id="smJemput">💌 Jemput pelanggan baru</button><button class="btn-gold" id="smBelumKad">📋 Belum terima kad <span id="smBelumBil">…</span></button>${staf.akaun ? '' : '<button class="small" id="smKunci">🔒 Kunci</button>'}</div></div></div><div class="card" id="smDash"><div class="smd-head"><h3>📊 Dashboard Safari Members</h3><div class="row"><button class="small" id="smdSegar">↻ Muat semula</button><button class="small" id="smdTogol">▾ Sorok</button></div></div><div class="smd-isi"></div></div>${bolehHebahan() ? '<div id="smHebahan"></div>' : ''}<div id="smCari"></div>`;
   },
   pasang(){
     if(!ahliTerbuka()){ $('#smBuka').onclick = () => {
@@ -1452,6 +1506,7 @@ VIEWS['Safari Members'] = {
     $('#smCari').innerHTML = MPS.htmlKotak(); MPS.pasang($('#smCari'));
     const kiraBK = () => MPS.kiraBelumKad().then(n => { const e = $('#smBelumBil'); if(e) e.textContent = n == null ? '' : `(${n})`; });
     $('#smBelumKad').onclick = () => MPS.bukaBelumKad(); kiraBK();
+    pasangDashAhli();
   }
 };
 VIEWS['Order Baru'] = {
