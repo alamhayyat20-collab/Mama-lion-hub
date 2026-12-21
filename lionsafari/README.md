@@ -51,6 +51,16 @@ Gambar pakej/servis disimpan di `lionsafari/{cawangan}/gambar/{id}` (dikecilkan 
 - Tebus: di Order Baru tanda **🎁 Guna Free Wash** → semasa bayar perlu **PIN Supervisor / Manager / Admin**. Add-on tetap dibayar. Tiada komisen pakej untuk Free Wash.
 - Batal order yang sudah dibayar → cop / Free Wash dipulangkan automatik.
 
+## 📊 Dashboard Safari Members
+Dalam tab **Safari Members** (selepas buka dengan PIN), di atas kotak carian:
+- Jumlah ahli ikut cawangan utama (Mama Lion, Lion King, tiada cawangan) dan kad aktif.
+- Ahli baharu hari ini, 7 hari & bulan ini.
+- Kad digital belum dihantar, termasuk ahli baharu yang lewat lebih 2 jam. Tekan kotak itu untuk buka senarai 📋 Belum terima kad.
+- Ahli aktif (datang dalam 30 hari), senyap 31–60 hari, senyap lebih 60 hari, tiada rekod lawatan.
+- 🎯 Hampir Free Wash (tinggal 1 cop) dengan senarai nama, telefon disorok & plat untuk cawangan ini, dan 🎁 Free Wash ditebus bulan ini ikut cawangan.
+
+Dashboard guna senarai ahli yang sama dengan carian (tiada bacaan Firestore tambahan). Pengiraan dalam `mcp-kaunter/ringkasan-ahli.js`, sama dengan alat `ringkasan_ahli` untuk laporan Claude.
+
 ## Sambungan ke apps Akaun (automatik)
 - Setiap bayaran / pembatalan mengemas kini rekod jualan harian `akaun/mama-lion/entri/ls-YYYY-MM-DD` (Tunai, QR, Kad; Transfer masuk "Lain-lain").
 - Setiap rekod petty cash disalin ke `akaun/mama-lion/entri/lsp-{id}`.

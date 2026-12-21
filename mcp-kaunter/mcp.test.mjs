@@ -115,6 +115,18 @@ test('kad belum dihantar: bilangan sahaja, logik sama seperti kaunter', async ()
   assert.equal(hanyaLK.jumlah, 2);
 });
 
+test('ringkasan ahli: bilangan sahaja ikut cawangan utama', async () => {
+  const r = await A.ringkasanAhli(db, {}, KINI);
+  assert.equal(r.jumlah.ahli, 7); assert.equal(r.jumlah.kadBelumDihantar, 3);
+  const [ml, lk, tiada] = r.ikutCawangan;
+  assert.equal(ml.ahli, 5); assert.equal(lk.ahli, 1); assert.equal(tiada.ahli, 1);
+  assert.equal(ml.kadBelumDihantar, 1); assert.equal(lk.kadBelumLewat2Jam, 0); assert.equal(tiada.rekodLamaMONZ, 1);
+  assert.equal(ml.aktif30Hari, 1); assert.equal(r.jumlah.freeWashBelumTebus, 1);
+  const s = JSON.stringify(r); for(const x of ['Ahmad', 'Baru ML', 'SMK1', '60111111111', 'WXY1234', 'TOKENRAHSIA']) assert.ok(!s.includes(x), x);
+  const hanyaLK = await A.ringkasanAhli(db, {cawangan: 'lion-king'}, KINI);
+  assert.deepEqual(hanyaLK.ikutCawangan.map(c => c.id), ['lion-king', 'tiada']);
+});
+
 test('kunci: tolak tanpa/salah/pendek', () => {
   const k = 'x'.repeat(40);
   assert.equal(kunciSah('Bearer ' + k, k), true);
@@ -133,7 +145,7 @@ test('HTTP hujung ke hujung: 401 tanpa kunci, alat boleh dipanggil dengan kunci'
     const client = new Client({name: 'ujian', version: '1'});
     await client.connect(new StreamableHTTPClientTransport(new URL(url), {requestInit: {headers: {Authorization: 'Bearer ' + kunci}}}));
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(t => t.name).sort(), ['cari_ahli', 'kad_belum_dihantar', 'order_tertunggak', 'queue_semasa', 'ringkasan_akaun_julat', 'ringkasan_jualan_hari', 'ringkasan_jualan_julat', 'status_tutup_kaunter']);
+    assert.deepEqual(tools.map(t => t.name).sort(), ['cari_ahli', 'kad_belum_dihantar', 'order_tertunggak', 'queue_semasa', 'ringkasan_ahli', 'ringkasan_akaun_julat', 'ringkasan_jualan_hari', 'ringkasan_jualan_julat', 'status_tutup_kaunter']);
     assert.ok(tools.every(t => t.annotations?.readOnlyHint));
     const h = await client.callTool({name: 'ringkasan_jualan_hari', arguments: {cawangan: 'lion-king', tarikh: '2026-12-14'}});
     assert.equal(JSON.parse(h.content[0].text)[0].jualan, 30);
@@ -154,7 +166,7 @@ test('HTTP: kunci dalam URL /mcp/<kunci> (custom connector claude.ai)', async ()
     const client = new Client({name: 'ujian-url', version: '1'});
     await client.connect(new StreamableHTTPClientTransport(new URL(`${asas}/mcp/${kunci}`)));
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 8);
+    assert.equal(tools.length, 9);
     await client.close();
   } finally { srv.close(); }
 });
