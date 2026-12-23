@@ -1,5 +1,6 @@
 import { bukaPaparan, bukaCetak, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran, simpanFail } from './paparan-lib.js?v=2026.12.05-1';
 import { hariOperasi } from './safari-lib.js?v=2026.12.05-1';
+import { KAEDAH_PENUH, kaedahBaris, padanOrder, pindaKaedahLaporan, angkaLaporan, jualanHariDariOrder } from './pembetulan-lib.js?v=2026.12.23-1';
 // =====================================================================
 // laporan-lib.js — Tutup Kaunter / Daily Sales Report (format borang manual Mama Lion & Lion King)
 // Data: lionsafari/{c}/tutup/{YYYY-MM-DD}      (rekod tutup kaunter + snapshot laporan)
@@ -52,7 +53,7 @@ export function kiraLaporan(d){
     const lj = lajurPakej(o), nilai = {luar:0, ld:0, promo:0, polish:0, lain:0};
     const pakejAmt = o.freeWash ? 0 : r2(Math.max(0, jumlah - addon));
     nilai[lj] = r2(nilai[lj] + pakejAmt); nilai.lain = r2(nilai.lain + (o.freeWash ? Math.min(addon, jumlah) : Math.min(addon, jumlah)));
-    return {bil: i + 1, masa: masaJ(o.masaBayar || o.masaDibuat), kend: `${o.kenderaan || ''} ${o.plat || ''}`.trim(), pakej: o.pakej || '', rm: jumlah, nilai, lajur: lj,
+    return {bil: i + 1, id: o.id || '', masa: masaJ(o.masaBayar || o.masaDibuat), kend: `${o.kenderaan || ''} ${o.plat || ''}`.trim(), pakej: o.pakej || '', rm: jumlah, nilai, lajur: lj,
       kaedah: o.freeWash ? (jumlah ? kaedahPendek(o.bayar?.kaedah) + ' + FOC' : 'FOC / LC') : kaedahPendek(o.bayar?.kaedah), tf: o.bayar?.rujukan || '',
       serve: o.mo?.nama || String(o.dibuatOleh || '').replace(/\s*\(.*\)\s*$/, ''), foc: o.freeWash ? r2(o.freeWash.nilai) : 0, ahli: o.ahli?.kod || ''};
   });
@@ -138,6 +139,7 @@ export function teksWhatsApp(L, rekod = {}){
   else b.push('💵 Cash counted: (belum)');
   b.push('', `Closed by: ${rekod.ditutupOleh || '-'}`, `Checked by: ${rekod.disemakOleh || '-'}`, `Status: ${STATUS_TUTUP[rekod.status || 'draf']}`);
   if(rekod.catatan) b.push('', `📝 ${rekod.catatan}`);
+  if(rekod.pembetulan?.length){ b.push('', `✏️ Dibetulkan selepas ditutup:`); rekod.pembetulan.forEach(p => (p.perubahan || []).forEach(x => b.push(`• ${x.kend} RM ${RMx(x.rm)}: ${x.dari} → ${x.ke} (${p.oleh || ''}${p.sebab ? ' — ' + p.sebab : ''})`))); }
   return b.join('\n');
 }
 
@@ -196,6 +198,7 @@ export function htmlCetak(L, rekod = {}, foto = '', pra = null){
   ${foto ? `<div class="box foto" style="margin-top:8px;page-break-inside:avoid"><b>GAMBAR WANG TUNAI SEMASA TUTUP KAUNTER</b> <span class="small">— diambil oleh ${esc(rekod.fotoOleh || '')} ${rekod.fotoMasa ? new Date(rekod.fotoMasa).toLocaleString('en-GB') : ''}</span><img src="${foto}"></div>` : ''}
   ${rekod.catatan ? `<div class="box" style="margin-top:8px"><b>NOTE / REMARKS:</b> ${esc(rekod.catatan)}</div>` : ''}
   ${rekod.catatanSemak ? `<div class="box" style="margin-top:8px"><b>CATATAN SEMAKAN:</b> ${esc(rekod.catatanSemak)}</div>` : ''}
+  ${rekod.pembetulan?.length ? `<div class="box" style="margin-top:8px"><b>PEMBETULAN SELEPAS DITUTUP:</b> ${rekod.pembetulan.map(p => (p.perubahan || []).map(x => `${esc(x.kend)} RM ${RMx(x.rm)}: ${esc(x.dari)} → ${esc(x.ke)}`).join('; ') + ` — ${esc(p.oleh || '')}, ${new Date(p.masa).toLocaleString('en-GB')}${p.sebab ? ' (' + esc(p.sebab) + ')' : ''}`).join('<br>')}</div>` : ''}
   <div class="sig" ${pra ? 'style="grid-template-columns:repeat(6,1fr)"' : ''}>${pra ? `<div>KIRAAN 1 — JURUWANG<br><b>${esc(rekod.kiraan1?.oleh || '')}</b></div><div>KIRAAN 2 — PENYELIA<br><b>${esc(rekod.kiraan2?.oleh || '')}</b></div>` : ''}<div>CLOSED BY / CASHIER STAFF<br><b>${esc(rekod.ditutupOleh || '')}</b><br>${rekod.masaTutup ? new Date(rekod.masaTutup).toLocaleString('en-GB') : ''}</div>
     <div>CHECKED BY / ADMIN FINANCIAL<br><b>${esc(rekod.disemakOleh || '')}</b><br>${rekod.masaSemak ? new Date(rekod.masaSemak).toLocaleString('en-GB') : ''}</div>
     <div>APPROVED BY<br><b>DATIN NUR SAFARINI</b><br>DIRECTOR</div><div>APPROVED BY<br><b>DATO' MUHAMMAD ARIS</b><br>CHAIRMAN</div></div>
@@ -214,7 +217,7 @@ export async function kongsiWhatsApp(teks){
 
 // ---------------------------------------------------------------------
 // Modul UI kongsi: mod 'kaunter' (Apps Kaunter: tutup & hantar), 'foto' (Apps Pekerja: gambar tunai),
-// 'semak' (sahkan), 'lihat' (baca sahaja). ctx = {store, fs, cawangan(), pengguna(), tanda?(), toast, refresh, capGambar, mod, bolehSemak?}
+// 'semak' (sahkan), 'lihat' (baca sahaja). ctx = {store, fs, cawangan(), pengguna(), tanda?(), toast, refresh, capGambar, mod, bolehSemak?, bolehBetul?() (Akaun: betulkan kaedah bayaran selepas ditutup)}
 // ---------------------------------------------------------------------
 export const KENDERAAN_SYARIKAT = ['Toyota Fortuner', 'Isuzu D-Max', 'Mercedes-Benz'];
 export const PENGAMBIL_MINYAK = ["Dato'", 'Datin / Madam', 'Office', 'Lain-lain'];
@@ -235,7 +238,7 @@ function jagaMedan(st, pemilih){
   }));
 }
 const buangDraf = (st, ...sel) => sel.forEach(k => { if(st.tdraf) delete st.tdraf[k]; if(st.tfokus === k) st.tfokus = null; });
-const MEDAN_TUTUP = ['[data-lt-catatan]', '[data-lt-csemak]', '[data-lt-bperkara]', '[data-lt-bamaun]', '[data-lt-mamaun]', '[data-lt-mkend]', '[data-lt-mambil]', '[data-lt-pamaun]', '[data-lt-ptujuan]', '[data-lt-pambil]', '[data-lt-k1jum]', '[data-lt-k2jum]'];
+const MEDAN_TUTUP = ['[data-lt-btlsebab]', '[data-lt-catatan]', '[data-lt-csemak]', '[data-lt-bperkara]', '[data-lt-bamaun]', '[data-lt-mamaun]', '[data-lt-mkend]', '[data-lt-mambil]', '[data-lt-pamaun]', '[data-lt-ptujuan]', '[data-lt-pambil]', '[data-lt-k1jum]', '[data-lt-k2jum]'];
 
 export function modulTutup(ctx){
   const {store, fs} = ctx;
@@ -251,7 +254,7 @@ export function modulTutup(ctx){
   const stop = () => { st.unsub.forEach(f => f && f()); st.unsub = []; };
 
   function mula(tarikh){
-    stop(); if(tarikh) st.tarikh = tarikh; st.c = ctx.cawangan(); st.rekod = null; st.foto = ''; st.data = null; st.ralat = ''; st.tdraf = {}; st.tfokus = null;
+    stop(); if(tarikh) st.tarikh = tarikh; st.c = ctx.cawangan(); st.rekod = null; st.betul = null; st.foto = ''; st.data = null; st.ralat = ''; st.tdraf = {}; st.tfokus = null;
     st.unsub.push(fs.onSnapshot(fs.doc(col(st.c, 'tutup'), st.tarikh), s => { st.rekod = s.exists() ? s.data() : null; ctx.refresh(); }, e => { st.ralat = e.code || e.message; ctx.refresh(); }));
     st.unsub.push(fs.onSnapshot(fs.doc(col(st.c, 'tutup_foto'), st.tarikh), s => { st.foto = s.exists() ? s.data().data : ''; ctx.refresh(); }, () => {}));
     st.lampiran = [];
@@ -296,7 +299,7 @@ export function modulTutup(ctx){
     const r = st.rekod || {}, L = laporan(), status = r.status || 'draf', e = esc;
     const kepala = `<div class="lt-card"><div class="lt-between"><h3 style="margin:0">🔐 Tutup Kaunter — ${e(NAMA_CAW[st.c] || st.c)}</h3><span class="lt-tag lt-${status}">${STATUS_TUTUP[status]}</span></div>
       <div class="lt-row" style="margin-top:8px"><label style="margin:0">Tarikh</label><input type="date" data-lt-tarikh value="${st.tarikh}" max="${hariIniT()}" style="width:auto;margin:0"><b>${namaHari(st.tarikh)}</b></div>
-      ${st.ralat ? `<div class="lt-notice">⚠ ${e(st.ralat)}</div>` : ''}${r.catatanSemak && status === 'draf' ? `<div class="lt-notice">↩ Dipulangkan oleh ${e(r.disemakOleh || '')}: ${e(r.catatanSemak)}</div>` : ''}</div>`;
+      ${st.ralat ? `<div class="lt-notice">⚠ ${e(st.ralat)}</div>` : ''}${r.catatanSemak && status === 'draf' ? `<div class="lt-notice">↩ Dipulangkan oleh ${e(r.disemakOleh || '')}: ${e(r.catatanSemak)}</div>` : ''}${r.pembetulan?.length ? `<div class="lt-notice">✏️ Laporan ini dibetulkan selepas ditutup (${r.pembetulan.length} kali). Lihat "Rekod pembetulan" di bawah.</div>` : ''}</div>`;
     const fotoBox = `<div class="lt-card"><h3>📸 Gambar wang + Laporan Pra-Tutup</h3>${st.foto ? `<img src="${st.foto}" class="lt-foto" data-lt-besar><button class="lt-btn" data-lt-turunfoto style="width:100%;margin-top:6px">⬇ Muat turun gambar</button>` : '<p class="lt-muted">Belum ada gambar. Gambar diambil oleh pekerja yang diberi kuasa 🔐 Tutup dalam Apps Pekerja.</p>'}
       ${r.fotoOleh ? `<div class="lt-muted">Oleh ${e(r.fotoOleh)} · ${r.fotoMasa ? new Date(r.fotoMasa).toLocaleString('en-GB') : ''}</div>` : ''}
       ${r.tunaiDikira != null ? `<div class="lt-big">Tunai dikira: RM ${RMx(r.tunaiDikira)}</div>` : ''}
@@ -333,11 +336,65 @@ export function modulTutup(ctx){
       ${L.petty.length ? `<div class="lt-muted" style="margin-top:6px">Petty cash hari ini (dana berasingan, sudah direkod): RM ${RMx(L.jumPetty)}</div>` : ''}</div>`;
     const sk = semakan(L, r), siap = sk.every(x => x.ok || !x.wajib);
     const semakHtml = ed ? `<div class="lt-card lt-semak"><h3>✅ Senarai semak tutup kaunter</h3>${sk.map((x, i) => `<div class="lt-langkah ${x.ok ? 'ok' : x.wajib ? 'belum' : 'info'}"><span class="lt-no">${x.ok ? '✓' : i + 1}</span><div><b>${x.t}</b>${x.k ? `<small>${x.k}</small>` : ''}</div></div>`).join('')}</div>` : '';
-    return kepala + semakHtml + jadual + ringkasHtml(L, r) + bayaranHtml + kiraanBox + fotoBox + lampiranBox +
+    return kepala + semakHtml + jadual + htmlPembetulan(L, r) + ringkasHtml(L, r) + bayaranHtml + kiraanBox + fotoBox + lampiranBox +
       `<div class="lt-card"><label>Nota / catatan${L.beza != null && Math.abs(L.beza) >= 1 && !sorokBOP ? ' (terangkan beza tunai jika tahu)' : ''}</label>${ed ? `<textarea data-lt-catatan rows="3" placeholder="Catatan juruwang / supervisor">${e(r.catatan || '')}</textarea>` : `<div class="lt-nota">${r.catatan ? e(r.catatan) : '<span class="lt-muted">Tiada nota daripada kaunter.</span>'}</div>`}
       ${ed ? `<button class="lt-btn lt-pri lt-bigbtn" data-lt-hantar ${siap ? '' : 'disabled'}>✅ TUTUP KAUNTER & HANTAR</button>${siap ? '' : '<div class="lt-muted" style="text-align:center">Lengkapkan langkah bertanda dalam senarai semak dahulu.</div>'}` : ''}
       ${r.lewat ? `<div class="lt-notice">🕐 Ditutup lewat${r.lewatSebab ? ' — ' + e(r.lewatSebab) : ''}</div>` : ''}
       ${ctx.mod === 'kaunter' && status === 'dihantar' ? '<div class="lt-muted">Sudah dihantar — menunggu semakan.</div>' : ''}</div>` + butangKongsi(L);
+  }
+  // ✏️ Pembetulan kaedah bayaran selepas laporan ditutup / disahkan (23 Dis 2026, Dato')
+  //    Hanya Apps Akaun (mod 'lihat') & pengguna ctx.bolehBetul(). Order dibetulkan, laporan dikira semula,
+  //    laporan asal disimpan sekali (laporanAsal) & setiap pembetulan direkod dalam rekod.pembetulan (siapa, bila, sebab, sebelum/selepas).
+  const bolehBetul = () => ctx.mod === 'lihat' && kunci() && !!(ctx.bolehBetul && ctx.bolehBetul());
+  const fK = k => ({'Tunai': 'Tunai', 'QR / eWallet': 'QR', 'Kad': 'Kad', 'Transfer': 'Transfer'})[k] || k;
+  const fBeza = v => v == null ? '—' : (v >= 0 ? '+' : '−') + RMx(Math.abs(v));
+  function htmlPembetulan(L, r){
+    const e = esc, sej = r.pembetulan || [];
+    const rekodHtml = sej.length ? `<h4>📜 Rekod pembetulan</h4>${sej.map(p => `<div class="lt-chk" style="display:block"><div><b>${new Date(p.masa).toLocaleString('en-GB')}</b> · oleh ${e(p.oleh || '')}</div>
+      ${(p.perubahan || []).map(x => `<div>#${x.bil} ${e(x.kend)} RM ${RMx(x.rm)}: ${e(fK(x.dari))} → <b>${e(fK(x.ke))}</b></div>`).join('')}
+      <div class="lt-muted">Cash ${RMx(p.sebelum?.tunai)} → ${RMx(p.selepas?.tunai)} · QR ${RMx(p.sebelum?.qr)} → ${RMx(p.selepas?.qr)} · BOP ${RMx(p.sebelum?.bop)} → ${RMx(p.selepas?.bop)} · Beza ${fBeza(p.sebelum?.beza)} → ${fBeza(p.selepas?.beza)}</div>
+      <div class="lt-muted">Sebab: ${e(p.sebab || '')}</div></div>`).join('')}` : '';
+    if(!bolehBetul()) return rekodHtml ? `<div class="lt-card">${rekodHtml}</div>` : '';
+    if(!st.betul) return `<div class="lt-card"><h3>✏️ Betulkan kaedah bayaran</h3><div class="lt-muted">Jika kaunter tersalah pilih kaedah bayaran (cth pelanggan bayar QR tetapi direkod Tunai), betulkan di sini walaupun laporan sudah ${r.status === 'disahkan' ? 'disahkan' : 'dihantar'}. Cash, QR, BOP & beza dikira semula, dan setiap pembetulan direkod.</div>
+      <button class="lt-btn" data-lt-betul style="width:100%;margin-top:8px">✏️ Betulkan kaedah bayaran</button>${rekodHtml}</div>`;
+    const rows = L.baris.filter(b => kaedahBaris(b) && b.rm > 0);
+    let pratonton = '';
+    try{ const h = pindaKaedahLaporan(L, Object.entries(st.betul).map(([bil, ke]) => ({bil: Number(bil), ke})));
+      if(h.butiran.length){ const A = angkaLaporan(L), B = angkaLaporan(h.L);
+        pratonton = `<div class="lt-notice">Selepas pembetulan: Cash ${RMx(A.tunai)} → <b>${RMx(B.tunai)}</b> · QR ${RMx(A.qr)} → <b>${RMx(B.qr)}</b>${A.kad !== B.kad ? ` · Kad ${RMx(A.kad)} → <b>${RMx(B.kad)}</b>` : ''}${A.tf !== B.tf ? ` · Transfer ${RMx(A.tf)} → <b>${RMx(B.tf)}</b>` : ''} · BOP ${RMx(A.bop)} → <b>${RMx(B.bop)}</b> · Beza ${fBeza(A.beza)} → <b>${fBeza(B.beza)}</b></div>`; } }
+    catch(err){ pratonton = `<div class="lt-notice">⚠ ${e(err.message)}</div>`; }
+    return `<div class="lt-card"><h3>✏️ Betulkan kaedah bayaran</h3><div class="lt-muted">Tukar kaedah bayaran kereta yang tersalah. Jumlah jualan tidak berubah.</div>
+      ${rows.map(b => { const kini = st.betul[b.bil] || kaedahBaris(b); return `<div class="lt-chk"><span>#${b.bil} <b>${e(b.kend)}</b> <small>${e(b.pakej)}</small></span><b>RM ${RMx(b.rm)}</b>
+        <select data-lt-btlkaedah="${b.bil}" style="width:auto;margin:0">${KAEDAH_PENUH.map(k => `<option value="${e(k)}" ${k === kini ? 'selected' : ''}>${e(fK(k))}</option>`).join('')}</select></div>`; }).join('') || '<p class="lt-muted">Tiada bayaran yang boleh dibetulkan.</p>'}
+      ${pratonton}
+      <label>Sebab pembetulan *</label><textarea data-lt-btlsebab rows="2" placeholder="cth: Pelanggan bayar QR, kaunter tersalah tekan Tunai"></textarea>
+      <div class="lt-row"><button class="lt-btn lt-pri" data-lt-btlsimpan style="flex:1">💾 Simpan pembetulan</button><button class="lt-btn" data-lt-btlbatal style="flex:1">Batal</button></div>${rekodHtml}</div>`;
+  }
+  async function simpanBetul(){
+    const r = st.rekod || {}, L = laporan(); if(!L || !bolehBetul()) return;
+    let h; try{ h = pindaKaedahLaporan(L, Object.entries(st.betul || {}).map(([bil, ke]) => ({bil: Number(bil), ke}))); }catch(err){ return ctx.toast('⚠ ' + err.message); }
+    if(!h.butiran.length) return ctx.toast('Tiada kaedah bayaran yang ditukar');
+    const sebab = String(document.querySelector('[data-lt-btlsebab]')?.value || st.tdraf?.['[data-lt-btlsebab]'] || '').trim();
+    if(sebab.length < 5) return ctx.toast('Tulis sebab pembetulan (cth: pelanggan bayar QR, tersalah tekan Tunai)');
+    if(!st.data?.orders) return ctx.toast('Data order belum dimuatkan — cuba sebentar lagi');
+    const padan = padanOrder(L, st.data.orders), tiada = h.butiran.filter(b => !padan[b.bil]);
+    if(tiada.length) return ctx.toast(`Order ${tiada.map(b => b.kend).join(', ')} tidak dijumpai — tiada apa-apa dibetulkan`);
+    const A = angkaLaporan(L), B = angkaLaporan(h.L);
+    if(!confirm(`Betulkan laporan ${fT(st.tarikh)} — ${NAMA_CAW[st.c] || st.c}?\n\n${h.butiran.map(b => `#${b.bil} ${b.kend} RM ${RMx(b.rm)}: ${fK(b.dari)} → ${fK(b.ke)}`).join('\n')}\n\nCash: ${RMx(A.tunai)} → ${RMx(B.tunai)}\nQR: ${RMx(A.qr)} → ${RMx(B.qr)}\nBOP: ${RMx(A.bop)} → ${RMx(B.bop)}\nBeza: ${fBeza(A.beza)} → ${fBeza(B.beza)}\n\nSebab: ${sebab}\n\nPembetulan ini direkod dengan nama anda.`)) return;
+    const oleh = ctx.pengguna(), masa = Date.now();
+    try{
+      for(const b of h.butiran) await fs.updateDoc(fs.doc(col(st.c, 'order'), padan[b.bil].id), {'bayar.kaedah': b.ke,
+        kaedahDibetulkan: {dari: b.dari, ke: b.ke, oleh, masa, sebab, tutup: st.tarikh}, dikemaskiniOleh: oleh});
+      await simpanRekod({laporan: h.L, ...(r.laporanAsal ? {} : {laporanAsal: L}),
+        pembetulan: [...(r.pembetulan || []), {masa, oleh, sebab, perubahan: h.butiran.map(b => ({...b, orderId: padan[b.bil].id})), sebelum: A, selepas: B}]});
+      // Jualan harian di tab Jualan Akaun (akaun/{c}/entri/ls-{tarikh}) ikut kaedah baru — hanya jika rekod auto dari kaunter wujud
+      const ref = fs.doc(fs.collection(store, 'akaun', st.c, 'entri'), 'ls-' + st.tarikh), lama = await fs.getDoc(ref).catch(() => null);
+      if(lama?.exists?.() && lama.data().sumber === 'lionsafari'){
+        const s = await fs.getDocs(fs.query(col(st.c, 'order'), fs.where('tarikhBayar', '==', st.tarikh)));
+        await fs.setDoc(ref, {...jualanHariDariOrder(s.docs.map(d => d.data())), dibetulkanOleh: oleh, dibetulkanMasa: masa, dikemaskini: fs.serverTimestamp()}, {merge: true}).catch(err => console.warn('jualan akaun', err));
+      }
+      st.betul = null; buangDraf(st, '[data-lt-btlsebab]'); ctx.toast('✅ Pembetulan disimpan & direkod'); muatData();
+    }catch(err){ console.error(err); ctx.toast('⚠ Gagal: ' + (err.code || err.message)); }
   }
   const tandaL = L => `${L.kereta}|${RMx(L.jumlah)}|${RMx(L.keluar)}`;
   const kenderaanSenarai = () => { const l = (ctx.kenderaan && ctx.kenderaan()) || []; return [...(l.length ? l : KENDERAAN_SYARIKAT), 'Lain-lain (tulis dalam Nota)']; };
@@ -491,6 +548,11 @@ export function modulTutup(ctx){
       try{ await simpanRekod({tunaiDikira: r2(v), fotoOleh: st.rekod?.fotoOleh || ctx.pengguna(), status: st.rekod?.status || 'draf'}); ctx.toast('✅ Jumlah tunai disimpan'); }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); } };
     const hn = q('[data-lt-hantar]'); if(hn) hn.onclick = hantar;
     const sh = q('[data-lt-sahkan]'); if(sh) sh.onclick = () => semak(true);
+    const btl = q('[data-lt-betul]'); if(btl) btl.onclick = () => { st.betul = {}; ctx.refresh(); };
+    qa('[data-lt-btlkaedah]').forEach(x => x.onchange = () => { const bil = Number(x.dataset.ltBtlkaedah), b = laporan()?.baris.find(y => y.bil === bil);
+      if(b && kaedahBaris(b) === x.value) delete st.betul[bil]; else st.betul[bil] = x.value; ctx.refresh(); });
+    const btb = q('[data-lt-btlbatal]'); if(btb) btb.onclick = () => { st.betul = null; buangDraf(st, '[data-lt-btlsebab]'); ctx.refresh(); };
+    const bts = q('[data-lt-btlsimpan]'); if(bts) bts.onclick = simpanBetul;
     const pl = q('[data-lt-pulang]'); if(pl) pl.onclick = () => semak(false);
     const ct = q('[data-lt-cetak]'); if(ct) ct.onclick = () => { const L = laporan(); if(L) cetak(htmlCetak(L, st.rekod || {}, st.foto), `Daily-Sales-${st.c}-${st.tarikh}`); };
     const wa = q('[data-lt-wa]'); if(wa) wa.onclick = () => { const L = laporan(); if(L) kongsiWhatsApp(teksWhatsApp(L, st.rekod || {})); };

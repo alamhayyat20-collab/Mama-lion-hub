@@ -52,3 +52,10 @@ Kategori boleh diubah di bahagian atas skrip dalam `index.html` (`KAT_PEMBELIAN`
 
 ## 🔎 Sejarah pelanggan & 📸 Galeri gambar order (20 Dis 2026)
 Menu **🦁 Operasi Kaunter → 🔎 Sejarah pelanggan / 📸 Galeri gambar order**. Sama seperti di kaunter (`../rekod-lib.js`): carian ikut plat / telefon merentas cawangan, dan galeri gambar order ikut tarikh. Kuasa **🔎 Sejarah** untuk pekerja hanya boleh ditanda oleh Dato' / Datin (Pekerja → borang pekerja).
+
+## ✏️ Betulkan kaedah bayaran selepas Tutup Kaunter disahkan (23 Dis 2026)
+Laporan Harian → tekan tarikh → kad **✏️ Betulkan kaedah bayaran** (pemilik & pegawai kewangan sahaja, laporan berstatus *Menunggu semakan* atau *Disahkan*).
+- Pilih kaedah yang betul bagi kereta yang tersalah (Tunai / QR / Kad / Transfer), tulis sebab, kemudian **💾 Simpan pembetulan**. Jumlah jualan tidak berubah; Cash, QR, BOP & beza dikira semula dan dipratonton sebelum disimpan.
+- Yang dikemas kini: `order.bayar.kaedah` (+ `kaedahDibetulkan` {dari, ke, oleh, masa, sebab}), snapshot `lionsafari/{c}/tutup/{tarikh}.laporan`, dan jualan harian `akaun/{c}/entri/ls-{tarikh}` (jika ada).
+- Jejak audit: laporan asal disimpan sekali dalam `laporanAsal`; setiap pembetulan ditambah ke `pembetulan[]` (siapa, bila, sebab, kereta, sebelum/selepas). Status *Disahkan* kekal. Rekod pembetulan dipapar pada laporan, cetakan A4 & teks WhatsApp.
+- Logik kiraan: `pembetulan-lib.js` (ujian: `node --test pembetulan-lib.test.mjs`).
