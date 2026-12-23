@@ -1,0 +1,73 @@
+name: "🛠 Baiki"
+description: Ada sesuatu yang rosak atau salah
+title: "[BAIKI] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **⚠ Borang ini boleh dibaca oleh sesiapa sahaja.** Jangan masukkan nama, telefon, no. plat, IC, gaji, jumlah jualan, maklumat peserta OBB, kata laluan atau tangkapan skrin yang ada data ini. Perkara sulit dihantar terus kepada Dato'.
+  - type: dropdown
+    id: apps
+    attributes:
+      label: Apps
+      options:
+        - Pentadbiran
+        - Kaunter
+        - Geng Lion (Apps Pekerja)
+        - Lion Crew
+        - Lion Parol
+        - Safari Members
+        - Lion Watch
+        - Tidak pasti
+    validations:
+      required: true
+  - type: input
+    id: menu
+    attributes:
+      label: Menu atau skrin
+      placeholder: "Contoh: Kewangan → Petty Cash"
+  - type: dropdown
+    id: cawangan
+    attributes:
+      label: Cawangan
+      options:
+        - Kedua-dua
+        - Mama Lion
+        - Lion King
+  - type: textarea
+    id: berlaku
+    attributes:
+      label: Apa yang berlaku sekarang?
+      description: "Terangkan apa yang dilihat dan mesej ralat jika ada."
+    validations:
+      required: true
+  - type: textarea
+    id: sepatutnya
+    attributes:
+      label: Apa yang sepatutnya berlaku?
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Apa yang ditekan sebelum masalah berlaku?
+      description: "Nyatakan juga masa dan peranti, contohnya tablet kaunter."
+    validations:
+      required: false
+  - type: dropdown
+    id: keutamaan
+    attributes:
+      label: Keutamaan
+      options:
+        - Biasa
+        - Segera (kerja harian tersekat)
+        - Kemudian
+    validations:
+      required: true
+  - type: textarea
+    id: kod
+    attributes:
+      label: Rujukan kod
+      description: "Diisi oleh Claude jika ada: fail, nama fungsi dan tarikh commit yang dibaca."
+    validations:
+      required: false
