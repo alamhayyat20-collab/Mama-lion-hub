@@ -213,3 +213,33 @@ test('HTTP: /jalan perlu kunci; webhook perlu tandatangan Meta', async () => {
   }finally{ srv.close(); }
   assert.equal(tandatanganSah(Buffer.from('x'), 'sha256=00', ''), false);
 });
+
+test('klienWA 360dialog (coexistence): endpoint & header D360-API-KEY, badan mesej sama', async () => {
+  let dipanggil;
+  const k = klienWA({penyedia: '360dialog', token: 'KUNCI360', fetchFn: async (u, o) => { dipanggil = {u, o}; return {ok: true, status: 200, json: async () => ({messages: [{id: 'wamid.360'}]})}; }});
+  const body = binaMesej(TOK(1), ahli(), T);
+  assert.deepEqual(await k.hantar(body), {mesejId: 'wamid.360'});
+  assert.equal(dipanggil.u, 'https://waba-v2.360dialog.io/messages');
+  assert.equal(dipanggil.o.headers['D360-API-KEY'], 'KUNCI360');
+  assert.equal(dipanggil.o.headers.authorization, undefined);
+  assert.deepEqual(JSON.parse(dipanggil.o.body), body);
+  const salah = klienWA({penyedia: '360dialog', token: 'X', fetchFn: async () => ({ok: false, status: 401, json: async () => ({})})});
+  await assert.rejects(salah.hantar({}), e => e.http === 401 && kelasRalat(e) === 'tetapan');
+  assert.throws(() => klienWA({penyedia: 'lain', token: 'X'}));
+  assert.doesNotThrow(() => klienWA({penyedia: '360dialog', token: 'X'}));   // tiada WA_PHONE_ID diperlukan
+});
+
+test('HTTP webhook 360dialog: disahkan dengan header X-Kunci (tiada tandatangan Meta)', async () => {
+  const KUNCI = 'k'.repeat(40);
+  const db = palsu({[`ahli/${TOK(1)}`]: ahli({kadDihantar: {masa: 1, oleh: 'WhatsApp automatik', cara: 'api'}, waAuto: {status: 'dihantar', mesejId: 'wamid.Z'}})});
+  const srv = binaHttp(db, {kunci: KUNCI, appSecret: '', penyedia: '360dialog', wa: waPalsu(), env: {}, log: senyap}).listen(0);
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const body = JSON.stringify({object: 'whatsapp_business_account', entry: [{changes: [{value: {statuses: [{id: 'wamid.Z', status: 'failed', errors: [{code: 131026, title: 'Message undeliverable'}]}]}}]}]});
+  try{
+    assert.equal((await fetch(base + '/webhook', {method: 'POST', body})).status, 401);
+    assert.equal((await fetch(base + '/webhook', {method: 'POST', body, headers: {'x-kunci': KUNCI}})).status, 200);
+    await new Promise(r => setTimeout(r, 20));
+    assert.equal(db.data[`ahli/${TOK(1)}`].waAuto.status, 'gagal-sampai');
+    assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar, null);
+  }finally{ srv.close(); }
+});

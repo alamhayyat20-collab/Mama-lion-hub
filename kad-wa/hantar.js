@@ -73,6 +73,7 @@ export function kelasRalat(e){
   if(e?.rangkaian) return 'sementara';
   const k = Number(e?.kod);
   if(RALAT_TETAPAN.has(k)) return 'tetapan';     // token / templat / akaun bermasalah → henti semua, jangan salahkan ahli
+  if(e?.http === 401 || e?.http === 403) return 'tetapan';   // token / kunci API 360dialog salah
   if(RALAT_SEMENTARA.has(k) || e?.http === 429 || e?.http >= 500) return 'sementara';
   return 'kekal';                                 // cth 131026 tiada WhatsApp → staf hantar manual
 }

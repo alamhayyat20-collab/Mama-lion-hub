@@ -14,7 +14,7 @@ perkhidmatan kecil ini menghantar kad digital mereka ke WhatsApp pelanggan melal
 - Tiada mesej dihantar dua kali: setiap ahli dituntut dalam transaksi Firestore sebelum dihantar.
 - `AKTIF` bukan `ya` → **mod cubaan**: hanya log "akan hantar", tiada mesej, tiada perubahan data.
 
-## Bahagian Dato' di Meta (sekali sahaja)
+## Bahagian Dato' di Meta (laluan nombor baharu, sekali sahaja)
 
 1. **Meta Business portfolio** — <https://business.facebook.com> (guna yang sedia ada jika ada).
 2. **App Meta** — <https://developers.facebook.com> → Create app → jenis *Business* → tambah produk **WhatsApp**. Ini mencipta WhatsApp Business Account (WABA).
@@ -40,6 +40,39 @@ perkhidmatan kecil ini menghantar kad digital mereka ke WhatsApp pelanggan melal
 Persetujuan pelanggan (syarat Meta): staf maklumkan pelanggan bahawa kad akan dihantar ke WhatsApp mereka semasa daftar.
 Label kotak daftar di kaunter kini berbunyi *"kad cop digital dihantar ke WhatsApp pelanggan"*.
 
+## Dua laluan: nombor baharu (Meta terus) atau nombor kedai sedia ada (coexistence melalui 360dialog)
+
+Kod yang sama menyokong kedua-dua laluan; pilih dengan env `WA_PENYEDIA`. Badan mesej, templat, senarai "Belum terima kad"
+dan semua peraturan (MULA, mod cubaan, tiada pendua) sama.
+
+| | `WA_PENYEDIA=meta` (lalai) | `WA_PENYEDIA=360dialog` (coexistence) |
+| - | - | - |
+| Nombor | SIM baharu, tidak boleh ada dalam apps WhatsApp | Nombor WhatsApp kedai sedia ada; kekal dalam apps WhatsApp Business & WhatsApp Web |
+| Pendaftaran | App Meta + WhatsApp Manager (langkah di bawah) | Hub 360dialog → sambung nombor melalui *Coexistence* (imbas QR dari apps WhatsApp Business) |
+| `WA_TOKEN` | Token kekal system user Meta | Kunci API 360dialog (D360-API-KEY) |
+| `WA_PHONE_ID` | Phone number ID | Tidak perlu |
+| `WA_APP_SECRET` | App secret Meta (webhook) | Tidak perlu |
+| Webhook | Ditetapkan di app Meta; disahkan tandatangan Meta | Ditetapkan melalui API 360dialog dengan header `X-Kunci` |
+| Yuran tambahan | Tiada | 360dialog Regular: €49 (US$59) sebulan setiap nombor |
+| Kesan pada WhatsApp kedai | Tiada | Mesej kad muncul dalam chat apps kedai. Ikut syarat coexistence Meta: Senarai Siaran dimatikan, peranti terpaut perlu dipaut semula, WhatsApp untuk Windows tidak disokong (guna WhatsApp Web), apps telefon perlu dibuka sekurang-kurangnya setiap 13 hari |
+
+**Laluan 360dialog — perbezaan semasa menerbit (Cloud Shell):**
+```bash
+read -rsp "Kunci API 360dialog: " T && printf '%s' "$T" | gcloud secrets create kadwa-token --data-file=- ; unset T; echo
+# tiada kadwa-app-secret; dalam 'for s in …' buang kadwa-app-secret
+gcloud run deploy kad-wa --source . --region asia-southeast1 --service-account $SA --allow-unauthenticated \
+  --set-secrets KAD_WA_KUNCI=kadwa-kunci:latest,WA_TOKEN=kadwa-token:latest \
+  --set-env-vars WA_PENYEDIA=360dialog,AKTIF=tidak,MULA=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+  --memory 256Mi --max-instances 1 --min-instances 0
+# webhook status (sekali): 360dialog hantar header X-Kunci kepada /webhook
+URL=$(gcloud run services describe kad-wa --region asia-southeast1 --format='value(status.url)')
+read -rsp "Kunci API 360dialog: " T && curl -sS -X POST https://waba-v2.360dialog.io/v1/configs/webhook \
+  -H "D360-API-KEY: $T" -H 'content-type: application/json' \
+  -d "{\"url\":\"$URL/webhook\",\"headers\":{\"X-Kunci\":\"$(gcloud secrets versions access latest --secret kadwa-kunci)\"}}"; unset T; echo
+```
+Templat `kad_safari_members` dicipta dalam Hub 360dialog (atau WhatsApp Manager) dengan isi yang sama seperti langkah 5 di bawah.
+Jadual Cloud Scheduler sama untuk kedua-dua laluan.
+
 ## Kos
 
 | Perkara | Anggaran |
@@ -48,6 +81,7 @@ Label kotak daftar di kaunter kini berbunyi *"kad cop digital dihantar ke WhatsA
 | Cth 30 ahli baharu sehari | ~RM1.70 sehari, ~RM50 sebulan |
 | Cloud Run, Firestore | dalam kuota percuma bagi jumlah ini |
 | Cloud Scheduler | 3 kerja percuma setiap akaun bil, kemudian US$0.10 sebulan setiap kerja |
+| 360dialog (laluan coexistence sahaja) | €49 sebulan setiap nombor; halaman harga 360dialog tidak menyebut caj tambahan untuk mesej Utility |
 
 Kadar semasa: <https://developers.facebook.com/docs/whatsapp/pricing> (pilih Malaysia, MYR, Utility).
 
@@ -104,7 +138,7 @@ gcloud scheduler jobs pause kad-wa-jalan --location asia-southeast1
 ```
 
 Tetapan lain (env): `TETINGKAP_JAM` (lalai 24 — ahli lebih lama dibiar untuk staf), `HAD_SEKALI` (lalai 20 sepusingan),
-`CUBAAN_MAKS` (3), `WA_TEMPLAT` (`kad_safari_members`), `WA_BAHASA` (`ms`), `WA_VERSI` (versi Graph API, lalai `v23.0`).
+`CUBAAN_MAKS` (3), `WA_PENYEDIA` (`meta` / `360dialog`), `WA_TEMPLAT` (`kad_safari_members`), `WA_BAHASA` (`ms`), `WA_VERSI` (versi Graph API, lalai `v23.0`).
 
 ## Medan Firestore yang ditulis
 
