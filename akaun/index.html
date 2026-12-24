@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.20-1">
+<meta name="app-versi" content="2026.12.24-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -175,6 +175,7 @@ import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, html
 import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.08-1';
 import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.08-1';
 import { kadPromoHtml, pasangCssKad, TEMA_KAD, LENCANA_KAD, KAD_ASAL, bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
+import { modulImport } from '../import-ui.js?v=2026.12.24-1';   // 📑 penyata bank, resit & invois
 import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.20-1';
 import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.08-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
@@ -511,7 +512,9 @@ async function simpan(data){
     let id;
     if(editing){
       id = editing.id;
-      await updateDoc(doc(COL, editing.id), {...data, dikemaskini_oleh:nama, dikemaskini:serverTimestamp()});
+      // 🕘 Jejak audit (24 Dis 2026): nilai sebelum pembetulan disimpan dalam sejarah[]
+      const lama = editing.data, asal = Object.fromEntries(['jenis', 'tarikh', 'amaun', 'kategori', 'perkara', 'pembekal', 'invois', 'bayar', 'bankAkaun', 'pemberi', 'rujukan', 'catatan', ...KAEDAH_JUALAN.map(k => k[0])].filter(k => lama[k] !== undefined).map(k => [k, lama[k]]));
+      await updateDoc(doc(COL, editing.id), {...data, sejarah: arrayUnion({masa: Date.now(), oleh: nama, asal}), dikemaskini_oleh:nama, dikemaskini:serverTimestamp()});
       toast('✅ Rekod dikemas kini');
     } else {
       id = (await addDoc(COL, {...data, assignedUid:user.uid, oleh:nama, dicipta:serverTimestamp()})).id;
@@ -533,9 +536,11 @@ async function padam(id){
   if(!isOwner) return;
   const e = entri.find(x => x.id === id) || hutangAll.find(x => x.id === id) || pettyAll.find(x => x.id === id);
   if(e?.tarikh && await semakKunci(e.tarikh)) return;
-  if(!confirm('Padam rekod ini? Tindakan ini tidak boleh dibatalkan.')) return;
-  try { await deleteDoc(doc(COL, id)); if(e?.slip) await deleteDoc(doc(COL_SLIP(), id)).catch(() => {}); if(e?.slip_lunas) await deleteDoc(doc(COL_SLIP(), id + '__lunas')).catch(() => {});
-    for(const d of (e?.dokumen || [])) await deleteDoc(doc(COL_DOK(), d.id)).catch(() => {}); toast('🗑 Rekod dipadam'); if(editing?.id===id){ editing=null; renderTab(); } }
+  if(!e) return toast('Rekod tidak dijumpai — muat semula');
+  const sebab = prompt('Padam rekod ini daripada senarai & lejar?\nSalinan asal dan dokumennya disimpan dalam arkib audit.\n\nSebab (pilihan):', ''); if(sebab === null) return;
+  // 🗄 Salinan ke arkib dahulu (akaun/syarikat/arkib), baru padam. Slip & invois tidak dipadam.
+  try { const {id: _i, ...asal} = e; await addDoc(collection(store, 'akaun', 'syarikat', 'arkib'), {unit: cawangan, entriId: id, asal, sebab: sebab.trim(), oleh: nama, uid: user.uid, masa: Date.now()});
+    await deleteDoc(doc(COL, id)); toast('🗑 Rekod dipadam (salinan dalam arkib)'); if(editing?.id===id){ editing=null; renderTab(); } }
   catch(e){ onErr(e); }
 }
 function mulaEdit(id){
@@ -1368,7 +1373,7 @@ const TAB_LJ = 'Lejar';
 const COL_JURNAL = () => collection(store, 'akaun', 'syarikat', 'jurnal');
 const NAMA_UNIT_LJ = u => namaUnit(u);
 const RMs = s => RM(LJ_rm(s));
-const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', pengarah: 'Diambil pengarah', gaji: 'Gaji', caruman: 'Caruman berkanun', pinjaman: 'Pinjaman pihak berkaitan', lionsafari: 'Tutup Kaunter', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual', pembukaan: 'Baki pembukaan'};
+const LJ_SUMBER = {jualan: 'Jualan', pembelian: 'Pembelian', belanja: 'Belanja', petty: 'Petty Cash', pindahan: 'Pindahan', pengarah: 'Diambil pengarah', 'import-bank': 'Import penyata', gaji: 'Gaji', caruman: 'Caruman berkanun', pinjaman: 'Pinjaman pihak berkaitan', lionsafari: 'Tutup Kaunter', lunas: 'Bayar hutang', bankin: 'Bank-in', pendahuluan: 'Pendahuluan', aset: 'Daftar Aset', susut: 'Susut nilai', manual: 'Jurnal manual', pembukaan: 'Baki pembukaan'};
 let LJ = {D: null, fy: null, muat: false, ralat: '', unit: '', akaun: '1010', borang: null, J: null, buka: null, bank: []};
 // ⚙ Tetapan lejar (Fasa C): akaun/syarikat/lejar/tetapan {mula, pembukaan:{baris, oleh, masa}, kunciHingga, cap, kunciOleh, kunciMasa}
 const REF_TETAPAN_LJ = () => doc(store, 'akaun', 'syarikat', 'lejar', 'tetapan');
@@ -1805,7 +1810,10 @@ function pasangBoSemua(){
 //   dan bayaran balik berperingkat oleh Petunjuk Pictures. Sumber data (semua unit, semua tahun):
 //   • entri Belanja / Pembelian bayar = "Dibayar Dato' / Datin / syarikat berkaitan" (+ "Dibayar pengarah" lama) → tambah hutang
 //   • entri jenis 'pengarah' (tunai laci diambil Dato' / Datin di Tutup Kaunter) → kurang hutang
-//   • akaun/mama-lion/entri sumber 'pinjaman' (💸 bayar balik: Dr 2060/2061/2062 / Cr 1030) → kurang hutang
+//   • akaun/mama-lion/entri sumber 'pinjaman' — rekod manual (24 Dis 2026): arah 'terima' (pinjaman / pendahuluan modal: Dr 1030/1010, Cr 206x) → tambah hutang;
+//     arah 'balik' atau tiada arah (💸 bayar balik: Dr 206x / Cr 1030/1010) → kurang hutang. Dokumen: entri_dok. TIDAK dipadam:
+//     pembetulan simpan versi lama dalam sejarah[], pembatalan tanda batal + sebab (jejak audit).
+//   • jurnal manual Lejar yang menyentuh 2060 / 2061 / 2062 (supaya baki sama dengan lejar)
 //   • baki pembukaan Lejar (2060 / 2061 / 2062)
 const TAB_PB = 'Pinjaman Pihak Berkaitan';
 const PB = {muat: false, ralat: '', data: null, pilih: '', masa: 0};
@@ -1819,11 +1827,11 @@ async function muatPB(paksa = false){
   PB.muat = true; PB.ralat = ''; if(tab === TAB_PB) refresh();
   try{
     const U = UNIT_TK(), bayarL = [...BAYAR_PIHAK, 'Dibayar pengarah'];
-    const [ent, lc, bb, tt, lun] = await Promise.all([
+    const [ent, lc, bb, tt, lun, jm] = await Promise.all([
       Promise.all(U.map(u => getDocs(query(colFor(u.id), where('bayar', 'in', bayarL))).catch(() => ({docs: []})))),
       Promise.all(CAWANGAN.map(c => getDocs(query(colFor(c.id), where('jenis', '==', 'pengarah'))).catch(() => ({docs: []})))),
       getDocs(query(colFor(PUSAT), where('sumber', '==', 'pinjaman'))), pastiTetapanLJ(),
-      Promise.all(U.map(u => getDocs(query(colFor(u.id), where('bayar_lunas', 'in', BAYAR_PIHAK))).catch(() => ({docs: []}))))]);
+      Promise.all(U.map(u => getDocs(query(colFor(u.id), where('bayar_lunas', 'in', BAYAR_PIHAK))).catch(() => ({docs: []})))), getDocs(COL_JURNAL()).catch(() => ({docs: []}))]);
     const R = [];
     ent.forEach((sn, i) => sn.docs.forEach(d => { const e = {id: d.id, ...d.data()}; if(e.batal || !['belanja', 'pembelian'].includes(e.jenis)) return;
       R.push({k: pbKunci(pbDariBayar(e)), tarikh: e.tarikh, unit: U[i].id, id: e.id, perkara: e.perkara || e.kategori, kategori: e.kategori, jenisR: e.jenis === 'pembelian' ? 'Pembelian dibayar bagi pihak syarikat' : 'Belanja dibayar bagi pihak syarikat',
@@ -1834,8 +1842,12 @@ async function muatPB(paksa = false){
     lc.forEach((sn, i) => sn.docs.forEach(d => { const e = {id: d.id, ...d.data()};
       (e.butiran?.length ? e.butiran : [{pengambil: 'Datin / Madam', amaun: e.amaun}]).forEach(x => { const dato = /dato/i.test(x.pengambil || '') && !/datin/i.test(x.pengambil || '');
         R.push({k: dato ? 'dato' : 'datin', tarikh: e.tarikh, unit: CAWANGAN[i].id, id: e.id, perkara: `Tunai laci diambil (Tutup Kaunter)${x.tujuan ? ' — ' + x.tujuan : ''}`, jenisR: 'Diambil dari laci kedai', tambah: 0, kurang: r2(x.amaun)}); }); }));
-    bb.docs.forEach(d => { const e = {id: d.id, ...d.data()};
-      R.push({k: pbKunci(e.pemberi || {k: 'datin'}), tarikh: e.tarikh, unit: PUSAT, id: e.id, perkara: e.perkara, jenisR: 'Bayaran balik', tambah: 0, kurang: r2(e.amaun), slip: e.slip, rujukan: e.rujukan || '', bayarBalik: true, bankAkaun: e.bankAkaun}); });
+    bb.docs.forEach(d => { const e = {id: d.id, ...d.data()}, terima = e.arah === 'terima', a = e.batal ? 0 : r2(e.amaun);
+      R.push({k: pbKunci(e.pemberi || {k: 'datin'}), tarikh: e.tarikh, unit: PUSAT, id: e.id, perkara: String(e.perkara || '').replace(/^(Pinjaman \/ pendahuluan modal diterima|Bayar balik pinjaman) — /, ''), jenisR: terima ? 'Pinjaman / pendahuluan modal diterima' : 'Bayaran balik', tambah: terima ? a : 0, kurang: terima ? 0 : a,
+        slip: e.slip, rujukan: e.rujukan || '', manual: true, terima, batal: e.batal || null, amaunAsal: r2(e.amaun), sejarah: e.sejarah || [], dokumen: e.dokumen, bankAkaun: e.bankAkaun, asal: e}); });
+    jm.docs.forEach(d => { const e = {id: d.id, ...d.data()}; if(tt?.mula && e.tarikh < tt.mula) return;
+      (e.baris || []).forEach((b, i) => { const k = {2061: 'dato', 2060: 'datin', 2062: 'syk:Syarikat berkaitan (jurnal manual)'}[b.kod], n = r2((+b.cr || 0) - (+b.dr || 0)); if(!k || !n) return;
+        R.push({k, tarikh: e.tarikh, unit: b.unit || '', id: `jm-${e.id}-${i}`, perkara: e.perkara, jenisR: 'Jurnal manual (Lejar)', tambah: n > 0 ? n : 0, kurang: n < 0 ? -n : 0, rujukan: e.rujukan || '', tanpaBukti: true}); }); });
     const pb = tt?.pembukaan?.baris || [], mula = tt?.mula || '2026-04-01';
     [['2061', 'dato'], ['2060', 'datin'], ['2062', 'syk:Baki pembukaan (syarikat berkaitan)']].forEach(([kod, k]) => {
       const n = r2(pb.filter(b => String(b.kod) === kod).reduce((t, b) => t + (Number(b.cr) || 0) - (Number(b.dr) || 0), 0));
@@ -1846,7 +1858,7 @@ async function muatPB(paksa = false){
 }
 function ringkasPB(){
   const M = {};
-  (PB.data || []).forEach(r => { const m = M[r.k] ||= {k: r.k, tambah: 0, kurang: 0, bil: 0, akhir: ''}; m.tambah = r2(m.tambah + r.tambah); m.kurang = r2(m.kurang + r.kurang); m.bil++; if((r.tarikh || '') > m.akhir) m.akhir = r.tarikh; });
+  (PB.data || []).forEach(r => { const m = M[r.k] ||= {k: r.k, tambah: 0, kurang: 0, bil: 0, akhir: ''}; m.tambah = r2(m.tambah + r.tambah); m.kurang = r2(m.kurang + r.kurang); if(!r.batal) m.bil++; if((r.tarikh || '') > m.akhir) m.akhir = r.tarikh; });
   return Object.values(M).map(m => ({...m, baki: r2(m.tambah - m.kurang)})).sort((a, b) => b.baki - a.baki);
 }
 function viewPB(){
@@ -1862,60 +1874,106 @@ function viewPB(){
   let jadual = '';
   if(sel){ let b = 0; const L = PB.data.filter(r => r.k === sel.k);
     jadual = `<div class="card"><div class="section-title"><h3>📒 ${esc(pbNama(sel.k))}</h3><b>Baki: ${RM(sel.baki)}</b></div>
-      <div class="row noprint" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="primary" id="pbBayar" ${sel.baki > 0 && !sel.k.startsWith('syk:Baki') ? '' : 'disabled'}>💸 Bayar balik</button><button id="pbCetak">🖨 Penyata akaun (pengesahan baki)</button><button id="pbMuat">🔄 Muat semula</button></div>
+      <div class="row noprint" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="primary" id="pbBayar" ${sel.baki > 0 && !pbKumpulan(sel.k) ? '' : 'disabled'}>💸 Bayar balik</button><button id="pbCetak">🖨 Penyata akaun (pengesahan baki)</button><button id="pbMuat">🔄 Muat semula</button></div>
       <div class="scroll"><table><tr><th>Tarikh</th><th>Butiran</th><th class="r">Dibayar bagi pihak syarikat</th><th class="r">Bayar balik / diambil</th><th class="r">Baki</th><th class="noprint">Bukti</th></tr>
       ${L.map(r => { b = r2(b + r.tambah - r.kurang);
-        return `<tr><td>${fmtTarikh(r.tarikh)}<br><span class="muted" style="font-size:11px">${esc(r.unit ? namaUnit(r.unit) : '')}</span></td><td><b>${esc(r.jenisR)}</b><br>${esc(r.perkara || '')}${r.kategori ? ` <span class="tag">${esc(r.kategori)}</span>` : ''}${r.rujukan ? `<br><span class="muted">Ruj: ${esc(r.rujukan)}</span>` : ''}${r.bankAkaun ? `<span class="muted"> · ${esc(r.bankAkaun.bank)} (${esc(r.bankAkaun.akhir)})</span>` : ''}</td>
+        return `<tr${r.batal ? ' style="opacity:.6"' : ''}><td>${fmtTarikh(r.tarikh)} ${(r.tarikh || '').slice(0, 4)}<br><span class="muted" style="font-size:11px">${esc(r.unit ? namaUnit(r.unit) : '')}</span></td><td>${r.batal ? `<span class="tag bad">🚫 DIBATALKAN</span> <s>${RM(r.amaunAsal)}</s><br><span class="muted" style="font-size:12px">Sebab: ${esc(r.batal.sebab || '')} (${esc(r.batal.oleh || '')})</span><br>` : ''}<b>${esc(r.jenisR)}</b><br>${esc(r.perkara || '')}${r.kategori ? ` <span class="tag">${esc(r.kategori)}</span>` : ''}${r.rujukan ? `<br><span class="muted">Ruj: ${esc(r.rujukan)}</span>` : ''}${r.bankAkaun ? `<span class="muted"> · ${esc(r.bankAkaun.bank)} (${esc(r.bankAkaun.akhir)})</span>` : ''}</td>
           <td class="r">${r.tambah ? RM(r.tambah) : ''}</td><td class="r">${r.kurang ? RM(r.kurang) : ''}</td><td class="r"><b class="${b < 0 ? 'neg' : ''}">${RM(b)}</b></td>
-          <td class="noprint" style="white-space:nowrap">${r.dokumen?.length ? `<button class="small" data-pbdok="${esc(r.unit)}|${esc(r.id)}" title="Invois / resit">📄</button> ` : ''}${r.slip ? `<button class="small" data-pbslip="${esc(r.unit)}|${esc(r.slipId || r.id)}">📎</button>` : r.pembukaan || r.jenisR === 'Diambil dari laci kedai' ? '' : '<span class="tag bad">⚠ tiada</span>'}${r.bayarBalik && isOwner ? ` <button class="small danger" data-pbbatal="${esc(r.id)}">🗑</button>` : ''}</td></tr>`; }).join('')}</table></div>
+          <td class="noprint" style="white-space:nowrap">${r.dokumen?.length ? `<button class="small" data-pbdok="${esc(r.unit)}|${esc(r.id)}" title="Invois / resit">📄</button> ` : ''}${r.slip ? `<button class="small" data-pbslip="${esc(r.unit)}|${esc(r.slipId || r.id)}">📎</button>` : r.pembukaan || r.tanpaBukti || r.batal || r.dokumen?.length || r.jenisR === 'Diambil dari laci kedai' ? '' : '<span class="tag bad">⚠ tiada</span>'}${r.sejarah?.length ? ` <button class="small" data-pbsejarah="${esc(r.id)}" title="Catatan pembetulan">🕘 ${r.sejarah.length}</button>` : ''}${r.manual && !r.batal ? ` <button class="small" data-pbedit="${esc(r.id)}" title="Betulkan">✏️</button>${isOwner ? ` <button class="small danger" data-pbbatal="${esc(r.id)}" title="Batalkan">🚫</button>` : ''}` : ''}</td></tr>`; }).join('')}</table></div>
       ${sel.baki < 0 ? `<p class="neg" style="font-size:13px">⚠ Baki negatif bermaksud syarikat telah membayar / memberi lebih daripada yang dihutang kepada ${esc(pbNama(sel.k))}. Ini boleh dianggap <b>pinjaman syarikat kepada pengarah / orang berkaitan</b> (Akta Syarikat 2016 s.224 / s.225) — rujuk setiausaha syarikat & juruaudit.</p>` : ''}</div>`; }
   return `<div class="card"><div class="section-title"><h3>🤝 Pinjaman Pihak Berkaitan</h3><b>Jumlah terhutang: ${RM(jum)}</b></div>
-    <p class="muted" style="margin-top:0">Belanja Petunjuk Pictures yang dibayar oleh Dato' / Datin (akaun peribadi) atau syarikat berkaitan, untuk pusingan modal. Syarikat membayar balik berperingkat bila kewangan mencukupi. Dalam penyata kewangan: <b>Liabiliti semasa — amaun terhutang kepada pengarah / pihak berkaitan / syarikat berkaitan</b> (tanpa faedah, tanpa cagaran, dibayar balik atas permintaan) &amp; Nota Pihak Berkaitan (MPERS s.33). Lejar: Datin 2060 · Dato' 2061 · syarikat berkaitan 2062.</p></div>
+    <p class="muted" style="margin-top:0">Belanja Petunjuk Pictures yang dibayar oleh Dato' / Datin (akaun peribadi) atau syarikat berkaitan, untuk pusingan modal. Syarikat membayar balik berperingkat bila kewangan mencukupi. Dalam penyata kewangan: <b>Liabiliti semasa — amaun terhutang kepada pengarah / pihak berkaitan / syarikat berkaitan</b> (tanpa faedah, tanpa cagaran, dibayar balik atas permintaan) &amp; Nota Pihak Berkaitan (MPERS s.33). Lejar: Datin 2060 · Dato' 2061 · syarikat berkaitan 2062.</p>
+    <div class="row noprint" style="gap:6px;flex-wrap:wrap"><button class="primary" id="pbTerima">➕ Rekod pinjaman / modal diterima</button><button id="pbBalik">💸 Rekod bayaran balik</button></div>
+    <p class="muted noprint" style="font-size:12px;margin-bottom:0">Belanja syarikat yang dibayar terus oleh Dato' / Datin direkod di <b>Belanja / Pembelian</b> (cara bayar "Dibayar …"), bukan di sini. Tunai yang diambil dari laci semasa Tutup Kaunter masuk secara automatik.</p></div>
     ${kad}${jadual}
     <div class="card muted" style="font-size:12px">📌 Dokumen sokongan untuk juruaudit: invois / resit atas <b>nama syarikat</b>, bukti bayaran dari akaun pembayar (📎), surat akuan pinjaman (tanpa faedah, dibayar balik bila mampu), dan <b>penyata akaun ini ditandatangani</b> pada 31 Mac setiap tahun.</div>`;
 }
 function pasangPB(){
+  langganAkaunBank();
   if($('#pbMuat')) $('#pbMuat').onclick = () => muatPB(true);
   document.querySelectorAll('[data-pbpilih]').forEach(c => c.onclick = () => { PB.pilih = c.dataset.pbpilih; refresh(); });
   document.querySelectorAll('[data-pbdok]').forEach(b => b.onclick = () => { const [u, id] = b.dataset.pbdok.split('|'); lihatDok(id, u); });
   document.querySelectorAll('[data-pbslip]').forEach(b => b.onclick = () => { const [u, id] = b.dataset.pbslip.split('|'); lihatSlip(id, u); });
-  document.querySelectorAll('[data-pbbatal]').forEach(b => b.onclick = async () => { const r = PB.data.find(x => x.id === b.dataset.pbbatal); if(!r || !confirm(`Batalkan rekod bayaran balik ${RM(r.kurang)} (${fmtTarikh(r.tarikh)})?`)) return;
-    if(await semakKunci(r.tarikh)) return;
-    try{ await deleteDoc(doc(colFor(PUSAT), r.id)); await deleteDoc(doc(collection(store, 'akaun', PUSAT, 'entri_slip'), r.id)).catch(() => {}); toast('↩ Dibatalkan'); muatPB(true); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+  document.querySelectorAll('[data-pbbatal]').forEach(b => b.onclick = async () => { const r = PB.data.find(x => x.id === b.dataset.pbbatal); if(!r) return;
+    const sebab = (prompt(`Batalkan ${r.jenisR} ${RM(r.amaunAsal)} (${fmtTarikh(r.tarikh)})?\n\nRekod kekal dalam senarai sebagai DIBATALKAN dan tidak lagi dikira dalam baki & lejar.\nSebab (wajib):`, '') || '').trim();
+    if(sebab.length < 3) return toast('Tidak dibatalkan — sebab wajib diisi'); if(await semakKunci(r.tarikh)) return;
+    try{ await updateDoc(doc(colFor(PUSAT), r.id), {batal: {sebab, oleh: nama, masa: Date.now()}}); toast('🚫 Dibatalkan — rekod asal dikekalkan'); muatPB(true); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+  document.querySelectorAll('[data-pbedit]').forEach(b => b.onclick = () => { const r = PB.data.find(x => x.id === b.dataset.pbedit); if(r) borangPB({edit: r}); });
+  document.querySelectorAll('[data-pbsejarah]').forEach(b => b.onclick = () => { const r = PB.data.find(x => x.id === b.dataset.pbsejarah); if(!r) return;
+    bukaModal(`<h3 style="margin-top:0">🕘 Catatan pembetulan</h3>${r.sejarah.map(h => `<div class="card" style="box-shadow:none;background:#f8fafc"><b>${new Date(h.masa).toLocaleString('en-GB')}</b> · ${esc(h.oleh || '')}<br>Sebab: ${esc(h.sebab || '')}<br><span class="muted">Sebelum dibetulkan: ${h.asal.arah === 'terima' ? 'Diterima' : 'Bayaran balik'} ${RM(h.asal.amaun)} · ${fmtTarikh(h.asal.tarikh)} ${String(h.asal.tarikh).slice(0, 4)} · ${esc(h.asal.pemberi?.nama || '')} · ${esc(h.asal.bayar || '')}${h.asal.bankAkaun ? ' ' + esc(h.asal.bankAkaun.bank) + ' (' + esc(h.asal.bankAkaun.akhir) + ')' : ''}${h.asal.rujukan ? ' · Ruj: ' + esc(h.asal.rujukan) : ''}${h.asal.catatan ? ' · ' + esc(h.asal.catatan) : ''}</span></div>`).join('')}<button id="pbSejTutup">Tutup</button>`);
+    $('#pbSejTutup').onclick = tutupModal; });
+  if($('#pbTerima')) $('#pbTerima').onclick = () => borangPB({arah: 'terima', k: pbKumpulan(PB.pilih) ? '' : PB.pilih});
+  if($('#pbBalik')) $('#pbBalik').onclick = () => borangPB({arah: 'balik', k: pbKumpulan(PB.pilih) ? '' : PB.pilih});
   const S = ringkasPB(), sel = S.find(m => m.k === PB.pilih) || S[0];
   if($('#pbCetak') && sel) $('#pbCetak').onclick = () => cetakPenyataPB(sel);
-  if($('#pbBayar') && sel) $('#pbBayar').onclick = () => borangBayarPB(sel);
+  if($('#pbBayar') && sel) $('#pbBayar').onclick = () => borangPB({arah: 'balik', k: sel.k, amaun: sel.baki});
 }
-function borangBayarPB(sel){
-  langganAkaunBank(); slipDraf = null;
-  const bank = (akaunBank || []).filter(a => a.aktif !== false);
-  bukaModal(`<h3 style="margin-top:0">💸 Bayar balik — ${esc(pbNama(sel.k))}</h3><p class="muted" style="margin-top:0">Baki terhutang: <b>${RM(sel.baki)}</b>. Bayaran balik mengurangkan hutang syarikat (bukan belanja, tidak menjejaskan untung rugi).</p>
-    <div class="two"><div><label>Tarikh bayaran</label><input type="date" id="pbT" value="${today()}"></div><div><label>Amaun (RM)</label><input type="number" step="0.01" inputmode="decimal" id="pbA" value="${sel.baki.toFixed(2)}"></div>
-      <div><label>Dari akaun bank syarikat</label><select id="pbBank"><option value="">— pilih —</option>${bank.map(a => `<option value="${esc(a.id)}">${esc(a.bank)} (${esc(a.akhir)})</option>`).join('')}</select></div>
-      <div><label>No. rujukan transaksi</label><input id="pbR" placeholder="pilihan"></div></div>
-    <label>Slip transfer (PDF atau gambar)</label><input type="file" id="pbSlip" accept="application/pdf,image/*"><div id="pbSlipSt" class="muted" style="font-size:12px"></div>
-    <label>Catatan</label><input id="pbC" placeholder="cth: bayaran balik ansuran Disember">
-    <div class="row" style="margin-top:10px;gap:6px"><button class="primary" id="pbSimpan">💾 Simpan bayaran balik</button><button id="pbTutup">Batal</button></div>`);
-  $('#pbTutup').onclick = tutupModal;
-  $('#pbSlip').onchange = async e => { const f = e.target.files[0]; if(!f) return; try{ slipDraf = await bacaSlip(f); $('#pbSlipSt').textContent = `✅ ${slipDraf.nama} (${Math.round(slipDraf.saiz / 1024)} KB)`; }catch(err){ slipDraf = null; e.target.value = ''; $('#pbSlipSt').innerHTML = `<span class="neg">⚠ ${esc(err.message)}</span>`; } };
+// Kumpulan tanpa nama syarikat (baki pembukaan / jurnal manual 2062) — bukan pihak yang boleh dibayar
+const pbKumpulan = k => /^syk:(Baki pembukaan|Syarikat berkaitan \(jurnal)/.test(k || '');
+// Rekod serupa yang sudah ada (elak rekod berganda): pihak & arah sama, dan (no. rujukan sama ATAU amaun sama dalam ±7 hari)
+function pbSerupa({k, terima, tarikh, amaun, rujukan, kecuali}){
+  const rj = String(rujukan || '').replace(/\W/g, '').toLowerCase();
+  return (PB.data || []).filter(r => r.id !== kecuali && !r.batal && !r.pembukaan && r.k === k && ((terima ? r.tambah : r.kurang) > 0)
+    && ((rj.length >= 4 && String(r.rujukan || '').replace(/\W/g, '').toLowerCase() === rj) || (Math.abs((terima ? r.tambah : r.kurang) - amaun) < 0.005 && Math.abs(Date.parse(r.tarikh) - Date.parse(tarikh)) <= 7 * 86400000)));
+}
+// Isi entri lejar bagi pinjaman pihak berkaitan (dikongsi dengan 📑 Import pintar)
+function entriPinjaman({terima, k, namaPihak, tarikh, amaun, bank, tunai, rujukan, catatan}){
+  const jn = k.startsWith('syk') ? 'syk' : k, pemberi = {k: jn, nama: namaPihak || (jn === 'syk' ? k.slice(4) : pbNama(jn))}, kodW = tunai ? '1010' : '1030';
+  return {jenis: 'jurnal', sumber: 'pinjaman', arah: terima ? 'terima' : 'balik', pemberi, tarikh, bulan: tarikh.slice(0, 7), cawangan: PUSAT, amaun, bayar: tunai ? 'Tunai' : 'Bank / Transfer', bankAkaun: tunai ? null : bank || null,
+    rujukan: rujukan || '', catatan: catatan || '', perkara: `${terima ? 'Pinjaman / pendahuluan modal diterima' : 'Bayar balik pinjaman'} — ${pemberi.nama}${catatan ? ' (' + catatan + ')' : ''}`,
+    baris: terima ? [{kod: kodW, dr: amaun}, {kod: PB_KOD[jn], cr: amaun}] : [{kod: PB_KOD[jn], dr: amaun}, {kod: kodW, cr: amaun}]};
+}
+async function borangPB({arah = 'terima', k = '', amaun = 0, edit = null}){
+  await pastiAkaunBank(); const bank = (akaunBank || []).filter(a => a.aktif !== false), E = edit?.asal || {}; let dok = [];
+  if(edit){ arah = edit.terima ? 'terima' : 'balik'; k = edit.k; amaun = edit.amaunAsal; }
+  const syk = [...new Set([...SYK_LALAI, ...pbSyarikatDikenali(), ...(k.startsWith('syk:') && !pbKumpulan(k) ? [k.slice(4)] : [])])].filter(n => !pbKumpulan('syk:' + n));
+  bukaModal(`<h3 style="margin-top:0">${edit ? '✏️ Betulkan rekod' : arah === 'terima' ? '➕ Pinjaman / modal diterima' : '💸 Bayaran balik'}</h3>
+    <label>Jenis rekod</label><select id="pbArah"><option value="terima" ${arah === 'terima' ? 'selected' : ''}>Syarikat TERIMA wang (pinjaman / pendahuluan modal)</option><option value="balik" ${arah === 'balik' ? 'selected' : ''}>Syarikat BAYAR BALIK</option></select>
+    <div class="two"><div><label>Pihak</label><select id="pbK"><option value="">— pilih —</option><option value="dato" ${k === 'dato' ? 'selected' : ''}>${esc(pbNama('dato'))}</option><option value="datin" ${k === 'datin' ? 'selected' : ''}>${esc(pbNama('datin'))}</option>${syk.map(n => `<option value="syk:${esc(n)}" ${k === 'syk:' + n ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__baru">+ Syarikat lain…</option></select></div>
+      <div><label>Tarikh</label><input type="date" id="pbT" value="${esc(E.tarikh || today())}"></div>
+      <div><label>Amaun (RM)</label><input type="number" step="0.01" min="0" inputmode="decimal" id="pbA" value="${amaun > 0 ? amaun.toFixed(2) : ''}"></div>
+      <div><label id="pbBankL"></label><select id="pbBank"><option value="">— pilih —</option>${bank.map(a => `<option value="${esc(a.id)}" ${E.bankAkaun?.id === a.id ? 'selected' : ''}>${esc(a.bank)} (${esc(a.akhir)})</option>`).join('')}<option value="__tunai" ${E.bayar === 'Tunai' ? 'selected' : ''}>Tunai (bukan melalui bank)</option></select></div></div>
+    <label>No. rujukan transaksi</label><input id="pbR" value="${esc(E.rujukan || '')}" placeholder="pilihan, membantu mengesan rekod berganda">
+    <label>Catatan</label><input id="pbC" value="${esc(E.catatan || '')}" placeholder="cth: modal pusingan Disember">
+    ${edit ? '<label>Sebab pembetulan (wajib)</label><input id="pbSebab" placeholder="cth: tersalah taip amaun">' : ''}
+    <div class="card" style="background:#f8fafc;box-shadow:none"><b>📎 Dokumen sokongan</b><div class="muted" style="font-size:12px">Slip transfer, surat akuan pinjaman, resolusi. PDF atau gambar, maks ${DOK_MAKS}.${edit?.dokumen?.length ? ` Sedia ada: ${edit.dokumen.length} fail (dikekalkan).` : ''}</div><div id="pbDok"></div>${htmlNaikLampiran('pbdok')}</div>
+    <div id="pbKesan" class="muted" style="font-size:13px"></div>
+    <div class="row" style="margin-top:10px;gap:6px"><button class="primary" id="pbSimpan">💾 ${edit ? 'Simpan pembetulan' : 'Simpan rekod'}</button><button id="pbTutup">Batal</button></div>`);
+  const lukisD = () => { const el = $('#pbDok'); el.innerHTML = htmlSenaraiLampiran(dok, {padam: true, kosong: 'Belum ada dokumen baharu.'}); pasangSenaraiLampiran(el, dok, {onPadam: a => { dok = dok.filter(x => x !== a); lukisD(); }}); };
+  const kesan = () => { const t = $('#pbArah').value === 'terima', kk = $('#pbK').value, a = r2(parseFloat($('#pbA').value)); $('#pbBankL').textContent = t ? 'Masuk ke akaun syarikat' : 'Dari akaun syarikat';
+    if(!kk || kk === '__baru'){ $('#pbKesan').textContent = ''; return; }
+    const lama = r2((ringkasPB().find(m => m.k === kk)?.baki || 0) - (edit && edit.k === kk ? edit.tambah - edit.kurang : 0)), baru = r2(lama + (t ? 1 : -1) * (a > 0 ? a : 0));
+    $('#pbKesan').innerHTML = `Baki terhutang kepada ${esc(pbNama(kk))}: ${RM(lama)} → <b class="${baru < 0 ? 'neg' : ''}">${RM(baru)}</b>`; };
+  lukisD(); kesan(); ['#pbArah', '#pbA'].forEach(x => $(x).oninput = kesan); $('#pbTutup').onclick = tutupModal;
+  $('#pbK').onchange = () => { const sk = $('#pbK'); if(sk.value === '__baru'){ const n = (prompt('Nama syarikat berkaitan:', '') || '').trim(); if(!n) sk.value = ''; else { const o = document.createElement('option'); o.value = 'syk:' + n; o.textContent = n; sk.insertBefore(o, sk.lastElementChild); sk.value = o.value; } } kesan(); };
+  document.querySelectorAll('[data-lp-naik="pbdok"]').forEach(inp => inp.onchange = async () => { const fl = [...inp.files]; inp.value = '';
+    for(const f of fl){ if(dok.length + (edit?.dokumen?.length || 0) >= DOK_MAKS){ toast(`Maks ${DOK_MAKS} fail`); break; } try{ dok.push({...await bacaLampiran(f, {hadDok: 750 * 1024}), id: 'baru-' + Math.random().toString(36).slice(2)}); lukisD(); }catch(e){ toast('⚠ ' + e.message); } } });
   $('#pbSimpan').onclick = async () => {
-    const tarikh = $('#pbT').value, amaun = r2(parseFloat($('#pbA').value)), a = bank.find(x => x.id === $('#pbBank').value);
-    if(!tarikh || !(amaun > 0)) return toast('Isi tarikh & amaun');
-    if(amaun > sel.baki + 0.005 && !confirm(`Amaun ${RM(amaun)} melebihi baki terhutang ${RM(sel.baki)}. Lebihan akan menjadi pinjaman syarikat kepada ${pbNama(sel.k)}. Teruskan?`)) return;
-    if(!slipDraf && !confirm('Tiada slip transfer. Simpan juga?')) return;
-    if(await semakKunci(tarikh)) return;
-    const k = sel.k.startsWith('syk:') ? 'syk' : sel.k, pemberi = {k, nama: k === 'syk' ? sel.k.slice(4) : pbNama(k)};
-    try{ const ref = await addDoc(colFor(PUSAT), {jenis: 'jurnal', sumber: 'pinjaman', pemberi, tarikh, bulan: tarikh.slice(0, 7), cawangan: PUSAT, amaun, bayar: 'Bank / Transfer',
-        bankAkaun: a ? {id: a.id, bank: a.bank, akhir: a.akhir} : null, rujukan: $('#pbR').value.trim(), catatan: $('#pbC').value.trim(),
-        perkara: `Bayar balik pinjaman — ${pemberi.nama}${$('#pbC').value.trim() ? ' (' + $('#pbC').value.trim() + ')' : ''}`, baris: [{kod: PB_KOD[k], dr: amaun}, {kod: '1030', cr: amaun}], assignedUid: user.uid, oleh: nama, dicipta: serverTimestamp()});
-      if(slipDraf){ await setDoc(doc(collection(store, 'akaun', PUSAT, 'entri_slip'), ref.id), {...slipDraf, entriId: ref.id, oleh: nama, masa: Date.now()});
-        await updateDoc(ref, {slip: {jenis: slipDraf.jenis, nama: slipDraf.nama, saiz: slipDraf.saiz, oleh: nama, masa: Date.now()}}); }
-      slipDraf = null; tutupModal(); toast('✅ Bayaran balik direkod'); muatPB(true);
-    }catch(e){ toast('⚠ ' + (e.code || e.message)); }
+    const terima = $('#pbArah').value === 'terima', kk = $('#pbK').value, tarikh = $('#pbT').value, a = r2(parseFloat($('#pbA').value)), bv = $('#pbBank').value, tunai = bv === '__tunai', bk = bank.find(x => x.id === bv), rujukan = $('#pbR').value.trim(), sebab = edit ? $('#pbSebab').value.trim() : '';
+    if(!kk || kk === '__baru') return toast('Pilih pihak'); if(!tarikh || !(a > 0)) return toast('Isi tarikh & amaun'); if(tarikh > today()) return toast('Tarikh belum tiba');
+    if(!bv) return toast('Pilih akaun bank atau Tunai'); if(edit && sebab.length < 3) return toast('Isi sebab pembetulan');
+    const lj = await pastiTetapanLJ();
+    if(lj?.mula && tarikh < lj.mula) return alert(`Tarikh ini sebelum tarikh potong lejar (${fmtTarikh(lj.mula)} ${lj.mula.slice(0, 4)}).\n\nPinjaman lama perlu dimasukkan sebagai satu angka dalam Lejar → Baki pembukaan (akaun ${PB_KOD[kk.startsWith('syk') ? 'syk' : kk]}), supaya tidak dikira dua kali.`);
+    if(await semakKunci(tarikh, ...(edit ? [edit.tarikh] : []))) return;
+    const sama = pbSerupa({k: kk, terima, tarikh, amaun: a, rujukan, kecuali: edit?.id});
+    if(sama.length && !confirm(`⚠ Mungkin sudah direkod:\n\n${sama.slice(0, 4).map(r => `• ${fmtTarikh(r.tarikh)} ${r.tarikh.slice(0, 4)} · ${r.jenisR} · ${RM(r.tambah || r.kurang)}${r.rujukan ? ' · ' + r.rujukan : ''}`).join('\n')}\n\nIni transaksi yang BERBEZA dan perlu direkod juga?`)) return;
+    const baki = r2((ringkasPB().find(m => m.k === kk)?.baki || 0) - (edit && edit.k === kk ? edit.tambah - edit.kurang : 0));
+    if(!terima && a > baki + 0.005 && !confirm(`Amaun ${RM(a)} melebihi baki terhutang ${RM(baki)}. Lebihan akan menjadi pinjaman syarikat kepada ${pbNama(kk)}. Teruskan?`)) return;
+    if(!dok.length && !edit && !confirm('Tiada dokumen sokongan dilampirkan. Simpan juga? Rekod akan bertanda "⚠ tiada".')) return;
+    const b = $('#pbSimpan'); b.disabled = true; b.textContent = 'Menyimpan…';
+    try{
+      const ref = edit ? doc(colFor(PUSAT), edit.id) : doc(colFor(PUSAT)), senarai = [...(edit?.dokumen || [])];
+      const isi = entriPinjaman({terima, k: kk, tarikh, amaun: a, bank: bk ? {id: bk.id, bank: bk.bank, akhir: bk.akhir} : null, tunai, rujukan, catatan: $('#pbC').value.trim()});
+      for(const d of dok){ const rd = doc(COL_DOK(PUSAT)), {id: _x, ...isiD} = d; await setDoc(rd, {...isiD, entriId: ref.id, kelas: 'pinjaman', oleh: nama, masa: Date.now()}); senarai.push({id: rd.id, nama: d.nama, jenis: d.jenis, saiz: d.saiz}); }
+      if(edit){ const asal = Object.fromEntries(['arah', 'pemberi', 'tarikh', 'amaun', 'bayar', 'bankAkaun', 'rujukan', 'catatan', 'perkara'].map(x => [x, E[x] ?? null]));
+        await updateDoc(ref, {...isi, dokumen: senarai, sejarah: arrayUnion({masa: Date.now(), oleh: nama, sebab, asal}), dikemaskini: serverTimestamp()}); }
+      else await setDoc(ref, {...isi, dokumen: senarai, assignedUid: user.uid, oleh: nama, dicipta: serverTimestamp()});
+      PB.pilih = kk; LJ.D = null; tutupModal(); toast(edit ? '✅ Dibetulkan — versi asal disimpan' : '✅ Direkod dalam baki & lejar'); muatPB(true);
+    }catch(e){ toast('⚠ ' + (e.code || e.message)); b.disabled = false; b.textContent = 'Cuba lagi'; }
   };
 }
 function cetakPenyataPB(sel){
-  const L = PB.data.filter(r => r.k === sel.k), hingga = prompt('Penyata akaun sehingga tarikh (YYYY-MM-DD):', today()); if(!hingga) return;
+  const L = PB.data.filter(r => r.k === sel.k && !r.batal), hingga = prompt('Penyata akaun sehingga tarikh (YYYY-MM-DD):', today()); if(!hingga) return;
   let b = 0; const baris = L.filter(r => r.tarikh <= hingga).map(r => { b = r2(b + r.tambah - r.kurang);
     return `<tr><td>${fmtTarikh(r.tarikh)}</td><td>${esc(r.jenisR)} — ${esc(r.perkara || '')}${r.rujukan ? ' (Ruj: ' + esc(r.rujukan) + ')' : ''}</td><td class="r">${r.tambah ? RM(r.tambah) : ''}</td><td class="r">${r.kurang ? RM(r.kurang) : ''}</td><td class="r">${RM(b)}</td></tr>`; }).join('');
   const w = window.open('', '_blank'); if(!w) return toast('Benarkan tetingkap pop-up untuk mencetak');
@@ -1948,6 +2006,8 @@ function langganBankinAk(){
 }
 // 🏦 Akaun bank syarikat (kakitangan/mama-lion/tetapan/bank {akaun:[{id, bank, akhir, nama, aktif}]}) — 4 digit akhir sahaja, tiada nombor penuh (repo awam).
 let akaunBank = null, akaunBankUnsub = null;
+// Tunggu senarai akaun bank siap dimuat (maks 5 s) supaya borang tidak dibuka dengan senarai kosong
+async function pastiAkaunBank(){ langganAkaunBank(); for(let i = 0; akaunBank === null && i < 50; i++) await new Promise(r => setTimeout(r, 100)); }
 function langganAkaunBank(){ if(akaunBankUnsub) return; akaunBankUnsub = onSnapshot(doc(store, 'kakitangan', PUSAT, 'tetapan', 'bank'), s => { akaunBank = s.exists() ? (s.data().akaun || []) : []; if(tab === TAB_BK) refresh(); }, e => { akaunBank = []; console.warn('akaun bank', e); }); }
 const labelBank = x => x?.bankAkaun ? `${x.bankAkaun.bank} (${x.bankAkaun.akhir})` : (x?.bank || '');
 // Padanan harian: NET CASH (tunai dikira − float) setiap Tutup Kaunter vs bank-in yang menandakan hari itu
@@ -2650,7 +2710,7 @@ const KOL_IMPORT = ['tarikh','jenis','kategori','perkara','pembekal','invois','b
 let importRows = [];
 
 function toolImport(){
-  return `<div class="card noprint"><h3 style="margin-top:0">📥 Import dari Excel</h3>
+  return `${bolehKew() ? IP.html() : ''}<div class="card noprint"><h3 style="margin-top:0">📥 Import dari Excel (templat apps)</h3>
     <p class="muted">Masukkan banyak rekod sekali gus (cth rekod lama). Guna templat supaya lajur betul. Fail CSV yang dimuat turun dari apps ini juga boleh diimport semula.</p>
     <div class="row"><button id="btnTemplat">⬇ Muat turun templat Excel</button>
     <label class="primary" style="padding:10px 12px;border-radius:9px;cursor:pointer;background:#1F3A68;color:#fff;font-size:14px">📂 Pilih fail Excel / CSV<input type="file" id="fImport" accept=".xlsx,.xls,.csv" style="display:none"></label></div>
@@ -2704,6 +2764,10 @@ function muatTurun(blob, nama){
 
 // Pembaca CSV ringkas (sokong koma/titik koma, tanda petik)
 function bacaCSV(teks){
+  const baris = jadualCSV(teks), kepala = (baris.shift() || []).map(h => h.trim().toLowerCase().replace(/\s+/g,'_'));
+  return baris.filter(r => r.some(x => String(x).trim())).map(r => Object.fromEntries(kepala.map((h,i) => [h, r[i] ?? ''])));
+}
+function jadualCSV(teks){
   teks = teks.replace(/^﻿/, '');
   const pemisah = (teks.split('\n')[0].split(';').length > teks.split('\n')[0].split(',').length) ? ';' : ',';
   const baris = []; let sel = '', row = [], petik = false;
@@ -2716,8 +2780,7 @@ function bacaCSV(teks){
     else sel += c;
   }
   if(sel || row.length){ row.push(sel); baris.push(row); }
-  const kepala = (baris.shift() || []).map(h => h.trim().toLowerCase().replace(/\s+/g,'_'));
-  return baris.filter(r => r.some(x => String(x).trim())).map(r => Object.fromEntries(kepala.map((h,i) => [h, r[i] ?? ''])));
+  return baris;
 }
 
 function tarikhImport(v){
@@ -2837,7 +2900,15 @@ async function simpanImport(){
   }catch(e){ onErr(e); btn.disabled = false; btn.textContent = 'Cuba lagi'; }
 }
 
+// 📑 Import pintar — paparan dalam ../import-ui.js, logik diuji dalam ../import-lib.js
+const IP = modulImport({store, fs: {collection, doc, getDoc, getDocs, setDoc, updateDoc, query, where, writeBatch, serverTimestamp, arrayUnion}, esc, RM, fmtTarikh, toast, bukaModal, tutupModal, today, PUSAT, cawangan: CAWANGAN, unit: UNIT_TK(), namaUnit: u => namaUnit(u), colFor,
+  colPJ: () => COL_PJ(), colJurnal: () => COL_JURNAL(), binaJurnal: D => binaJurnal(D, 0, null), akaunLejar: LJ_AKAUN, KAT_BELANJA, KAT_PEMBELIAN, CARA_BELANJA: CARA_BAYAR_B, CARA_PEMBELIAN: CARA_BAYAR, BAYAR_SYK, muatXLSX, semakKunci: (...t) => semakKunci(...t), mulaLejar: () => ljTetapan?.mula || '',
+  csvKeJadual: t => jadualCSV(t), templat: f => bacaFailImport(f), sediaBank: () => Promise.all([pastiAkaunBank(), pastiTetapanLJ(), muatPB()]), akaunBank: () => (akaunBank || []).filter(a => a.aktif !== false), uid: () => user.uid, nama: () => nama, entriPinjaman: x => entriPinjaman(x),
+  pihak: () => [['dato', pbNama('dato')], ['datin', pbNama('datin')], ...[...new Set([...SYK_LALAI, ...pbSyarikatDikenali()])].filter(n => !pbKumpulan('syk:' + n)).map(n => ['syk:' + n, n])],
+  pemberi: (by, k) => by === BAYAR_DATO ? {k: 'dato', nama: pbNama('dato')} : by === BAYAR_DATIN ? {k: 'datin', nama: pbNama('datin')} : by === BAYAR_SYK ? {k: 'syk', nama: String(k).slice(4)} : null,
+  selepas: () => { LJ.D = null; PB.data = null; }});
 function pasangAlat(){
+  if(tab === 'Import' && bolehKew()) IP.pasang();
   if($('#btnLS')) $('#btnLS').onclick = semakJualanLS;
   if($('#btnLSP')) $('#btnLSP').onclick = semakPettyLS;
   if($('#btnTemplat')) $('#btnTemplat').onclick = muatTemplat;
@@ -3955,7 +4026,7 @@ function csvGaji(){
 // ================================================================
 const KATEGORI = [
   {id:'kew', nama:'💰 Kewangan & Akaun', pendek:'💰 Kewangan', w:'biru', item:[
-    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Lejar', i:'📒', l:'Lejar & Imbangan Duga'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Pinjaman Pihak Berkaitan', i:'🤝', l:'Pinjaman pihak berkaitan'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
+    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Lejar', i:'📒', l:'Lejar & Imbangan Duga'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Pinjaman Pihak Berkaitan', i:'🤝', l:'Pinjaman pihak berkaitan'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Import', i:'⬆️', l:'Import penyata & resit'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
   {id:'pek', nama:'👷 Pekerja', pendek:'👷 Pekerja', w:'jingga', item:[
     {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
     {t:'Pekerja', pk:'Penyata Gaji', i:'🧾', l:'Penyata gaji'}, {t:'Pekerja', pk:'Kehadiran', i:'🕘', l:'Kehadiran'}, {t:'Pekerja', pk:'Roster', i:'📅', l:'Roster'}, {t:'Pekerja', pk:'Permohonan', i:'📝', l:'Permohonan'},
@@ -3968,7 +4039,7 @@ const KATEGORI = [
   {id:'obb', nama:'🛡 Lion Parol', pendek:'🛡 Parol', w:'parol', item:[
     {t:'Peti Lion Parol', i:'🛡', l:'Peti Lion Parol', b:'badgeLP'}, {t:'Galeri Apps', i:'🖼', l:'Galeri Apps'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
-    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Logo', i:'🎨', l:'Logo Apps'}, {t:'Import', i:'⬆️', l:'Import data'}, {pasang:true, i:'📲', l:'Pasang Pentadbiran di telefon'}]}];
+    {t:'Tetapan Apps', tk:'Kaunter', i:'🦁', l:'Kaunter'}, {t:'Tetapan Apps', tk:'Pekerja', i:'👷', l:'Apps Pekerja'}, {t:'Tetapan Apps', tk:'Pelanggan', i:'⭐', l:'Apps Pelanggan'}, {t:'Tetapan Apps', tk:'Logo', i:'🎨', l:'Logo Apps'}, {pasang:true, i:'📲', l:'Pasang Pentadbiran di telefon'}]}];
 // Kategori ikut akses: pemilik semua; Admin Gaji / lain hanya tab yang dibenarkan (kategori Pekerja penuh)
 const katSaya = () => isOwner ? KATEGORI : KATEGORI.map(c => ({...c, item: c.item.filter(x => x.pasang ? true : x.live ? (['pek', 'obb'].includes(c.id) && isHR) : tabSaya().includes(x.t) && (!x.tk || isOwner || x.tk === 'Pekerja'))})).filter(c => c.item.length);
 const itemAktif = x => !x.aksi && x.t === tab && (!x.pk || x.pk === pkMod || (x.pk === 'Senarai' && ![...MOD_KM, ...MOD_EXTRA, 'Gaji Bulanan', 'Rekod Bulan Ini'].includes(pkMod))) && (!x.tk || x.tk === tkSeg) && (!x.logo || x.logo === logoApp);
@@ -5275,7 +5346,7 @@ renderPasang();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Butang 🔄 Sync: hantar data tertunggak, tarik data terkini & pastikan versi apps sama di semua peranti
 BHS.pasangButang('#bahasaBoxAk');
-pasangSync({store, tempat: '#hKananAk', awalan: 'akaun-', sebelum: () => !$('#modal').classList.contains('hidden') ? 'Ada borang sedang dibuka di skrin.' : ''});
+pasangSync({store, tempat: '#hKananAk', awalan: 'akaun-', sebelum: () => !$('#modal').classList.contains('hidden') ? 'Ada borang sedang dibuka di skrin.' : IP.belumSiap()});
 </script>
 </body>
 </html>
