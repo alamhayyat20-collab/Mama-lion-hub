@@ -98,28 +98,6 @@ service cloud.firestore {
         || (kewanganSyarikat() && request.resource.data.get('kunciHingga', '') >= resource.data.get('kunciHingga', ''));
       allow delete: if pemilikAkaun();
     }
-    // 📑 Import pintar (24 Dis 2026): rekod import, fail asal & keputusan setiap baris. Tidak boleh dipadam; dikunci selepas status 'siap' (jejak audit).
-    match /akaun/syarikat/import/{id} {
-      allow read: if pemilikAkaun() || kewanganSyarikat();
-      allow create: if (pemilikAkaun() || kewanganSyarikat()) && request.resource.data.status == 'proses' && request.resource.data.uid == request.auth.uid
-        && request.resource.data.jenis in ['bank', 'resit'];
-      allow update: if (pemilikAkaun() || kewanganSyarikat()) && resource.data.status == 'proses' && request.resource.data.status in ['proses', 'siap']
-        && request.resource.data.hash == resource.data.hash;
-    }
-    function importSiap(id) {
-      return exists(/databases/$(database)/documents/akaun/syarikat/import/$(id))
-        && get(/databases/$(database)/documents/akaun/syarikat/import/$(id)).data.status == 'siap';
-    }
-    match /akaun/syarikat/import_data/{id} {
-      allow read: if pemilikAkaun() || kewanganSyarikat();
-      allow create, update: if (pemilikAkaun() || kewanganSyarikat()) && request.resource.data.importId is string && id.matches(request.resource.data.importId + '-[fb][0-9]+')
-        && request.resource.data.data is string && request.resource.data.data.size() < 1040000 && !importSiap(request.resource.data.importId);
-    }
-    // 🗄 Salinan rekod yang dipadam daripada Akaun (siapa, bila, sebab). Tidak boleh diubah / dipadam.
-    match /akaun/syarikat/arkib/{id} {
-      allow read: if pemilikAkaun() || kewanganSyarikat();
-      allow create: if (pemilikAkaun() || kewanganSyarikat()) && request.resource.data.uid == request.auth.uid && request.resource.data.asal is map;
-    }
     // Memo perakaunan & audit (senarai semak dokumen, nota)
     match /akaun/syarikat/memo/{id} {
       allow read, write: if pemilikAkaun() || kewanganSyarikat();
@@ -952,8 +930,7 @@ service cloud.firestore {
           && request.resource.data.jenis == resource.data.jenis
           && !request.resource.data.diff(resource.data).affectedKeys()
             .hasAny(['oleh', 'dicipta', 'sumber', 'ls_key']));
-        // 🤝 Pinjaman pihak berkaitan tidak dipadam: dibatalkan dengan sebab (jejak audit)
-        allow delete: if owner() && resource.data.get('sumber', '') != 'pinjaman';
+        allow delete: if owner();
       }
     }
   }
