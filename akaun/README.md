@@ -21,7 +21,7 @@ Menu hanya mengawal paparan. Kebenaran data sebenar dikawal oleh `../firestore.r
 Senarai sebenar: `const KATEGORI` dalam `index.html`.
 
 - **🏠 Ringkasan**
-- **💰 Kewangan:** Laporan Harian, Jualan, Pembelian, Belanja, Petty Cash, Laporan untung rugi, Laporan Tahunan, Lejar & Imbangan Duga, Pendahuluan Perjalanan, Bank-in Tunai (CDM), Pinjaman Pihak Berkaitan, Daftar Aset, Memo Akaun
+- **💰 Kewangan:** Laporan Harian, Jualan, Pembelian, Belanja, Petty Cash, Laporan untung rugi, Laporan Tahunan, Lejar & Imbangan Duga, Pendahuluan Perjalanan, Bank-in Tunai (CDM), Penyata Bank (import), Pinjaman Pihak Berkaitan, Daftar Aset, Memo Akaun
 - **👷 Pekerja:** Senarai (ID, PIN, kuasa), Arahan, Gaji Bulanan, Penyata Gaji, Kehadiran, Roster, Permohonan, Laporan Duty, Info & SOP, Komisen, Log
 - **🦁 Operasi Kaunter:** Queue kaunter, Sejarah pelanggan, Galeri gambar order
 - **⭐ Pelanggan & Pemasaran:** Safari Members, Promosi, Hebahan WhatsApp
@@ -30,6 +30,7 @@ Senarai sebenar: `const KATEGORI` dalam `index.html`.
 
 ## Fail
 - `index.html`: paparan dan kebanyakan logik apps. Fail besar, jadi cari ikut nama fungsi `view…`.
+- `penyata-bank.js`: menu Penyata Bank (import Excel / CSV, padanan). Logik bacaan ada dalam `../bank-lib.js`.
 - `sw.js`: cache apps. `manifest.json`: nama dan ikon semasa dipasang.
 - Fail kongsi di akar repo, antaranya: `pekerja-lib.js` (kuasa, kehadiran, gaji), `caruman-lib.js`, `lejar-lib.js`, `laporan-lib.js`, `pelanggan-lib.js`, `hebahan-lib.js`, `promo-kad.js`, `rekod-lib.js`, `sync-lib.js`. **Apps lain turut menggunakan sebahagian fail ini.**
 
@@ -37,7 +38,7 @@ Senarai sebenar: `const KATEGORI` dalam `index.html`.
 | Laluan | Isi |
 |---|---|
 | `akaun/{unit}/entri` | Jualan, pembelian, belanja, petty cash dan pindahan |
-| `akaun/syarikat/…` | Aset, pendahuluan perjalanan, jurnal, lejar dan memo |
+| `akaun/syarikat/…` | Aset, penyata bank (`bank_tx`, `bank_fail`), pendahuluan perjalanan, jurnal, lejar dan memo |
 | `akaun/mama-lion/gaji` | Penyata gaji |
 | `akaun/{cawangan}/pekerja` | Maklumat peribadi pekerja (akses terhad) |
 | `lionsafari/{cawangan}/…` | Order, Tutup Kaunter dan staf |

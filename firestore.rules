@@ -98,6 +98,23 @@ service cloud.firestore {
         || (kewanganSyarikat() && request.resource.data.get('kunciHingga', '') >= resource.data.get('kunciHingga', ''));
       allow delete: if pemilikAkaun();
     }
+    // 🏧 Penyata bank yang diimport (24 Dis 2026): pemilik & pegawai kewangan. Butiran asal (tarikh, amaun, huraian) tidak boleh diubah selepas disimpan.
+    match /akaun/syarikat/bank_tx/{id} {
+      allow read: if pemilikAkaun() || kewanganSyarikat();
+      allow create: if (pemilikAkaun() || kewanganSyarikat())
+        && request.resource.data.tarikh is string && request.resource.data.tarikh.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.bulan is string && request.resource.data.tarikh.matches(request.resource.data.bulan + '-[0-9]{2}')
+        && request.resource.data.arah in ['masuk', 'keluar'] && request.resource.data.status == 'baru'
+        && request.resource.data.amaun is number && request.resource.data.amaun > 0;
+      allow update: if (pemilikAkaun() || kewanganSyarikat())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'rujuk', 'kelas', 'semak'])
+        && request.resource.data.status in ['baru', 'padan', 'direkod', 'kelas'];
+      allow delete: if pemilikAkaun();
+    }
+    match /akaun/syarikat/bank_fail/{id} {
+      allow read, create, update: if pemilikAkaun() || kewanganSyarikat();
+      allow delete: if pemilikAkaun();
+    }
     // Memo perakaunan & audit (senarai semak dokumen, nota)
     match /akaun/syarikat/memo/{id} {
       allow read, write: if pemilikAkaun() || kewanganSyarikat();
