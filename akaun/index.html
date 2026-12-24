@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.20-1">
+<meta name="app-versi" content="2026.12.24-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -163,7 +163,7 @@ pasangCssIkon();
 bannerPelayarDalaman({nama: 'Pentadbiran'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.20-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.24-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.18-1';   // 📒 Fasa B lejar
 import { segarCaruman, kiraCaruman, majikanPenyata, agensiPotongan, ringkasCaruman, tarikhAkhirCaruman, tarikhLahirIC } from '../caruman-lib.js?v=2026.12.16-1';   // 🏛 KWSP / PERKESO / SIP ikut jadual rasmi
@@ -175,6 +175,7 @@ import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, html
 import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.08-1';
 import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.08-1';
 import { kadPromoHtml, pasangCssKad, TEMA_KAD, LENCANA_KAD, KAD_ASAL, bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
+import { modulPenyataBank } from './penyata-bank.js?v=2026.12.24-1';   // 🏧 import penyata bank
 import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.20-1';
 import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.08-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
@@ -208,7 +209,7 @@ const perluBukti = b => b === 'Bank / Transfer' || BAYAR_PIHAK.includes(b);
 const SYK_LALAI = ['Alam Hayyat Group Sdn. Bhd.'];
 const KAEDAH_JUALAN = [['tunai','Tunai'],['qr','QR / DuitNow'],['kad','Kad Debit/Kredit'],['ewallet','e-Wallet (TNG/Grab)'],['lain','Lain-lain']];
 const TABS = ['Jualan','Pembelian','Belanja','Petty Cash','Import'];
-const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol', 'Galeri Apps'];
+const OWNER_TABS = ['Ringkasan', 'Laporan Harian', 'Queue Kaunter', 'Arahan', ...TABS, 'Pekerja', 'Pelanggan', 'Promosi', 'Hebahan', 'Tetapan Apps', 'Laporan', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Penyata Bank', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun', 'Peti Lion Parol', 'Galeri Apps'];
 
 // ---------- Utiliti ----------
 const $ = s => document.querySelector(s);
@@ -256,8 +257,8 @@ const SYARIKAT = {nama: 'PETUNJUK PICTURES SDN. BHD.', noDaftar: '202101007513 (
 const UNIT_PEJABAT = {id:'pejabat', nama:'Pejabat / HQ', logo:'logo-pejabat.png'};
 const UNIT_MEDIA = {id:'media', nama:'Pengiklanan & Media', logo:'logo-media.png'};
 const UNIT_SYARIKAT = [UNIT_PEJABAT, UNIT_MEDIA];          // unit kewangan sahaja — pemilik & pegawai kewangan
-const TAB_KEW = ['Jualan', 'Pembelian', 'Belanja', 'Petty Cash', 'Laporan', 'Import', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun'];
-const TAB_SYARIKAT = ['Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun'];     // peringkat syarikat (tiada pilihan unit)
+const TAB_KEW = ['Jualan', 'Pembelian', 'Belanja', 'Petty Cash', 'Laporan', 'Import', 'Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Bank-in Tunai', 'Penyata Bank', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun'];
+const TAB_SYARIKAT = ['Laporan Tahunan', 'Lejar', 'Pendahuluan Perjalanan', 'Penyata Bank', 'Pinjaman Pihak Berkaitan', 'Daftar Aset', 'Memo Akaun'];     // peringkat syarikat (tiada pilihan unit)
 let isKewangan = false;                                     // pegawai kewangan syarikat (akaun/mama-lion/kewangan/{emel})
 let isHR = false;                                           // 🧾 Admin Gaji (akaun/mama-lion/hr_admin/{emel}): urus pekerja, kehadiran & penyata gaji
 const bolehHR = () => isOwner || isHR;
@@ -298,6 +299,7 @@ async function doLogin(){
 
 onAuthStateChanged(auth, async u => {
   stopListeners();
+  MPB.henti();
   user = null;
   isOwner = false; isKewangan = false; isHR = false;
   entri = []; pettyAll = []; hutangAll = []; editing = null;
@@ -722,7 +724,7 @@ function refresh(){
   $('#errBox').innerHTML = dataError ? `<div class="notice">⚠ ${esc(dataError)}</div>` : '';
   const ae = document.activeElement;
   if(ae && $('#dataBox').contains(ae) && ((ae.dataset && ae.dataset.kekal) || ae.tagName === 'TEXTAREA')){ tangguhSegar(ae, refresh); return; }   // jangan ganggu semasa menaip
-  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senaraiElaun() + senarai('belanja') + senaraiPindahan() + senaraiPengarah(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, 'Pinjaman Pihak Berkaitan':viewPB, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
+  const r = ({Ringkasan:viewRingkasan, Jualan:()=>senarai('jualan'), Pembelian:viewPembelian, Belanja:()=>senaraiElaun() + senarai('belanja') + senaraiPindahan() + senaraiPengarah(), 'Petty Cash':viewPetty, Import:()=>'', Pekerja:viewPekerja, Pelanggan:viewPelanggan, Promosi:viewPromosi, Hebahan:() => isOwner ? HBA.html() : '', Laporan:viewLaporan, 'Laporan Tahunan':viewTahunan, Lejar:viewLejar, 'Daftar Aset':viewAset, 'Memo Akaun':viewMemo, 'Pendahuluan Perjalanan':viewPJ, 'Bank-in Tunai':viewBankinAk, [TAB_PBK]:viewPenyataBank, 'Pinjaman Pihak Berkaitan':viewPB, 'Laporan Harian':viewTutupAk, 'Queue Kaunter':viewQueueAk, Arahan:viewArahanAk, 'Tetapan Apps':viewTetapanApps, 'Peti Lion Parol':viewLP, 'Galeri Apps':viewGaleri})[tab];
   $('#dataBox').innerHTML = r();
   if(tab === 'Pekerja') pasangPekerja();
   if(tab === 'Pelanggan') pasangPelanggan();
@@ -739,6 +741,7 @@ function refresh(){
   if(tab === TAB_PJ) pasangPJ();
   if(tab === TAB_BK) pasangBankinAk();
   if(tab === TAB_PB) pasangPB();
+  if(tab === TAB_PBK) MPB.pasang();
   if(tab === 'Belanja') pasangElaun();
   if(tab === 'Petty Cash') pasangBoSemua();
   if(tab === TAB_LP) pasangLP();
@@ -1930,6 +1933,12 @@ function cetakPenyataPB(sel){
     <script>setTimeout(() => print(), 400)<\/script></body></html>`); w.document.close();
 }
 const TAB_BK = 'Bank-in Tunai';
+// 🏧 Penyata Bank (24 Dis 2026): akaun/penyata-bank.js + bank-lib.js
+const TAB_PBK = 'Penyata Bank';
+const MPB = modulPenyataBank({store, fs: {collection, query, where, orderBy, limit, getDocs, getDoc, doc, setDoc, updateDoc, writeBatch, serverTimestamp}, esc, RM, fmtTarikh, fmtBulan, toast,
+  bulan: () => bulan, tukarBulan: b => { bulan = b; subscribeBulan(); renderShell(); }, refresh: () => { if(tab === TAB_PBK) refresh(); }, muatXLSX: () => muatXLSX(), bukaModal: h => bukaModal(h), tutupModal: () => tutupModal(), semakKunci: (...t) => semakKunci(...t),
+  akaunBank: () => akaunBank, unit: () => UNIT_TK(), kedai: () => CAWANGAN, kategori: KAT_BELANJA.filter(k => k !== 'Gaji & Upah'), nama: () => nama, uid: () => user.uid, pemilik: () => isOwner, boleh: () => bolehKew()});
+function viewPenyataBank(){ if(bolehKew()) langganAkaunBank(); return MPB.html(); }
 let bkAk = [], bkAkKey = '', bkAkUnsub = null, bkTunggu = {}, unsubBK = [], bkTungguL = {};
 const ST_BK = {menunggu: '⏳ Menunggu', disahkan: '✅ Disahkan', ditolak: '❌ Ditolak'};
 function mulaBK(){
@@ -1948,7 +1957,7 @@ function langganBankinAk(){
 }
 // 🏦 Akaun bank syarikat (kakitangan/mama-lion/tetapan/bank {akaun:[{id, bank, akhir, nama, aktif}]}) — 4 digit akhir sahaja, tiada nombor penuh (repo awam).
 let akaunBank = null, akaunBankUnsub = null;
-function langganAkaunBank(){ if(akaunBankUnsub) return; akaunBankUnsub = onSnapshot(doc(store, 'kakitangan', PUSAT, 'tetapan', 'bank'), s => { akaunBank = s.exists() ? (s.data().akaun || []) : []; if(tab === TAB_BK) refresh(); }, e => { akaunBank = []; console.warn('akaun bank', e); }); }
+function langganAkaunBank(){ if(akaunBankUnsub) return; akaunBankUnsub = onSnapshot(doc(store, 'kakitangan', PUSAT, 'tetapan', 'bank'), s => { akaunBank = s.exists() ? (s.data().akaun || []) : []; if([TAB_BK, TAB_PBK].includes(tab)) refresh(); }, e => { akaunBank = []; console.warn('akaun bank', e); }); }
 const labelBank = x => x?.bankAkaun ? `${x.bankAkaun.bank} (${x.bankAkaun.akhir})` : (x?.bank || '');
 // Padanan harian: NET CASH (tunai dikira − float) setiap Tutup Kaunter vs bank-in yang menandakan hari itu
 let bkHariL = [], bkHariKey = '', bkHariUnsub = null;
@@ -3955,7 +3964,7 @@ function csvGaji(){
 // ================================================================
 const KATEGORI = [
   {id:'kew', nama:'💰 Kewangan & Akaun', pendek:'💰 Kewangan', w:'biru', item:[
-    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Lejar', i:'📒', l:'Lejar & Imbangan Duga'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Pinjaman Pihak Berkaitan', i:'🤝', l:'Pinjaman pihak berkaitan'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
+    {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Lejar', i:'📒', l:'Lejar & Imbangan Duga'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Penyata Bank', i:'🏧', l:'Penyata bank (import)'}, {t:'Pinjaman Pihak Berkaitan', i:'🤝', l:'Pinjaman pihak berkaitan'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
   {id:'pek', nama:'👷 Pekerja', pendek:'👷 Pekerja', w:'jingga', item:[
     {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
     {t:'Pekerja', pk:'Penyata Gaji', i:'🧾', l:'Penyata gaji'}, {t:'Pekerja', pk:'Kehadiran', i:'🕘', l:'Kehadiran'}, {t:'Pekerja', pk:'Roster', i:'📅', l:'Roster'}, {t:'Pekerja', pk:'Permohonan', i:'📝', l:'Permohonan'},
