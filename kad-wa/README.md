@@ -40,21 +40,41 @@ perkhidmatan kecil ini menghantar kad digital mereka ke WhatsApp pelanggan melal
 Persetujuan pelanggan (syarat Meta): staf maklumkan pelanggan bahawa kad akan dihantar ke WhatsApp mereka semasa daftar.
 Label kotak daftar di kaunter kini berbunyi *"kad cop digital dihantar ke WhatsApp pelanggan"*.
 
-## Dua laluan: nombor baharu (Meta terus) atau nombor kedai sedia ada (coexistence melalui 360dialog)
+## Tiga laluan: nombor baharu (Meta terus) atau nombor kedai sedia ada (coexistence melalui YCloud atau 360dialog)
 
-Kod yang sama menyokong kedua-dua laluan; pilih dengan env `WA_PENYEDIA`. Badan mesej, templat, senarai "Belum terima kad"
-dan semua peraturan (MULA, mod cubaan, tiada pendua) sama.
+Kod yang sama menyokong ketiga-tiga laluan; pilih dengan env `WA_PENYEDIA`. Templat, senarai "Belum terima kad"
+dan semua peraturan (MULA, mod cubaan, tiada pendua, cuba semula) sama. Laluan `meta` juga sesuai untuk **ujian dalaman
+dengan nombor ujian rasmi Meta** (Phone number ID & token sementara dari app Meta, penerima dalam senarai dibenarkan).
 
-| | `WA_PENYEDIA=meta` (lalai) | `WA_PENYEDIA=360dialog` (coexistence) |
-| - | - | - |
-| Nombor | SIM baharu, tidak boleh ada dalam apps WhatsApp | Nombor WhatsApp kedai sedia ada; kekal dalam apps WhatsApp Business & WhatsApp Web |
-| Pendaftaran | App Meta + WhatsApp Manager (langkah di bawah) | Hub 360dialog → sambung nombor melalui *Coexistence* (imbas QR dari apps WhatsApp Business) |
-| `WA_TOKEN` | Token kekal system user Meta | Kunci API 360dialog (D360-API-KEY) |
-| `WA_PHONE_ID` | Phone number ID | Tidak perlu |
-| `WA_APP_SECRET` | App secret Meta (webhook) | Tidak perlu |
-| Webhook | Ditetapkan di app Meta; disahkan tandatangan Meta | Ditetapkan melalui API 360dialog dengan header `X-Kunci` |
-| Yuran tambahan | Tiada | 360dialog Regular: €49 (US$59) sebulan setiap nombor |
-| Kesan pada WhatsApp kedai | Tiada | Mesej kad muncul dalam chat apps kedai. Ikut syarat coexistence Meta: Senarai Siaran dimatikan, peranti terpaut perlu dipaut semula, WhatsApp untuk Windows tidak disokong (guna WhatsApp Web), apps telefon perlu dibuka sekurang-kurangnya setiap 13 hari |
+| | `meta` (lalai) | `ycloud` (coexistence) | `360dialog` (coexistence) |
+| - | - | - | - |
+| Nombor | SIM baharu, atau nombor ujian Meta | Nombor WhatsApp kedai sedia ada, kekal dalam apps WhatsApp Business | Sama seperti YCloud |
+| `WA_TOKEN` | Token kekal system user Meta | Kunci API YCloud (`X-API-Key`) | Kunci API 360dialog (`D360-API-KEY`) |
+| Env lain | `WA_PHONE_ID` | `WA_DARI` = nombor WhatsApp kedai (cth `+6011…`) | — |
+| `WA_APP_SECRET` | App secret Meta | *Signing secret* endpoint webhook YCloud | Tidak perlu |
+| Webhook disahkan dengan | `X-Hub-Signature-256` | `YCloud-Signature` (HMAC, had 5 minit) | Header `X-Kunci` |
+| Peristiwa webhook | `messages` (statuses) | `whatsapp.message.updated` | statuses (format Meta) |
+| Yuran penyedia | Tiada | Pelan Free: tiada yuran bulanan (laman YCloud) | Regular €49 (US$59) sebulan setiap nombor |
+
+Kesan coexistence pada WhatsApp kedai (YCloud & 360dialog), ikut syarat Meta: mesej kad muncul dalam chat apps kedai;
+Senarai Siaran menjadi baca sahaja; peranti terpaut perlu dipaut semula; WhatsApp untuk Windows tidak disokong
+(guna WhatsApp Web); apps telefon perlu dibuka sekurang-kurangnya setiap 13 hari. Kelayakan nombor diketahui semasa sambungan.
+
+**Laluan YCloud — perbezaan semasa menerbit (Cloud Shell):**
+1. Konsol YCloud → Developers → **API Keys**: salin kunci API. → **Webhooks**: tambah endpoint `…/webhook`
+   (URL dipapar selepas `gcloud run deploy`), langgan **whatsapp.message.updated**, salin *signing secret*.
+2. Templat `kad_safari_members` dicipta dalam konsol YCloud (WhatsApp → Templates) dengan isi yang sama seperti langkah 5 di atas.
+3. Terbit:
+```bash
+read -rsp "Kunci API YCloud: " T && printf '%s' "$T" | gcloud secrets create kadwa-token --data-file=- ; unset T; echo
+read -rsp "Signing secret webhook YCloud: " S && printf '%s' "$S" | gcloud secrets create kadwa-app-secret --data-file=- ; unset S; echo
+for s in kadwa-kunci kadwa-token kadwa-app-secret; do gcloud secrets add-iam-policy-binding $s --member=serviceAccount:$SA --role=roles/secretmanager.secretAccessor; done
+gcloud run deploy kad-wa --source . --region asia-southeast1 --service-account $SA --allow-unauthenticated \
+  --set-secrets KAD_WA_KUNCI=kadwa-kunci:latest,WA_TOKEN=kadwa-token:latest,WA_APP_SECRET=kadwa-app-secret:latest \
+  --set-env-vars WA_PENYEDIA=ycloud,WA_DARI=+60XXXXXXXXX,AKTIF=tidak,MULA=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+  --memory 256Mi --max-instances 1 --min-instances 0
+```
+(Jika endpoint webhook hanya boleh dibuat selepas URL ada: terbit dahulu tanpa `WA_APP_SECRET`, cipta endpoint, simpan secret, kemudian `gcloud run services update … --update-secrets WA_APP_SECRET=kadwa-app-secret:latest`.)
 
 **Laluan 360dialog — perbezaan semasa menerbit (Cloud Shell):**
 ```bash
@@ -70,8 +90,7 @@ read -rsp "Kunci API 360dialog: " T && curl -sS -X POST https://waba-v2.360dialo
   -H "D360-API-KEY: $T" -H 'content-type: application/json' \
   -d "{\"url\":\"$URL/webhook\",\"headers\":{\"X-Kunci\":\"$(gcloud secrets versions access latest --secret kadwa-kunci)\"}}"; unset T; echo
 ```
-Templat `kad_safari_members` dicipta dalam Hub 360dialog (atau WhatsApp Manager) dengan isi yang sama seperti langkah 5 di bawah.
-Jadual Cloud Scheduler sama untuk kedua-dua laluan.
+Jadual Cloud Scheduler sama untuk semua laluan.
 
 ## Kos
 
@@ -81,6 +100,7 @@ Jadual Cloud Scheduler sama untuk kedua-dua laluan.
 | Cth 30 ahli baharu sehari | ~RM1.70 sehari, ~RM50 sebulan |
 | Cloud Run, Firestore | dalam kuota percuma bagi jumlah ini |
 | Cloud Scheduler | 3 kerja percuma setiap akaun bil, kemudian US$0.10 sebulan setiap kerja |
+| YCloud (pelan Free) | tiada yuran bulanan menurut laman YCloud; caj mesej Meta dibayar secara tambah nilai |
 | 360dialog (laluan coexistence sahaja) | €49 sebulan setiap nombor; halaman harga 360dialog tidak menyebut caj tambahan untuk mesej Utility |
 
 Kadar semasa: <https://developers.facebook.com/docs/whatsapp/pricing> (pilih Malaysia, MYR, Utility).
@@ -138,7 +158,7 @@ gcloud scheduler jobs pause kad-wa-jalan --location asia-southeast1
 ```
 
 Tetapan lain (env): `TETINGKAP_JAM` (lalai 24 — ahli lebih lama dibiar untuk staf), `HAD_SEKALI` (lalai 20 sepusingan),
-`CUBAAN_MAKS` (3), `WA_PENYEDIA` (`meta` / `360dialog`), `WA_TEMPLAT` (`kad_safari_members`), `WA_BAHASA` (`ms`), `WA_VERSI` (versi Graph API, lalai `v23.0`).
+`CUBAAN_MAKS` (3), `WA_PENYEDIA` (`meta` / `ycloud` / `360dialog`), `WA_DARI` (YCloud), `WA_TEMPLAT` (`kad_safari_members`), `WA_BAHASA` (`ms`), `WA_VERSI` (versi Graph API, lalai `v23.0`).
 
 ## Medan Firestore yang ditulis
 
@@ -148,5 +168,5 @@ Tetapan lain (env): `TETINGKAP_JAM` (lalai 24 — ahli lebih lama dibiar untuk s
 ## Ujian
 
 ```bash
-npm install && npm test   # Firestore & WhatsApp palsu — tiada sambungan ke Firebase atau Meta
+npm install && npm test   # Firestore & WhatsApp palsu — tiada sambungan ke Firebase, Meta, YCloud atau 360dialog
 ```

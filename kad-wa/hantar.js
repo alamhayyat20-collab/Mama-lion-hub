@@ -140,9 +140,18 @@ export async function jalan(db, {wa, t, kini = Date.now(), log = console}){
   return {ok: true, aktif: t.aktif, calon: calon.length, kira};
 }
 
-/** Webhook status dari Meta: 'failed' → kad dianggap BELUM dihantar (kembali ke senarai staf). */
+/** Senarai status dari webhook: format Meta / 360dialog (entry→changes→value→statuses) atau YCloud (whatsapp.message.updated). */
+export function senaraiStatus(payload){
+  if(payload?.type === 'whatsapp.message.updated' && payload.whatsappMessage){
+    const w = payload.whatsappMessage;   // YCloud: mesejId kita = id mesej YCloud
+    return [{id: w.id, status: w.status, ...(w.errorCode || w.errorMessage ? {errors: [{code: w.errorCode, title: w.errorMessage}]} : {})}];
+  }
+  return (payload?.entry || []).flatMap(e => (e.changes || []).flatMap(c => c.value?.statuses || []));
+}
+
+/** Webhook status: 'failed' → kad dianggap BELUM dihantar (kembali ke senarai staf). */
 export async function terimaStatus(db, payload, {log = console} = {}){
-  const st = (payload?.entry || []).flatMap(e => (e.changes || []).flatMap(c => c.value?.statuses || []));
+  const st = senaraiStatus(payload);
   let n = 0;
   for(const x of st){
     if(!x?.id || !['failed', 'delivered', 'read'].includes(x.status)) continue;

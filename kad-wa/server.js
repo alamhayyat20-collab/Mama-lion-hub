@@ -5,7 +5,8 @@
 //   GET  /webhook   ← pengesahan webhook Meta (hub.verify_token = KAD_WA_KUNCI)
 //   POST /webhook   ← status mesej: Meta terus (X-Hub-Signature-256 + WA_APP_SECRET)
 //                     atau 360dialog (header X-Kunci yang ditetapkan dalam konfigurasi webhook 360dialog)
-//   WA_PENYEDIA = meta (lalai) | 360dialog — 360dialog untuk laluan coexistence (nombor kedai sedia ada)
+//                     atau YCloud (YCloud-Signature + WA_APP_SECRET = signing secret endpoint webhook YCloud)
+//   WA_PENYEDIA = meta (lalai) | 360dialog | ycloud — 360dialog / ycloud untuk coexistence (nombor kedai sedia ada)
 //   Rahsia (WA_TOKEN, WA_APP_SECRET, KAD_WA_KUNCI) dari Secret Manager — JANGAN simpan dalam repo.
 // =====================================================================
 import http from 'node:http';
@@ -13,9 +14,17 @@ import { timingSafeEqual, createHash, createHmac } from 'node:crypto';
 import { bacaTetapan, jalan, terimaStatus } from './hantar.js';
 import { klienWA } from './wa.js';
 
-export const VERSI = '1.1.0';
+export const VERSI = '1.2.0';
 const cincang = x => createHash('sha256').update(String(x)).digest();
 export const samaSelamat = (a, b) => !!a && !!b && timingSafeEqual(cincang(a), cincang(b));
+/** YCloud-Signature: t=<saat>,s=<hex HMAC-SHA256(rahsia, "<t>.<badan mentah>")>; tolak jika > 300 s. */
+export function tandatanganYCloudSah(raw, header, rahsia, kini = Date.now()){
+  if(!rahsia || !header) return false;
+  const m = Object.fromEntries(String(header).split(',').map(x => x.trim().split('=')).filter(x => x.length === 2));
+  const t = Number(m.t); if(!m.s || !Number.isFinite(t) || Math.abs(kini / 1000 - t) > 300) return false;
+  const jangka = createHmac('sha256', rahsia).update(Buffer.concat([Buffer.from(`${m.t}.`), Buffer.from(raw)])).digest('hex');
+  return samaSelamat(m.s, jangka);
+}
 export function tandatanganSah(raw, header, rahsia){
   if(!rahsia || !header) return false;
   const jangka = 'sha256=' + createHmac('sha256', rahsia).update(raw).digest('hex');
@@ -45,7 +54,9 @@ export function binaHttp(db, {kunci, appSecret, wa, penyedia = 'meta', env = pro
         const bah = []; let n = 0;
         for await (const c of req){ n += c.length; if(n > 1e6) return balas(413, {error: 'terlalu besar'}); bah.push(c); }
         const raw = Buffer.concat(bah);
-        const sah = penyedia === '360dialog' ? samaSelamat(req.headers['x-kunci'], kunci) : tandatanganSah(raw, req.headers['x-hub-signature-256'], appSecret);
+        const sah = penyedia === '360dialog' ? samaSelamat(req.headers['x-kunci'], kunci)
+          : penyedia === 'ycloud' ? tandatanganYCloudSah(raw, req.headers['ycloud-signature'], appSecret)
+          : tandatanganSah(raw, req.headers['x-hub-signature-256'], appSecret);
         if(!sah) return balas(401, {error: 'tidak sah'});
         let j; try{ j = JSON.parse(raw.toString('utf8')); }catch(_){ return balas(400, {error: 'bad json'}); }
         // Balas 200 serta-merta (360dialog mahu jawapan < ~80 ms), kemudian proses status
@@ -68,7 +79,7 @@ if(process.argv[1] && import.meta.url === `file://${process.argv[1]}`){
   // Tanpa token Meta, pelayan masih boleh jalan dalam mod cubaan (AKTIF bukan 'ya')
   const penyedia = (process.env.WA_PENYEDIA || 'meta').trim();
   let wa;
-  try{ wa = klienWA({penyedia, token: (process.env.WA_TOKEN || '').trim(), phoneId: (process.env.WA_PHONE_ID || '').trim(), versi: process.env.WA_VERSI || undefined}); }
+  try{ wa = klienWA({penyedia, token: (process.env.WA_TOKEN || '').trim(), phoneId: (process.env.WA_PHONE_ID || '').trim(), dari: (process.env.WA_DARI || '').trim(), versi: process.env.WA_VERSI || undefined}); }
   catch(e){ console.warn(e.message); wa = {hantar: async () => { throw {kod: 190, mesej: e.message}; }}; }
   const port = Number(process.env.PORT) || 8080;
   binaHttp(getFirestore(), {kunci, appSecret: (process.env.WA_APP_SECRET || '').trim(), wa, penyedia})

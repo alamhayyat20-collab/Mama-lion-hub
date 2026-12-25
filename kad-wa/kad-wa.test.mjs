@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { layak, binaMesej, bersih, kelasRalat, jalan, hantarSatu, terimaStatus, bacaTetapan, MINIT } from './hantar.js';
-import { binaHttp, tandatanganSah } from './server.js';
+import { layak, binaMesej, bersih, kelasRalat, jalan, hantarSatu, terimaStatus, bacaTetapan, senaraiStatus, MINIT } from './hantar.js';
+import { binaHttp, tandatanganSah, tandatanganYCloudSah } from './server.js';
 import { klienWA } from './wa.js';
 
 const dapat = (o, k) => k.split('.').reduce((v, p) => v?.[p], o);
@@ -242,4 +242,48 @@ test('HTTP webhook 360dialog: disahkan dengan header X-Kunci (tiada tandatangan 
     assert.equal(db.data[`ahli/${TOK(1)}`].waAuto.status, 'gagal-sampai');
     assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar, null);
   }finally{ srv.close(); }
+});
+
+test('klienWA YCloud (coexistence): sendDirectly, X-API-Key, from & to E.164, tiada messaging_product', async () => {
+  let dipanggil;
+  const k = klienWA({penyedia: 'ycloud', token: 'KUNCIYC', dari: '011-6947 0000', fetchFn: async (u, o) => { dipanggil = {u, o}; return {ok: true, status: 200, json: async () => ({id: 'yc123', wamid: 'wamid.Y', status: 'accepted'})}; }});
+  const body = binaMesej(TOK(1), ahli(), T);
+  assert.deepEqual(await k.hantar(body), {mesejId: 'yc123'});
+  assert.equal(dipanggil.u, 'https://api.ycloud.com/v2/whatsapp/messages/sendDirectly');
+  assert.equal(dipanggil.o.headers['X-API-Key'], 'KUNCIYC');
+  const dihantar = JSON.parse(dipanggil.o.body);
+  assert.equal(dihantar.from, '+601169470000');
+  assert.equal(dihantar.to, '+60123456789');
+  assert.equal(dihantar.messaging_product, undefined);
+  assert.deepEqual(dihantar.template, body.template);
+  // status failed dalam jawapan segerak → ralat kekal (cth tiada WhatsApp)
+  const gagal = klienWA({penyedia: 'ycloud', token: 'X', dari: '+60123456780', fetchFn: async () => ({ok: true, status: 200, json: async () => ({id: 'y', status: 'failed', errorCode: '131026', errorMessage: 'Message undeliverable'})})});
+  await assert.rejects(gagal.hantar(body), e => e.kod === 131026 && kelasRalat(e) === 'kekal');
+  // ralat HTTP dengan whatsappApiError templat → tetapan
+  const tpl = klienWA({penyedia: 'ycloud', token: 'X', dari: '+60123456780', fetchFn: async () => ({ok: false, status: 400, json: async () => ({error: {status: 400, code: 'WHATSAPP_ERROR', message: 'Template does not exist', whatsappApiError: {code: 132001}}})})});
+  await assert.rejects(tpl.hantar(body), e => e.kod === 132001 && kelasRalat(e) === 'tetapan');
+  assert.throws(() => klienWA({penyedia: 'ycloud', token: 'X'}), /WA_DARI/);
+});
+
+test('webhook YCloud: whatsapp.message.updated dipetakan & tandatangan YCloud-Signature disahkan', async () => {
+  assert.deepEqual(senaraiStatus({type: 'whatsapp.message.updated', whatsappMessage: {id: 'yc1', wamid: 'w', status: 'delivered'}}), [{id: 'yc1', status: 'delivered'}]);
+  assert.deepEqual(senaraiStatus({type: 'whatsapp.message.updated', whatsappMessage: {id: 'yc1', status: 'failed', errorCode: '131026', errorMessage: 'Message undeliverable'}}),
+    [{id: 'yc1', status: 'failed', errors: [{code: '131026', title: 'Message undeliverable'}]}]);
+  assert.deepEqual(senaraiStatus({type: 'whatsapp.inbound_message.received'}), []);
+  const RAHSIA = 'rahsia-yc', KUNCI = 'k'.repeat(40);
+  const db = palsu({[`ahli/${TOK(1)}`]: ahli({kadDihantar: {masa: 1, oleh: 'WhatsApp automatik', cara: 'api'}, waAuto: {status: 'dihantar', mesejId: 'yc1'}})});
+  const srv = binaHttp(db, {kunci: KUNCI, appSecret: RAHSIA, penyedia: 'ycloud', wa: waPalsu(), env: {}, log: senyap}).listen(0);
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const body = JSON.stringify({id: 'evt_1', type: 'whatsapp.message.updated', apiVersion: 'v2', whatsappMessage: {id: 'yc1', status: 'failed', errorCode: '131026', errorMessage: 'Message undeliverable'}});
+  const t = Math.floor(Date.now() / 1000), sig = `t=${t},s=` + createHmac('sha256', RAHSIA).update(`${t}.${body}`).digest('hex');
+  try{
+    assert.equal((await fetch(base + '/webhook', {method: 'POST', body})).status, 401);
+    assert.equal((await fetch(base + '/webhook', {method: 'POST', body, headers: {'ycloud-signature': `t=${t},s=00`}})).status, 401);
+    assert.equal((await fetch(base + '/webhook', {method: 'POST', body, headers: {'ycloud-signature': sig}})).status, 200);
+    await new Promise(r => setTimeout(r, 20));
+    assert.equal(db.data[`ahli/${TOK(1)}`].waAuto.status, 'gagal-sampai');
+    assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar, null);
+  }finally{ srv.close(); }
+  const lama = t - 1000, sigLama = `t=${lama},s=` + createHmac('sha256', RAHSIA).update(`${lama}.${body}`).digest('hex');
+  assert.equal(tandatanganYCloudSah(Buffer.from(body), sigLama, RAHSIA), false);   // terlalu lama (> 300 s)
 });
