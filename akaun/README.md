@@ -45,6 +45,13 @@ Senarai sebenar: `const KATEGORI` dalam `index.html`.
 
 Rules diterbitkan automatik oleh GitHub Action apabila `firestore.rules` berubah di `main`. **Jangan tampal rules secara manual di Firebase Console.**
 
+## ✏️ Betulkan kaedah bayaran selepas Tutup Kaunter disahkan (23 Dis 2026)
+Laporan Harian → tekan tarikh → kad **✏️ Betulkan kaedah bayaran** (pemilik & pegawai kewangan sahaja, laporan berstatus *Menunggu semakan* atau *Disahkan*).
+- Pilih kaedah yang betul bagi kereta yang tersalah (Tunai / QR / Kad / Transfer), tulis sebab, kemudian **💾 Simpan pembetulan**. Jumlah jualan tidak berubah; Cash, QR, BOP & beza dikira semula dan dipratonton sebelum disimpan.
+- Yang dikemas kini: `order.bayar.kaedah` (+ `kaedahDibetulkan` {dari, ke, oleh, masa, sebab}), snapshot `lionsafari/{c}/tutup/{tarikh}.laporan`, dan jualan harian `akaun/{c}/entri/ls-{tarikh}` (jika ada).
+- Jejak audit: laporan asal disimpan sekali dalam `laporanAsal`; setiap pembetulan ditambah ke `pembetulan[]` (siapa, bila, sebab, kereta, sebelum/selepas). Status *Disahkan* kekal. Rekod pembetulan dipapar pada laporan, cetakan A4 & teks WhatsApp.
+- Logik kiraan: `pembetulan-lib.js` (ujian: `node --test pembetulan-lib.test.mjs`).
+
 ## Sebelum mengubah kod
 1. Kerja dalam branch, kemudian pull request ke `main`. `main` terus menjadi versi live.
 2. Jalankan ujian di akar repo: `node --test *.test.mjs`
