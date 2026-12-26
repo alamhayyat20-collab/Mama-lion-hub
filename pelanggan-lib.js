@@ -1,11 +1,11 @@
 // =====================================================================
 // pelanggan-lib.js — 🔍 Carian Pelanggan & profil penuh (Apps Akaun: penuh · Apps Kaunter: terhad)
-// Sumber carian: Safari Members (ahli) + rekod pelanggan lama (MONZ)
+// Sumber carian: Lion Members (ahli) + rekod pelanggan lama (MONZ)
 // ctx = {store, fs:{collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, arrayUnion},
 //        mod: 'akaun'|'kaunter', buka(html), tutup(), toast, pengguna(), cawangan(), pautanKad(id),
 //        lihatKad?(a), buatOrder?(plat, ahli), tebusFW?(plat, ahli), selepasUbah?()}
 // =====================================================================
-import { normPlat, paparTelefon, normTelefon, telefonSah, keadaanKad, kadAktif, KAD, buatToken, ahliBaru, kunciMasuk, tambahCop, profilKurang, MEDAN_PROFIL, muatShardLama, muatSemuaLama, peringkatAhli, statLawatan, PERINGKAT, perluSahPeringkat, pindahKadLama, KAD_LAMA_TAMAT } from './safari-lib.js?v=2026.12.26-3';
+import { normPlat, paparTelefon, normTelefon, telefonSah, keadaanKad, kadAktif, KAD, buatToken, ahliBaru, kunciMasuk, tambahCop, profilKurang, MEDAN_PROFIL, muatShardLama, muatSemuaLama, peringkatAhli, statLawatan, PERINGKAT, perluSahPeringkat, pindahKadLama, KAD_LAMA_TAMAT } from './safari-lib.js?v=2026.12.26-4';
 
 // ---------------- 📤 Status kad digital Lion Members (Fasa 1, 26 Dis 2026) ----------------
 // ahli.kadDihantar = {masa, oleh, cara: 'manual'|'api'|'tanda', status: 'dihantar'|'sampai'|'dibaca'|'gagal', bil, sebab?}
@@ -122,7 +122,7 @@ export function modulPelanggan(ctx){
   function htmlKotak(){
     return `<div class="card noprint"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">🔍 Carian Pelanggan</h3>${AKAUN ? '<span style="display:flex;gap:6px"><button class="small" data-cp-kadlama>📇 Kad lama</button><button class="small" data-cp-segar title="Muat semula">↻</button></span>' : ''}</div>
       <input data-cp-cari placeholder="Nama, no. telefon, no. plat atau kod ahli" value="${esc(q0)}" autocomplete="off" style="margin-top:8px">
-      <div class="cp-hasil" data-cp-hasil><div class="muted" style="font-size:13px">Contoh: <b>Ahmad</b>, <b>012-345 6789</b>, <b>VAB 1234</b> atau <b>SM-1234</b>. Carian merangkumi Safari Members & rekod pelanggan lama.</div></div></div>`;
+      <div class="cp-hasil" data-cp-hasil><div class="muted" style="font-size:13px">Contoh: <b>Ahmad</b>, <b>012-345 6789</b>, <b>VAB 1234</b> atau <b>SM-1234</b>. Carian merangkumi Lion Members & rekod pelanggan lama.</div></div></div>`;
   }
   function pasang(root = document){
     const inp = root.querySelector('[data-cp-cari]'), out = root.querySelector('[data-cp-hasil]'); if(!inp || !out) return;
@@ -213,7 +213,7 @@ export function modulPelanggan(ctx){
     if(x('cop')) x('cop').onclick = () => borangCopManual(a);
     if(x('kadlama')) x('kadlama').onclick = () => borangKadLama(a);
     if(x('kadlamafoto')) x('kadlamafoto').onclick = e => { e.preventDefault(); lihatFotoKadLama(a); };
-    if(x('sah')) x('sah').onclick = () => { if(!confirm(`Sahkan ${a.nama} naik ke ${CALON.nama}?\nPelanggan akan dimaklumkan dalam Apps Safari Members & kad dikemas kini di semua apps.`)) return;
+    if(x('sah')) x('sah').onclick = () => { if(!confirm(`Sahkan ${a.nama} naik ke ${CALON.nama}?\nPelanggan akan dimaklumkan dalam Apps Lion Members & kad dikemas kini di semua apps.`)) return;
       kemas({peringkat: CALON.id, peringkatManual: null, peringkatTolak: null, peringkatSah: {oleh: ctx.pengguna(), masa: Date.now()}, notisPeringkat: {id: CALON.id, masa: Date.now()}}, 'Sahkan naik taraf', CALON.nama, `✅ ${a.nama} kini ${CALON.nama}`);
       if(confirm('Maklumkan pelanggan melalui WhatsApp sekarang?')) window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(`Tahniah ${a.nama}! 🎉 Kad ${NAMA_PROGRAM} anda (${a.kod}) telah dinaik taraf ke *${CALON.nama}*.\nTerima kasih atas kesetiaan anda bersama Mama Lion & Lion King. Buka kad anda: ${ctx.pautanKad(a.id)}`)}`, '_blank'); };
     if(x('tolak')) x('tolak').onclick = () => { const sebab = prompt(`Sebab tolak naik taraf ke ${CALON.nama}:`); if(sebab === null) return; kemas({peringkatTolak: CALON.id}, 'Tolak naik taraf', `${CALON.nama}${sebab ? ' · ' + sebab : ''}`, 'Naik taraf ditolak'); };
@@ -262,7 +262,7 @@ export function modulPelanggan(ctx){
         const s0 = await fs.getDoc(fs.doc(store, 'ahli', a.id)); const b = s0.exists() ? {id: a.id, ...s0.data()} : a, t = Date.now();
         const r = tambahCop(b, {orderId: 'manual-' + t, plat: plat || 'MANUAL' + t, cawangan: ctx.cawangan(), tarikh: 'manual-' + t, paksa: true});
         await fs.updateDoc(fs.doc(store, 'ahli', a.id), {...r.data, logManual: [...(b.logManual || []), {t, oleh: pelulus, apa: '+1 cop', sebab, plat}], dikemaskini: t});
-        log(a, '+1 cop manual', `${sebab}${plat ? ' · ' + plat : ''} · diluluskan ${pelulus}`); ctx.logLuar?.('Cop manual Safari Members', `${a.nama} · ${a.kod} · ${sebab} · lulus ${pelulus}`);
+        log(a, '+1 cop manual', `${sebab}${plat ? ' · ' + plat : ''} · diluluskan ${pelulus}`); ctx.logLuar?.('Cop manual Lion Members', `${a.nama} · ${a.kod} · ${sebab} · lulus ${pelulus}`);
         ctx.toast(r.dapatFreeWash ? '✅ Cop ditambah — dapat 1 Free Wash' : '✅ Cop ditambah'); await segarSatu(a.id); ctx.selepasUbah?.(); kembali(a.id);
       }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
     };
@@ -323,7 +323,7 @@ export function modulPelanggan(ctx){
         const butiran = `${n} cop${t1 ? ' · FW cop ke-' + g1 + ' sudah dituntut' : ''}${t2 ? ' · FW cop ke-' + g2 + ' sudah dituntut' : ''} → ${r.copMasuk} cop + ${r.dapatFreeWash} Free Wash · ${tindakan}`;
         await fs.setDoc(fs.doc(store, 'ahli', a.id, 'kadlama', 'utama'), {gambar: foto, t, oleh: pelulus, cawangan: ctx.cawangan?.() || '', bilCop: n, tuntut1: t1, tuntut2: t2, tindakan, kod: a.kod || '', nama: a.nama || ''});
         await fs.updateDoc(fs.doc(store, 'ahli', a.id), {...r.data, logManual: [...(b.logManual || []), {t, oleh: pelulus, apa: '📇 Pindah kad lama', sebab: butiran}]});
-        log(a, '📇 Pindah kad lama', `${butiran} · diluluskan ${pelulus}`); ctx.logLuar?.('Pindah kad lama Safari Members', `${a.nama} · ${a.kod} · ${butiran} · lulus ${pelulus}`);
+        log(a, '📇 Pindah kad lama', `${butiran} · diluluskan ${pelulus}`); ctx.logLuar?.('Pindah kad lama Lion Members', `${a.nama} · ${a.kod} · ${butiran} · lulus ${pelulus}`);
         ctx.toast(`✅ Kad lama dipindah — ${r.copMasuk} cop${r.dapatFreeWash ? ' + ' + r.dapatFreeWash + ' Free Wash' : ''}`);
         await segarSatu(a.id); ctx.selepasUbah?.(); kembali(a.id);
       }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); if(btn){ btn.disabled = false; btn.textContent = '📇 PINDAH KAD LAMA'; } }
@@ -435,14 +435,14 @@ export function modulPelanggan(ctx){
     ctx.buka(`<div class="cp-p"><div class="section-title between"><h3>🕘 ${esc(x.n || 'Pelanggan lama')}</h3><button class="small" data-cp-tutup>✕</button></div>
       <div><span class="cp-tag cp-lama">🕘 Pelanggan lama — belum ahli</span>${x.co ? '<span class="cp-tag cp-lama">🏢 Syarikat</span>' : ''}</div>
       <div class="cp-aksi">${ctx.buatOrder ? '<button class="pri" data-cp-x="order">➕ Buat order</button>' : ''}<button class="pri" data-cp-x="daftar">⭐ Daftar sebagai ahli</button>${ctx.jemput ? '<button class="wa" data-cp-x="jemput">💌 Hantar jemputan</button>' : ''}</div>
-      ${ctx.jemput ? `<div class="cp-sek" data-cp-jemput hidden><h4>💌 Jemputan Safari Members (WhatsApp)</h4><label>No. telefon pelanggan *</label><input data-jm="tel" type="tel" inputmode="tel" placeholder="01x-xxxxxxx">
+      ${ctx.jemput ? `<div class="cp-sek" data-cp-jemput hidden><h4>💌 Jemputan Lion Members (WhatsApp)</h4><label>No. telefon pelanggan *</label><input data-jm="tel" type="tel" inputmode="tel" placeholder="01x-xxxxxxx">
         <button class="primary" data-jm="hantar" style="width:100%;padding:12px;margin-top:6px">💬 HANTAR JEMPUTAN</button></div>` : ''}
       <div class="cp-sek"><h4>Maklumat (rekod MONZ)</h4>
         <div class="cp-ln"><span>No. plat</span><b>${esc(x.p || x.plat)}</b></div><div class="cp-ln"><span>Nama</span><b>${esc(x.n || '—')}</b></div>
         <div class="cp-ln"><span>Kenderaan</span><b>${esc(x.m || '—')}</b></div><div class="cp-ln"><span>Pelanggan sejak</span><b>${esc(fT(x.d1))}</b></div>
         ${x.d2 && x.d2 !== x.d1 ? `<div class="cp-ln"><span>Rekod terakhir</span><b>${esc(fT(x.d2))}</b></div>` : ''}
         <div class="cp-ln"><span>Jumlah belanja</span><b>${RM(x.inv)}</b></div>${AKAUN && x.pic ? `<div class="cp-ln"><span>PIC</span><b>${esc(x.pic)}</b></div>` : ''}${x.nota ? `<div class="cp-ln"><span>Nota</span><b>${esc(x.nota)}</b></div>` : ''}</div>
-      <div class="cp-sek" data-cp-daftar hidden><h4>⭐ Daftar Safari Members</h4>
+      <div class="cp-sek" data-cp-daftar hidden><h4>⭐ Daftar Lion Members</h4>
         <label>Nama</label><input data-dl="nama" value="${esc(x.n || '')}"><label>No. telefon *</label><input data-dl="tel" type="tel" inputmode="tel" placeholder="01x-xxxxxxx">
         <label>Model kenderaan</label><input data-dl="model" value="${esc(x.m || '')}">
         <label class="row" style="font-weight:400;gap:8px;margin:8px 0"><input type="checkbox" data-dl="promo" style="width:20px;height:20px;margin:0"> Pelanggan setuju terima promosi WhatsApp</label>
@@ -467,7 +467,7 @@ export function modulPelanggan(ctx){
           token = buatToken();
           a = {...ahliBaru({nama: nm || 'Pelanggan', telefon: tel, plat: [plat], kenderaan: [kend], cawanganUtama: ctx.cawangan(), setujuPromosi: q('[data-dl="promo"]').checked, oleh: `${ctx.pengguna()} (rekod lama)`}), sumber: 'monz', belanjaLama: x.inv || 0, pelangganSejak: x.d1 || ''};
           await fs.setDoc(fs.doc(store, 'ahli', token), a); await fs.setDoc(fs.doc(store, 'ahli_telefon', tel), {token});
-          ctx.toast('✅ Didaftar sebagai Safari Members');
+          ctx.toast('✅ Didaftar sebagai Lion Members');
         }
         await fs.setDoc(fs.doc(store, 'ahli_masuk', kunciMasuk(tel, plat)), {token});
         log({id: token, kod: a?.kod || ''}, 'Daftar dari rekod lama', `${x.p || x.plat}`);

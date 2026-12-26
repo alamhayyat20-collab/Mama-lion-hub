@@ -1,10 +1,10 @@
-// Kamus English untuk Apps Pelanggan (Safari Members). Kunci = teks Bahasa Melayu asal.
+// Kamus English untuk Apps Pelanggan (Lion Members). Kunci = teks Bahasa Melayu asal.
 export const KAMUS = {
   // Navigasi & umum
   'Utama': 'Home', 'Kad': 'Card', 'Tempah': 'Book', 'Promosi': 'Promos', 'Pakej': 'Packages', 'Profil': 'Profile',
   'Menu utama': 'Main menu', 'Kembali': 'Back', 'Cari': 'Search', 'Memuatkan…': 'Loading…', 'Pasang': 'Install',
-  '❓ Tidak boleh pasang?': "❓ Can't install?", 'Pasang Safari Members': 'Install Safari Members', 'Buka kad anda terus dari skrin utama.': 'Open your card straight from your home screen.',
-  'Lencana Safari Members': 'Safari Members badge', 'Sync': 'Sync', 'Selesai': 'Done', 'Cawangan': 'Branch',
+  '❓ Tidak boleh pasang?': "❓ Can't install?", 'Pasang Lion Members': 'Install Lion Members', 'Buka kad anda terus dari skrin utama.': 'Open your card straight from your home screen.',
+  'Lencana Lion Members': 'Lion Members badge', 'Sync': 'Sync', 'Selesai': 'Done', 'Cawangan': 'Branch',
   // Skrin aluan
   'Kad ahli digital Mama Lion & Lion King. Kumpul cop setiap kali mencuci, dapat Free Wash.': 'The digital membership card for Mama Lion & Lion King. Collect a stamp every wash and earn Free Washes.',
   '1 cop setiap cucian berbayar': '1 stamp for every paid wash', 'Di Mama Lion atau Lion King.': 'At Mama Lion or Lion King.',
@@ -14,7 +14,7 @@ export const KAMUS = {
   'No. telefon': 'Phone no.', 'No. kenderaan berdaftar': 'Registered vehicle no.', 'Log masuk': 'Log in',
   '💳 Bayar cucian kenderaan saya': '💳 Pay for my car wash', '💳 Bayar cucian kenderaan saya →': '💳 Pay for my car wash →',
   // Daftar
-  'Daftar Safari Members': 'Join Safari Members', 'Nama penuh': 'Full name', 'Nama penuh (boleh diisi kemudian di Profil)': 'Full name (can be added later in Profile)',
+  'Daftar Lion Members': 'Join Lion Members', 'Nama penuh': 'Full name', 'Nama penuh (boleh diisi kemudian di Profil)': 'Full name (can be added later in Profile)',
   'No. telefon bimbit': 'Mobile phone no.', 'Emel (pilihan)': 'Email (optional)', 'Emel': 'Email', 'Tarikh lahir (pilihan)': 'Date of birth (optional)', 'Tarikh lahir': 'Date of birth',
   'No. plat kenderaan': 'Vehicle plate no.', 'Jenama & model': 'Make & model', 'Jenama dan model': 'Make and model', 'cth Honda City': 'e.g. Honda City',
   'Cawangan kegemaran': 'Preferred branch', 'Daftar ahli': 'Join now',
@@ -29,7 +29,7 @@ export const KAMUS = {
   'Pendaftaran gagal. Semak sambungan internet dan cuba lagi.': 'Registration failed. Check your internet connection and try again.',
   'Tiada kad ahli untuk no. telefon & kenderaan ini. Semak semula, atau minta kaunter kemas kini maklumat anda. Belum ahli? Tekan "Daftar ahli percuma".': 'No member card found for this phone & vehicle no. Please check again, or ask the counter to update your details. Not a member yet? Tap "Join for free".',
   'Tidak dapat menyemak sekarang. Semak sambungan internet dan cuba lagi.': 'Unable to check right now. Check your internet connection and try again.',
-  '✅ Log masuk berjaya. Selamat kembali!': '✅ Logged in. Welcome back!', 'Selamat datang ke Safari Members!': 'Welcome to Safari Members!',
+  '✅ Log masuk berjaya. Selamat kembali!': '✅ Logged in. Welcome back!', 'Selamat datang ke Lion Members!': 'Welcome to Lion Members!',
   // Kad & cop
   'Kad ahli': 'Member card', 'Cop anda': 'Your stamps', 'Free Wash': 'Free Wash', 'Free Wash anda': 'Your Free Washes',
   'Tekan kad untuk paparkan kod QR': 'Tap the card to show the QR code', 'Kad ahli. Tekan untuk paparkan kod QR.': 'Member card. Tap to show the QR code.',
@@ -101,7 +101,7 @@ export const KAMUS = {
   'Bayaran melalui apps belum dibuka untuk': 'In-app payment is not yet available for', 'Sila bayar di kaunter.': 'Please pay at the counter.',
   // Resit
   'Memuatkan resit…': 'Loading receipt…', '📄 Buka resit PDF': '📄 Open PDF receipt', '⬇ Simpan PDF': '⬇ Save PDF',
-  '⭐ Safari Members — kumpul cop Free Wash': '⭐ Safari Members — collect stamps for a Free Wash', 'Resit tidak dijumpai': 'Receipt not found',
+  '⭐ Lion Members — kumpul cop Free Wash': '⭐ Lion Members — collect stamps for a Free Wash', 'Resit tidak dijumpai': 'Receipt not found',
   'Pautan tidak sah atau telah dipadam. Sila hubungi kaunter.': 'The link is invalid or has been removed. Please contact the counter.',
   'Mama Lion & Lion King Premium Car Wash · Kuantan': 'Mama Lion & Lion King Premium Car Wash · Kuantan',
   'Kad belum aktif': 'Card not active yet', '👁 Mod lihat (Admin) — tiada perubahan disimpan': '👁 View mode (Admin) — no changes are saved', '🛡 Mod Admin': '🛡 Admin mode',
@@ -127,7 +127,7 @@ export const POLA = [
   [/^~(\d+) min$/, '~$1 min'],
   [/^dari (RM[\d.,]+)$/, 'from $1'],
   [/^Peta (.+)$/, 'Map of $1'],
-  [/^Selamat datang ke Safari Members, (.+)!$/, 'Welcome to Safari Members, $1!'],
+  [/^Selamat datang ke Lion Members, (.+)!$/, 'Welcome to Lion Members, $1!'],
   [/^Sync data & apps \(versi (.+)\)$/, 'Sync data & app (version $1)'],
   [/^Hantar bukti bayaran (RM[\d.,]+)$/, 'Send payment proof $1'],
   [/^Terima kasih! Bayaran (RM[\d.,]+) untuk (.+) telah diterima oleh (.+)\.$/, 'Thank you! Your payment of $1 for $2 was received by $3.'],
