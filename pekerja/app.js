@@ -19,7 +19,7 @@ import { modulParol } from '../parol-lib.js?v=2026.12.13-1';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.17-1';   // ⭐ Pindah kad lama & +1 Cop dari Queue (kuasa 🎁)
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.26-2';   // ⭐ Pindah kad lama & +1 Cop dari Queue (kuasa 🎁)
 import { KAMUS_UMUM, KAMUS_PEKERJA } from '../kamus-en.js?v=2026.12.08-1';
 pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA], kunci: 'bahasa', tempat: '#bahasaBox', ringkas: true});
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.26-1">
+<meta name="app-versi" content="2026.12.26-2">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -172,8 +172,8 @@ import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.08-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
 import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.12.08-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.08-1';
-import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.08-1';
+import { modulPelanggan, teksKadAhli, rekodKadDihantar, statusKad } from '../pelanggan-lib.js?v=2026.12.26-2';
+import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.26-2';
 import { kadPromoHtml, pasangCssKad, TEMA_KAD, LENCANA_KAD, KAD_ASAL, bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.20-1';
 import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.08-1';
@@ -4110,11 +4110,13 @@ function pasangKadBaru(){
   const cari = id => kadBaru.find(a => a.id === id);
   $$('[data-kbhantar]').forEach(b => b.onclick = () => { const a = cari(b.dataset.kbhantar); if(!a) return;
     const pautan = new URL('../pelanggan/#k=' + a.id, location.href).href;
-    const teks = `Salam ${a.nama || ''}, ini kad digital Safari Members anda (${a.kod || ''}) — Mama Lion & Lion King Premium Car Wash.\nBuka & pasang apps: ${pautan}\n\nSetiap cucian berbayar = 1 cop. Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = FREE WASH!`;
+    const teks = teksKadAhli({nama: a.nama || '', kod: a.kod || '', pautan});
     window.open(`https://wa.me/${normTelefon(a.telefon)}?text=${encodeURIComponent(teks)}`, '_blank');
-    updateDoc(doc(store, 'ahli', a.id), {kadDihantar: {masa: Date.now(), oleh: nama}}).catch(e => toast('⚠ ' + (e.code || e.message))); });
-  $$('[data-kbsudah]').forEach(b => b.onclick = () => { const a = cari(b.dataset.kbsudah); if(!a || !confirm(`Tanda kad ${a.nama} SUDAH dihantar (cara lain)?`)) return;
-    updateDoc(doc(store, 'ahli', a.id), {kadDihantar: {masa: Date.now(), oleh: nama + ' (tanda manual)'}}).catch(e => toast('⚠ ' + (e.code || e.message))); });
+    updateDoc(doc(store, 'ahli', a.id), {kadDihantar: rekodKadDihantar(a, {oleh: nama})}).catch(e => toast('⚠ ' + (e.code || e.message))); });
+  $$('[data-kbsudah]').forEach(b => b.onclick = () => { const a = cari(b.dataset.kbsudah); if(!a) return;
+    const sebab = (prompt(`Tanda kad ${a.nama} SUDAH dihantar dengan cara lain (tiada WhatsApp dihantar).\n\nNyatakan sebab / cara:`) || '').trim();
+    if(sebab.length < 3) return sebab ? toast('Sebab terlalu pendek') : undefined;
+    updateDoc(doc(store, 'ahli', a.id), {kadDihantar: rekodKadDihantar(a, {oleh: nama, cara: 'tanda', sebab})}).catch(e => toast('⚠ ' + (e.code || e.message))); });
 }
 function badgeQueue(){ const b = document.getElementById('badgeQueue') || {};
   const n = bilQueueAk(); notisKat();
@@ -5098,8 +5100,8 @@ async function importLama(fl){
 function senaraiAhliHtml(l){
   return l.slice(0, 200).map(({a, k}) => `<div class="pk"><div><b>${esc(a.kod)}</b> · ${esc(a.nama)}<br>
       <span class="muted">${esc(paparTelefon(a.telefon))} · ${(a.plat||[]).map(esc).join(', ')}${a.setujuPromosi ? ' · 📣 promosi' : ''}</span><br>
-      <span class="tag">⭐ ${k.bil}/${KAD.saiz} cop</span>${k.freeWash.length ? `<span class="tag ok">🎁 ${k.freeWash.length} Free Wash</span>` : ''}<span class="tag">${a.jumlahServis||0} servis</span></div>
-    <div class="aksi"><button class="small primary" data-plhantar="${a.id}">📤 Hantar kad</button><button class="small" data-plurus="${a.id}">Profil ›</button></div></div>`).join('') || '<p class="muted">Tiada ahli sepadan.</p>';
+      <span class="tag">⭐ ${k.bil}/${KAD.saiz} cop</span>${k.freeWash.length ? `<span class="tag ok">🎁 ${k.freeWash.length} Free Wash</span>` : ''}<span class="tag">${a.jumlahServis||0} servis</span><span class="tag" title="${esc(statusKad(a).label)}" style="color:${statusKad(a).warna}">${statusKad(a).ikon} ${esc(statusKad(a).ringkas)}</span></div>
+    <div class="aksi"><button class="small primary" data-plhantar="${a.id}">${a.kadDihantar ? '🔁 Hantar semula' : '📤 Hantar kad'}</button><button class="small" data-plurus="${a.id}">Profil ›</button></div></div>`).join('') || '<p class="muted">Tiada ahli sepadan.</p>';
 }
 function pasangPelanggan(){
   if($('#plCari')) $('#plCari').oninput = e => { plCari = e.target.value; const kini = Date.now(); const q = plCari.trim().toLowerCase(), qn = normPlat(plCari), qt = normTelefon(plCari);
@@ -5110,10 +5112,12 @@ function pasangPelanggan(){
 }
 function pasangSenaraiAhli(){
   $$('[data-plsah]').forEach(b => b.onclick = () => MP.bukaProfil({ahli: b.dataset.plsah}));
-  $$('[data-plhantar]').forEach(b => b.onclick = () => { const a = ahliSemua.find(x => x.id === b.dataset.plhantar);
-    const teks = `Salam ${a.nama}, ini kad digital Safari Members anda (${a.kod}) — Mama Lion & Lion King Premium Car Wash.\nBuka & pasang apps: ${pautanKad(a.id)}\n\nSetiap cucian berbayar = 1 cop. Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = FREE WASH!`;
+  $$('[data-plhantar]').forEach(b => b.onclick = () => { const a = ahliSemua.find(x => x.id === b.dataset.plhantar); if(!a) return;
+    if(a.kadDihantar && !confirm(`Kad ${a.nama} sudah dihantar:\n${statusKad(a).label}\n\nHantar semula?`)) return;
+    const teks = teksKadAhli({nama: a.nama, kod: a.kod, pautan: pautanKad(a.id)});
     window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(teks)}`, '_blank');
-    updateDoc(doc(store, 'ahli', a.id), {kadDihantar: {masa: Date.now(), oleh: nama}}).catch(e => console.warn('kadDihantar', e)); });
+    a.kadDihantar = rekodKadDihantar(a, {oleh: nama}); b.textContent = '🔁 Hantar semula';
+    updateDoc(doc(store, 'ahli', a.id), {kadDihantar: a.kadDihantar}).catch(e => console.warn('kadDihantar', e)); });
   $$('[data-plurus]').forEach(b => b.onclick = () => MP.bukaProfil({ahli: b.dataset.plurus}));
 }
 function urusAhli(id){
