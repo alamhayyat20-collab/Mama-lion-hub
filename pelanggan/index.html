@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.26-3">
+<meta name="app-versi" content="2026.12.26-4">
 <meta name="theme-color" content="#0d2a20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Safari Members">
+<meta name="apple-mobile-web-app-title" content="Lion Members">
 <meta name="description" content="Kad ahli digital, promosi dan pakej Mama Lion & Lion King Premium Car Wash.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
-<title>Safari Members — Mama Lion & Lion King</title>
+<title>Lion Members — Mama Lion & Lion King</title>
 <style>
 :root{
   --zamrud:#0d2a20; --zamrud2:#14402f; --zamrud3:#1d5a43;
@@ -246,7 +246,7 @@ nav button.on{color:#2a1d02;background:linear-gradient(180deg,#f8e7a8,#d7b25a)}
 <body>
 <header class="atas" id="atas">
   <div class="jenama"><img src="icon-192.png" alt="">
-    <div>Safari Members<small>Mama Lion & Lion King Premium Car Wash</small></div></div>
+    <div>Lion Members<small>Mama Lion & Lion King Premium Car Wash</small></div></div>
   <span id="bahasaBox" style="margin-left:auto;margin-right:8px;color:var(--zamrud)"></span>
   <span id="syncBox"></span>
 </header>
@@ -271,7 +271,7 @@ setTimeout(function(){
 </script>
 <script type="module">
 import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.05-1';
-bannerPelayarDalaman({nama: 'Safari Members'});
+bannerPelayarDalaman({nama: 'Lion Members'});
 import { firebaseConfig } from '../firebase-config.js?v=2026.12.05-1';
 import { pasangLogoApps } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
@@ -280,7 +280,7 @@ import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.05-1';
 import { kadPromoHtml, pasangCssKad } from '../promo-kad.js?v=2026.12.05-1';
 import { KAMUS, POLA } from './kamus-en.js?v=2026.12.05-1';
-import { KAD, keadaanKad, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, hargaPakejK, hargaAddonK, HARGA_RASMI, STATUS_ORDER, gambarAsal, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, MEDAN_PROFIL, peringkatAhli, kemajuanPeringkat, PERINGKAT, SUSUNAN_PERINGKAT, layakCop, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.26-3';
+import { KAD, keadaanKad, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, hargaPakejK, hargaAddonK, HARGA_RASMI, STATUS_ORDER, gambarAsal, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, MEDAN_PROFIL, peringkatAhli, kemajuanPeringkat, PERINGKAT, SUSUNAN_PERINGKAT, layakCop, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.26-4';
 
 const CAWANGAN = [
   {id:'mama-lion', nama:'Mama Lion', logo:'logo-mamalion.jpg'},
@@ -371,7 +371,7 @@ function mulaAhli(){
       LS.set('sm_notisP', String(np.masa)); const P = PERINGKAT[np.id];
       Promise.resolve().then(() => maklumPelanggan(`🎉 Tahniah! Kad anda kini ${P.nama}`, 'Terima kasih atas kesetiaan anda bersama Mama Lion & Lion King.')).catch(() => {});
       const ov = document.createElement('div'); ov.className = 'tahniah-pk';
-      ov.innerHTML = `<div class="kotak t-${P.id}"><div style="font-size:46px">🎉</div><h3>Tahniah, ${esc(ahli.nama || '')}!</h3><p>Kad Safari Members anda kini</p><b>${esc(P.nama)}</b>
+      ov.innerHTML = `<div class="kotak t-${P.id}"><div style="font-size:46px">🎉</div><h3>Tahniah, ${esc(ahli.nama || '')}!</h3><p>Kad Lion Members anda kini</p><b>${esc(P.nama)}</b>
         <ul>${P.faedah.map(f => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn">Lihat kad saya</button></div>`;
       document.body.appendChild(ov); ov.querySelector('button').onclick = () => { ov.remove(); tab = 'Kad'; render(); };
     }
@@ -501,7 +501,7 @@ function kadHtml(){
     <div class="muka depan"><div class="dalam">${ombakSvg('omb-d', 16)}<span class="flare" style="left:54%;top:39%"></span><span class="flare" style="left:89%;top:85%"></span><div class="kilat"></div>
       <div class="isi">
         <div class="kepala"><div class="logo2"><img src="logo-mamalion.jpg" alt=""><img src="logo-lionking.jpg" alt=""><span>Mama Lion<br>&amp; Lion King</span></div>
-          <div class="lambang"><div class="bt">${BINTANG.repeat(P.bintang)}</div><b class="emb">${P.pendek}</b><small>SAFARI MEMBERS</small></div></div>
+          <div class="lambang"><div class="bt">${BINTANG.repeat(P.bintang)}</div><b class="emb">${P.pendek}</b><small>LION MEMBERS</small></div></div>
         <div class="penghargaan"><div class="slogan">“${esc(P.slogan)}”</div>
           <div class="ttd"><img src="sign-${P.sign}.png" alt="Tandatangan Datin Nursafarini Jaafar"><i></i><b>Datin Nursafarini Jaafar</b><span>Pengarah &amp; Pemilik Perniagaan</span></div></div>
         <div><div class="namabar">${esc((ahli.nama || '').toUpperCase())}</div>
@@ -585,9 +585,9 @@ async function logMasuk(){
   }catch(e){ console.error(e); $('#mMasuk').disabled = false; $('#mMasuk').textContent = 'Log masuk'; ralat('Tidak dapat menyemak sekarang. Semak sambungan internet dan cuba lagi.'); }
 }
 function viewAluan(){
-  $('#app').innerHTML = `<div class="pentas"><div class="syiling"><img src="syiling.png" alt="Lencana Safari Members"></div></div>
+  $('#app').innerHTML = `<div class="pentas"><div class="syiling"><img src="syiling.png" alt="Lencana Lion Members"></div></div>
     <button class="btn" id="keBayar" style="margin:6px 0 4px;background:#14532d;color:#fff">💳 Bayar cucian kenderaan saya</button>
-    <h1>Safari Members</h1>
+    <h1>Lion Members</h1>
     <p class="lead">Kad ahli digital Mama Lion & Lion King. Kumpul cop setiap kali mencuci, dapat Free Wash.</p>
     <div class="panel"><ul class="kelebihan">
       <li><i>🐾</i><div><b>1 cop setiap cucian pakej layak</b><div class="muted">Pakej: ${esc(namaPakejCop())}. Cuci Luar & servis tambahan (add-on) tidak dicop. Di Mama Lion atau Lion King.</div></div></li>
@@ -613,7 +613,7 @@ function viewAluan(){
 
 // ---------- Daftar ----------
 function viewDaftar(){
-  $('#app').innerHTML = `<h1 style="margin-top:14px">Daftar Safari Members</h1>
+  $('#app').innerHTML = `<h1 style="margin-top:14px">Daftar Lion Members</h1>
     <p class="lead">Hanya no. telefon & no. kenderaan diperlukan untuk mendaftar. Untuk <b>mengaktifkan kad loyalti</b>: lengkapkan profil & cucian pertama dengan pakej ${esc(namaPakejAktif())}.</p>
     <form class="panel" id="fDaftar" novalidate>
       <label for="dNama">Nama penuh (boleh diisi kemudian di Profil)</label><input id="dNama" autocomplete="name">
@@ -648,7 +648,7 @@ function viewDaftar(){
       await b.commit();
       simpanMasuk({id: t, ...data});
       token = t; LS.set('sm_token', t); tab = 'Kad';
-      toast(nama ? `Selamat datang ke Safari Members, ${nama.split(' ')[0]}!` : 'Selamat datang ke Safari Members!');
+      toast(nama ? `Selamat datang ke Lion Members, ${nama.split(' ')[0]}!` : 'Selamat datang ke Lion Members!');
       mulaAhli();
     }catch(e){
       console.error(e);
@@ -939,16 +939,16 @@ const standalone = () => matchMedia('(display-mode: standalone)').matches || nav
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pasangPrompt = e; if(['Utama'].includes(tab)) render(); });
 function pasangHtml(){
   if(standalone()) return '';
-  return `<div class="panel pasang"><img src="icon-192.png" alt=""><div style="flex:1"><b>Pasang Safari Members</b><div class="muted" id="pasangInfo">${iOS ? 'Safari → butang Kongsi → Add to Home Screen.' : 'Buka kad anda terus dari skrin utama.'}</div><a href="#" id="btnCaraPasang" style="font-size:12px">❓ Tidak boleh pasang?</a></div>
+  return `<div class="panel pasang"><img src="icon-192.png" alt=""><div style="flex:1"><b>Pasang Lion Members</b><div class="muted" id="pasangInfo">${iOS ? 'Safari → butang Kongsi → Add to Home Screen.' : 'Buka kad anda terus dari skrin utama.'}</div><a href="#" id="btnCaraPasang" style="font-size:12px">❓ Tidak boleh pasang?</a></div>
     <button class="btn btn-emas" id="btnPasang" style="width:auto;padding:10px 16px">Pasang</button></div>`;
 }
 function pasangPasang(){
   const b = $('#btnPasang'); if(!b) return;
   b.onclick = async () => {
     if(pasangPrompt){ pasangPrompt.prompt(); await pasangPrompt.userChoice; pasangPrompt = null; }
-    else panduanPasang({nama: 'Safari Members'});
+    else panduanPasang({nama: 'Lion Members'});
   };
-  const cp = $('#btnCaraPasang'); if(cp) cp.onclick = e => { e.preventDefault(); panduanPasang({nama: 'Safari Members'}); };
+  const cp = $('#btnCaraPasang'); if(cp) cp.onclick = e => { e.preventDefault(); panduanPasang({nama: 'Lion Members'}); };
 }
 
 // ---------- Mula ----------

@@ -1,5 +1,5 @@
 // =====================================================================
-// hebahan-lib.js — 📲 Hebahan WhatsApp (promosi, hebahan & jemputan Safari Members)
+// hebahan-lib.js — 📲 Hebahan WhatsApp (promosi, hebahan & jemputan Lion Members)
 // Kempen dicipta oleh Dato' / Datin di Apps Akaun → senarai penerima dijana sekali →
 // pekerja berkuasa 📲 menghantar satu demi satu dari Apps Kaunter (WhatsApp kedai, "Hantar Berturut").
 //
@@ -11,7 +11,7 @@
 //   hebahan_tel/{tel}            {henti:true, masaHenti, olehHenti} · {dijemput: masa} — senarai berhenti & sudah dijemput
 // Tiada nombor telefon disimpan dalam repo — semua dalam Firestore.
 // =====================================================================
-import { normTelefon, telefonSah, paparTelefon, normPlat } from './safari-lib.js?v=2026.12.26-3';
+import { normTelefon, telefonSah, paparTelefon, normPlat } from './safari-lib.js?v=2026.12.26-4';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hariMY = (t = Date.now()) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);   // tarikh waktu Malaysia
@@ -25,7 +25,7 @@ export const SASARAN_HB = {
 export const STATUS_HB = {draf: ['📝 Draf', '#64748b'], aktif: ['▶ Aktif', '#16a34a'], jeda: ['⏸ Dijeda', '#d97706'], selesai: ['✅ Selesai', '#1F3A68']};
 const BERHENTI = '\n\nBalas *BERHENTI* jika tidak mahu terima mesej promosi.';
 export const TEMPLAT_HB = {
-  jemputan: {tajuk: 'Jemputan Safari Members', jenis: 'jemputan', sasaran: 'jemput',
+  jemputan: {tajuk: 'Jemputan Lion Members', jenis: 'jemputan', sasaran: 'jemput',
     mesej: 'Salam {nama} 🦁\n\nTerima kasih kerana pernah menghantar kenderaan {plat} ke {kedai}.\n\nJom sertai *Lion Members* — kad cop digital PERCUMA:\n⭐ Setiap cucian yang layak = 1 cop\n🎁 Cop ke-5 = Free Wash 1, cop ke-10 = Free Wash 2\n\nDaftar di sini (1 minit): {pautan}' + BERHENTI},
   // 📇 Kad cop fizikal lama — kaunter terima sehingga KAD_LAMA_TAMAT (31 Dis 2026); keputusan Dato' 26 Dis
   kadlama: {tajuk: 'Kad cop lama tamat 31 Dis', jenis: 'promosi', sasaran: 'ahli', tamat: '2026-12-31',
@@ -88,8 +88,8 @@ export function modulHebahanAkaun(ctx){
         </div></div>`;
     };
     return `<div class="card"><div class="section-title"><h3>📲 Hebahan WhatsApp</h3></div>
-        <p class="muted" style="margin-top:0">Cipta kempen di sini → <b>Jana senarai</b> → <b>Aktifkan</b>. Pekerja berkuasa 📲 menghantar dari <b>Kaunter → Safari Members → Hebahan</b> menggunakan WhatsApp kedai, satu demi satu (Hantar Berturut). Setiap mesej ada pilihan BERHENTI; nombor yang minta berhenti tidak akan dihantar lagi.</p>
-        <div class="row" style="flex-wrap:wrap;gap:8px"><button class="primary" data-hbbaru="jemputan">💌 Jemputan Safari Members</button>${hariMY() <= '2026-12-31' ? '<button class="primary" data-hbbaru="kadlama">📇 Kad lama tamat 31 Dis</button>' : ''}<button class="primary" data-hbbaru="akhirtahun">✨ Cucian Akhir Tahun</button><button data-hbbaru="kosong">+ Kempen kosong</button></div>
+        <p class="muted" style="margin-top:0">Cipta kempen di sini → <b>Jana senarai</b> → <b>Aktifkan</b>. Pekerja berkuasa 📲 menghantar dari <b>Kaunter → Lion Members → Hebahan</b> menggunakan WhatsApp kedai, satu demi satu (Hantar Berturut). Setiap mesej ada pilihan BERHENTI; nombor yang minta berhenti tidak akan dihantar lagi.</p>
+        <div class="row" style="flex-wrap:wrap;gap:8px"><button class="primary" data-hbbaru="jemputan">💌 Jemputan Lion Members</button>${hariMY() <= '2026-12-31' ? '<button class="primary" data-hbbaru="kadlama">📇 Kad lama tamat 31 Dis</button>' : ''}<button class="primary" data-hbbaru="akhirtahun">✨ Cucian Akhir Tahun</button><button data-hbbaru="kosong">+ Kempen kosong</button></div>
         <div class="notice" style="margin-top:10px;font-size:13px">⚠ Nombor kedai boleh disekat WhatsApp jika ramai penerima tekan <i>Report / Block</i>. Mulakan dengan had <b>50 sehari</b>, mesej peribadi ({nama}, {plat}) & naikkan perlahan-lahan.</div></div>
       ${sibuk ? `<div class="card notice">⏳ ${esc(sibuk)}</div>` : ''}
       ${senarai.map(kad).join('') || '<div class="card muted">Belum ada kempen.</div>'}`;
@@ -115,7 +115,7 @@ export function modulHebahanAkaun(ctx){
         <div><label>Had hantar sehari</label><input id="hbHad" type="number" min="5" max="250" value="${k.had || 50}"></div>
         <div><label>Tamat kempen (pilihan)</label><input id="hbTamat" type="date" value="${esc(k.tamat || '')}"></div></div>
       <label>Mesej WhatsApp</label><textarea id="hbMesej" rows="11" style="font-family:inherit">${esc(k.mesej)}</textarea>
-      <p class="muted" style="font-size:12px;margin-top:0">Diisi automatik: <code>{nama}</code> <code>{plat}</code> <code>{kedai}</code> <code>{pautan}</code> (jemputan → borang daftar Safari Members; promosi → tab Promosi Apps Pelanggan). Gambar poster: letak dalam <b>⭐ Pelanggan → Promosi</b> — ia dipapar bila pelanggan buka pautan.</p>
+      <p class="muted" style="font-size:12px;margin-top:0">Diisi automatik: <code>{nama}</code> <code>{plat}</code> <code>{kedai}</code> <code>{pautan}</code> (jemputan → borang daftar Lion Members; promosi → tab Promosi Apps Pelanggan). Gambar poster: letak dalam <b>⭐ Pelanggan → Promosi</b> — ia dipapar bila pelanggan buka pautan.</p>
       <div class="muted" style="font-size:12px;margin-bottom:4px">Contoh:</div><div id="hbPrev" style="white-space:pre-wrap;background:#e7f7e3;border-radius:10px;padding:10px 12px;font-size:14px"></div>
       ${dikunci ? '<p class="muted" style="font-size:12px">Senarai sudah dijana — jenis, cawangan & sasaran dikunci. Padam & cipta semula jika perlu tukar.</p>' : ''}
       <button class="primary" style="width:100%;padding:14px;margin-top:10px" id="hbSimpan">SIMPAN${id ? '' : ' DRAF'}</button>`);
@@ -233,7 +233,7 @@ export function modulHebahanAkaun(ctx){
         const a = await fs.getDocs(fs.collection(store, 'ahli'));
         const daftar = new Map(a.docs.map(d => d.data()).map(x => [normTelefon(x.telefon), x.daftarMasa || 0]));
         const jadi = l.filter(p => (daftar.get(p.tel) || 0) > (p.masa || 0));
-        tukar = `<div class="card" style="text-align:center"><div class="muted">Daftar Safari Members selepas jemputan</div><div class="metric">${jadi.length}</div><div class="muted">${l.length ? Math.round(jadi.length / l.length * 100) : 0}% daripada ${l.length} dihantar</div></div>`;
+        tukar = `<div class="card" style="text-align:center"><div class="muted">Daftar Lion Members selepas jemputan</div><div class="metric">${jadi.length}</div><div class="muted">${l.length ? Math.round(jadi.length / l.length * 100) : 0}% daripada ${l.length} dihantar</div></div>`;
       }
       const perHari = Object.entries(k.hari || {}).sort().reverse().slice(0, 14);
       const perStaf = {}; l.forEach(p => { perStaf[p.oleh || '—'] = (perStaf[p.oleh || '—'] || 0) + 1; });

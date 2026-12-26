@@ -10,16 +10,16 @@ import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc
 import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.20-1';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.26-3';
-import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.26-3';
-import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.26-3';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.26-3';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK, htmlNotisSetuju, htmlAkuan, htmlTerimaBaik, rekodAkuan } from '../safari-lib.js?v=2026.12.26-4';
+import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.26-4';
+import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.26-4';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.26-4';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { modulParol } from '../parol-lib.js?v=2026.12.13-1';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.26-3';   // ⭐ Pindah kad lama & +1 Cop dari Queue (kuasa 🎁)
+import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.26-4';   // ⭐ Pindah kad lama & +1 Cop dari Queue (kuasa 🎁)
 import { KAMUS_UMUM, KAMUS_PEKERJA } from '../kamus-en.js?v=2026.12.08-1';
 pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA], kunci: 'bahasa', tempat: '#bahasaBox', ringkas: true});
 
@@ -1069,6 +1069,7 @@ function bayarQ(o, tebus = false){
     <div id="byTunai"><label>Wang diterima (RM)</label><input id="byTerima" type="number" inputmode="decimal" step="0.01" placeholder="${perlu}"><div class="muted" id="byBaki"></div></div>
     <div id="byBukan" class="hidden"><div id="byInfoBayar"></div><label>No. rujukan</label><input id="byRuj" placeholder="cth ID transaksi"><label>Bukti bayaran (gambar)</label><input id="byBukti" type="file" accept="image/*" capture="environment"><img id="byPrev" class="prev hidden"></div>
     </div>
+    ${htmlTerimaBaik('byBaik')}
     <p class="muted">${fw ? 'Free Wash ditebus atas nama anda (PIN) dan direkod dalam kad ahli.' : 'Diskaun hanya diberi oleh Dato\' / Datin atau pekerja berkuasa 🎟. Free Wash: tekan 🎁 Tebus Free Wash (pekerja berkuasa 🎁) atau di kaunter.'}</p>
     <button class="btn pri big" id="bySimpan">${label}</button></div>`;
   const baki = () => { const t = num('#byTerima'); $('#byBaki').textContent = t ? `Baki dipulangkan: ${RM(Math.max(0, t - perlu))}` : ''; };
@@ -1079,11 +1080,13 @@ function bayarQ(o, tebus = false){
   $('#bySimpan').onclick = async () => {
     const terima = num('#byTerima');
     if(kaedah === 'Tunai' && terima && terima < perlu) return toast('Wang diterima kurang daripada jumlah');
+    if(!$('#byBaik')?.checked) return toast('Sila tandakan: pelanggan sahkan kenderaan diterima dalam keadaan baik');
+    const terimaBaik = {masa: Date.now(), oleh: saya.nama};
     if(fw){
       const pin = await sahkanPin(`🎁 Tebus Free Wash — ${o.plat} (${o.ahli?.kod || ''})`, {sebab: false}); if(!pin) return;
       $('#bySimpan').disabled = true; $('#bySimpan').textContent = 'Menyimpan…';
       try{
-        const r = await KT.tebusFW(o, cawO, {kaedah, rujukan: kaedah === 'Tunai' ? '' : val('#byRuj'), bukti: kaedah === 'Tunai' ? '' : bukti, diterima: terima, lulus: saya.nama, lulusId: saya.id});
+        const r = await KT.tebusFW(o, cawO, {kaedah, rujukan: kaedah === 'Tunai' ? '' : val('#byRuj'), bukti: kaedah === 'Tunai' ? '' : bukti, diterima: terima, lulus: saya.nama, lulusId: saya.id, terimaBaik});
         logTindakan('Tebus Free Wash', `${o.plat} ${o.ahli?.kod || ''}`);
         $('#app').innerHTML = `<div class="card center"><h3>🎁 Free Wash ditebus — ${esc(o.plat)}</h3>${r.data.jumlah ? `<div class="syif">Dibayar ${RM(r.data.jumlah)}${r.data.bayar.baki ? ' · Baki ' + RM(r.data.bayar.baki) : ''}</div>` : ''}<p class="muted">${esc(r.mesej || 'Direkod dalam kad ahli & Akaun.')}</p><button class="btn pri big" id="byOk">OK</button></div>`;
         $('#byOk').onclick = () => { $('#app').dataset.sibuk = ''; render(); };
@@ -1092,7 +1095,7 @@ function bayarQ(o, tebus = false){
     }
     $('#bySimpan').disabled = true; $('#bySimpan').textContent = 'Menyimpan…';
     try{
-      const r = await KT.bayar(o, cawO, {kaedah, rujukan: kaedah === 'Tunai' ? '' : val('#byRuj'), bukti: kaedah === 'Tunai' ? '' : bukti, diterima: terima, diskaun: dk, diskaunLulus: o.diskaunBeri ? `RM${dk} oleh ${o.diskaunBeri.oleh || ''}` : ''});
+      const r = await KT.bayar(o, cawO, {kaedah, rujukan: kaedah === 'Tunai' ? '' : val('#byRuj'), bukti: kaedah === 'Tunai' ? '' : bukti, diterima: terima, diskaun: dk, diskaunLulus: o.diskaunBeri ? `RM${dk} oleh ${o.diskaunBeri.oleh || ''}` : '', terimaBaik});
       $('#app').innerHTML = `<div class="card center"><h3>✅ ${esc(o.plat)} dibayar ${RM(r.data.jumlah)}</h3>${r.data.bayar.baki ? `<div class="syif">Baki: ${RM(r.data.bayar.baki)}</div>` : ''}<p class="muted">${esc(r.mesej || 'Jualan dihantar ke Akaun.')}</p><button class="btn pri big" id="byOk">OK</button></div>`;
       $('#byOk').onclick = () => { $('#app').dataset.sibuk = ''; render(); };
     }catch(e){ $('#bySimpan').disabled = false; $('#bySimpan').textContent = '✅ TERIMA BAYARAN'; onErr(e); }
@@ -1117,7 +1120,7 @@ function viewHarga(){
     <div class="menu" style="${pk.some(x => x.hargaIkut) ? 'display:none' : ''}">${pk.map(x => `<div class="mk">${img(x,'🚿')}<div class="isi"><b>${esc(x.nama)}</b><div class="h">${RM(x.harga)}</div>${x.minit ? `<small>⏱ ~${x.minit} min</small>` : ''}${x.ket ? `<small>${esc(x.ket)}</small>` : ''}${komTag(x)}</div></div>`).join('') || '<p class="muted">Belum ada pakej.</p>'}</div>
     ${ad.length && !ad.some(x => x.hargaIkut) ? `<h3 style="margin:16px 2px 8px">✨ Servis tambahan (add-on)</h3><div class="menu">${ad.map(x => `<div class="mk">${img(x,'✨')}<div class="isi"><b>${esc(x.nama)}</b><div class="h">+${RM(x.harga)}</div>${x.ket ? `<small>${esc(x.ket)}</small>` : ''}${komTag(x)}</div></div>`).join('')}</div>` : ''}
     ${kd.length && !pk.some(x => x.hargaIkut) ? `<div class="card" style="margin-top:14px"><h3>🚗 Caj ikut jenis kenderaan</h3>${kd.map(k => `<div class="item"><b>${esc(k.nama)}</b><span>${k.harga > 0 ? '+' + RM(k.harga) : k.harga < 0 ? '−' + RM(-k.harga) : 'harga asas'}</span></div>`).join('')}</div>` : ''}
-    <div class="card"><h3>⭐ Safari Members</h3><p class="muted" style="margin:0">Kad cop digital percuma. ${KAD.saiz} cop dalam ${Math.round(KAD.tempohCopHari/30)} bulan — Free Wash pada cop ke-${KAD.ganjaranPada.join(' & ke-')}. 1 cop sehari bagi setiap kenderaan.</p></div>`;
+    <div class="card"><h3>⭐ Lion Members</h3><p class="muted" style="margin:0">Kad cop digital percuma. ${KAD.saiz} cop dalam ${Math.round(KAD.tempohCopHari/30)} bulan — Free Wash pada cop ke-${KAD.ganjaranPada.join(' & ke-')}. 1 cop sehari bagi setiap kenderaan.</p></div>`;
 }
 
 // Jadual harga ikut kenderaan (Sedan / SUV / MPV / 4x4 / DXL)
@@ -1213,9 +1216,11 @@ function borangOrder(){
     <div class="fotogrid">
       <label class="foto" id="fPlat"><input type="file" accept="image/*" capture="environment" data-foto="plat"><span>📸<b>Plat *</b></span></label>
       <label class="foto" id="fEmblem"><input type="file" accept="image/*" capture="environment" data-foto="emblem"><span>📸<b>Emblem *</b></span></label>
-      <label class="foto"><input type="file" accept="image/*" capture="environment" data-foto="calar"><span>📸<b>Calar / kemik</b>pilihan</span></label>
+      <label class="foto"><input type="file" accept="image/*" capture="environment" data-foto="calar"><span>📸<b>Calar / kemik</b>disyorkan</span></label>
     </div><div class="thumbs" id="fCalarList"></div>
+    <div class="muted" style="font-size:12.5px;margin:4px 0">📷 Ada calar, kemik atau kecacatan? Ambil gambar sebelum servis — bukti keadaan asal kenderaan.</div>
     <div class="grid2">${(TK.bay||[]).length ? `<div><label>Bay</label><select id="oBay">${TK.bay.map(b => `<option>${esc(b)}</option>`).join('')}</select></div>` : ''}<div><label>Catatan</label><input id="oCat" placeholder="cth calar pintu kiri"></div></div>
+    <div id="oAkuanBox">${htmlAkuan()}</div>
     <div class="totalbar"><span>Jumlah</span><b id="oJum">RM 0.00</b></div>
     <div class="muted" id="oKom" style="text-align:right;margin:-2px 2px 10px"></div>
     <button class="btn emas big" id="oSimpan">SIMPAN ORDER</button></div>`;
@@ -1260,7 +1265,7 @@ function borangOrder(){
     paparMod(); kira(); });
   $$('#cKend .choice').forEach(b => b.addEventListener('click', () => { if(!d.moto) return; d.moto = null; d.pakej = null; d.bikeItem = null; $('#oBikeHarga').value = ''; paparMod(); kira(); }));
 
-  // ---- Safari Members ----
+  // ---- Lion Members ----
   const ahliCol = () => collection(store, 'ahli');
   const lukisAhli = () => {
     const box = $('#oAhli'), a = d.ahli;
@@ -1270,7 +1275,7 @@ function borangOrder(){
     } else if(!a) box.innerHTML = '';
     else {
       const k = keadaanKad(a), fwp = pakejFW();
-      box.innerHTML = `<div class="ahlikad"><div class="between"><div><b>⭐ Safari Member · ${esc(a.kod)}</b><br><span class="muted">${esc(a.nama)} · ${esc(paparTelefon(a.telefon))}</span></div><button class="btn" id="oLepas" style="padding:6px 10px">✕</button></div>
+      box.innerHTML = `<div class="ahlikad"><div class="between"><div><b>⭐ Lion Member · ${esc(a.kod)}</b><br><span class="muted">${esc(a.nama)} · ${esc(paparTelefon(a.telefon))}</span></div><button class="btn" id="oLepas" style="padding:6px 10px">✕</button></div>
         <div class="copbar">${Array.from({length:KAD.saiz}, (_,i) => `<i class="${i < k.bil ? 'on' : ''} ${KAD.ganjaranPada.includes(i+1) ? 'g' : ''}"></i>`).join('')}<span>${k.bil}/${KAD.saiz}</span></div>
         ${k.freeWash.length ? `<button type="button" class="btn-fw ${d.fw ? 'on' : ''}" id="oFW">${d.fw ? '✅ FREE WASH DIPILIH — tekan untuk batal' : `🎁 TEBUS FREE WASH (${k.freeWash.length} ada)`}<small>Pakej ${esc(fwp?.nama || '')} · disahkan di Queue (pekerja berkuasa 🎁) atau kaunter</small></button>` : `<div class="muted">Lagi ${k.lagiUntukGanjaran} cop untuk Free Wash</div>`}</div>`;
       $('#oLepas').onclick = () => { d.ahli = null; d.fw = null; lukisAhli(); lukisDaftar(); kira(); };
@@ -1288,8 +1293,7 @@ function borangOrder(){
     }
   };
   const lukisDaftar = () => {
-    $('#oDaftarBox').innerHTML = d.ahli ? '' : `<label class="chk"><input type="checkbox" id="oDaftar" checked> ⭐ Daftar pelanggan sebagai Safari Members (kad cop digital percuma)</label>
-      <label class="chk"><input type="checkbox" id="oPromo"> Pelanggan setuju terima promosi melalui WhatsApp</label>`;
+    $('#oDaftarBox').innerHTML = d.ahli ? '' : htmlNotisSetuju();
   };
   const pilihAhli = a => { d.ahli = a; d.calon = []; d.fw = null; $('#oNama').value = a.nama || ''; $('#oTel').value = paparTelefon(a.telefon); lukisAhli(); lukisDaftar(); kira(); };
   const cariAhli = async (medan, nilai) => {
@@ -1304,7 +1308,7 @@ function borangOrder(){
   $('#oTel').onchange = async () => { if(d.ahli) return; const t = normTelefon(val('#oTel')); if(!telefonSah(t)) return;
     const l = await cariAhli('telefon', t); if(l.length){ pilihAhli(l[0]); toast(`⭐ ${l[0].nama} sudah ahli (${l[0].kod})`); } };
   $('#oCari').onclick = async () => {
-    const q = prompt('Cari Safari Member: no. telefon atau kod ahli (cth SMAB12CD)'); if(!q) return;
+    const q = prompt('Cari Lion Member: no. telefon atau kod ahli (cth SMAB12CD)'); if(!q) return;
     const kod = q.trim().toUpperCase();
     const l = /^SM[A-Z0-9]{6}$/.test(kod) ? await cariAhli('kod', kod) : await cariAhli('telefon', normTelefon(q));
     if(!l.length) return toast('Ahli tidak dijumpai');
@@ -1336,6 +1340,7 @@ function borangOrder(){
     if(!nama) return toast('Sila isi nama pelanggan');
     if(!telefonSah(tel)) return toast('No. telefon tidak sah (cth 012-3456789)');
     if(d.pakej === null) return toast('Sila pilih pakej');
+    if(!$('#oAkuan')?.checked) return toast('Sila tandakan akuan pelanggan (keadaan kenderaan & barang berharga)');
     const bike = d.pakej === 'bike', hargaBike = Math.round((Number(val('#oBikeHarga')) || 0) * 100) / 100;
     if(bike && !(hargaBike > 0)) return toast('Sila pilih servis Bike Wash atau masukkan harga');
     if(!d.foto.plat || (!bike && !d.foto.emblem)) return toast(bike ? 'Sila ambil gambar plat motosikal' : 'Sila ambil gambar plat dan emblem kenderaan');
@@ -1356,11 +1361,12 @@ function borangOrder(){
     $('#oSimpan').disabled = true; $('#oSimpan').textContent = 'Menyimpan…';
     try{
       let ahli = d.ahli;
-      if(!ahli && $('#oDaftar')?.checked){
+      // Pelanggan tiada rekod → automatik Lion Members (no. telefon diberi = bersetuju, notis dipapar)
+      if(!ahli){
         const ad = await getDoc(doc(collection(store, 'ahli_telefon'), tel));
         if(ad.exists()){ const s2 = await getDoc(doc(ahliCol(), ad.data().token)); if(s2.exists()) ahli = {id:s2.id, ...s2.data()}; }
         if(!ahli){
-          const token = buatToken(), baru = ahliBaru({nama, telefon: tel, plat:[normPlat(plat)], kenderaan:[{plat, jenis:k.nama}], cawanganUtama: cawO, setujuPromosi: !!$('#oPromo')?.checked, oleh: `${saya.nama} (MO ${cawO})`});
+          const token = buatToken(), baru = ahliBaru({nama, telefon: tel, plat:[normPlat(plat)], kenderaan:[{plat, jenis:k.nama}], cawanganUtama: cawO, setujuPromosi: !!$('#oPromo')?.checked && !$('#oTolakWA')?.checked, oleh: `${saya.nama} (MO ${cawO})`, persetujuan: {oleh: saya.nama, tolakWA: !!$('#oTolakWA')?.checked}});
           const b = writeBatch(store);
           b.set(doc(ahliCol(), token), baru); b.set(doc(collection(store, 'ahli_telefon'), tel), {token});
           await b.commit();
@@ -1372,7 +1378,7 @@ function borangOrder(){
       const ref = doc(LS(cawO,'order'));
       const data = {no, plat, nama, telefon: tel, kenderaan: k.nama, tambahanKenderaan: fw ? 0 : tambah, pakejId: p.id, pakej: p.nama, hargaPakej: fw ? 0 : p.harga, addon,
         jumlahKasar: kasar, diskaun: 0, jumlah: kasar, bay: val('#oBay') || '', catatan: val('#oCat'), status: 'Menunggu', aktif: true,
-        ahli: ahli ? {id: ahli.id, kod: ahli.kod, nama: ahli.nama} : null, freeWash: fw,
+        ahli: ahli ? {id: ahli.id, kod: ahli.kod, nama: ahli.nama} : null, freeWash: fw, akuan: rekodAkuan(saya.nama),
         mo: {id: saya.id, nama: saya.nama, idStaf: saya.idStaf || ''}, moId: saya.id, komisen: hargaKom(p, addon, fw),
         gambar: {plat: true, emblem: !bike, calar: d.foto.calar.length}, sumber: 'apps-pekerja', ...(bike ? {bike: {jenis: d.moto, servis: bItem?.id || null}} : {}),
         tarikh: t, bulan: t.slice(0,7), dibuatOleh: `${saya.nama} (MO)`, dibuat: serverTimestamp(), masaDibuat: Date.now()};
@@ -1437,7 +1443,7 @@ async function imbasQR(tajuk, cocok){
   });
 }
 async function imbasKod(onKod){
-  const k = await imbasQR('📷 Imbas QR kad Safari Members', t => (t.match(/SM[A-Z0-9]{6}/) || [])[0]);
+  const k = await imbasQR('📷 Imbas QR kad Lion Members', t => (t.match(/SM[A-Z0-9]{6}/) || [])[0]);
   if(k) onKod(k);
   else if(k === undefined){ const m = prompt('Taip kod ahli (cth SMAB12CD):'); if(m) onKod(m.trim().toUpperCase()); }
 }

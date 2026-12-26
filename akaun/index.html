@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.26-3">
+<meta name="app-versi" content="2026.12.26-4">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -167,16 +167,16 @@ import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, 
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.18-1';   // 📒 Fasa B lejar
 import { segarCaruman, kiraCaruman, majikanPenyata, agensiPotongan, ringkasCaruman, tarikhAkhirCaruman, tarikhLahirIC } from '../caruman-lib.js?v=2026.12.16-1';   // 🏛 KWSP / PERKESO / SIP ikut jadual rasmi
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.26-3';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.26-4';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.08-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
 import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.12.08-1';
-import { modulPelanggan, teksKadAhli, rekodKadDihantar, statusKad } from '../pelanggan-lib.js?v=2026.12.26-3';
-import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.26-3';
+import { modulPelanggan, teksKadAhli, rekodKadDihantar, statusKad } from '../pelanggan-lib.js?v=2026.12.26-4';
+import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.26-4';
 import { kadPromoHtml, pasangCssKad, TEMA_KAD, LENCANA_KAD, KAD_ASAL, bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
-import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.26-3';
-import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.26-3';
+import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.26-4';
+import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.26-4';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
@@ -3964,7 +3964,7 @@ const KATEGORI = [
   {id:'ops', nama:'🦁 Operasi Kaunter', pendek:'🦁 Operasi', w:'hijau', item:[
     {t:'Queue Kaunter', i:'🚗', l:'Queue kaunter', b:'badgeQueue'}, {aksi:'sejarah', t:'Queue Kaunter', i:'🔎', l:'Sejarah pelanggan'}, {aksi:'galeri', t:'Queue Kaunter', i:'📸', l:'Galeri gambar order'}]},
   {id:'pel', nama:'⭐ Pelanggan & Pemasaran', pendek:'⭐ Pelanggan', w:'emas', item:[
-    {t:'Pelanggan', i:'⭐', l:'Safari Members (ahli)'}, {t:'Promosi', i:'📣'}, {t:'Hebahan', i:'📲', l:'Hebahan WhatsApp'}]},
+    {t:'Pelanggan', i:'⭐', l:'Lion Members (ahli)'}, {t:'Promosi', i:'📣'}, {t:'Hebahan', i:'📲', l:'Hebahan WhatsApp'}]},
   {id:'obb', nama:'🛡 Lion Parol', pendek:'🛡 Parol', w:'parol', item:[
     {t:'Peti Lion Parol', i:'🛡', l:'Peti Lion Parol', b:'badgeLP'}, {t:'Galeri Apps', i:'🖼', l:'Galeri Apps'}]},
   {id:'tet', nama:'⚙️ Tetapan Apps', pendek:'⚙️ Tetapan', w:'kelabu', item:[
@@ -4003,7 +4003,7 @@ function pasangNavKategori(){
 // ================================================================
 // 🖼 GALERI APPS (11 Dis 2026) — logo sebenar setiap apps; tekan logo = masuk, ⚙️ Logo = tukar logo (pemilik)
 // ================================================================
-const GALERI = [['kaunter', 'lionsafari', 'Kaunter', 'Lion Safari V2'], ['pekerja', 'pekerja', 'Apps Pekerja', 'ID & PIN'], ['pelanggan', 'pelanggan', 'Safari Members', 'Apps pelanggan'],
+const GALERI = [['kaunter', 'lionsafari', 'Kaunter', 'Lion Safari V2'], ['pekerja', 'pekerja', 'Apps Pekerja', 'ID & PIN'], ['pelanggan', 'pelanggan', 'Lion Members', 'Apps pelanggan'],
   ['lionwatch', 'lionwatch', 'Lion Watch', 'CCTV'], ['lioncrew', 'lioncrew', 'Lion Crew', 'ID & PIN'], ['lionparol', 'lionparol', 'Lion Parol', 'ID & PIN'], ['', 'akaun', 'Pentadbiran', 'Apps ini']];
 function viewGaleri(){
   return `<div class="card"><div class="section-title"><h3>🖼 Galeri Apps</h3><span class="muted" style="font-size:12px">Tekan logo untuk masuk${isOwner ? ' · ⚙️ untuk tukar logo' : ''}</span></div>
@@ -4054,7 +4054,7 @@ function bukaLive(app, {lihat = '', tajuk = ''} = {}){
 // PELANCAR APPS (Ringkasan)
 // ================================================================
 function kadPelancar(){
-  const L = [['kaunter','lionsafari','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','pekerja','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','pelanggan','Safari Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','lionwatch','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lioncrew','lioncrew','Lion Crew','Apps peserta OBB (PBSL / CSI): kehadiran selfie, jadual, CHECKERS, markah, mesej','Logo:lioncrew'],['lionparol','lionparol','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','Logo:lionparol']];
+  const L = [['kaunter','lionsafari','Lion Safari V2','Kaunter: order, queue, bayaran','Kaunter'],['pekerja','pekerja','Apps Pekerja','Kehadiran, order MO, pengelola','Pekerja'],['pelanggan','pelanggan','Lion Members','Apps pelanggan: kad & promosi','Pelanggan'],['lionwatch','lionwatch','Lion Watch','CCTV semua kamera Mama Lion & Lion King',''],['lioncrew','lioncrew','Lion Crew','Apps peserta OBB (PBSL / CSI): kehadiran selfie, jadual, CHECKERS, markah, mesej','Logo:lioncrew'],['lionparol','lionparol','Lion Parol','Peserta OBB Lion Crew: kehadiran, CHECKERS, markah, mesej, slip','Logo:lionparol']];
   return `<div class="card noprint"><div class="section-title"><h3>🚀 Semua apps Mama Lion & Lion King</h3><span class="muted" style="font-size:12px">Tekan kad untuk tetapan · 👁 untuk lihat live</span></div>
     <div class="grid">${L.map(([a,i,n,k,seg]) => `<div class="appkad" ${seg ? `data-appkad="${seg}"` : `data-live="${a}"`} role="button" tabindex="0"><img class="appLogo" src="../${i}/icon-192.png" alt="Logo ${esc(n)}" loading="lazy"><b>${n}</b><div class="muted">${k}</div>
       <div class="row" style="margin-top:4px"><button class="primary small" data-live="${a}">👁 ${a === 'pekerja' || a === 'lionparol' || a === 'lioncrew' ? 'Masuk (ID & PIN)' : a === 'lionwatch' ? 'Buka CCTV' : 'Lihat live'}</button>${seg ? `<button class="small" data-appkad="${seg}">⚙️ ${String(seg).startsWith('Logo') ? 'Tetapan logo' : 'Tetapan'}</button>` : ''}</div></div>`).join('')}</div></div>`;
@@ -4361,7 +4361,7 @@ function viewTetapanApps(){
     : `<div class="card"><h3 style="margin:0">⚙️ Tetapan Apps — ${esc(namaCawangan())}</h3><p class="muted" style="margin:4px 0 8px">Perubahan di sini terus digunakan oleh semua apps cawangan ${esc(namaCawangan())}. Tukar logo cawangan di atas untuk cawangan lain.</p>${seg}</div>`;
   if(tkSeg === 'Logo' || tkSeg === 'Parol') return head + viewLogoApps();
   if(tkSeg === 'Pekerja') return head + viewStesen() + modulPK.html('Tetapan Pekerja', []) + `<div class="card"><p class="muted" style="margin:0">Kuasa pengelola, MO, ID & PIN: <button class="small" data-ketab="Pekerja">Pekerja → Urus</button> · Roster, memo & peraturan: <button class="small" data-ketab="Pekerja">Pekerja</button></p></div>`;
-  if(tkSeg === 'Pelanggan') return head + `<div class="card"><h3>⭐ Safari Members</h3><p class="muted">Kad ${KAD.saiz} cop · cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = Free Wash · cop & Free Wash luput 12 bulan. Pakej Free Wash, WhatsApp, waktu operasi & Google Maps ditetapkan di <b>Kaunter → Maklumat kedai</b>.</p>
+  if(tkSeg === 'Pelanggan') return head + `<div class="card"><h3>⭐ Lion Members</h3><p class="muted">Kad ${KAD.saiz} cop · cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = Free Wash · cop & Free Wash luput 12 bulan. Pakej Free Wash, WhatsApp, waktu operasi & Google Maps ditetapkan di <b>Kaunter → Maklumat kedai</b>.</p>
       <div class="row"><button class="primary" data-ketab="Promosi">📣 Urus promosi & iklan</button><button data-ketab="Pelanggan">👥 Senarai ahli</button><a class="small" href="../pelanggan/" target="_blank" rel="noopener" style="padding:10px">Buka Apps Pelanggan ↗</a></div></div>`;
   const dari = x => x.hargaIkut ? 'dari ' + RM(Math.min(...Object.values(x.hargaIkut).filter(v => v != null))) : RM(x.harga);
   const KDv = (T.kenderaan || []).filter(k => k.aktif !== false && k.id);
@@ -4377,7 +4377,7 @@ function viewTetapanApps(){
   if(tkDua) return head + akhir + kadSenarai;
   return head + akhir + kadSenarai
     + kadLatihan(T) + kadCctv() + kadTetapanAhli() + kadTerimaBayar(T) + kadQrMembers()
-    + `<div class="card"><div class="section-title"><h3>🏪 Maklumat kedai & Safari Members</h3><button class="primary" id="tkKedai">Ubah</button></div>
+    + `<div class="card"><div class="section-title"><h3>🏪 Maklumat kedai & Lion Members</h3><button class="primary" id="tkKedai">Ubah</button></div>
       <div class="muted">${esc(T.namaKedai || '')}${T.alamat ? ' · ' + esc(T.alamat) : ''}<br>Free Wash: <b>${esc(KAD.teksFreeWash || fw?.nama || 'belum dipilih')}</b> · WhatsApp: ${esc(T.whatsapp || '—')} · Waktu: ${esc(T.waktuOperasi || '—')}<br>Bay: ${esc((T.bay || []).join(', ') || '—')}</div></div>
       <details class="card" style="background:#fff7ed"><summary style="cursor:pointer;font-weight:700">♻️ Pulihkan senarai harga rasmi (asal)</summary>
         <p class="muted">Gunakan <b>hanya</b> jika mahu membuang semua perubahan harga & kembali kepada senarai harga rasmi asal (${HARGA_RASMI.pakej.length} pakej & ${HARGA_RASMI.addon.length} add-on). <b>Semua pakej, add-on & jenis kenderaan yang telah diubah akan DIGANTI.</b> Untuk simpan perubahan harga, guna butang <b>Ubah → SIMPAN</b> pada kad di atas.</p>
@@ -4585,11 +4585,11 @@ function pasangTetapanApps(){
 }
 
 
-// ---------- ⭐ Tetapan Safari Members (semua cawangan): tetapan_ahli/kad ----------
+// ---------- ⭐ Tetapan Lion Members (semua cawangan): tetapan_ahli/kad ----------
 const senaraiPakejSemua = () => { const m = new Map(); [...(tetapanKaunter.pakej || []), ...HARGA_RASMI.pakej].forEach(p => { if(p?.id && p.aktif !== false && !m.has(p.id)) m.set(p.id, p); }); return [...m.values()]; };
 function kadTetapanAhli(){
   const pk = senaraiPakejSemua(), nm = id => pk.find(p => p.id === id)?.nama || id;
-  return `<div class="card"><div class="section-title"><h3>⭐ Tetapan Safari Members (kad loyalti)</h3><button class="primary" id="taUbah">Ubah</button></div>
+  return `<div class="card"><div class="section-title"><h3>⭐ Tetapan Lion Members (kad loyalti)</h3><button class="primary" id="taUbah">Ubah</button></div>
     <p class="muted" style="margin-top:0">Digunakan di semua apps & kedua-dua cawangan.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
       <div class="notice" style="margin:0"><b>${KAD.saiz} cop</b> sekad · Free Wash pada cop ke-<b>${KAD.ganjaranPada.join(' & ke-')}</b></div>
@@ -4599,7 +4599,7 @@ function kadTetapanAhli(){
 }
 function borangTetapanAhli(){
   const pk = senaraiPakejSemua();
-  bukaModal(`<div class="section-title"><h3>⭐ Tetapan Safari Members</h3><button class="small" id="mTutup">✕</button></div>
+  bukaModal(`<div class="section-title"><h3>⭐ Tetapan Lion Members</h3><button class="small" id="mTutup">✕</button></div>
     <div class="two"><div><label>Bilangan cop sekad</label><input id="taSaiz" type="number" min="2" max="20" value="${KAD.saiz}"></div>
       <div><label>Free Wash pertama pada cop ke-</label><input id="taG1" type="number" min="1" max="20" value="${KAD.ganjaranPada[0]}"></div></div>
     <p class="muted" style="margin:2px 0 0">Free Wash kedua diberi pada cop terakhir (cop ke-<span id="taAkhir">${KAD.saiz}</span>), kemudian kad bermula semula.</p>
@@ -4630,7 +4630,7 @@ function borangTetapanAhli(){
     try{
       await setDoc(doc(store, 'tetapan_ahli', 'kad'), d);
       await Promise.all(CAW.map(c => setDoc(doc(store, 'lionsafari', c.id, 'tetapan', 'umum'), {pakejFreeWash: d.pakejFreeWash}, {merge: true})));
-      tutupModal(); toast('✅ Tetapan Safari Members disimpan — terus digunakan di semua apps');
+      tutupModal(); toast('✅ Tetapan Lion Members disimpan — terus digunakan di semua apps');
     }catch(e){ $('#taSimpan').disabled = false; toast('⚠ ' + (e.code || e.message)); }
   };
 }
@@ -4676,25 +4676,25 @@ function borangTerimaBayar(){
   };
 }
 
-// ---------- 📱 QR Safari Members (umum): bayar tanpa tempahan, daftar ahli, log masuk, pasang apps ----------
+// ---------- 📱 QR Lion Members (umum): bayar tanpa tempahan, daftar ahli, log masuk, pasang apps ----------
 const urlMembers = (bayar = false) => `https://alamhayyat20-collab.github.io/Mama-lion-hub/pelanggan/?c=${cawangan}${bayar ? '&buka=bayar' : ''}`;
 const qrMembers = (bayar = false) => new URL(`../pelanggan/qr/qr-${cawangan}${bayar ? '-bayar' : ''}.png`, location.href).href;
 function kadQrMembers(){
-  return `<div class="card"><div class="section-title"><h3>📱 QR Safari Members — ${esc(namaCawangan())}</h3><div class="row"><button class="primary" id="qrPoster">🖨 Cetak poster QR</button><button class="small" id="qrSalin">📋 Salin pautan</button></div></div>
+  return `<div class="card"><div class="section-title"><h3>📱 QR Lion Members — ${esc(namaCawangan())}</h3><div class="row"><button class="primary" id="qrPoster">🖨 Cetak poster QR</button><button class="small" id="qrSalin">📋 Salin pautan</button></div></div>
     <p class="muted" style="margin-top:0">Untuk orang ramai: imbas untuk <b>bayar cucian tanpa tempahan</b>, <b>daftar ahli percuma</b>, <b>log masuk ahli</b> (no. telefon + no. kenderaan) & <b>pasang apps</b>.</p>
     <div class="row" style="gap:16px;align-items:flex-start">
-      <div style="text-align:center"><img src="${qrMembers()}" style="width:170px;border:1px solid #e2e8f0;border-radius:12px"><br><b>Safari Members</b><br><a href="${qrMembers()}" download="QR-SafariMembers-${cawangan}.png">⬇ Muat turun</a></div>
+      <div style="text-align:center"><img src="${qrMembers()}" style="width:170px;border:1px solid #e2e8f0;border-radius:12px"><br><b>Lion Members</b><br><a href="${qrMembers()}" download="QR-SafariMembers-${cawangan}.png">⬇ Muat turun</a></div>
       <div style="text-align:center"><img src="${qrMembers(true)}" style="width:170px;border:1px solid #e2e8f0;border-radius:12px"><br><b>Bayar terus</b><br><a href="${qrMembers(true)}" download="QR-Bayar-${cawangan}.png">⬇ Muat turun</a></div></div></div>`;
 }
 function cetakPosterMembers(){
   const T = tetapanKaunter, logo = new URL(cawangan === 'lion-king' ? 'logo-lionking.jpg' : 'logo-mamalion.jpg', location.href).href, syiling = new URL('../pelanggan/syiling.png', location.href).href;
   const w = tetingkapCetak();
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Poster Safari Members ${esc(namaCawangan())}</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f2d1e;margin:0;text-align:center}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Poster Lion Members ${esc(namaCawangan())}</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f2d1e;margin:0;text-align:center}
     .atas{display:flex;align-items:center;justify-content:center;gap:14px}.atas img{height:80px}h1{font-size:42px;margin:6px 0 0;letter-spacing:3px}.sub{color:#475569;font-size:17px;margin-bottom:8px}
     .qr{width:330px;border:5px solid #14532d;border-radius:22px;padding:8px}.senarai{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;max-width:600px;margin:14px auto}
     .senarai div{border:2px solid #e2e8f0;border-radius:14px;padding:10px 12px;font-size:15px}.senarai b{display:block;font-size:17px;color:#14532d}
     .bawah{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:10px;border-top:2px dashed #94a3b8;padding-top:12px}.bawah img{width:150px}</style></head><body>${BAR_KEMBALI_CETAK}
-    <div class="atas"><img src="${logo}"><img src="${syiling}"></div><h1>SAFARI MEMBERS</h1><div class="sub">${esc(T.namaKedai || namaCawangan())} — imbas dengan kamera telefon</div>
+    <div class="atas"><img src="${logo}"><img src="${syiling}"></div><h1>LION MEMBERS</h1><div class="sub">${esc(T.namaKedai || namaCawangan())} — imbas dengan kamera telefon</div>
     <img class="qr" src="${qrMembers()}">
     <div class="senarai"><div><b>💳 Bayar cucian</b>Tanpa tempahan — masukkan no. kenderaan, imbas QR bank & muat naik resit.</div>
       <div><b>⭐ Daftar ahli percuma</b>Kumpul cop setiap cucian. Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = Free Wash!</div>
@@ -4862,7 +4862,7 @@ function borangKedai(){
     <label>Alamat</label><input id="kdAlamat" value="${esc(T.alamat||'')}">
     <div class="two"><div><label>Telefon</label><input id="kdTel" value="${esc(T.telefon||'')}"></div><div><label>No. WhatsApp (untuk pelanggan)</label><input id="kdWa" value="${esc(T.whatsapp||'')}" placeholder="0123456789"></div></div>
     <label>Nota bawah resit</label><input id="kdNota" value="${esc(T.notaResit||'')}">
-    <label>Pakej Free Wash (Safari Members)</label><select id="kdFW">${pk.map(p => `<option value="${esc(p.id)}" ${p.id===T.pakejFreeWash?'selected':''}>${esc(p.nama)} — ${RM(p.harga)}</option>`).join('')}</select>
+    <label>Pakej Free Wash (Lion Members)</label><select id="kdFW">${pk.map(p => `<option value="${esc(p.id)}" ${p.id===T.pakejFreeWash?'selected':''}>${esc(p.nama)} — ${RM(p.harga)}</option>`).join('')}</select>
     <label>✍️ Teks Free Wash (dipaparkan kepada pelanggan & kaunter — semua cawangan)</label><input id="kdTeksFW" value="${esc(KAD.teksFreeWash || '')}" placeholder="cth: Cuci Luar & Dalam + Silicone Tyre (semua jenis kenderaan)" maxlength="120">
     <div class="muted" style="font-size:12px">Kosongkan untuk guna nama pakej di atas.</div>
     <label>Waktu operasi</label><input id="kdWaktu" value="${esc(T.waktuOperasi||'')}" placeholder="cth Setiap hari 9 pagi – 12 malam">
@@ -5005,7 +5005,7 @@ function pasangKomisen(){
 }
 
 // ================================================================
-// PELANGGAN — Safari Members (dikongsi kedua-dua cawangan)
+// PELANGGAN — Lion Members (dikongsi kedua-dua cawangan)
 // ================================================================
 let ahliSemua = null, plCari = '', plMuat = false;
 const pautanKad = token => new URL('../pelanggan/#k=' + token, location.href).href;
@@ -5015,7 +5015,7 @@ const MP = modulPelanggan({store, fs: {collection, doc, getDoc, getDocs, setDoc,
 async function muatAhli(){
   plMuat = true; refresh();
   try{ const s = await getDocs(collection(store, 'ahli')); ahliSemua = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (b.daftarMasa||0) - (a.daftarMasa||0)); }
-  catch(e){ ahliSemua = []; toast('⚠ ' + (e.code === 'permission-denied' ? 'Firestore Rules belum dikemas kini untuk Safari Members' : e.message)); }
+  catch(e){ ahliSemua = []; toast('⚠ ' + (e.code === 'permission-denied' ? 'Firestore Rules belum dikemas kini untuk Lion Members' : e.message)); }
   plMuat = false; refresh();
 }
 function viewPelanggan(){
@@ -5025,8 +5025,8 @@ function viewPelanggan(){
   return htmlKadBaru() + (lama ? `<div class="card muted noprint">📋 Rekod lama belum terima kad: <b>${lama}</b> — boleh dihantar melalui 📲 Hebahan atau senarai 📋 Belum terima kad di kaunter (tarikh akhir pindah kad lama 31 Dis 2026).</div>` : '') + viewPelangganAsal();
 }
 function viewPelangganAsal(){
-  if(ahliSemua === null && !plMuat){ setTimeout(muatAhli); return '<div class="card muted">Memuatkan Safari Members…</div>'; }
-  if(!ahliSemua) return '<div class="card muted">Memuatkan Safari Members…</div>';
+  if(ahliSemua === null && !plMuat){ setTimeout(muatAhli); return '<div class="card muted">Memuatkan Lion Members…</div>'; }
+  if(!ahliSemua) return '<div class="card muted">Memuatkan Lion Members…</div>';
   const kini = Date.now(), awalBulan = new Date(bulan + '-01T00:00:00').getTime();
   const k = ahliSemua.map(a => ({a, k: keadaanKad(a, kini)}));
   const fwBulan = orderBulan.filter(o => o.freeWash && o.status === 'Selesai');
@@ -5041,7 +5041,7 @@ function viewPelangganAsal(){
       <div class="card"><div class="muted">Ahli baru ${fmtBulan(bulan)}</div><div class="metric">${ahliSemua.filter(a => (a.daftarMasa||0) >= awalBulan && (a.daftarMasa||0) < awalBulan + 31*864e5 && new Date(a.daftarMasa).toISOString().slice(0,7) === bulan).length}</div></div>
       <div class="card"><div class="muted">Free Wash belum ditebus</div><div class="metric">${sum(k, x => x.k.freeWash.length)}</div></div>
       <div class="card"><div class="muted">Free Wash ditebus (${esc(namaCawangan())}, ${fmtBulan(bulan)})</div><div class="metric">${fwBulan.length}</div><div class="muted">nilai ${RM(sum(fwBulan, o => o.freeWash?.nilai))}</div></div></div>
-    <div class="card"><div class="section-title"><h3>⭐ Safari Members</h3><div class="row"><button class="small" id="plMuat">↻ Muat semula</button><button class="small" id="plCsv">⬇ CSV</button></div></div>
+    <div class="card"><div class="section-title"><h3>⭐ Lion Members</h3><div class="row"><button class="small" id="plMuat">↻ Muat semula</button><button class="small" id="plCsv">⬇ CSV</button></div></div>
     <input id="plCari" data-kekal="1" placeholder="🔍 Cari nama, telefon, plat atau kod ahli" value="${esc(plCari)}">
     <p class="muted" style="margin-top:0">Kad: ${KAD.saiz} cop · cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = 1 Free Wash · luput 12 bulan. Ahli dikongsi Mama Lion & Lion King.</p>
     <div id="plList">${senaraiAhliHtml(l)}</div></div>` + kadRekodLama();
@@ -5051,8 +5051,8 @@ let metaLama;
 function kadRekodLama(){
   if(metaLama === undefined){ metaLama = null; getDoc(doc(store, 'pelanggan_lama', '_meta')).then(s => { metaLama = s.exists() ? s.data() : false; if(tab === 'Pelanggan') refresh(); }).catch(() => { metaLama = false; }); }
   return `<div class="card noprint"><div class="section-title"><h3>🕘 Rekod pelanggan lama</h3></div>
-    ${metaLama ? `<div class="muted">${Number(metaLama.plat || 0).toLocaleString('en-MY')} plat · ${metaLama.ahli || 0} jadi Safari Members · dari ${esc(metaLama.sumber || '')} · diimport ${new Date(metaLama.masa).toLocaleString('en-GB')} oleh ${esc(metaLama.oleh || '')}</div>` : '<div class="muted">Belum ada rekod lama diimport.</div>'}
-    <p class="muted" style="margin:6px 0">Bila plat ditaip di kaunter / Apps Pekerja, maklumat pelanggan lama dipaparkan & dicadangkan daftar Safari Members.</p>
+    ${metaLama ? `<div class="muted">${Number(metaLama.plat || 0).toLocaleString('en-MY')} plat · ${metaLama.ahli || 0} jadi Lion Members · dari ${esc(metaLama.sumber || '')} · diimport ${new Date(metaLama.masa).toLocaleString('en-GB')} oleh ${esc(metaLama.oleh || '')}</div>` : '<div class="muted">Belum ada rekod lama diimport.</div>'}
+    <p class="muted" style="margin:6px 0">Bila plat ditaip di kaunter / Apps Pekerja, maklumat pelanggan lama dipaparkan & dicadangkan daftar Lion Members.</p>
     <input id="plLamaCari" placeholder="🔍 Semak plat dalam rekod lama (cth CEF2000)"><div id="plLamaHasil"></div>
     <label class="small" style="display:inline-block;cursor:pointer;margin-top:8px;padding:10px 12px;background:#e2e8f0;border-radius:10px">📥 Import fail pelanggan lama (.json)<input type="file" id="plLamaFail" accept=".json,application/json" data-pf-abai style="display:none"></label>
     <div id="plLamaStatus" class="muted"></div></div>`;
@@ -5069,7 +5069,7 @@ async function importLama(fl){
   let D; try{ D = JSON.parse(await fl.text()); }catch(_){ return toast('⚠ Fail tidak sah (bukan JSON)'); }
   if(!D?.lama || !Array.isArray(D.ahli)) return toast('⚠ Format fail pelanggan lama tidak dikenali');
   const shard = Object.entries(D.lama), nPlat = shard.reduce((t, [, m]) => t + Object.keys(m).length, 0);
-  if(!confirm(`Import pelanggan lama?\n\n• ${nPlat.toLocaleString('en-MY')} plat → Rekod pelanggan lama\n• ${D.ahli.length} pelanggan ada no. telefon → Safari Members (promosi WhatsApp: tidak)\n\nSumber: ${D.sumber || fl.name}`)) return;
+  if(!confirm(`Import pelanggan lama?\n\n• ${nPlat.toLocaleString('en-MY')} plat → Rekod pelanggan lama\n• ${D.ahli.length} pelanggan ada no. telefon → Lion Members (promosi WhatsApp: tidak)\n\nSumber: ${D.sumber || fl.name}`)) return;
   try{
     for(let i = 0; i < shard.length; i += 50){
       const b = writeBatch(store);
@@ -5079,7 +5079,7 @@ async function importLama(fl){
     }
     let baru = 0, gabung = 0;
     for(const [i, a] of D.ahli.entries()){
-      st(`⏳ Safari Members: ${i + 1}/${D.ahli.length}…`);
+      st(`⏳ Lion Members: ${i + 1}/${D.ahli.length}…`);
       const ada = await getDoc(doc(store, 'ahli_telefon', a.telefon));
       let token = ada.exists() ? ada.data().token : null;
       if(token && (await getDoc(doc(store, 'ahli', token))).exists()){
@@ -5214,7 +5214,7 @@ function borangPromosi(id){
       <label>Tajuk besar</label><input id="kdTajuk" data-kekal="1" value="${esc(kd.tajuk || p.tajuk || '')}" placeholder="cth: CUCIAN AKHIR TAHUN">
       <label>Sub-tajuk</label><textarea id="kdSub" data-kekal="1" rows="2" placeholder="cth: Sambut 2027 dengan kereta berkilat">${esc(kd.sub)}</textarea>
       <label>Tawaran (jalur emas)</label><textarea id="kdTawaran" data-kekal="1" rows="2" placeholder="cth: Promo A RM45 sahaja">${esc(kd.tawaran)}</textarea>
-      <label>Nota kecil (bawah)</label><input id="kdNota" data-kekal="1" value="${esc(kd.nota)}" placeholder="cth: Sah hingga 31 Disember 2026 · Ahli Safari Members">
+      <label>Nota kecil (bawah)</label><input id="kdNota" data-kekal="1" value="${esc(kd.nota)}" placeholder="cth: Sah hingga 31 Disember 2026 · Ahli Lion Members">
       <label class="row" style="font-weight:400"><input type="checkbox" id="kdAnim" ${kd.animasi !== false ? 'checked' : ''} style="width:22px;height:22px;margin:0"> ✨ Animasi (kilauan emas, lencana berdenyut)</label>
       <div class="muted" style="font-size:12px;margin:8px 0 4px">Pratonton (seperti dalam Apps Pelanggan):</div>
       <div id="kdPrev" style="max-width:300px;margin:0 auto;border-radius:16px;overflow:hidden"></div>

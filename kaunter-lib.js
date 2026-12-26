@@ -1,11 +1,11 @@
 // =====================================================================
 // kaunter-lib.js — operasi kaunter dikongsi oleh Lion Safari V2 & Apps Pekerja (kuasa 💳 Kaunter)
-//   status order, bayaran, jualan harian ke Akaun, cop Safari Members,
+//   status order, bayaran, jualan harian ke Akaun, cop Lion Members,
 //   status kenderaan untuk Apps Pelanggan, tempahan dari Apps Pelanggan
 // ctx = {store, fs:{collection, doc, query, where, getDoc, getDocs, setDoc, updateDoc, deleteDoc, runTransaction, serverTimestamp},
 //        pengguna: () => nama, tanda: () => ({olehId, olehCaw}) }   (tanda: Apps Pekerja sahaja)
 // =====================================================================
-import { tambahCop, gunaFreeWash, pulangFreeWash, dataStatus, KAD, dataAwam, normPlat, hariOperasi } from './safari-lib.js?v=2026.12.26-3';
+import { tambahCop, gunaFreeWash, pulangFreeWash, dataStatus, KAD, dataAwam, normPlat, hariOperasi } from './safari-lib.js?v=2026.12.26-4';
 
 const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
 const pad = (n, l = 2) => String(n).padStart(l, '0');
@@ -55,7 +55,7 @@ export function kaunter(ctx){
     }catch(e){ console.error(e); throw new Error('Bayaran disimpan, tetapi jualan gagal dihantar ke Akaun: ' + (e.code || e.message)); }
   }
 
-  // Cop Safari Members selepas bayaran (bukan Free Wash)
+  // Cop Lion Members selepas bayaran (bukan Free Wash)
   async function beriCop(o, c){
     if(!o?.ahli || o.freeWash || o.pakejId === 'bike-wash') return '';
     const ref = fs.doc(store, 'ahli', o.ahli.id);
@@ -79,9 +79,9 @@ export function kaunter(ctx){
   }
 
   // Bayaran biasa (Free Wash & diskaun melebihi had: di kaunter V2 dengan PIN)
-  async function bayar(o, c, {kaedah, rujukan = '', bukti = '', diterima = 0, diskaun = 0, diskaunLulus = ''}){
+  async function bayar(o, c, {kaedah, rujukan = '', bukti = '', diterima = 0, diskaun = 0, diskaunLulus = '', terimaBaik = null}){
     const t = hariIni(), jumlah = Math.max(0, r2((Number(o.jumlahKasar) || 0) - (Number(diskaun) || 0)));
-    const data = {bayar: {kaedah, rujukan, bukti, diterima: kaedah === 'Tunai' ? (diterima || jumlah) : 0, baki: kaedah === 'Tunai' ? Math.max(0, r2((diterima || jumlah) - jumlah)) : 0},
+    const data = {bayar: {kaedah, rujukan, bukti, diterima: kaedah === 'Tunai' ? (diterima || jumlah) : 0, baki: kaedah === 'Tunai' ? Math.max(0, r2((diterima || jumlah) - jumlah)) : 0, ...(terimaBaik ? {terimaBaik} : {})},
       diskaun: Number(diskaun) || 0, diskaunLulus, jumlah, status: 'Selesai', aktif: false, tarikhBayar: t, bulanBayar: t.slice(0,7),
       dibayarOleh: ctx.pengguna(), masaBayar: Date.now(), ...T()};
     await fs.updateDoc(fs.doc(col(c, 'order'), o.id), data);
@@ -94,7 +94,7 @@ export function kaunter(ctx){
   }
 
   // 🎁 Tebus Free Wash (Apps Pekerja, kuasa 🎁 — disahkan dengan PIN sendiri): guna Free Wash ahli & selesaikan order
-  async function tebusFW(o, c, {kaedah = 'Tunai', rujukan = '', bukti = '', diterima = 0, lulus = '', lulusId = ''}){
+  async function tebusFW(o, c, {kaedah = 'Tunai', rujukan = '', bukti = '', diterima = 0, lulus = '', lulusId = '', terimaBaik = null}){
     if(!o?.freeWash?.fwId || !o?.ahli?.id) throw new Error('Order ini bukan order Free Wash ahli');
     const ref = fs.doc(store, 'ahli', o.ahli.id);
     await fs.runTransaction(store, async tx => {
@@ -104,7 +104,7 @@ export function kaunter(ctx){
       if(r.data) tx.update(ref, {...r.data, ...T()});
     });
     const t = hariIni(), jumlah = r2(Number(o.jumlahKasar) || 0);
-    const data = {bayar: {kaedah, rujukan, bukti, diterima: kaedah === 'Tunai' ? (diterima || jumlah) : 0, baki: kaedah === 'Tunai' ? Math.max(0, r2((diterima || jumlah) - jumlah)) : 0},
+    const data = {bayar: {kaedah, rujukan, bukti, diterima: kaedah === 'Tunai' ? (diterima || jumlah) : 0, baki: kaedah === 'Tunai' ? Math.max(0, r2((diterima || jumlah) - jumlah)) : 0, ...(terimaBaik ? {terimaBaik} : {})},
       diskaun: 0, diskaunLulus: '', jumlah, status: 'Selesai', aktif: false, tarikhBayar: t, bulanBayar: t.slice(0,7),
       dibayarOleh: ctx.pengguna(), masaBayar: Date.now(), freeWash: {...o.freeWash, lulus, lulusId}, ...T()};
     try{ await fs.updateDoc(fs.doc(col(c, 'order'), o.id), data); }

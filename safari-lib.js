@@ -1,5 +1,5 @@
 // =====================================================================
-// safari-lib.js — Safari Members (loyalty card) dikongsi oleh
+// safari-lib.js — Lion Members (loyalty card) dikongsi oleh
 // Lion Safari V2 (kaunter), Akaun dan Apps Pelanggan.
 //
 // Peraturan kad (ditetapkan pemilik):
@@ -13,7 +13,7 @@
 //       ahli/{token}/sejarah/{orderId}
 // =====================================================================
 
-// Tetapan kad loyalti (lalai). Nilai sebenar dari tetapan_ahli/kad (diedit di Apps Akaun → Tetapan Apps → Safari Members).
+// Tetapan kad loyalti (lalai). Nilai sebenar dari tetapan_ahli/kad (diedit di Apps Akaun → Tetapan Apps → Lion Members).
 // Hari Operasi: kedai buka hingga 12 malam — transaksi 00:00–03:59 dikira hari operasi sebelumnya.
 export const POTONG_JAM = 4;
 const isoT = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -60,8 +60,29 @@ function rawak(n, abjad = ABJAD){
 export const buatToken = () => rawak(24, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789');
 export const buatKod = () => 'SM' + rawak(6);
 
-export function ahliBaru({nama, telefon, plat = [], kenderaan = [], emel = '', tarikhLahir = '', cawanganUtama = '', setujuPromosi = false, oleh = 'pelanggan'}){
+// Notis persetujuan & akuan pelanggan dalam Order Baru (diluluskan Dato' 26 Dis 2026)
+export const NOTIS_SETUJU_VERSI = '2026-12-26';
+export const NOTIS_SETUJU = 'Dengan memberi no. telefon, pelanggan bersetuju didaftar sebagai Lion Members dan menerima kad ahli & makluman daripada Mama Lion / Lion King melalui WhatsApp.';
+export const AKUAN_VERSI = '2026-12-26';
+export const AKUAN_TEKS = 'Akuan pelanggan: Saya telah memeriksa keadaan kenderaan dan mengeluarkan barang berharga. Mama Lion / Lion King menjalankan servis cucian sahaja dan tidak memeriksa keadaan atau barang dalam kenderaan secara terperinci. Calar, kecacatan atau kerosakan yang sedia ada sebelum servis bukan tanggungjawab kami. Sebarang aduan hendaklah dibuat sebelum kenderaan meninggalkan premis.';
+export const AKUAN_RESIT = {
+  ms: 'Akuan: Pelanggan telah memeriksa kenderaan & mengeluarkan barang berharga. Kami menjalankan servis cucian sahaja; kerosakan sedia ada bukan tanggungjawab kami. Aduan sebelum kenderaan meninggalkan premis.',
+  en: 'Declaration: Customer has checked the vehicle & removed valuables. We provide washing services only; pre-existing damage is not our responsibility. Complaints before the vehicle leaves the premises.'};
+export const TERIMA_BAIK = 'Pelanggan sahkan kenderaan diterima dalam keadaan baik';
+export const rekodAkuan = oleh => ({v: AKUAN_VERSI, masa: Date.now(), oleh: String(oleh || '')});
+// Blok borang Order Baru: notis persetujuan (pelanggan baharu sahaja) & akuan wajib (semua order)
+const KOTAK_ = 'display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13.5px;line-height:1.35;cursor:pointer';
+export const htmlNotisSetuju = ({promo = true} = {}) => `<div class="notis-setuju" style="margin:8px 0;padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;font-size:13px;line-height:1.4">
+    ⭐ <b>Pelanggan baharu — didaftar automatik sebagai Lion Members.</b><br>${esc_(NOTIS_SETUJU)}<br><small>Staf: maklumkan notis ini kepada pelanggan.</small>
+    <label style="${KOTAK_};color:#0f172a"><input type="checkbox" id="oTolakWA" style="width:22px;height:22px;margin:0;padding:0;flex:none"><span>Pelanggan <b>tidak mahu</b> terima WhatsApp (tetap didaftar sebagai ahli)</span></label>
+    ${promo ? `<label style="${KOTAK_};color:#0f172a"><input type="checkbox" id="oPromo" style="width:22px;height:22px;margin:0;padding:0;flex:none"><span>Pelanggan setuju terima promosi melalui WhatsApp</span></label>` : ''}</div>`;
+export const htmlAkuan = () => `<div class="notis-akuan" style="margin:8px 0;padding:10px;border-radius:10px;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;font-size:12.5px;line-height:1.4">${esc_(AKUAN_TEKS)}
+    <label style="${KOTAK_};font-weight:700"><input type="checkbox" id="oAkuan" style="width:22px;height:22px;margin:0;padding:0;flex:none"><span>Akuan dibacakan & dipersetujui pelanggan *</span></label></div>`;
+export const htmlTerimaBaik = id => `<label style="${KOTAK_};margin:10px 0;padding:10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;color:#14532d;font-weight:700"><input type="checkbox" id="${id}" style="width:22px;height:22px;margin:0;padding:0;flex:none"><span>✅ ${esc_(TERIMA_BAIK)} *</span></label>`;
+
+export function ahliBaru({nama, telefon, plat = [], kenderaan = [], emel = '', tarikhLahir = '', cawanganUtama = '', setujuPromosi = false, oleh = 'pelanggan', persetujuan = null}){
   return {kod: buatKod(), nama, telefon, emel, tarikhLahir, plat, kenderaan, cawanganUtama, setujuPromosi, setujuPDPA: true,
+    ...(persetujuan ? {persetujuan: {asas: 'telefon-order', notis: NOTIS_SETUJU_VERSI, masa: Date.now(), oleh: String(persetujuan.oleh || oleh), wa: !persetujuan.tolakWA}, setujuWA: !persetujuan.tolakWA} : {}),
     cop: [], ganjaran: 0, freeWash: [], copTerakhir: {}, kadSelesai: 0, jumlahServis: 0,
     daftarOleh: oleh, daftarMasa: Date.now(), dikemaskini: Date.now()};
 }
@@ -143,7 +164,7 @@ export function pindahKadLama(a, {bilCop = 0, tuntut1 = false, tuntut2 = false, 
 
 // ---------------- Peringkat kad: Bronze · Silver · Gold · Lion Pride ----------------
 export const PERINGKAT = {
-  bronze: {id: 'bronze', nama: 'Lion Bronze', pendek: 'BRONZE', bintang: 1, diskaun: 0, syarat: 'Automatik bila daftar Safari Members',
+  bronze: {id: 'bronze', nama: 'Lion Bronze', pendek: 'BRONZE', bintang: 1, diskaun: 0, syarat: 'Automatik bila daftar Lion Members',
     faedah: ['Kad cop digital: 1 cop setiap cucian pakej layak', 'Cop ke-5 & ke-10 = FREE WASH', 'Sejarah cucian & resit digital', 'Promosi & tawaran ahli melalui WhatsApp', 'Sah di Mama Lion & Lion King'],
     slogan: 'Terima kasih kerana memilih kami.', sign: 'emas'},
   silver: {id: 'silver', nama: 'Lion Silver', pendek: 'SILVER', bintang: 2, diskaun: 10, min: {cucian: 12, rm: 600}, syarat: '≥ 12 cucian ATAU belanja ≥ RM600 dalam 12 bulan',
@@ -411,5 +432,5 @@ export function htmlRekodLama(x, {daftar = true} = {}){
   return `<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;color:#0f172a">
     <b>🕘 Pelanggan lama sejak ${e(blnThn(x.d1))}</b>${x.co ? ' · 🏢 Syarikat' : ''}<br>
     ${x.n ? `👤 ${e(x.n)} · ` : ''}${x.m ? `🚗 ${e(x.m)} · ` : ''}belanja <b>RM${Math.round(x.inv || 0).toLocaleString('en-MY')}</b>${x.d2 && x.d2 !== x.d1 ? ` · terakhir ${e(blnThn(x.d2))}` : ''}${x.nota ? ` · ${e(x.nota)}` : ''}
-    ${daftar ? '<div style="margin-top:4px;color:#1d4ed8;font-weight:700">⭐ Belum ahli — minta no. telefon & daftar Safari Members.</div>' : ''}</div>`;
+    ${daftar ? '<div style="margin-top:4px;color:#1d4ed8;font-weight:700">⭐ Belum ahli — minta no. telefon & daftar Lion Members.</div>' : ''}</div>`;
 }
