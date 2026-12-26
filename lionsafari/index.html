@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.26-1">
+<meta name="app-versi" content="2026.12.26-2">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -213,9 +213,9 @@ import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.16-1';
 import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.20-1';
 import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.17-2';
 import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.05-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.22-1';
+import { modulPelanggan, teksKadAhli, rekodKadDihantar, NAMA_PROGRAM } from '../pelanggan-lib.js?v=2026.12.26-2';
 import { ringkasanAhli, senaraiHampirFW } from '../mcp-kaunter/ringkasan-ahli.js?v=2026.12.22-1';   // 📊 Dashboard Safari Members (sama dengan laporan Claude)
-import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.05-1';
+import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.26-2';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.05-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.05-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
@@ -1062,9 +1062,9 @@ const urlDaftarAhli = () => new URL('../pelanggan/?c=' + cawangan, location.href
 function jemputWA(x){
   const caw = infoCaw().nama;
   const teks = x.jenis === 'kad'
-    ? `Salam ${x.nama || ''}, ini kad digital Safari Members anda (${x.kod || ''}) — ${caw} Premium Car Wash.\nBuka & pasang apps: ${x.pautan}\n\nSetiap cucian berbayar = 1 cop. Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = FREE WASH!`
+    ? teksKadAhli({nama: x.nama || '', kod: x.kod || '', pautan: x.pautan, kedai: caw})
     : x.jenis === 'jemput'
-    ? `Salam ${x.nama || ''}, terima kasih kerana memilih ${caw} Premium Car Wash 🦁\n\nJom sertai *Safari Members* — kad cop digital PERCUMA:\n⭐ Setiap cucian berbayar = 1 cop\n🎁 Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = FREE WASH\n🏅 Naik taraf ke Lion Silver & Gold untuk diskaun ahli\n\nDaftar di sini: ${urlDaftarAhli()}`
+    ? `Salam ${x.nama || ''}, terima kasih kerana memilih ${caw} Premium Car Wash 🦁\n\nJom sertai *${NAMA_PROGRAM}* — kad cop digital PERCUMA:\n⭐ Setiap cucian berbayar = 1 cop\n🎁 Cop ke-${KAD.ganjaranPada[0]} = Free Wash 1, cop ke-${KAD.ganjaranPada[1] || KAD.saiz} = Free Wash 2\n🏅 Naik taraf ke Lion Silver & Gold untuk diskaun ahli\n\nDaftar di sini: ${urlDaftarAhli()}`
     : '';
   window.open(`https://wa.me/${normTelefon(x.telefon)}${teks ? '?text=' + encodeURIComponent(teks) : ''}`, '_blank');
   const lbl = {jemput: 'Hantar jemputan Safari Members', kad: 'Hantar kad Safari Members', wa: 'WhatsApp pelanggan'}[x.jenis] || 'WhatsApp';
@@ -1296,7 +1296,7 @@ async function semakKadAhliResit(o){
       <button class="btn-ok big" id="rHantarKad" style="width:100%;margin-top:6px">📤 HANTAR KAD SEKARANG</button></div>`;
     $('#rHantarKad').onclick = () => {
       jemputWA({jenis: 'kad', nama: a.nama, telefon: a.telefon, kod: a.kod, pautan: new URL('../pelanggan/#k=' + a.id, location.href).href});
-      updateDoc(doc(ahliCol(), a.id), {kadDihantar: {masa: Date.now(), oleh: staf ? namaPin(staf) : 'Kaunter'}}).catch(console.error);
+      updateDoc(doc(ahliCol(), a.id), {kadDihantar: rekodKadDihantar(a, {oleh: staf ? namaPin(staf) : 'Kaunter'})}).catch(console.error);
       el.innerHTML = '<div class="muted" style="margin:6px 0">✅ Kad dihantar melalui WhatsApp</div>';
     };
   }catch(e){ console.warn('semak kad ahli', e); }

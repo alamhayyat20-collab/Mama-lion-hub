@@ -26,7 +26,7 @@ export const STATUS_HB = {draf: ['📝 Draf', '#64748b'], aktif: ['▶ Aktif', '
 const BERHENTI = '\n\nBalas *BERHENTI* jika tidak mahu terima mesej promosi.';
 export const TEMPLAT_HB = {
   jemputan: {tajuk: 'Jemputan Safari Members', jenis: 'jemputan', sasaran: 'jemput',
-    mesej: 'Salam {nama} 🦁\n\nTerima kasih kerana pernah menghantar kenderaan {plat} ke {kedai}.\n\nJom sertai *Safari Members* — kad cop digital PERCUMA:\n⭐ Setiap cucian = 1 cop\n🎁 Cop ke-5 & ke-10 = FREE WASH\n\nDaftar di sini (1 minit): {pautan}' + BERHENTI},
+    mesej: 'Salam {nama} 🦁\n\nTerima kasih kerana pernah menghantar kenderaan {plat} ke {kedai}.\n\nJom sertai *Lion Members* — kad cop digital PERCUMA:\n⭐ Setiap cucian yang layak = 1 cop\n🎁 Cop ke-5 = Free Wash 1, cop ke-10 = Free Wash 2\n\nDaftar di sini (1 minit): {pautan}' + BERHENTI},
   akhirtahun: {tajuk: 'Cucian Akhir Tahun', jenis: 'promosi', sasaran: 'ahli', tamat: new Date().getFullYear() + '-12-31',
     mesej: 'Salam {nama} 🦁\n\n*CUCIAN AKHIR TAHUN* di {kedai}!\n✨ [isi tawaran — cth: Promo A RM45 sahaja]\n\nSambut tahun baru dengan kereta berkilat. Tawaran sah hingga 31 Dis.\n\nLihat promosi: {pautan}' + BERHENTI}
 };
