@@ -11,7 +11,7 @@
 //   hebahan_tel/{tel}            {henti:true, masaHenti, olehHenti} · {dijemput: masa} — senarai berhenti & sudah dijemput
 // Tiada nombor telefon disimpan dalam repo — semua dalam Firestore.
 // =====================================================================
-import { normTelefon, telefonSah, paparTelefon, normPlat } from './safari-lib.js?v=2026.12.05-1';
+import { normTelefon, telefonSah, paparTelefon, normPlat } from './safari-lib.js?v=2026.12.26-3';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hariMY = (t = Date.now()) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);   // tarikh waktu Malaysia
@@ -27,6 +27,9 @@ const BERHENTI = '\n\nBalas *BERHENTI* jika tidak mahu terima mesej promosi.';
 export const TEMPLAT_HB = {
   jemputan: {tajuk: 'Jemputan Safari Members', jenis: 'jemputan', sasaran: 'jemput',
     mesej: 'Salam {nama} 🦁\n\nTerima kasih kerana pernah menghantar kenderaan {plat} ke {kedai}.\n\nJom sertai *Lion Members* — kad cop digital PERCUMA:\n⭐ Setiap cucian yang layak = 1 cop\n🎁 Cop ke-5 = Free Wash 1, cop ke-10 = Free Wash 2\n\nDaftar di sini (1 minit): {pautan}' + BERHENTI},
+  // 📇 Kad cop fizikal lama — kaunter terima sehingga KAD_LAMA_TAMAT (31 Dis 2026); keputusan Dato' 26 Dis
+  kadlama: {tajuk: 'Kad cop lama tamat 31 Dis', jenis: 'promosi', sasaran: 'ahli', tamat: '2026-12-31',
+    mesej: 'Salam {nama} 🦁\n\nMasih ada *kad cop fizikal lama* {kedai}? Bawa ke kaunter *sebelum 31 Disember 2026* untuk dipindah ke kad digital Lion Members anda.\n\n⭐ Baki cop disambung ke kad digital\n🎁 Free Wash kad lama yang belum dituntut terus dimasukkan\n\nSelepas 31 Disember, kad lama tidak lagi diterima di kaunter.\n\nInfo lanjut: {pautan}' + BERHENTI},
   akhirtahun: {tajuk: 'Cucian Akhir Tahun', jenis: 'promosi', sasaran: 'ahli', tamat: new Date().getFullYear() + '-12-31',
     mesej: 'Salam {nama} 🦁\n\n*CUCIAN AKHIR TAHUN* di {kedai}!\n✨ [isi tawaran — cth: Promo A RM45 sahaja]\n\nSambut tahun baru dengan kereta berkilat. Tawaran sah hingga 31 Dis.\n\nLihat promosi: {pautan}' + BERHENTI}
 };
@@ -86,7 +89,7 @@ export function modulHebahanAkaun(ctx){
     };
     return `<div class="card"><div class="section-title"><h3>📲 Hebahan WhatsApp</h3></div>
         <p class="muted" style="margin-top:0">Cipta kempen di sini → <b>Jana senarai</b> → <b>Aktifkan</b>. Pekerja berkuasa 📲 menghantar dari <b>Kaunter → Safari Members → Hebahan</b> menggunakan WhatsApp kedai, satu demi satu (Hantar Berturut). Setiap mesej ada pilihan BERHENTI; nombor yang minta berhenti tidak akan dihantar lagi.</p>
-        <div class="row" style="flex-wrap:wrap;gap:8px"><button class="primary" data-hbbaru="jemputan">💌 Jemputan Safari Members</button><button class="primary" data-hbbaru="akhirtahun">✨ Cucian Akhir Tahun</button><button data-hbbaru="kosong">+ Kempen kosong</button></div>
+        <div class="row" style="flex-wrap:wrap;gap:8px"><button class="primary" data-hbbaru="jemputan">💌 Jemputan Safari Members</button>${hariMY() <= '2026-12-31' ? '<button class="primary" data-hbbaru="kadlama">📇 Kad lama tamat 31 Dis</button>' : ''}<button class="primary" data-hbbaru="akhirtahun">✨ Cucian Akhir Tahun</button><button data-hbbaru="kosong">+ Kempen kosong</button></div>
         <div class="notice" style="margin-top:10px;font-size:13px">⚠ Nombor kedai boleh disekat WhatsApp jika ramai penerima tekan <i>Report / Block</i>. Mulakan dengan had <b>50 sehari</b>, mesej peribadi ({nama}, {plat}) & naikkan perlahan-lahan.</div></div>
       ${sibuk ? `<div class="card notice">⏳ ${esc(sibuk)}</div>` : ''}
       ${senarai.map(kad).join('') || '<div class="card muted">Belum ada kempen.</div>'}`;
