@@ -1,0 +1,83 @@
+name: "⬆ Naik Taraf"
+description: Idea baharu atau penambahbaikan
+title: "[NAIK TARAF] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **⚠ Borang ini boleh dibaca oleh sesiapa sahaja.** Jangan masukkan nama, telefon, no. plat, IC, gaji, jumlah jualan, maklumat peserta OBB, kata laluan atau tangkapan skrin yang ada data ini. Perkara sulit dihantar terus kepada Dato'.
+  - type: dropdown
+    id: apps
+    attributes:
+      label: Apps
+      options:
+        - Pentadbiran
+        - Kaunter
+        - Geng Lion (Apps Pekerja)
+        - Lion Crew
+        - Lion Parol
+        - Safari Members
+        - Lion Watch
+        - Tidak pasti
+    validations:
+      required: true
+  - type: input
+    id: menu
+    attributes:
+      label: Menu atau skrin
+      placeholder: "Contoh: Kewangan → Petty Cash"
+  - type: dropdown
+    id: cawangan
+    attributes:
+      label: Cawangan
+      options:
+        - Kedua-dua
+        - Mama Lion
+        - Lion King
+  - type: textarea
+    id: sekarang
+    attributes:
+      label: Bagaimana ia dibuat sekarang?
+    validations:
+      required: true
+  - type: textarea
+    id: mahu
+    attributes:
+      label: Apa yang diinginkan?
+    validations:
+      required: true
+  - type: textarea
+    id: sebab
+    attributes:
+      label: Kenapa perlu dan siapa yang guna?
+    validations:
+      required: true
+  - type: textarea
+    id: kesan
+    attributes:
+      label: Apps lain yang mungkin terkesan
+    validations:
+      required: false
+  - type: textarea
+    id: siap
+    attributes:
+      label: Dianggap siap apabila
+    validations:
+      required: false
+  - type: dropdown
+    id: keutamaan
+    attributes:
+      label: Keutamaan
+      options:
+        - Biasa
+        - Segera (kerja harian tersekat)
+        - Kemudian
+    validations:
+      required: true
+  - type: textarea
+    id: kod
+    attributes:
+      label: Rujukan kod
+      description: "Diisi oleh Claude jika ada: fail, nama fungsi dan tarikh commit yang dibaca."
+    validations:
+      required: false

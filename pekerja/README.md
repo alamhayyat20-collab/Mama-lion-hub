@@ -35,3 +35,6 @@ Apps untuk telefon peribadi pekerja: kehadiran dengan selfie bercap masa + GPS, 
 
 ## Data
 `kakitangan/{cawangan}/kehadiran`, `kehadiran_gambar`, `permohonan`, `roster/{YYYY-MM-DD}`, `tetapan/umum`. Fungsi kongsi: `../pekerja-lib.js`.
+
+## 🔎 Rekod pelanggan (20 Dis 2026)
+Pekerja dengan kuasa **🔎 Sejarah** (ditanda Dato' / Datin) nampak tab **🔎 Rekod**: Sejarah pelanggan (plat / telefon) & Galeri gambar order ikut tarikh. Baca sahaja; no. telefon pelanggan disorok; setiap carian direkod dalam log harian.

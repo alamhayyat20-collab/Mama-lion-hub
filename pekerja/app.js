@@ -7,10 +7,11 @@ import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo b
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateCurrentUser } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.14-1';
+import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.20-1';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.08-1';
+import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.20-1';
 import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.16-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.17-3';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
@@ -295,7 +296,7 @@ function onErr(e){ console.error(e); toast(e.code === 'permission-denied' ? '⚠
 // Lion Parol V1.0: menu bawah Utama | Senarai | Laporan | Mesej | Profil (ikon Lucide)
 const NAV_PAROL = {Utama: 'Utama', Senarai: 'Pekerja', Laporan: 'Laporan', Mesej: 'Komunikasi'};
 let navParol = null;
-const TABS = () => PAROL ? [['Utama','layout-dashboard'], ['Senarai','users'], ['Laporan','file-text'], ['Mesej','messages-square'], ['Profil','user']] : [['Kehadiran','🕘'], ...(CREW ? [['OBB','📋']] : []), ...(CREW && PR.sayaChecker() ? [['CHECKERS','✅']] : []), ...(!CREW && kuasaParol(saya) ? [['Parol','🛡']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'penghubung') ? [['Crew','🤝']] : []), ...(adaKuasa(saya,'chat') ? [['Arahan','💬']] : []), ...(saya?.mo ? [['Order','🧾']] : []), ...((adaKuasa(saya,'kaunter') || adaKuasa(saya,'diskaun') || adaKuasa(saya,'progress') || adaKuasa(saya,'edit') || adaKuasa(saya,'freewash')) ? [['Queue', adaKuasa(saya,'kaunter') ? '💳' : adaKuasa(saya,'progress') ? '🔧' : adaKuasa(saya,'edit') ? '✏️' : adaKuasa(saya,'freewash') ? '🎁' : '🎟']] : []), ...(adaKuasa(saya,'urus') ? [['Pekerja','👥']] : []), ...((adaKuasa(saya,'tutup') || adaKuasa(saya,'semak')) ? [['Tutup','🔐']] : []), ...(pengelola(saya) ? [['Pengelola','🛠']] : []), ...(adaKuasa(saya,'bankin') ? [['Bank-in','🏦']] : []), ...(adaKuasa(saya,'belanja') ? [['Belanja','🪙']] : []), ['Harga','🏷'], ['Info','📢'], ['Mohon','📝'], ['Roster','📅'], ['Rekod','📊'], ['ID','🪪']];
+const TABS = () => PAROL ? [['Utama','layout-dashboard'], ['Senarai','users'], ['Laporan','file-text'], ['Mesej','messages-square'], ['Profil','user']] : [['Kehadiran','🕘'], ...(CREW ? [['OBB','📋']] : []), ...(CREW && PR.sayaChecker() ? [['CHECKERS','✅']] : []), ...(!CREW && kuasaParol(saya) ? [['Parol','🛡']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'penghubung') ? [['Crew','🤝']] : []), ...(adaKuasa(saya,'chat') ? [['Arahan','💬']] : []), ...(saya?.mo ? [['Order','🧾']] : []), ...((adaKuasa(saya,'kaunter') || adaKuasa(saya,'diskaun') || adaKuasa(saya,'progress') || adaKuasa(saya,'edit') || adaKuasa(saya,'freewash')) ? [['Queue', adaKuasa(saya,'kaunter') ? '💳' : adaKuasa(saya,'progress') ? '🔧' : adaKuasa(saya,'edit') ? '✏️' : adaKuasa(saya,'freewash') ? '🎁' : '🎟']] : []), ...(!CREW && !PAROL && adaKuasa(saya,'sejarah') ? [['Sejarah','🔎']] : []), ...(adaKuasa(saya,'urus') ? [['Pekerja','👥']] : []), ...((adaKuasa(saya,'tutup') || adaKuasa(saya,'semak')) ? [['Tutup','🔐']] : []), ...(pengelola(saya) ? [['Pengelola','🛠']] : []), ...(adaKuasa(saya,'bankin') ? [['Bank-in','🏦']] : []), ...(adaKuasa(saya,'belanja') ? [['Belanja','🪙']] : []), ['Harga','🏷'], ['Info','📢'], ['Mohon','📝'], ['Roster','📅'], ['Rekod','📊'], ['ID','🪪']];
 const arahanBaru = () => tugasSaya.filter(t => t.status === 'baru').length + mesejSaya.filter(m => m.dari === 'pemilik' && !m.dibaca).length;
 const memoBaru = () => infoList.filter(x => x.jenis === 'memo' && !bacaSaya.has(x.id)).length;
 function renderNav(){
@@ -317,7 +318,7 @@ function render(){
   if(tab === 'CHECKERS'){ $('#app').innerHTML = PR.viewCheckers(); PR.pasangCheckers(); return; }
   if(tab === 'OBB'){ $('#app').innerHTML = PR.viewOBB(); PR.pasangOBB(); return; }
   if(tab === 'Crew'){ $('#app').innerHTML = PR.viewCrew(); PR.pasangCrew(); return; }
-  ({Tutup:viewTutup, Pekerja:viewPekerja, Queue:viewQueue, Kehadiran:viewKehadiran, Arahan:viewArahan, Pengelola:viewPengelola, Order:viewOrder, Harga:viewHarga, Info:viewInfo, Mohon:viewMohon, Roster:viewRoster, Rekod:viewRekod, ID:viewID, 'Bank-in':viewBankin, Belanja:viewBelanjaOps})[tab]();
+  ({Sejarah:viewSejarah, Tutup:viewTutup, Pekerja:viewPekerja, Queue:viewQueue, Kehadiran:viewKehadiran, Arahan:viewArahan, Pengelola:viewPengelola, Order:viewOrder, Harga:viewHarga, Info:viewInfo, Mohon:viewMohon, Roster:viewRoster, Rekod:viewRekod, ID:viewID, 'Bank-in':viewBankin, Belanja:viewBelanjaOps})[tab]();
 }
 
 
@@ -483,6 +484,19 @@ function viewBelanjaOps(){
       boFoto = ''; $('#app').dataset.sibuk = ''; toast('✅ Belanja dihantar ke Pentadbiran'); render();
     }catch(e){ b.disabled = false; b.textContent = '🪙 Hantar ke Pentadbiran'; toast('⚠ ' + (e.code || e.message)); }
   };
+}
+
+// ---------------- 🔎 REKOD: Sejarah pelanggan & 📸 Galeri gambar order (kuasa 'sejarah', ditanda Dato' / Datin) ----------------
+const ctxRekod = () => ({store, fs: {collection, query, where, getDocs, doc, getDoc}, cawangan: saya.c, sorokTelefon: true, toast,
+  log: (t, b) => logTindakan(t, b).catch?.(() => {})});
+function viewSejarah(){
+  if(!adaKuasa(saya, 'sejarah')){ tab = 'Kehadiran'; return render(); }
+  $('#app').innerHTML = `<div class="card"><b style="font-size:17px">🔎 Rekod pelanggan & gambar</b>
+    <p class="muted" style="margin:6px 0 12px">Baca sahaja. No. telefon pelanggan disorok (PDPA). Setiap carian direkod dalam log.</p>
+    <button class="btn pri big" id="rkSejarah" style="width:100%;margin-bottom:10px">🔎 Sejarah pelanggan (no. plat / telefon)</button>
+    <button class="btn emas big" id="rkGaleri" style="width:100%">📸 Galeri gambar order ikut tarikh</button></div>`;
+  $('#rkSejarah').onclick = () => bukaSejarah(ctxRekod());
+  $('#rkGaleri').onclick = () => bukaGaleri(ctxRekod());
 }
 
 // ---------------- KAD ID STAF ----------------

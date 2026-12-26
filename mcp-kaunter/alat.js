@@ -5,6 +5,8 @@
 //         Nombor telefon disorok sebahagian. Data mod latihan (-latihan / latihan:true) diabaikan.
 // =====================================================================
 
+import { ringkasanAhli as kiraRingkasanAhli } from './ringkasan-ahli.js';
+
 export const CAWANGAN = {'mama-lion': 'Mama Lion', 'lion-king': 'Lion King'};
 export const SEMUA_CAW = Object.keys(CAWANGAN);
 const STATUS_AKTIF = ['Menunggu', 'Cuci', 'Kering', 'QC', 'Siap'];
@@ -207,4 +209,18 @@ export async function kadBelumDihantar(db, {cawangan} = {}, kini = Date.now()){
   const ikutCawangan = senaraiCaw(cawangan).map(c => ({cawangan: CAWANGAN[c] || c, ...pecah(belum.filter(a => !a.cawanganUtama || a.cawanganUtama === c))}));
   return {semasa: masaMY(kini), keseluruhanTanpaBertindih: pecah(belum), ikutCawangan,
     nota: 'Bilangan cawangan termasuk ahli tanpa cawangan utama (sama seperti butang Belum terima kad di kaunter), jadi jumlah dua cawangan boleh bertindih.'};
+}
+
+// ---------------------------------------------------------------------
+// 9) Ringkasan Safari Members (📊 sama seperti Dashboard di kaunter — bilangan sahaja, tiada nama/telefon/kod)
+//    Jumlah ahli, ahli baharu (hari ini / 7 hari / bulan ini), kad belum dihantar, aktif 30 hari vs senyap,
+//    hampir Free Wash (tinggal 1 cop), Free Wash belum ditebus & ditebus bulan ini ikut cawangan.
+export async function ringkasanAhli(db, {cawangan} = {}, kini = Date.now()){
+  let q = db.collection('ahli');
+  if(typeof q.select === 'function') q = q.select('daftarMasa', 'cawanganUtama', 'sumber', 'kadAktif', 'jumlahServis', 'cop', 'freeWash', 'lawatan', 'kadDihantar', 'daftarOleh', 'telefon', 'latihan');
+  const [s, t] = await Promise.all([q.get(), db.collection('tetapan_ahli').doc('kad').get().catch(() => null)]);
+  const kad = t?.exists ? (t.data() || {}) : {};
+  const r = kiraRingkasanAhli(s.docs.map(d => d.data()), {kini, kad});
+  if(cawangan && cawangan !== 'semua') r.ikutCawangan = r.ikutCawangan.filter(c => c.id === cawangan || c.id === 'tiada');
+  return r;
 }

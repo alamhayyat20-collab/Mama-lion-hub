@@ -501,5 +501,5 @@ export function modulPelanggan(ctx){
     }
     return bukaProfil({ahli: id});
   }
-  return {htmlKotak, pasang, bukaProfil, profilLama, cari, muatSemula: () => pastikanAhli(true), kiraBelumKad, bukaBelumKad, bukaSenaraiKadLama, aksiAhli};
+  return {htmlKotak, pasang, bukaProfil, profilLama, cari, muatSemula: () => pastikanAhli(true), semuaAhli: () => pastikanAhli(), kiraBelumKad, bukaBelumKad, bukaSenaraiKadLama, aksiAhli};
 }

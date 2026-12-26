@@ -54,6 +54,10 @@ export function binaServer(db){
     description: 'Bilangan ahli Safari Members yang didaftar di kaunter / Akaun / rekod lama tetapi kad digital belum dihantar (sama seperti butang "Belum terima kad" di kaunter), ikut cawangan: jumlah, baharu 7 hari, lewat lebih 2 jam, rekod lama MONZ. Bilangan sahaja; tiada nama, telefon atau kod ahli (PDPA).',
     inputSchema: {cawangan: cawEnum}, annotations: ro},
     balas(a => A.kadBelumDihantar(db, a)));
+  s.registerTool('ringkasan_ahli', {title: 'Ringkasan Safari Members',
+    description: 'Dashboard Safari Members (sama seperti 📊 Dashboard di kaunter): jumlah ahli ikut cawangan utama, ahli baharu hari ini / 7 hari / bulan ini, kad digital belum dihantar (dan lewat lebih 2 jam), ahli aktif 30 hari vs senyap, hampir Free Wash (tinggal 1 cop), Free Wash belum ditebus dan Free Wash ditebus bulan ini ikut cawangan. Bilangan sahaja; tiada nama, telefon atau kod ahli (PDPA).',
+    inputSchema: {cawangan: cawEnum}, annotations: ro},
+    balas(a => A.ringkasanAhli(db, a)));
   return s;
 }
 

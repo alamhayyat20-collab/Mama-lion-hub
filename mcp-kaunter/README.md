@@ -14,6 +14,7 @@ Ia **tidak boleh menulis** apa-apa: akaun servisnya hanya ada peranan `Cloud Dat
 | `status_tutup_kaunter` | Status & jumlah Tutup Kaunter (lalai 7 hari) |
 | `cari_ahli` | Ahli Safari Members ikut plat: cop, Free Wash, lawatan |
 | `kad_belum_dihantar` | Bilangan ahli yang kad digitalnya belum dihantar (sama seperti butang 📋 Belum terima kad di kaunter), ikut cawangan: jumlah, baharu 7 hari, lewat > 2 jam, rekod lama MONZ. Bilangan sahaja |
+| `ringkasan_ahli` | Ringkasan Safari Members (sama seperti 📊 Dashboard di kaunter): jumlah ahli ikut cawangan utama, ahli baharu hari ini / 7 hari / bulan ini, kad belum dihantar, aktif 30 hari vs senyap, hampir Free Wash, Free Wash belum ditebus & ditebus bulan ini. Bilangan sahaja. Logik dalam `ringkasan-ahli.js` (dikongsi dengan kaunter) |
 | `ringkasan_akaun_julat` | Dari apps Akaun: jualan, pembelian, belanja (+ petty cash keluar), untung, ikut kategori & ikut hari (maks 62 hari) |
 
 **PDPA:** token kad ahli, IC, e-mel, tarikh lahir dan butiran bayaran staf tidak pernah dipulangkan. Telefon disorok (`6012****789`). Data mod latihan diabaikan.
