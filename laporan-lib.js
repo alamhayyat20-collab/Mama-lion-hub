@@ -1,5 +1,5 @@
 import { bukaPaparan, bukaCetak, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran, simpanFail } from './paparan-lib.js?v=2026.12.05-1';
-import { hariOperasi } from './safari-lib.js?v=2026.12.05-1';
+import { hariOperasi } from './safari-lib.js?v=2026.12.26-3';
 import { KAEDAH_PENUH, kaedahBaris, padanOrder, pindaKaedahLaporan, angkaLaporan, jualanHariDariOrder } from './pembetulan-lib.js?v=2026.12.23-1';
 // =====================================================================
 // laporan-lib.js — Tutup Kaunter / Daily Sales Report (format borang manual Mama Lion & Lion King)

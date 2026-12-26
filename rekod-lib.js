@@ -2,7 +2,7 @@
 // Dikongsi oleh: Kaunter (lionsafari/), Pentadbiran (akaun/) dan Apps Pekerja (pekerja/, kuasa 🔎 'sejarah').
 // BACA SAHAJA — tiada rekod diubah. Gambar disimpan dalam Firestore: lionsafari/{cawangan}/order_gambar/{orderId}
 // (plat, emblem, calar[]) dan lionsafari/{cawangan}/foto_keadaan/{id} (gambar keadaan asal dari Queue).
-import { normPlat, paparPlat, normTelefon, hariOperasi, itemOrder } from './safari-lib.js?v=2026.12.08-1';
+import { normPlat, paparPlat, normTelefon, hariOperasi, itemOrder } from './safari-lib.js?v=2026.12.26-3';
 
 export const CAW_REKOD = [{id: 'mama-lion', nama: 'Mama Lion'}, {id: 'lion-king', nama: 'Lion King'}];
 const namaCaw = id => CAW_REKOD.find(c => c.id === id)?.nama || id;
