@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.26-4">
+<meta name="app-versi" content="2026.12.27-1">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -206,16 +206,16 @@ function tandaSnapPutus(e){
   b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b);
 }
 import { bukaPaparan, bukaCetak, kemasModal, lepasModal } from '../paparan-lib.js?v=2026.12.05-1';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK , htmlNotisSetuju, htmlAkuan, htmlTerimaBaik, rekodAkuan, AKUAN_RESIT } from '../safari-lib.js?v=2026.12.26-4';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, POTONG_JAM, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, tambahCop, batalCop, gunaFreeWash, pulangFreeWash, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, kadAktif, MEDAN_PROFIL, layakCop, peringkatAhli, BIKE_JENIS, BIKE_ASAL, hargaBikeK , htmlNotisSetuju, htmlAkuan, htmlTerimaBaik, rekodAkuan, AKUAN_RESIT } from '../safari-lib.js?v=2026.12.27-1';
 import { modulPengurusan, CSS_MODUL, avatar, fotoProfil, kadID, CSS_AVATAR, KUASA, MOHON_BUKAN_WANG, adaKuasa, ikonKuasa, PUSAT, capGambar } from '../pekerja-lib.js?v=2026.12.20-1';
-import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.26-4';
-import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.26-4';
-import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.26-4';
+import { modulTutup, CSS_TUTUP } from '../laporan-lib.js?v=2026.12.27-1';
+import { kaunter, STATUS_TEMPAHAN } from '../kaunter-lib.js?v=2026.12.27-1';
+import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.27-1';
 import { pasangSync, fmtJam } from '../sync-lib.js?v=2026.12.17-2';
 import { ESC, logoCanvas, cetakBait, pilihPrinter, lupaPrinter, sambungSemula, sudahSambung, tetapanBT, adaWebBT } from '../printer-bt.js?v=2026.12.05-1';
-import { modulPelanggan, teksKadAhli, rekodKadDihantar, NAMA_PROGRAM } from '../pelanggan-lib.js?v=2026.12.26-4';
+import { modulPelanggan, teksKadAhli, rekodKadDihantar, NAMA_PROGRAM, terapKadWa, menungguAuto } from '../pelanggan-lib.js?v=2026.12.27-1';
 import { ringkasanAhli, senaraiHampirFW } from '../mcp-kaunter/ringkasan-ahli.js?v=2026.12.22-1';   // 📊 Dashboard Lion Members (sama dengan laporan Claude)
-import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.26-4';
+import { modulHebahanKaunter } from '../hebahan-lib.js?v=2026.12.27-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.05-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER } from '../kamus-en.js?v=2026.12.05-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER], kunci: 'bahasa', tempat: '.hright', ringkas: true});
@@ -559,6 +559,7 @@ function mulaCawangan(){
   }, onErr));
   unsubAsas.push(onSnapshot(doc(col('tetapan'), 'komisen'), s => { KOMISEN = s.exists() ? (s.data().kadar || {}) : {}; }, () => {}));
   unsubAsas.push(onSnapshot(doc(store, 'tetapan_ahli', 'kad'), s => { terapTetapanKad(s.data()); }, () => {}));
+  unsubAsas.push(onSnapshot(doc(store, 'tetapan_ahli', 'kadWa'), s => { terapKadWa(s.data()); }, () => {}));   // 🤖 kad automatik (T8)
   unsubAsas.push(onSnapshot(stafCol('staf_foto'), s => { FOTO = Object.fromEntries(s.docs.map(d => [d.id, d.data().data])); segarAvatar(); }, () => {}));
   unsubAsas.push(onSnapshot(col('gambar'), s => { GAMBAR = Object.fromEntries(s.docs.map(d => [d.id, d.data().data])); if(staf) refreshLive(); }, onErr));
   unsubAsas.push(onSnapshot(tetapanRef(), s => { T = {...asalCaw(), ...(s.exists() ? s.data() : {})};
@@ -1292,6 +1293,19 @@ async function semakKadAhliResit(o){
     const sn = await getDoc(doc(ahliCol(), o.ahli.id)); if(!sn.exists()) return;
     const a = {id: sn.id, ...sn.data()}, el = $('#rKadAhli');
     if(!el || a.kadDihantar || !a.daftarOleh || a.daftarOleh === 'pelanggan' || !telefonSah(a.telefon)) return;
+    // 🤖 T8: kad dalam giliran automatik → makluman biru sahaja; butang manual sebagai sandaran (dengan pengesahan)
+    if(menungguAuto(a)){
+      el.innerHTML = `<div style="background:#eff6ff;border:2px solid #3b82f6;border-radius:10px;padding:10px;margin:8px 0"><b>🤖 Kad ${esc(NAMA_PROGRAM)} akan dihantar automatik</b>
+        <div class="muted" style="font-size:13px">${esc(a.nama || '')} · ${esc(a.kod || '')} — pelanggan akan terima WhatsApp dalam beberapa minit. Tiada tindakan diperlukan.</div>
+        <button class="small" id="rHantarKad" style="margin-top:6px">Hantar manual (jika pelanggan minta segera)</button></div>`;
+      $('#rHantarKad').onclick = () => {
+        if(!confirm(`🤖 Kad ${a.nama || ''} akan dihantar AUTOMATIK melalui WhatsApp dalam beberapa minit.\n\nHantar manual juga? (pelanggan mungkin terima 2 mesej)`)) return;
+        jemputWA({jenis: 'kad', nama: a.nama, telefon: a.telefon, kod: a.kod, pautan: new URL('../pelanggan/#k=' + a.id, location.href).href});
+        updateDoc(doc(ahliCol(), a.id), {kadDihantar: rekodKadDihantar(a, {oleh: staf ? namaPin(staf) : 'Kaunter'})}).catch(console.error);
+        el.innerHTML = '<div class="muted" style="margin:6px 0">✅ Kad dihantar melalui WhatsApp</div>';
+      };
+      return;
+    }
     el.innerHTML = `<div style="background:#fef3c7;border:2px solid #d97706;border-radius:10px;padding:10px;margin:8px 0"><b>⭐ Ahli baharu — kad digital belum dihantar</b>
       <div class="muted" style="font-size:13px">${esc(a.nama || '')} · ${esc(a.kod || '')}. Hantar sekarang supaya pelanggan dapat kad & cop.</div>
       <button class="btn-ok big" id="rHantarKad" style="width:100%;margin-top:6px">📤 HANTAR KAD SEKARANG</button></div>`;
