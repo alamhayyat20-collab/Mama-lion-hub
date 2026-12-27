@@ -312,7 +312,8 @@ let statusKend = [], unsubStatus = null, tempahanSaya = {}, unsubTp = [];
 const tetapan = {}, gambarPakej = {};
 
 // Pautan kad dari kaunter: .../pelanggan/#k=TOKEN
-const m = location.hash.match(/k=([A-Za-z0-9]{20,40})/);
+// Pautan kad dari WhatsApp automatik (butang templat Meta): .../pelanggan/?k=TOKEN — Meta hanya benarkan pemboleh ubah di hujung URL
+const m = location.hash.match(/k=([A-Za-z0-9]{20,40})/) || location.search.match(/[?&]k=([A-Za-z0-9]{20,40})(?:&|$)/);
 if(m){ LS.set('sm_token', m[1]); history.replaceState(null, '', location.pathname); }
 token = LS.get('sm_token');
 // Dibuka dari Apps Akaun: ?pelawat=1 (lihat sebagai orang ramai) atau ?lihat=TOKEN (lihat kad ahli, tidak disimpan, tiada perubahan)

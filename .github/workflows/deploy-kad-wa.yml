@@ -1,0 +1,67 @@
+name: Terbit kad-wa (Cloud Run)
+
+# Terbit perkhidmatan WhatsApp automatik kad-wa ke Cloud Run apabila
+# perubahan dalam folder kad-wa/ di-merge ke main (selepas kelulusan Dato').
+# Tetapan (AKTIF, MULA, WA_*, rahsia) TIDAK diubah di sini — ia kekal
+# seperti yang ditetapkan di Cloud Run / Secret Manager.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - kad-wa/**
+      - .github/workflows/deploy-kad-wa.yml
+  workflow_dispatch:
+
+concurrency:
+  group: kad-wa-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Ujian kad-wa
+        working-directory: kad-wa
+        run: node --test *.test.mjs
+
+      - name: Semak secret
+        id: semak
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "ada=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT belum ditambah. kad-wa tidak diterbitkan."
+          else
+            echo "ada=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: google-github-actions/auth@v2
+        if: steps.semak.outputs.ada == 'yes'
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+        if: steps.semak.outputs.ada == 'yes'
+
+      - name: Terbit ke Cloud Run (tetapan sedia ada dikekalkan)
+        if: steps.semak.outputs.ada == 'yes'
+        working-directory: kad-wa
+        run: |
+          set -euo pipefail
+          gcloud run deploy kad-wa \
+            --project lion-safari \
+            --region asia-southeast1 \
+            --source . \
+            --quiet
+          URL=$(gcloud run services describe kad-wa --project lion-safari --region asia-southeast1 --format='value(status.url)')
+          echo "Sihat: $(curl -s "$URL/sihat")"
+          gcloud run services describe kad-wa --project lion-safari --region asia-southeast1 \
+            --format='value(spec.template.spec.containers[0].env)' | tr ';' '\n' | grep -o "'name': 'AKTIF', 'value': '[^']*'" || true

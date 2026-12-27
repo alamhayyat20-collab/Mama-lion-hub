@@ -1,0 +1,16 @@
+{
+  "name": "kad-wa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hantar kad Safari Members ke WhatsApp secara automatik selepas daftar (WhatsApp Business Platform / Cloud API)",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0"
+  }
+}
