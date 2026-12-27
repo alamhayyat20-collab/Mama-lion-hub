@@ -1,11 +1,40 @@
 // =====================================================================
 // pelanggan-lib.js — 🔍 Carian Pelanggan & profil penuh (Apps Akaun: penuh · Apps Kaunter: terhad)
-// Sumber carian: Safari Members (ahli) + rekod pelanggan lama (MONZ)
+// Sumber carian: Lion Members (ahli) + rekod pelanggan lama (MONZ)
 // ctx = {store, fs:{collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, arrayUnion},
 //        mod: 'akaun'|'kaunter', buka(html), tutup(), toast, pengguna(), cawangan(), pautanKad(id),
 //        lihatKad?(a), buatOrder?(plat, ahli), tebusFW?(plat, ahli), selepasUbah?()}
 // =====================================================================
-import { normPlat, paparTelefon, normTelefon, telefonSah, keadaanKad, kadAktif, KAD, buatToken, ahliBaru, kunciMasuk, tambahCop, profilKurang, MEDAN_PROFIL, muatShardLama, muatSemuaLama, peringkatAhli, statLawatan, PERINGKAT, perluSahPeringkat, pindahKadLama, KAD_LAMA_TAMAT } from './safari-lib.js?v=2026.12.05-1';
+import { normPlat, paparTelefon, normTelefon, telefonSah, keadaanKad, kadAktif, KAD, buatToken, ahliBaru, kunciMasuk, tambahCop, profilKurang, MEDAN_PROFIL, muatShardLama, muatSemuaLama, peringkatAhli, statLawatan, PERINGKAT, perluSahPeringkat, pindahKadLama, KAD_LAMA_TAMAT } from './safari-lib.js?v=2026.12.26-4';
+
+// ---------------- 📤 Status kad digital Lion Members (Fasa 1, 26 Dis 2026) ----------------
+// ahli.kadDihantar = {masa, oleh, cara: 'manual'|'api'|'tanda', status: 'dihantar'|'sampai'|'dibaca'|'gagal', bil, sebab?}
+// Rekod lama {masa, oleh} = dihantar manual; oleh "… (tanda manual)" = ditanda tanpa mesej.
+export const NAMA_PROGRAM = 'Lion Members';
+const fmtKad = ms => { try{ return ms ? new Intl.DateTimeFormat('ms-MY', {timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false}).format(ms) : ''; }catch(_){ return ''; } };
+export function statusKad(a){
+  const k = a?.kadDihantar, s = (id, ikon, label, ringkas, warna, belum = false) => ({id, ikon, label, ringkas, warna, belum});
+  if(!k){
+    if(a?.daftarOleh === 'pelanggan') return s('sendiri', '📱', 'Daftar sendiri dalam apps — kad ada dalam telefon pelanggan', 'Kad: daftar sendiri', '#0f766e');
+    if(!telefonSah(a?.telefon)) return s('tiadatel', '☎', 'Kad belum dihantar — no. telefon tidak sah', 'No. tel tidak sah', '#b91c1c');
+    return s('belum', '⏳', 'Kad belum dihantar', 'Kad belum dihantar', '#b45309', true);
+  }
+  const bila = fmtKad(k.masa), oleh = k.oleh ? ` oleh ${k.oleh}` : '', kali = (k.bil || 1) > 1 ? ` · ${k.bil} kali` : '';
+  if(k.status === 'gagal') return s('gagal', '⚠', `Kad gagal sampai${k.sebab ? ' — ' + k.sebab : ''} (${bila})`, 'Kad gagal sampai', '#b91c1c', true);
+  if(k.status === 'dibaca') return s('dibaca', '✅', `Kad dibaca pelanggan (${bila})`, 'Kad dibaca', '#15803d');
+  if(k.status === 'sampai') return s('sampai', '✅', `Kad sampai ke WhatsApp pelanggan (${bila})`, 'Kad sampai', '#15803d');
+  if(k.cara === 'api') return s('api', '🤖', `Kad dihantar automatik (${bila})`, 'Kad dihantar automatik', '#1d4ed8');
+  if(k.cara === 'tanda' || /\(tanda manual\)/.test(k.oleh || '')) return s('tanda', '☑', `Ditanda sudah dihantar${oleh} (${bila})${k.sebab ? ' — ' + k.sebab : ''}`, 'Kad ditanda dihantar', '#64748b');
+  return s('manual', '👤', `Kad dihantar manual${oleh} (${bila})${kali}`, 'Kad dihantar', '#15803d');
+}
+export const rekodKadDihantar = (a, {oleh = '', cara = 'manual', sebab = ''} = {}) =>
+  ({masa: Date.now(), oleh, cara, status: 'dihantar', bil: (a?.kadDihantar?.bil || (a?.kadDihantar ? 1 : 0)) + 1, ...(sebab ? {sebab} : {})});
+export function teksKadAhli({nama = '', kod = '', pautan = '', kedai = 'Mama Lion & Lion King'} = {}){
+  const g1 = KAD.ganjaranPada[0], g2 = KAD.ganjaranPada[1] || KAD.saiz;
+  return `Salam ${nama}, ini kad digital ${NAMA_PROGRAM} anda (${kod}) — ${kedai} Premium Car Wash.\nBuka & pasang apps: ${pautan}\n\nSetiap cucian yang layak = 1 cop. Cop ke-${g1} = Free Wash 1, cop ke-${g2} = Free Wash 2!`;
+}
+const escT = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const tagKad = a => { const s = statusKad(a); return `<span class="cp-tag" title="${escT(s.label)}" style="background:${s.warna}1a;color:${s.warna}">${s.ikon} ${escT(s.ringkas)}</span>`; };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BLN = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
@@ -48,9 +77,12 @@ export function modulPelanggan(ctx){
     if(!muat || paksa) muat = fs.getDocs(fs.collection(store, 'ahli')).then(s => ahli = s.docs.map(d => ({id: d.id, ...d.data()})));
     return muat;
   }
-  // 📤 Kad digital dihantar (WhatsApp) — ahli.kadDihantar = {masa, oleh}; untuk senarai "Belum terima kad"
-  const tandaKad = a => { const d = {masa: Date.now(), oleh: ctx.pengguna()}; a.kadDihantar = d; const l = (ahli || []).find(x => x.id === a.id); if(l) l.kadDihantar = d;
+  // 📤 Kad digital dihantar (WhatsApp) — ahli.kadDihantar (lihat statusKad di atas); untuk senarai "Belum terima kad"
+  const tandaKad = (a, {cara = 'manual', sebab = ''} = {}) => { const d = rekodKadDihantar(a, {oleh: ctx.pengguna(), cara, sebab}); a.kadDihantar = d; const l = (ahli || []).find(x => x.id === a.id); if(l) l.kadDihantar = d;
     return fs.updateDoc(fs.doc(store, 'ahli', a.id), {kadDihantar: d}).catch(e => console.warn('tandaKad', e)); };
+  const kemasStatusProfil = a => { const s = statusKad(a), el = document.querySelector('[data-cp-statuskad]'), bt = document.querySelector('[data-cp-x="hantar"]');
+    if(el){ el.style.color = s.warna; el.textContent = '📤 ' + s.ikon + ' ' + s.label; } if(bt) bt.textContent = '🔁 Hantar semula kad'; };
+  const sahHantarSemula = a => !a.kadDihantar || confirm(`Kad ${a.nama || ''} sudah dihantar:\n${statusKad(a).label}\n\nHantar semula?`);
   const log = (a, tindakan, butiran = '') => (AKAUN || ctx.log) && fs.setDoc(fs.doc(fs.collection(store, 'ahli_log')), {ahliId: a.id, kod: a.kod || '', tindakan, butiran, oleh: ctx.pengguna(), masa: Date.now()}).catch(() => {});
 
   // ---------------- CARIAN ----------------
@@ -81,7 +113,7 @@ export function modulPelanggan(ctx){
     const k = keadaanKad(a), aktif = kadAktif(a), akhir = a.copTerakhir ? Math.max(0, ...Object.values(a.copTerakhir).map(v => typeof v === 'number' ? v : 0)) : 0;
     return `<button class="cp-kad" data-cp-ahli="${esc(a.id)}"><span class="cp-av" style="background:${warna(a.id)}">${esc(inisial(a.nama))}</span><span style="flex:1;min-width:0">
       <b>${esc(a.nama || '—')} · ${esc(telP(a.telefon))}</b><small>🚗 ${(a.plat || []).map(esc).join(', ') || '—'}</small>
-      <span class="cp-tag cp-ahli">⭐ Ahli ${esc(a.kod || '')}</span><span class="cp-tag pk-${peringkatAhli(a).id}">${esc(peringkatAhli(a).nama)}</span><span class="cp-tag ${aktif ? 'cp-aktif' : 'cp-belum'}">${aktif ? `${k.bil}/${KAD.saiz} cop` : '🔓 Kad belum aktif'}</span>${k.freeWash.length ? `<span class="cp-tag cp-aktif">🎁 ${k.freeWash.length} Free Wash</span>` : ''}${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">MONZ</span>' : ''}</span>›</button>`;
+      <span class="cp-tag cp-ahli">⭐ Ahli ${esc(a.kod || '')}</span><span class="cp-tag pk-${peringkatAhli(a).id}">${esc(peringkatAhli(a).nama)}</span><span class="cp-tag ${aktif ? 'cp-aktif' : 'cp-belum'}">${aktif ? `${k.bil}/${KAD.saiz} cop` : '🔓 Kad belum aktif'}</span>${k.freeWash.length ? `<span class="cp-tag cp-aktif">🎁 ${k.freeWash.length} Free Wash</span>` : ''}${tagKad(a)}${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">MONZ</span>' : ''}</span>›</button>`;
   }
   const kadLamaHtml = x => `<button class="cp-kad" data-cp-lama="${esc(x.plat)}"><span class="cp-av" style="background:#64748b">🕘</span><span style="flex:1;min-width:0">
     <b>${esc(x.n || 'Tiada nama')} · ${esc(x.p || x.plat)}</b><small>${x.m ? '🚗 ' + esc(x.m) + ' · ' : ''}sejak ${esc(fT(x.d1))} · belanja ${RM(x.inv)}</small>
@@ -90,7 +122,7 @@ export function modulPelanggan(ctx){
   function htmlKotak(){
     return `<div class="card noprint"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">🔍 Carian Pelanggan</h3>${AKAUN ? '<span style="display:flex;gap:6px"><button class="small" data-cp-kadlama>📇 Kad lama</button><button class="small" data-cp-segar title="Muat semula">↻</button></span>' : ''}</div>
       <input data-cp-cari placeholder="Nama, no. telefon, no. plat atau kod ahli" value="${esc(q0)}" autocomplete="off" style="margin-top:8px">
-      <div class="cp-hasil" data-cp-hasil><div class="muted" style="font-size:13px">Contoh: <b>Ahmad</b>, <b>012-345 6789</b>, <b>VAB 1234</b> atau <b>SM-1234</b>. Carian merangkumi Safari Members & rekod pelanggan lama.</div></div></div>`;
+      <div class="cp-hasil" data-cp-hasil><div class="muted" style="font-size:13px">Contoh: <b>Ahmad</b>, <b>012-345 6789</b>, <b>VAB 1234</b> atau <b>SM-1234</b>. Carian merangkumi Lion Members & rekod pelanggan lama.</div></div></div>`;
   }
   function pasang(root = document){
     const inp = root.querySelector('[data-cp-cari]'), out = root.querySelector('[data-cp-hasil]'); if(!inp || !out) return;
@@ -122,11 +154,12 @@ export function modulPelanggan(ctx){
     const wa = `https://wa.me/${a.telefon}`, P = peringkatAhli(a), ST = statLawatan(a), CALON = perluSahPeringkat(a);
     ctx.buka(`<div class="cp-p"><div class="section-title between"><h3>⭐ ${esc(a.nama || '—')}</h3><button class="small" data-cp-tutup>✕</button></div>
       <div><span class="cp-tag cp-ahli">${esc(a.kod || '')}</span><span class="cp-tag pk-${P.id}">${P.id === 'pride' ? '👑 ' : ''}${esc(P.nama)}</span><span class="cp-tag ${aktif ? 'cp-aktif' : 'cp-belum'}">${aktif ? '✅ Kad aktif' : '🔓 Kad belum aktif'}</span>${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">Import MONZ</span>' : ''}</div>
+      <div data-cp-statuskad style="font-size:13px;font-weight:600;margin:6px 0 2px;color:${statusKad(a).warna}">📤 ${esc(statusKad(a).ikon + ' ' + statusKad(a).label)}</div>
       <div class="cp-aksi">${AKAUN ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:+${esc(a.telefon)}">📞 Telefon</a>` : ''}
         ${ctx.buatOrder ? '<button class="pri" data-cp-x="order">➕ Buat order</button>' : ''}${ctx.tebusFW && k.freeWash.length ? `<button class="pri" data-cp-x="tebusfw" style="background:#C9A646;color:#1F3A68;font-weight:800">🎁 Tebus Free Wash (${k.freeWash.length})</button>` : ''}
-        ${!AKAUN && ctx.jemput ? '<button class="wa" data-cp-x="wa">💬 WhatsApp</button><button class="pri" data-cp-x="hantar">📤 Hantar kad</button>' : ''}
+        ${!AKAUN && ctx.jemput ? `<button class="wa" data-cp-x="wa">💬 WhatsApp</button><button class="pri" data-cp-x="hantar">${a.kadDihantar ? '🔁 Hantar semula kad' : '📤 Hantar kad'}</button>` : ''}
         ${!AKAUN && ctx.copManual?.() ? '<button data-cp-x="cop">⭐ +1 cop manual 🔒</button>' : ''}${!AKAUN && bolehKadLama(a) ? '<button data-cp-x="kadlama">📇 Pindah kad lama 🔒</button>' : ''}
-        ${AKAUN ? `<button class="pri" data-cp-x="hantar">📤 Hantar kad</button><button data-cp-x="lihat">👁 Lihat kad</button><button data-cp-x="ubah">✏️ Ubah maklumat</button>
+        ${AKAUN ? `<button class="pri" data-cp-x="hantar">${a.kadDihantar ? '🔁 Hantar semula kad' : '📤 Hantar kad'}</button><button data-cp-x="lihat">👁 Lihat kad</button><button data-cp-x="ubah">✏️ Ubah maklumat</button>
         <button data-cp-x="cop">⭐ +1 cop manual</button><button data-cp-x="fw">🎁 +1 Free Wash</button>${bolehKadLama(a) ? '<button data-cp-x="kadlama">📇 Pindah kad lama</button>' : ''}${aktif ? '' : '<button data-cp-x="aktif">🔓 Aktifkan kad</button>'}
         <button data-cp-x="gabung">🔗 Gabung rekod</button><button class="bahaya" data-cp-x="padam">🚫 Padam ahli</button>` : ''}</div>
       <div class="cp-sek"><h4>👤 Profil</h4>
@@ -180,17 +213,17 @@ export function modulPelanggan(ctx){
     if(x('cop')) x('cop').onclick = () => borangCopManual(a);
     if(x('kadlama')) x('kadlama').onclick = () => borangKadLama(a);
     if(x('kadlamafoto')) x('kadlamafoto').onclick = e => { e.preventDefault(); lihatFotoKadLama(a); };
-    if(x('sah')) x('sah').onclick = () => { if(!confirm(`Sahkan ${a.nama} naik ke ${CALON.nama}?\nPelanggan akan dimaklumkan dalam Apps Safari Members & kad dikemas kini di semua apps.`)) return;
+    if(x('sah')) x('sah').onclick = () => { if(!confirm(`Sahkan ${a.nama} naik ke ${CALON.nama}?\nPelanggan akan dimaklumkan dalam Apps Lion Members & kad dikemas kini di semua apps.`)) return;
       kemas({peringkat: CALON.id, peringkatManual: null, peringkatTolak: null, peringkatSah: {oleh: ctx.pengguna(), masa: Date.now()}, notisPeringkat: {id: CALON.id, masa: Date.now()}}, 'Sahkan naik taraf', CALON.nama, `✅ ${a.nama} kini ${CALON.nama}`);
-      if(confirm('Maklumkan pelanggan melalui WhatsApp sekarang?')) window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(`Tahniah ${a.nama}! 🎉 Kad Safari Members anda (${a.kod}) telah dinaik taraf ke *${CALON.nama}*.\nTerima kasih atas kesetiaan anda bersama Mama Lion & Lion King. Buka kad anda: ${ctx.pautanKad(a.id)}`)}`, '_blank'); };
+      if(confirm('Maklumkan pelanggan melalui WhatsApp sekarang?')) window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(`Tahniah ${a.nama}! 🎉 Kad ${NAMA_PROGRAM} anda (${a.kod}) telah dinaik taraf ke *${CALON.nama}*.\nTerima kasih atas kesetiaan anda bersama Mama Lion & Lion King. Buka kad anda: ${ctx.pautanKad(a.id)}`)}`, '_blank'); };
     if(x('tolak')) x('tolak').onclick = () => { const sebab = prompt(`Sebab tolak naik taraf ke ${CALON.nama}:`); if(sebab === null) return; kemas({peringkatTolak: CALON.id}, 'Tolak naik taraf', `${CALON.nama}${sebab ? ' · ' + sebab : ''}`, 'Naik taraf ditolak'); };
     if(!AKAUN){
       if(ctx.jemput){ x('wa').onclick = () => ctx.jemput({jenis: 'wa', nama: a.nama, telefon: a.telefon, kod: a.kod});
-        x('hantar').onclick = () => { ctx.jemput({jenis: 'kad', nama: a.nama, telefon: a.telefon, kod: a.kod, pautan: ctx.pautanKad(a.id)}); tandaKad(a); }; }
+        x('hantar').onclick = () => { if(!sahHantarSemula(a)) return; ctx.jemput({jenis: 'kad', nama: a.nama, telefon: a.telefon, kod: a.kod, pautan: ctx.pautanKad(a.id)}); tandaKad(a); kemasStatusProfil(a); }; }
       return;
     }
-    x('hantar').onclick = () => { const teks = `Salam ${a.nama}, ini kad digital Safari Members anda (${a.kod}) — Mama Lion & Lion King Premium Car Wash.\nBuka & pasang apps: ${ctx.pautanKad(a.id)}\n\nSetiap cucian berbayar = 1 cop. Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = FREE WASH!`;
-      window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(teks)}`, '_blank'); log(a, 'Hantar kad', 'WhatsApp'); tandaKad(a); };
+    x('hantar').onclick = () => { if(!sahHantarSemula(a)) return; const teks = teksKadAhli({nama: a.nama, kod: a.kod, pautan: ctx.pautanKad(a.id)});
+      window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(teks)}`, '_blank'); log(a, a.kadDihantar ? 'Hantar semula kad' : 'Hantar kad', 'WhatsApp'); tandaKad(a); kemasStatusProfil(a); };
     x('lihat').onclick = () => { ctx.tutup(); ctx.lihatKad?.(a); };
     x('nota').onclick = async () => { const nota = q('[data-cp-nota]').value.trim(); try{ await fs.setDoc(fs.doc(store, 'ahli_nota', id), {nota, oleh: ctx.pengguna(), masa: Date.now()}); log(a, 'Catatan dalaman dikemas kini'); ctx.toast('✅ Catatan disimpan'); }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); } };
     x('fw').onclick = () => { const sebab = prompt('Sebab beri Free Wash manual:'); if(!sebab) return; const t = Date.now();
@@ -229,7 +262,7 @@ export function modulPelanggan(ctx){
         const s0 = await fs.getDoc(fs.doc(store, 'ahli', a.id)); const b = s0.exists() ? {id: a.id, ...s0.data()} : a, t = Date.now();
         const r = tambahCop(b, {orderId: 'manual-' + t, plat: plat || 'MANUAL' + t, cawangan: ctx.cawangan(), tarikh: 'manual-' + t, paksa: true});
         await fs.updateDoc(fs.doc(store, 'ahli', a.id), {...r.data, logManual: [...(b.logManual || []), {t, oleh: pelulus, apa: '+1 cop', sebab, plat}], dikemaskini: t});
-        log(a, '+1 cop manual', `${sebab}${plat ? ' · ' + plat : ''} · diluluskan ${pelulus}`); ctx.logLuar?.('Cop manual Safari Members', `${a.nama} · ${a.kod} · ${sebab} · lulus ${pelulus}`);
+        log(a, '+1 cop manual', `${sebab}${plat ? ' · ' + plat : ''} · diluluskan ${pelulus}`); ctx.logLuar?.('Cop manual Lion Members', `${a.nama} · ${a.kod} · ${sebab} · lulus ${pelulus}`);
         ctx.toast(r.dapatFreeWash ? '✅ Cop ditambah — dapat 1 Free Wash' : '✅ Cop ditambah'); await segarSatu(a.id); ctx.selepasUbah?.(); kembali(a.id);
       }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); }
     };
@@ -290,7 +323,7 @@ export function modulPelanggan(ctx){
         const butiran = `${n} cop${t1 ? ' · FW cop ke-' + g1 + ' sudah dituntut' : ''}${t2 ? ' · FW cop ke-' + g2 + ' sudah dituntut' : ''} → ${r.copMasuk} cop + ${r.dapatFreeWash} Free Wash · ${tindakan}`;
         await fs.setDoc(fs.doc(store, 'ahli', a.id, 'kadlama', 'utama'), {gambar: foto, t, oleh: pelulus, cawangan: ctx.cawangan?.() || '', bilCop: n, tuntut1: t1, tuntut2: t2, tindakan, kod: a.kod || '', nama: a.nama || ''});
         await fs.updateDoc(fs.doc(store, 'ahli', a.id), {...r.data, logManual: [...(b.logManual || []), {t, oleh: pelulus, apa: '📇 Pindah kad lama', sebab: butiran}]});
-        log(a, '📇 Pindah kad lama', `${butiran} · diluluskan ${pelulus}`); ctx.logLuar?.('Pindah kad lama Safari Members', `${a.nama} · ${a.kod} · ${butiran} · lulus ${pelulus}`);
+        log(a, '📇 Pindah kad lama', `${butiran} · diluluskan ${pelulus}`); ctx.logLuar?.('Pindah kad lama Lion Members', `${a.nama} · ${a.kod} · ${butiran} · lulus ${pelulus}`);
         ctx.toast(`✅ Kad lama dipindah — ${r.copMasuk} cop${r.dapatFreeWash ? ' + ' + r.dapatFreeWash + ' Free Wash' : ''}`);
         await segarSatu(a.id); ctx.selepasUbah?.(); kembali(a.id);
       }catch(e){ ctx.toast('⚠ ' + (e.code || e.message)); if(btn){ btn.disabled = false; btn.textContent = '📇 PINDAH KAD LAMA'; } }
@@ -402,14 +435,14 @@ export function modulPelanggan(ctx){
     ctx.buka(`<div class="cp-p"><div class="section-title between"><h3>🕘 ${esc(x.n || 'Pelanggan lama')}</h3><button class="small" data-cp-tutup>✕</button></div>
       <div><span class="cp-tag cp-lama">🕘 Pelanggan lama — belum ahli</span>${x.co ? '<span class="cp-tag cp-lama">🏢 Syarikat</span>' : ''}</div>
       <div class="cp-aksi">${ctx.buatOrder ? '<button class="pri" data-cp-x="order">➕ Buat order</button>' : ''}<button class="pri" data-cp-x="daftar">⭐ Daftar sebagai ahli</button>${ctx.jemput ? '<button class="wa" data-cp-x="jemput">💌 Hantar jemputan</button>' : ''}</div>
-      ${ctx.jemput ? `<div class="cp-sek" data-cp-jemput hidden><h4>💌 Jemputan Safari Members (WhatsApp)</h4><label>No. telefon pelanggan *</label><input data-jm="tel" type="tel" inputmode="tel" placeholder="01x-xxxxxxx">
+      ${ctx.jemput ? `<div class="cp-sek" data-cp-jemput hidden><h4>💌 Jemputan Lion Members (WhatsApp)</h4><label>No. telefon pelanggan *</label><input data-jm="tel" type="tel" inputmode="tel" placeholder="01x-xxxxxxx">
         <button class="primary" data-jm="hantar" style="width:100%;padding:12px;margin-top:6px">💬 HANTAR JEMPUTAN</button></div>` : ''}
       <div class="cp-sek"><h4>Maklumat (rekod MONZ)</h4>
         <div class="cp-ln"><span>No. plat</span><b>${esc(x.p || x.plat)}</b></div><div class="cp-ln"><span>Nama</span><b>${esc(x.n || '—')}</b></div>
         <div class="cp-ln"><span>Kenderaan</span><b>${esc(x.m || '—')}</b></div><div class="cp-ln"><span>Pelanggan sejak</span><b>${esc(fT(x.d1))}</b></div>
         ${x.d2 && x.d2 !== x.d1 ? `<div class="cp-ln"><span>Rekod terakhir</span><b>${esc(fT(x.d2))}</b></div>` : ''}
         <div class="cp-ln"><span>Jumlah belanja</span><b>${RM(x.inv)}</b></div>${AKAUN && x.pic ? `<div class="cp-ln"><span>PIC</span><b>${esc(x.pic)}</b></div>` : ''}${x.nota ? `<div class="cp-ln"><span>Nota</span><b>${esc(x.nota)}</b></div>` : ''}</div>
-      <div class="cp-sek" data-cp-daftar hidden><h4>⭐ Daftar Safari Members</h4>
+      <div class="cp-sek" data-cp-daftar hidden><h4>⭐ Daftar Lion Members</h4>
         <label>Nama</label><input data-dl="nama" value="${esc(x.n || '')}"><label>No. telefon *</label><input data-dl="tel" type="tel" inputmode="tel" placeholder="01x-xxxxxxx">
         <label>Model kenderaan</label><input data-dl="model" value="${esc(x.m || '')}">
         <label class="row" style="font-weight:400;gap:8px;margin:8px 0"><input type="checkbox" data-dl="promo" style="width:20px;height:20px;margin:0"> Pelanggan setuju terima promosi WhatsApp</label>
@@ -434,7 +467,7 @@ export function modulPelanggan(ctx){
           token = buatToken();
           a = {...ahliBaru({nama: nm || 'Pelanggan', telefon: tel, plat: [plat], kenderaan: [kend], cawanganUtama: ctx.cawangan(), setujuPromosi: q('[data-dl="promo"]').checked, oleh: `${ctx.pengguna()} (rekod lama)`}), sumber: 'monz', belanjaLama: x.inv || 0, pelangganSejak: x.d1 || ''};
           await fs.setDoc(fs.doc(store, 'ahli', token), a); await fs.setDoc(fs.doc(store, 'ahli_telefon', tel), {token});
-          ctx.toast('✅ Didaftar sebagai Safari Members');
+          ctx.toast('✅ Didaftar sebagai Lion Members');
         }
         await fs.setDoc(fs.doc(store, 'ahli_masuk', kunciMasuk(tel, plat)), {token});
         log({id: token, kod: a?.kod || ''}, 'Daftar dari rekod lama', `${x.p || x.plat}`);
@@ -447,15 +480,9 @@ export function modulPelanggan(ctx){
   // Ahli yang didaftar oleh kaunter / Akaun / import rekod lama (bukan daftar sendiri) & kad digital belum dihantar.
   async function senaraiBelumKad(){
     const list = await pastikanAhli(), c = ctx.cawangan?.();
-    return list.filter(a => !a.kadDihantar && a.daftarOleh && a.daftarOleh !== 'pelanggan' && telefonSah(a.telefon) && (!c || !a.cawanganUtama || a.cawanganUtama === c))
+    return list.filter(a => statusKad(a).belum && a.daftarOleh && a.daftarOleh !== 'pelanggan' && (!c || !a.cawanganUtama || a.cawanganUtama === c))
       .sort((x, y) => (y.daftarMasa || 0) - (x.daftarMasa || 0));
   }
-  // 🤖 Status WhatsApp automatik (perkhidmatan kad-wa): elak staf hantar dua kali / tunjuk sebab gagal
-  const tagWA = a => { const w = a.waAuto; if(!w?.status) return '';
-    const L = {'menghantar': ['🤖 Sedang dihantar automatik — tunggu', '#e0f2fe', '#075985'], 'cuba-lagi': ['🤖 WhatsApp automatik akan cuba lagi', '#e0f2fe', '#075985'],
-      'gagal': ['⚠ WhatsApp automatik gagal — hantar manual', '#fee2e2', '#991b1b'], 'gagal-sampai': ['⚠ WhatsApp automatik tidak sampai — hantar manual', '#fee2e2', '#991b1b'],
-      'tidak-pasti': ['⚠ Tidak pasti sampai — semak dengan pelanggan', '#fee2e2', '#991b1b']}[w.status];
-    return L ? `<span class="cp-tag" style="background:${L[1]};color:${L[2]}" title="${esc(w.sebab || '')}">${L[0]}</span>` : ''; };
   async function kiraBelumKad(){ try{ return (await senaraiBelumKad()).length; }catch(_){ return null; } }
   async function bukaBelumKad(){
     ctx.buka('<div class="cp-p"><h3>📋 Belum terima kad</h3><div class="muted">⏳ Memuat senarai…</div></div>');
@@ -464,16 +491,16 @@ export function modulPelanggan(ctx){
     const baris = a => { const ok = siap.has(a.id);
       return `<div class="cp-kad" style="cursor:default${ok ? ';opacity:.55' : ''}"><span class="cp-av" style="background:${warna(a.id)}">${esc(inisial(a.nama))}</span><span style="flex:1;min-width:0">
         <b>${esc(a.nama || '—')} · ${esc(telP(a.telefon))}</b><small>🚗 ${(a.plat || []).map(esc).join(', ') || '—'} · daftar ${esc(fT(a.daftarMasa))}</small>
-        <span class="cp-tag cp-ahli">${esc(a.kod || '')}</span>${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">Rekod lama</span>' : '<span class="cp-tag cp-belum">Daftar di kaunter</span>'}${ok ? '' : '<span class="cp-tag" style="background:#fef3c7;color:#92400e">⏳ Kad belum dihantar</span>'}${ok ? '' : tagWA(a)}</span>
+        <span class="cp-tag cp-ahli">${esc(a.kod || '')}</span>${a.sumber === 'monz' ? '<span class="cp-tag cp-lama">Rekod lama</span>' : '<span class="cp-tag cp-belum">Daftar di kaunter</span>'}${ok ? '' : tagKad(a)}</span>
         ${ok ? '<b style="color:#15803d;white-space:nowrap">✅ Dihantar</b>' : `<span style="display:flex;flex-direction:column;gap:4px"><button class="lt-btn" data-bk-hantar="${esc(a.id)}" style="background:#16a34a;color:#fff;border:0;border-radius:10px;padding:10px 12px;font-weight:700;white-space:nowrap;cursor:pointer">📤 Hantar kad</button>
-        <button data-bk-sudah="${esc(a.id)}" title="Hanya jika kad PERNAH dihantar sebelum ini (cth WhatsApp manual) — tiada mesej dihantar" style="background:transparent;border:1px dashed #94a3b8;color:#475569;border-radius:10px;padding:5px 8px;font-size:11px;cursor:pointer;white-space:nowrap">☐ Tanda: pernah dihantar</button></span>`}</div>`; };
+        ${AKAUN ? `<button data-bk-sudah="${esc(a.id)}" title="Hanya jika kad PERNAH dihantar sebelum ini (cth WhatsApp manual) — tiada mesej dihantar" style="background:transparent;border:1px dashed #94a3b8;color:#475569;border-radius:10px;padding:5px 8px;font-size:11px;cursor:pointer;white-space:nowrap">☐ Tanda: pernah dihantar</button>` : ''}</span>`}</div>`; };
     const lukis = () => {
       const t = tapis.trim().toLowerCase(), papar = L.filter(a => !t || (a.nama || '').toLowerCase().includes(t) || (a.plat || []).some(p => p.toLowerCase().includes(t.replace(/\s+/g, ''))));
       const baki = L.filter(a => !siap.has(a.id)).length;
       ctx.buka(`<div class="cp-p"><div class="section-title between"><h3>📋 Belum terima kad (${baki})</h3><button class="small" data-cp-tutup>✕</button></div>
-        <p class="muted" style="font-size:13px;margin:4px 0 8px">Semua ahli dalam senarai ini <b>BELUM menerima</b> kad digital Safari Members.<br>
+        <p class="muted" style="font-size:13px;margin:4px 0 8px">Semua ahli dalam senarai ini <b>BELUM menerima</b> kad digital ${NAMA_PROGRAM}.<br>
         <b>📤 Hantar kad</b> (hijau) = hantar sekarang — WhatsApp dibuka dengan pautan kad. Hantar seorang demi seorang.<br>
-        <b>☐ Tanda: pernah dihantar</b> = <u>tiada mesej dihantar</u>; guna hanya jika kad sudah dihantar sebelum ini secara manual. Ahli yang sudah ditanda / dihantar akan hilang dari senarai.</p>
+        ${AKAUN ? '<b>☐ Tanda: pernah dihantar</b> = <u>tiada mesej dihantar</u>; guna hanya jika kad sudah dihantar sebelum ini dengan cara lain — sebab wajib. ' : ''}Ahli yang sudah dihantar akan hilang dari senarai; status kad dipapar dalam profil ahli.</p>
         <input data-bk-cari placeholder="Tapis nama atau plat" value="${esc(tapis)}" autocomplete="off">
         <div class="cp-hasil">${papar.map(baris).join('') || '<div class="muted">🎉 Semua ahli sudah menerima kad.</div>'}</div></div>`);
       const box = document.querySelector('[data-bk-cari]')?.closest('.cp-p'); if(!box) return;
@@ -481,10 +508,12 @@ export function modulPelanggan(ctx){
       const inp = box.querySelector('[data-bk-cari]'); inp.oninput = () => { tapis = inp.value; const p = inp.selectionStart; lukis(); const i2 = document.querySelector('[data-bk-cari]'); if(i2){ i2.focus(); i2.setSelectionRange(p, p); } };
       box.querySelectorAll('[data-bk-hantar]').forEach(b => b.onclick = () => { const a = L.find(x => x.id === b.dataset.bkHantar); if(!a) return;
         if(ctx.jemput) ctx.jemput({jenis: 'kad', nama: a.nama, telefon: a.telefon, kod: a.kod, pautan: ctx.pautanKad(a.id)});
-        else window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(`Salam ${a.nama}, ini kad digital Safari Members anda (${a.kod}) — Mama Lion & Lion King Premium Car Wash.\nBuka & pasang apps: ${ctx.pautanKad(a.id)}\n\nSetiap cucian berbayar = 1 cop. Cop ke-${KAD.ganjaranPada[0]} & ke-${KAD.saiz} = FREE WASH!`)}`, '_blank');
+        else window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(teksKadAhli({nama: a.nama, kod: a.kod, pautan: ctx.pautanKad(a.id)}))}`, '_blank');
         log(a, 'Hantar kad', 'WhatsApp (senarai belum terima kad)'); tandaKad(a); siap.add(a.id); lukis(); });
-      box.querySelectorAll('[data-bk-sudah]').forEach(b => b.onclick = () => { const a = L.find(x => x.id === b.dataset.bkSudah); if(!a || !confirm(`Tanda kad ${a.nama} SUDAH PERNAH dihantar?\n\nTiada WhatsApp akan dihantar. Guna hanya jika pelanggan sudah menerima pautan kad sebelum ini. Jika belum, tekan Batal dan guna 📤 Hantar kad.`)) return;
-        log(a, 'Tanda kad sudah dihantar'); tandaKad(a); siap.add(a.id); lukis(); });
+      box.querySelectorAll('[data-bk-sudah]').forEach(b => b.onclick = () => { const a = L.find(x => x.id === b.dataset.bkSudah); if(!a || !AKAUN) return;
+        const sebab = (prompt(`Tanda kad ${a.nama} SUDAH PERNAH dihantar (tiada WhatsApp dihantar).\n\nNyatakan sebab / cara kad dihantar sebelum ini:`) || '').trim();
+        if(sebab.length < 3) return sebab ? ctx.toast('Sebab terlalu pendek') : undefined;
+        log(a, 'Tanda kad sudah dihantar', sebab); tandaKad(a, {cara: 'tanda', sebab}); siap.add(a.id); lukis(); });
     };
     lukis();
   }

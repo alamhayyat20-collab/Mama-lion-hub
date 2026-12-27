@@ -1,5 +1,5 @@
 // =====================================================================
-// hantar.js — logik penghantaran kad Safari Members ke WhatsApp (WhatsApp Business Platform / Cloud API)
+// hantar.js — logik penghantaran kad Lion Members ke WhatsApp (WhatsApp Business Platform / Cloud API)
 //   • Cari ahli BAHARU yang didaftar di kaunter / Akaun (bukan daftar sendiri) & kad belum dihantar.
 //   • Tuntut ahli dalam transaksi (elak hantar dua kali), hantar templat, tanda kadDihantar.
 //   • Ahli yang didaftar sebelum MULA TIDAK PERNAH dihantar (senarai lama 906 kekal keputusan Dato').
@@ -25,7 +25,9 @@ export function bacaTetapan(env = process.env){
     mula: Number.isFinite(mula) ? mula : null,            // wajib: tanpa MULA, tiada apa dihantar
     tetingkapJam: Math.max(1, Number(env.TETINGKAP_JAM) || 24),
     hadSekali: Math.max(1, Math.min(50, Number(env.HAD_SEKALI) || 20)),
-    templat: env.WA_TEMPLAT || 'kad_safari_members',
+    templat: env.WA_TEMPLAT || 'kad_lion_members',
+    // Isian badan templat, ikut susunan {{1}}, {{2}}, …: nama, kod, cawangan (lalai: nama,kod — ayat 2 isian Lion Members)
+    param: String(env.WA_PARAM || 'nama,kod').split(',').map(x => x.trim()).filter(x => ['nama', 'kod', 'cawangan'].includes(x)),
     bahasa: env.WA_BAHASA || 'ms',
     cubaanMaks: Math.max(1, Number(env.CUBAAN_MAKS) || 3)
   };
@@ -39,6 +41,7 @@ export function layak(a, t, kini){
   if(t.mula == null || !(a.daftarMasa >= t.mula)) return 'sebelum-mula';
   if(a.daftarMasa < kini - t.tetingkapJam * 3600e3) return 'terlalu-lama';
   if(!telefonSah(a.telefon)) return 'telefon-tidak-sah';
+  if(a.setujuWA === false || a.persetujuan?.wa === false) return 'tolak-whatsapp';   // pelanggan pilih 'tidak mahu WhatsApp'
   const w = a.waAuto;
   if(w){
     if(w.status === 'menghantar') return (kini - (w.masa || 0) > 10 * MINIT) ? 'tergantung' : 'sedang-dihantar';
@@ -52,16 +55,18 @@ export function layak(a, t, kini){
   return null;
 }
 
+const isian = {
+  nama: a => bersih(a.nama) || 'Pelanggan',
+  kod: a => bersih(a.kod, 20) || '-',
+  cawangan: a => NAMA_CAW[a.cawanganUtama] || 'Mama Lion & Lion King'
+};
 /** Badan permintaan Cloud API (templat utiliti). Butang URL: .../pelanggan/?k={{1}} → {{1}} = token kad. */
 export function binaMesej(id, a, t){
   if(!TOKEN_SAH.test(id)) throw new Error('token kad tidak sah');
   return {
     messaging_product: 'whatsapp', recipient_type: 'individual', to: a.telefon, type: 'template',
     template: {name: t.templat, language: {code: t.bahasa}, components: [
-      {type: 'body', parameters: [
-        {type: 'text', text: bersih(a.nama) || 'Pelanggan'},
-        {type: 'text', text: bersih(a.kod, 20) || '-'},
-        {type: 'text', text: NAMA_CAW[a.cawanganUtama] || 'Mama Lion & Lion King'}]},
+      {type: 'body', parameters: (t.param?.length ? t.param : ['nama', 'kod']).map(p => ({type: 'text', text: isian[p](a)}))},
       {type: 'button', sub_type: 'url', index: '0', parameters: [{type: 'text', text: id}]}]}
   };
 }
@@ -100,13 +105,14 @@ export async function hantarSatu(db, id, {wa, t, kini = Date.now(), log = consol
   });
   if(!tuntut.a) return {id, hasil: 'langkau', sebab: tuntut.sebab};
   const a = tuntut.a, cubaan = (a.waAuto?.cubaan || 0) + 1, body = binaMesej(id, a, t);
-  if(!t.aktif){ log.info?.(`[cubaan] akan hantar kad ${a.kod || ''} (${body.template.components[0].parameters[2].text})`); return {id, hasil: 'cubaan'}; }
+  if(!t.aktif){ log.info?.(`[cubaan] akan hantar kad ${a.kod || ''} (${NAMA_CAW[a.cawanganUtama] || 'tiada cawangan'})`); return {id, hasil: 'cubaan'}; }
 
   // 2) Hantar
   try{
     const {mesejId} = await wa.hantar(body);
     const masa = kini;
-    await ref.update({kadDihantar: {masa, oleh: 'WhatsApp automatik', cara: 'api'},
+    // Sama dengan model statusKad (pelanggan-lib.js): {masa, oleh, cara, status, bil, mesejId}
+    await ref.update({kadDihantar: {masa, oleh: 'WhatsApp automatik', cara: 'api', status: 'dihantar', bil: (a.kadDihantar?.bil || 0) + 1, mesejId: mesejId || ''},
       waAuto: {status: 'dihantar', masa, cubaan, mesejId: mesejId || ''}});
     await db.collection('ahli_log').add({ahliId: id, kod: a.kod || '', tindakan: 'Hantar kad', butiran: 'WhatsApp automatik', oleh: 'WhatsApp automatik', masa});
     return {id, hasil: 'dihantar'};
@@ -160,12 +166,16 @@ export async function terimaStatus(db, payload, {log = console} = {}){
     const a = d.data(), masa = Date.now();
     if(x.status === 'failed'){
       const e = x.errors?.[0] || {};
-      const upd = {'waAuto.status': 'gagal-sampai', 'waAuto.masa': masa, 'waAuto.sebab': bersih(`${e.code ?? ''} ${e.title ?? ''}`, 200)};
-      if(a.kadDihantar?.cara === 'api') upd.kadDihantar = null;   // muncul semula dalam "Belum terima kad"
+      const sebab = bersih(`${e.code ?? ''} ${e.title ?? ''}`, 200);
+      const upd = {'waAuto.status': 'gagal-sampai', 'waAuto.masa': masa, 'waAuto.sebab': sebab};
+      // statusKad 'gagal' → muncul semula dalam "Belum terima kad" (⚠ Kad gagal sampai)
+      if(a.kadDihantar?.cara === 'api'){ upd['kadDihantar.status'] = 'gagal'; upd['kadDihantar.sebab'] = sebab || 'Gagal sampai'; }
       await d.ref.update(upd);
       log.warn?.(`kad ${a.kod || ''}: gagal sampai (${upd['waAuto.sebab']})`);
     } else if(a.waAuto?.status !== 'dibaca'){
-      await d.ref.update({'waAuto.status': x.status === 'read' ? 'dibaca' : 'sampai', 'waAuto.masa': masa});
+      const st = x.status === 'read' ? 'dibaca' : 'sampai', upd = {'waAuto.status': st, 'waAuto.masa': masa};
+      if(a.kadDihantar?.cara === 'api' && a.kadDihantar.status !== 'dibaca') upd['kadDihantar.status'] = st;
+      await d.ref.update(upd);
     }
     n++;
   }

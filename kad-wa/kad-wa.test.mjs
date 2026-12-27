@@ -45,6 +45,8 @@ test('layak: hanya ahli baharu daftar kaunter, selepas MULA, telefon sah, belum 
   assert.equal(layak(ahli(), {...T, mula: null}, KINI), 'sebelum-mula');
   assert.equal(layak(ahli({telefon: '0123'}), T, KINI), 'telefon-tidak-sah');
   assert.equal(layak(ahli({telefon: '6591234567'}), T, KINI), 'telefon-tidak-sah'); // nombor luar negara
+  assert.equal(layak(ahli({setujuWA: false}), T, KINI), 'tolak-whatsapp');            // pilih 'tidak mahu WhatsApp' di kaunter
+  assert.equal(layak(ahli({setujuWA: true}), T, KINI), null);
   assert.equal(layak(ahli({daftarMasa: KINI - 25 * 3600e3}), {...T, mula: 0}, KINI), 'terlalu-lama');
   assert.equal(layak(ahli({waAuto: {status: 'menghantar', masa: KINI - MINIT}}), T, KINI), 'sedang-dihantar');
   assert.equal(layak(ahli({waAuto: {status: 'menghantar', masa: KINI - 11 * MINIT}}), T, KINI), 'tergantung');
@@ -57,11 +59,14 @@ test('layak: hanya ahli baharu daftar kaunter, selepas MULA, telefon sah, belum 
 test('binaMesej: templat utiliti dengan nama, kod, cawangan & token pada butang URL', () => {
   const b = binaMesej(TOK(1), ahli({nama: 'Ali\nBin   Abu\t'}), T);
   assert.equal(b.to, '60123456789');
-  assert.equal(b.template.name, 'kad_safari_members');
+  assert.equal(b.template.name, 'kad_lion_members');
   assert.equal(b.template.language.code, 'ms');
-  assert.deepEqual(b.template.components[0].parameters.map(p => p.text), ['Ali Bin Abu', 'SM-1A2B', 'Mama Lion']);
+  assert.deepEqual(b.template.components[0].parameters.map(p => p.text), ['Ali Bin Abu', 'SM-1A2B']);   // ayat 2 isian: nama, no. ahli
+  const T3 = bacaTetapan({AKTIF: 'ya', MULA: '2026-12-20T00:00:00Z', WA_PARAM: 'nama,kod,cawangan', WA_TEMPLAT: 'lain'});
+  assert.deepEqual(binaMesej(TOK(1), ahli(), T3).template.components[0].parameters.map(p => p.text), ['Ali Bin Abu', 'SM-1A2B', 'Mama Lion']);
+  assert.equal(binaMesej(TOK(1), ahli(), T3).template.name, 'lain');
   assert.deepEqual(b.template.components[1], {type: 'button', sub_type: 'url', index: '0', parameters: [{type: 'text', text: TOK(1)}]});
-  assert.equal(binaMesej(TOK(1), ahli({cawanganUtama: '', nama: ''}), T).template.components[0].parameters[2].text, 'Mama Lion & Lion King');
+  assert.equal(binaMesej(TOK(1), ahli({cawanganUtama: '', nama: ''}), T3).template.components[0].parameters[2].text, 'Mama Lion & Lion King');
   assert.equal(binaMesej(TOK(1), ahli({nama: ''}), T).template.components[0].parameters[0].text, 'Pelanggan');
   assert.throws(() => binaMesej('../x', ahli(), T));
   assert.equal(bersih('a'.repeat(100)).length, 60);
@@ -91,6 +96,9 @@ test('jalan: hantar ahli baharu sahaja, tanda kadDihantar & log; senarai lama & 
   const a = db.data[`ahli/${TOK(1)}`];
   assert.equal(a.kadDihantar.oleh, 'WhatsApp automatik');
   assert.equal(a.kadDihantar.cara, 'api');
+  assert.equal(a.kadDihantar.status, 'dihantar');
+  assert.equal(a.kadDihantar.bil, 1);
+  assert.equal(a.kadDihantar.mesejId, 'wamid.OK');
   assert.equal(a.waAuto.status, 'dihantar');
   assert.equal(a.waAuto.mesejId, 'wamid.OK');
   assert.equal(db.data[`ahli/${TOK(2)}`].kadDihantar, undefined);
@@ -169,13 +177,16 @@ test('webhook failed → kadDihantar dibuang (muncul semula untuk staf); deliver
     [`ahli/${TOK(2)}`]: ahli({kadDihantar: {masa: 1, oleh: 'WhatsApp automatik', cara: 'api'}, waAuto: {status: 'dihantar', mesejId: 'wamid.B'}})});
   const st = (id, status, errors) => ({entry: [{changes: [{value: {statuses: [{id, status, ...(errors ? {errors} : {})}]}}]}]});
   assert.equal(await terimaStatus(db, st('wamid.A', 'failed', [{code: 131026, title: 'Message undeliverable'}]), {log: senyap}), 1);
-  assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar, null);
+  assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar.status, 'gagal');
+  assert.match(db.data[`ahli/${TOK(1)}`].kadDihantar.sebab, /131026/);
   assert.equal(db.data[`ahli/${TOK(1)}`].waAuto.status, 'gagal-sampai');
   await terimaStatus(db, st('wamid.B', 'delivered'), {log: senyap});
   assert.equal(db.data[`ahli/${TOK(2)}`].waAuto.status, 'sampai');
+  assert.equal(db.data[`ahli/${TOK(2)}`].kadDihantar.status, 'sampai');
   await terimaStatus(db, st('wamid.B', 'read'), {log: senyap});
   await terimaStatus(db, st('wamid.B', 'delivered'), {log: senyap});
   assert.equal(db.data[`ahli/${TOK(2)}`].waAuto.status, 'dibaca');
+  assert.equal(db.data[`ahli/${TOK(2)}`].kadDihantar.status, 'dibaca');
   assert.equal(await terimaStatus(db, st('wamid.TIADA', 'failed'), {log: senyap}), 0);
 });
 
@@ -240,7 +251,7 @@ test('HTTP webhook 360dialog: disahkan dengan header X-Kunci (tiada tandatangan 
     assert.equal((await fetch(base + '/webhook', {method: 'POST', body, headers: {'x-kunci': KUNCI}})).status, 200);
     await new Promise(r => setTimeout(r, 20));
     assert.equal(db.data[`ahli/${TOK(1)}`].waAuto.status, 'gagal-sampai');
-    assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar, null);
+    assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar.status, 'gagal');
   }finally{ srv.close(); }
 });
 
@@ -282,7 +293,7 @@ test('webhook YCloud: whatsapp.message.updated dipetakan & tandatangan YCloud-Si
     assert.equal((await fetch(base + '/webhook', {method: 'POST', body, headers: {'ycloud-signature': sig}})).status, 200);
     await new Promise(r => setTimeout(r, 20));
     assert.equal(db.data[`ahli/${TOK(1)}`].waAuto.status, 'gagal-sampai');
-    assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar, null);
+    assert.equal(db.data[`ahli/${TOK(1)}`].kadDihantar.status, 'gagal');
   }finally{ srv.close(); }
   const lama = t - 1000, sigLama = `t=${lama},s=` + createHmac('sha256', RAHSIA).update(`${lama}.${body}`).digest('hex');
   assert.equal(tandatanganYCloudSah(Buffer.from(body), sigLama, RAHSIA), false);   // terlalu lama (> 300 s)

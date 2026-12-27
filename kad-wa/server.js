@@ -1,5 +1,5 @@
 // =====================================================================
-// server.js — "Kad WA": hantar kad Safari Members ke WhatsApp secara automatik selepas daftar
+// server.js — "Kad WA": hantar kad Lion Members ke WhatsApp secara automatik selepas daftar
 //   Hos: Google Cloud Run (projek lion-safari). Firestore melalui akaun servis Cloud Run (kad-wa).
 //   POST /jalan     ← Cloud Scheduler setiap 2 minit, header  X-Kunci: <KAD_WA_KUNCI>
 //   GET  /webhook   ← pengesahan webhook Meta (hub.verify_token = KAD_WA_KUNCI)

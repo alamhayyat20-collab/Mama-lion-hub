@@ -1,14 +1,14 @@
-# Kad WA — kad Safari Members dihantar automatik ke WhatsApp selepas daftar
+# Kad WA — kad Lion Members dihantar automatik ke WhatsApp selepas daftar
 
-Sebaik pelanggan didaftar sebagai Safari Members di **apps kaunter** (atau Akaun / rekod lama MONZ),
+Sebaik pelanggan didaftar sebagai Lion Members di **apps kaunter** (atau Akaun / rekod lama MONZ),
 perkhidmatan kecil ini menghantar kad digital mereka ke WhatsApp pelanggan melalui
 **WhatsApp Business Platform (Cloud API)** rasmi Meta — bukan pautan `wa.me` dan bukan WhatsApp Web.
 
 - Cloud Scheduler memanggil `POST /jalan` setiap 2 minit → kad sampai dalam ~2 minit selepas daftar.
 - Hanya ahli yang didaftar **selepas `MULA`** dihantar. Senarai lama "Belum terima kad" **tidak disentuh**.
-- Ahli daftar sendiri (apps Safari Members) tidak dihantar — mereka sudah ada kad.
-- Berjaya → `ahli.kadDihantar = {oleh: 'WhatsApp automatik', cara: 'api'}` + rekod `ahli_log`; ahli hilang dari senarai "Belum terima kad".
-- Gagal (cth nombor tiada WhatsApp) → ahli **kekal** dalam senarai "Belum terima kad" dengan tanda ⚠, staf hantar manual.
+- Ahli daftar sendiri (Apps Pelanggan) tidak dihantar — mereka sudah ada kad. Pelanggan yang memilih *tidak mahu WhatsApp* semasa daftar (`setujuWA: false`) juga tidak dihantar.
+- Berjaya → `ahli.kadDihantar = {masa, oleh: 'WhatsApp automatik', cara: 'api', status: 'dihantar', bil, mesejId}` (model `statusKad` apps) + rekod `ahli_log`; apps papar 🤖 Kad dihantar automatik, kemudian ✅ sampai / dibaca dari webhook.
+- Gagal (cth nombor tiada WhatsApp) → ahli **kekal / kembali** ke senarai "Belum terima kad" (⚠ Kad gagal sampai, `kadDihantar.status = 'gagal'`), staf hantar manual.
 - Ralat sementara (Meta sibuk / had kadar) → cuba lagi selepas 5, 10 minit (maks 3 cubaan).
 - Token / templat bermasalah → pusingan berhenti, tiada ahli ditanda gagal; dicuba semula selepas dibaiki.
 - Tiada mesej dihantar dua kali: setiap ahli dituntut dalam transaksi Firestore sebelum dihantar.
@@ -23,15 +23,15 @@ perkhidmatan kecil ini menghantar kad digital mereka ke WhatsApp pelanggan melal
    (Guna nombor yang sama serentak dalam apps & API — "coexistence" — hanya melalui rakan kongsi Meta / BSP.)
    Sahkan nama paparan, cth *Mama Lion Car Wash*. Salin **Phone number ID**.
 4. **Kaedah bayaran** — WhatsApp Manager → Payment settings (bil dalam MYR).
-5. **Templat** — WhatsApp Manager → Message templates → Create:
-   - Nama: `kad_safari_members` · Kategori: **Utility** · Bahasa: **Malay (ms)**
-   - Body:
-     `Salam {{1}}, pendaftaran Safari Members anda di {{3}} telah berjaya. Kod ahli: {{2}}. Tekan butang di bawah untuk buka kad digital anda dan semak cop cucian anda.`
-     Contoh: `Ahmad`, `SM-1A2B`, `Mama Lion`
-   - Footer: `Mama Lion & Lion King Premium Car Wash`
+5. **Templat** — dicipta dalam konsol YCloud (WhatsApp → Templates) atau WhatsApp Manager:
+   - Nama: `kad_lion_members` · Kategori: **Utility** · Bahasa: **Malay (ms)**
+   - Body (2 isian — ayat Rj 26 Dis, nama program Lion Members):
+     `Salam {{1}}, pendaftaran ahli Lion Members anda telah diterima. No. ahli: {{2}}. Buka kad digital anda melalui butang di bawah dan simpan mesej ini untuk rujukan. Terima kasih.`
+     Contoh untuk Meta: `Ahmad`, `SM-1A2B` (rekaan, bukan data pelanggan)
    - Butang **Visit website** → URL *Dynamic*: `https://alamhayyat20-collab.github.io/Mama-lion-hub/pelanggan/?k={{1}}`
-     Teks butang: `Buka kad ahli` · Contoh: `ABCDEFGHJKLMNPQRSTUVWXYZ`
+     Teks butang: `Buka kad saya` · Contoh: `ABCDEFGHJKLMNPQRSTUVWXYZ`
    - Jangan tambah ayat promosi (diskaun, tawaran) — Meta akan tukar kategori ke *Marketing* (6× lebih mahal).
+   - Jika ayat yang diluluskan ada isian lain, tetapkan env `WA_PARAM` ikut susunan {{1}}, {{2}}, … (pilihan: `nama`, `kod`, `cawangan`).
 6. **Token kekal** — Business settings → Users → *System users* → Add (Admin) → Assign assets: app & WABA →
    *Generate token* dengan kebenaran `whatsapp_business_messaging` dan `whatsapp_business_management`, tamat: *Never*.
 7. **App secret** — App → App settings → Basic → *App secret* (untuk mengesahkan webhook).
@@ -63,7 +63,7 @@ Senarai Siaran menjadi baca sahaja; peranti terpaut perlu dipaut semula; WhatsAp
 **Laluan YCloud — perbezaan semasa menerbit (Cloud Shell):**
 1. Konsol YCloud → Developers → **API Keys**: salin kunci API. → **Webhooks**: tambah endpoint `…/webhook`
    (URL dipapar selepas `gcloud run deploy`), langgan **whatsapp.message.updated**, salin *signing secret*.
-2. Templat `kad_safari_members` dicipta dalam konsol YCloud (WhatsApp → Templates) dengan isi yang sama seperti langkah 5 di atas.
+2. Templat `kad_lion_members` dicipta dalam konsol YCloud (WhatsApp → Templates) seperti langkah 5 di atas.
 3. Terbit:
 ```bash
 read -rsp "Kunci API YCloud: " T && printf '%s' "$T" | gcloud secrets create kadwa-token --data-file=- ; unset T; echo
@@ -158,12 +158,13 @@ gcloud scheduler jobs pause kad-wa-jalan --location asia-southeast1
 ```
 
 Tetapan lain (env): `TETINGKAP_JAM` (lalai 24 — ahli lebih lama dibiar untuk staf), `HAD_SEKALI` (lalai 20 sepusingan),
-`CUBAAN_MAKS` (3), `WA_PENYEDIA` (`meta` / `ycloud` / `360dialog`), `WA_DARI` (YCloud), `WA_TEMPLAT` (`kad_safari_members`), `WA_BAHASA` (`ms`), `WA_VERSI` (versi Graph API, lalai `v23.0`).
+`CUBAAN_MAKS` (3), `WA_PENYEDIA` (`meta` / `ycloud` / `360dialog`), `WA_DARI` (YCloud), `WA_TEMPLAT` (`kad_lion_members`), `WA_PARAM` (`nama,kod`), `WA_BAHASA` (`ms`), `WA_VERSI` (versi Graph API, lalai `v23.0`).
 
 ## Medan Firestore yang ditulis
 
-`ahli/{token}.waAuto = {status, masa, cubaan, mesejId?, sebab?}` — status: `menghantar`, `dihantar`, `sampai`, `dibaca`,
-`cuba-lagi`, `gagal`, `gagal-sampai`, `tidak-pasti`. Senarai "Belum terima kad" di kaunter memaparkan status ini.
+- `ahli/{token}.kadDihantar` = `{masa, oleh: 'WhatsApp automatik', cara: 'api', status: 'dihantar' → 'sampai' / 'dibaca' / 'gagal', bil, mesejId, sebab?}` — dibaca oleh `statusKad()` dalam `pelanggan-lib.js`.
+- `ahli/{token}.waAuto = {status, masa, cubaan, mesejId?, sebab?}` — keadaan dalaman perkhidmatan: `menghantar`, `dihantar`, `sampai`, `dibaca`,
+`cuba-lagi`, `gagal`, `gagal-sampai`, `tidak-pasti`.
 
 ## Ujian
 
