@@ -23,7 +23,11 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com secretmanage
 echo "== 2/6 Akaun servis kad-wa (Firestore sahaja)"
 gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || \
   gcloud iam service-accounts create kad-wa --display-name="Kad WA (hantar kad Lion Members ke WhatsApp)"
-gcloud projects add-iam-policy-binding "$PROJEK" --member="serviceAccount:$SA" --role=roles/datastore.user --condition=None >/dev/null
+# Akaun servis baharu mengambil masa untuk tersebar — cuba semula sehingga 6 kali
+for i in 1 2 3 4 5 6; do
+  gcloud projects add-iam-policy-binding "$PROJEK" --member="serviceAccount:$SA" --role=roles/datastore.user --condition=None >/dev/null 2>&1 && break
+  echo "  menunggu akaun servis tersebar ($i)…"; sleep 10
+done
 
 echo "== 3/6 Rahsia di Secret Manager"
 ada(){ gcloud secrets describe "$1" >/dev/null 2>&1; }
