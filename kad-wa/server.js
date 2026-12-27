@@ -14,7 +14,7 @@ import { timingSafeEqual, createHash, createHmac } from 'node:crypto';
 import { bacaTetapan, jalan, terimaStatus } from './hantar.js';
 import { klienWA } from './wa.js';
 
-export const VERSI = '1.2.0';
+export const VERSI = '1.3.0';
 const cincang = x => createHash('sha256').update(String(x)).digest();
 export const samaSelamat = (a, b) => !!a && !!b && timingSafeEqual(cincang(a), cincang(b));
 /** YCloud-Signature: t=<saat>,s=<hex HMAC-SHA256(rahsia, "<t>.<badan mentah>")>; tolak jika > 300 s. */

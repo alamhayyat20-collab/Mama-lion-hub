@@ -1,12 +1,16 @@
 # Kad WA — kad Lion Members dihantar automatik ke WhatsApp selepas daftar
 
-Sebaik pelanggan didaftar sebagai Lion Members di **apps kaunter** (atau Akaun / rekod lama MONZ),
+Sebaik pelanggan didaftar sebagai Lion Members (**Order Baru di Kaunter / Geng Lion**, Akaun, atau **daftar sendiri** di Apps Pelanggan),
 perkhidmatan kecil ini menghantar kad digital mereka ke WhatsApp pelanggan melalui
 **WhatsApp Business Platform (Cloud API)** rasmi Meta — bukan pautan `wa.me` dan bukan WhatsApp Web.
 
 - Cloud Scheduler memanggil `POST /jalan` setiap 2 minit → kad sampai dalam ~2 minit selepas daftar.
-- Hanya ahli yang didaftar **selepas `MULA`** dihantar. Senarai lama "Belum terima kad" **tidak disentuh**.
-- Ahli daftar sendiri (Apps Pelanggan) tidak dihantar — mereka sudah ada kad. Pelanggan yang memilih *tidak mahu WhatsApp* semasa daftar (`setujuWA: false`) juga tidak dihantar.
+- Ahli **baharu**: didaftar selepas `MULA`, dalam `TETINGKAP_JAM` terakhir. Termasuk daftar sendiri (keputusan Dato' 26 Dis; `DAFTAR_SENDIRI=tidak` untuk kecualikan).
+- Ahli **tertunggak** (senarai lama "Belum terima kad"): **mati secara lalai**. `TERTUNGGAK_SEHARI=100` (keputusan Dato') menghantar sehingga 100 sehari,
+  hanya ahli yang datang / didaftar dalam `TERTUNGGAK_HARI` (180) terakhir, terbaharu dahulu, dalam `JAM_HANTAR` (lalai `9-21` waktu Malaysia).
+  Kuota dikira dalam `kad_wa/harian` `{tarikh, bil, habis}` — bila tiada lagi calon, koleksi ahli tidak dibaca semula hari itu.
+  Hidupkan **hanya selepas** ahli baharu berjalan lancar beberapa hari.
+- Pelanggan yang memilih *tidak mahu WhatsApp* (`setujuWA: false` / `persetujuan.wa: false`) dan ahli yang kadnya sudah ditanda (manual / tanda / gagal) tidak dihantar.
 - Berjaya → `ahli.kadDihantar = {masa, oleh: 'WhatsApp automatik', cara: 'api', status: 'dihantar', bil, mesejId}` (model `statusKad` apps) + rekod `ahli_log`; apps papar 🤖 Kad dihantar automatik, kemudian ✅ sampai / dibaca dari webhook.
 - Gagal (cth nombor tiada WhatsApp) → ahli **kekal / kembali** ke senarai "Belum terima kad" (⚠ Kad gagal sampai, `kadDihantar.status = 'gagal'`), staf hantar manual.
 - Ralat sementara (Meta sibuk / had kadar) → cuba lagi selepas 5, 10 minit (maks 3 cubaan).
@@ -25,9 +29,10 @@ perkhidmatan kecil ini menghantar kad digital mereka ke WhatsApp pelanggan melal
 4. **Kaedah bayaran** — WhatsApp Manager → Payment settings (bil dalam MYR).
 5. **Templat** — dicipta dalam konsol YCloud (WhatsApp → Templates) atau WhatsApp Manager:
    - Nama: `kad_lion_members` · Kategori: **Utility** · Bahasa: **Malay (ms)**
-   - Body (2 isian — ayat Rj 26 Dis, nama program Lion Members):
-     `Salam {{1}}, pendaftaran ahli Lion Members anda telah diterima. No. ahli: {{2}}. Buka kad digital anda melalui butang di bawah dan simpan mesej ini untuk rujukan. Terima kasih.`
-     Contoh untuk Meta: `Ahmad`, `SM-1A2B` (rekaan, bukan data pelanggan)
+   - **Dihantar ke Meta 27 Dis 2026 melalui YCloud** (WABA 1664353588366342, portfolio Petunjuk Pictures). Body (3 isian, diluluskan Dato'):
+     `Salam {{1}}, anda kini ahli Lion Members di {{2}}. No. ahli: {{3}}. Tekan butang di bawah untuk lengkapkan maklumat dan buka kad digital anda. Simpan mesej ini untuk rujukan. Terima kasih.`
+     {{1}} nama · {{2}} cawangan · {{3}} no. ahli → `WA_PARAM=nama,cawangan,kod` (lalai).
+     Contoh untuk Meta: `Ahmad`, `Mama Lion`, `SM-1A2B` (rekaan, bukan data pelanggan)
    - Butang **Visit website** → URL *Dynamic*: `https://alamhayyat20-collab.github.io/Mama-lion-hub/pelanggan/?k={{1}}`
      Teks butang: `Buka kad saya` · Contoh: `ABCDEFGHJKLMNPQRSTUVWXYZ`
    - Jangan tambah ayat promosi (diskaun, tawaran) — Meta akan tukar kategori ke *Marketing* (6× lebih mahal).
@@ -37,8 +42,9 @@ perkhidmatan kecil ini menghantar kad digital mereka ke WhatsApp pelanggan melal
 7. **App secret** — App → App settings → Basic → *App secret* (untuk mengesahkan webhook).
 8. **(Disyorkan) Pengesahan perniagaan** — Business settings → Security Center. Tanpa pengesahan had ialah 250 pelanggan berbeza sehari; selepas disahkan 2,000.
 
-Persetujuan pelanggan (syarat Meta): staf maklumkan pelanggan bahawa kad akan dihantar ke WhatsApp mereka semasa daftar.
-Label kotak daftar di kaunter kini berbunyi *"kad cop digital dihantar ke WhatsApp pelanggan"*.
+Persetujuan pelanggan (syarat Meta): borang Order Baru (Kaunter & Geng Lion, PR #28) memaparkan notis
+*"Dengan memberi no. telefon, pelanggan bersetuju didaftar sebagai Lion Members dan menerima kad ahli & makluman … melalui WhatsApp"*;
+asas direkod dalam `ahli.persetujuan`, dan pilihan *tidak mahu WhatsApp* → `setujuWA: false`.
 
 ## Tiga laluan: nombor baharu (Meta terus) atau nombor kedai sedia ada (coexistence melalui YCloud atau 360dialog)
 
@@ -158,11 +164,18 @@ gcloud scheduler jobs pause kad-wa-jalan --location asia-southeast1
 ```
 
 Tetapan lain (env): `TETINGKAP_JAM` (lalai 24 — ahli lebih lama dibiar untuk staf), `HAD_SEKALI` (lalai 20 sepusingan),
-`CUBAAN_MAKS` (3), `WA_PENYEDIA` (`meta` / `ycloud` / `360dialog`), `WA_DARI` (YCloud), `WA_TEMPLAT` (`kad_lion_members`), `WA_PARAM` (`nama,kod`), `WA_BAHASA` (`ms`), `WA_VERSI` (versi Graph API, lalai `v23.0`).
+`CUBAAN_MAKS` (3), `WA_PENYEDIA` (`meta` / `ycloud` / `360dialog`), `WA_DARI` (YCloud), `WA_TEMPLAT` (`kad_lion_members`), `WA_PARAM` (`nama,cawangan,kod`), `WA_BAHASA` (`ms`), `WA_VERSI` (versi Graph API, lalai `v23.0`),
+`DAFTAR_SENDIRI` (`ya`), `TERTUNGGAK_SEHARI` (0 = mati; keputusan Dato' 100), `TERTUNGGAK_HARI` (180), `JAM_HANTAR` (`9-21`).
+
+```bash
+# Hidupkan tertunggak (selepas ahli baharu stabil)
+gcloud run services update kad-wa --region asia-southeast1 --update-env-vars TERTUNGGAK_SEHARI=100
+```
 
 ## Medan Firestore yang ditulis
 
 - `ahli/{token}.kadDihantar` = `{masa, oleh: 'WhatsApp automatik', cara: 'api', status: 'dihantar' → 'sampai' / 'dibaca' / 'gagal', bil, mesejId, sebab?}` — dibaca oleh `statusKad()` dalam `pelanggan-lib.js`.
+- `kad_wa/harian = {tarikh, bil, habis, dikemaskini}` — kuota tertunggak harian (Admin SDK; tiada perubahan Firestore Rules).
 - `ahli/{token}.waAuto = {status, masa, cubaan, mesejId?, sebab?}` — keadaan dalaman perkhidmatan: `menghantar`, `dihantar`, `sampai`, `dibaca`,
 `cuba-lagi`, `gagal`, `gagal-sampai`, `tidak-pasti`.
 

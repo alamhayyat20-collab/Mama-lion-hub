@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { layak, binaMesej, bersih, kelasRalat, jalan, hantarSatu, terimaStatus, bacaTetapan, senaraiStatus, MINIT } from './hantar.js';
+import { layak, layakTertunggak, dalamJamHantar, tarikhMY, binaMesej, bersih, kelasRalat, jalan, hantarSatu, terimaStatus, bacaTetapan, senaraiStatus, MINIT } from './hantar.js';
 import { binaHttp, tandatanganSah, tandatanganYCloudSah } from './server.js';
 import { klienWA } from './wa.js';
 
@@ -13,7 +13,8 @@ function palsu(awal){
     for(const [k, v] of Object.entries(d)){ const p = k.split('.'); let x = o; for(const s of p.slice(0, -1)) x = x[s] ??= {}; x[p.at(-1)] = v; } };
   const rujuk = (col, id) => ({id, path: `${col}/${id}`,
     get: async () => ({id, exists: `${col}/${id}` in data, data: () => structuredClone(data[`${col}/${id}`])}),
-    update: async d => ubah(`${col}/${id}`, d)});
+    update: async d => ubah(`${col}/${id}`, d),
+    set: async d => { data[`${col}/${id}`] = structuredClone(d); }});
   const koleksi = (col, f = [], had = 1e9) => ({
     doc: id => rujuk(col, id),
     add: async d => { const id = 'x' + Object.keys(data).length; data[`${col}/${id}`] = d; log.push(d); return rujuk(col, id); },
@@ -36,11 +37,14 @@ const ahli = (o = {}) => ({nama: 'Ali Bin Abu', kod: 'SM-1A2B', telefon: '601234
 const senyap = {info(){}, warn(){}, error(){}};
 function waPalsu(fn = () => ({mesejId: 'wamid.OK'})){ const dihantar = []; return {dihantar, hantar: async b => { dihantar.push(b); return fn(b); }}; }
 
-test('layak: hanya ahli baharu daftar kaunter, selepas MULA, telefon sah, belum dihantar', () => {
+test('layak: ahli baharu (kaunter, Geng Lion & daftar sendiri), selepas MULA, telefon sah, belum dihantar', () => {
   assert.equal(layak(ahli(), T, KINI), null);
   assert.equal(layak(ahli({kadDihantar: {masa: 1}}), T, KINI), 'sudah-dihantar');
-  assert.equal(layak(ahli({daftarOleh: 'pelanggan'}), T, KINI), 'daftar-sendiri');
-  assert.equal(layak(ahli({daftarOleh: undefined}), T, KINI), 'daftar-sendiri');
+  assert.equal(layak(ahli({daftarOleh: 'pelanggan'}), T, KINI), null);                 // keputusan Dato': daftar sendiri juga dihantar
+  assert.equal(layak(ahli({daftarOleh: 'Ina (MO lion-king)'}), T, KINI), null);         // Geng Lion
+  const TX = bacaTetapan({AKTIF: 'ya', MULA: '2026-12-20T00:00:00Z', DAFTAR_SENDIRI: 'tidak'});
+  assert.equal(layak(ahli({daftarOleh: 'pelanggan'}), TX, KINI), 'daftar-sendiri');
+  assert.equal(layak(ahli({daftarOleh: undefined}), TX, KINI), 'daftar-sendiri');
   assert.equal(layak(ahli({daftarMasa: MULA - 1}), T, KINI), 'sebelum-mula');     // senarai lama tidak disentuh
   assert.equal(layak(ahli(), {...T, mula: null}, KINI), 'sebelum-mula');
   assert.equal(layak(ahli({telefon: '0123'}), T, KINI), 'telefon-tidak-sah');
@@ -56,17 +60,18 @@ test('layak: hanya ahli baharu daftar kaunter, selepas MULA, telefon sah, belum 
   assert.equal(layak(ahli({waAuto: {status: 'cuba-lagi', cubaan: 3, masa: 0}}), T, KINI), 'cubaan-habis');
 });
 
-test('binaMesej: templat utiliti dengan nama, kod, cawangan & token pada butang URL', () => {
+test('binaMesej: templat kad_lion_members {{1}} nama, {{2}} cawangan, {{3}} no. ahli & token pada butang URL', () => {
   const b = binaMesej(TOK(1), ahli({nama: 'Ali\nBin   Abu\t'}), T);
   assert.equal(b.to, '60123456789');
   assert.equal(b.template.name, 'kad_lion_members');
   assert.equal(b.template.language.code, 'ms');
-  assert.deepEqual(b.template.components[0].parameters.map(p => p.text), ['Ali Bin Abu', 'SM-1A2B']);   // ayat 2 isian: nama, no. ahli
+  assert.deepEqual(b.template.components[0].parameters.map(p => p.text), ['Ali Bin Abu', 'Mama Lion', 'SM-1A2B']);   // susunan templat yang dihantar ke Meta
+  assert.equal(binaMesej(TOK(1), ahli({cawanganUtama: '', daftarOleh: 'Ina (MO lion-king)'}), T).template.components[0].parameters[1].text, 'Lion King');
   const T3 = bacaTetapan({AKTIF: 'ya', MULA: '2026-12-20T00:00:00Z', WA_PARAM: 'nama,kod,cawangan', WA_TEMPLAT: 'lain'});
   assert.deepEqual(binaMesej(TOK(1), ahli(), T3).template.components[0].parameters.map(p => p.text), ['Ali Bin Abu', 'SM-1A2B', 'Mama Lion']);
   assert.equal(binaMesej(TOK(1), ahli(), T3).template.name, 'lain');
   assert.deepEqual(b.template.components[1], {type: 'button', sub_type: 'url', index: '0', parameters: [{type: 'text', text: TOK(1)}]});
-  assert.equal(binaMesej(TOK(1), ahli({cawanganUtama: '', nama: ''}), T3).template.components[0].parameters[2].text, 'Mama Lion & Lion King');
+  assert.equal(binaMesej(TOK(1), ahli({cawanganUtama: '', nama: '', daftarOleh: 'pelanggan'}), T3).template.components[0].parameters[2].text, 'Mama Lion & Lion King');
   assert.equal(binaMesej(TOK(1), ahli({nama: ''}), T).template.components[0].parameters[0].text, 'Pelanggan');
   assert.throws(() => binaMesej('../x', ahli(), T));
   assert.equal(bersih('a'.repeat(100)).length, 60);
@@ -81,7 +86,7 @@ test('kelasRalat: tetapan / sementara / kekal', () => {
   assert.equal(kelasRalat({kod: 131026, http: 400}), 'kekal');
 });
 
-test('jalan: hantar ahli baharu sahaja, tanda kadDihantar & log; senarai lama & daftar sendiri tidak disentuh', async () => {
+test('jalan: hantar ahli baharu (termasuk daftar sendiri), tanda kadDihantar & log; senarai lama tidak disentuh tanpa TERTUNGGAK_SEHARI', async () => {
   const db = palsu({
     [`ahli/${TOK(1)}`]: ahli(),
     [`ahli/${TOK(2)}`]: ahli({daftarMasa: MULA - 3600e3, kod: 'LAMA'}),           // tertunggak lama
@@ -91,8 +96,9 @@ test('jalan: hantar ahli baharu sahaja, tanda kadDihantar & log; senarai lama & 
   });
   const wa = waPalsu();
   const r = await jalan(db, {wa, t: T, kini: KINI, log: senyap});
-  assert.deepEqual(r, {ok: true, aktif: true, calon: 1, kira: {dihantar: 1}});
-  assert.equal(wa.dihantar.length, 1);
+  assert.deepEqual(r, {ok: true, aktif: true, calon: 2, kira: {dihantar: 2}});
+  assert.equal(wa.dihantar.length, 2);
+  assert.equal(db.data[`ahli/${TOK(3)}`].kadDihantar.cara, 'api');      // daftar sendiri
   const a = db.data[`ahli/${TOK(1)}`];
   assert.equal(a.kadDihantar.oleh, 'WhatsApp automatik');
   assert.equal(a.kadDihantar.cara, 'api');
@@ -105,7 +111,53 @@ test('jalan: hantar ahli baharu sahaja, tanda kadDihantar & log; senarai lama & 
   assert.equal(db.log[0].tindakan, 'Hantar kad');
   // Pusingan kedua: tiada apa dihantar lagi (tiada pendua)
   const r2 = await jalan(db, {wa, t: T, kini: KINI + 2 * MINIT, log: senyap});
-  assert.equal(r2.calon, 0); assert.equal(wa.dihantar.length, 1);
+  assert.equal(r2.calon, 0); assert.equal(wa.dihantar.length, 2);
+});
+
+test('layakTertunggak: ahli lama aktif dalam 180 hari, belum terima kad, bukan tolak WhatsApp', () => {
+  const TT = bacaTetapan({AKTIF: 'ya', MULA: '2026-12-20T00:00:00Z', TERTUNGGAK_SEHARI: '100'});
+  const lama = (o = {}) => ahli({daftarMasa: Date.parse('2026-06-01'), dikemaskini: Date.parse('2026-12-01'), ...o});
+  assert.equal(layakTertunggak(lama(), T, KINI), 'tertunggak-mati');                 // lalai: tertunggak mati
+  assert.equal(layakTertunggak(lama(), TT, KINI), null);
+  assert.equal(layakTertunggak(ahli(), TT, KINI), 'ahli-baharu');                    // diurus laluan baharu
+  assert.equal(layakTertunggak(lama({dikemaskini: Date.parse('2026-05-01'), daftarMasa: Date.parse('2026-04-01')}), TT, KINI), 'tidak-aktif');
+  assert.equal(layakTertunggak(lama({kadDihantar: {masa: 1, cara: 'tanda'}}), TT, KINI), 'sudah-dihantar');
+  assert.equal(layakTertunggak(lama({setujuWA: false}), TT, KINI), 'tolak-whatsapp');
+  assert.equal(layakTertunggak(lama({telefon: '012'}), TT, KINI), 'telefon-tidak-sah');
+  assert.equal(TT.tertunggakSehari, 100); assert.deepEqual(TT.jamHantar, [9, 21]);
+  assert.equal(tarikhMY(Date.parse('2026-12-27T17:00:00Z')), '2026-12-28');           // 1 pagi waktu Malaysia
+  assert.equal(dalamJamHantar(TT, Date.parse('2026-12-27T02:00:00Z')), true);       // 10 pagi
+  assert.equal(dalamJamHantar(TT, Date.parse('2026-12-27T14:00:00Z')), false);      // 10 malam
+});
+
+test('jalan tertunggak: terbaharu dahulu, had sehari dikira, dalam waktu hantar sahaja, mod cubaan tidak mengira', async () => {
+  const K = Date.parse('2026-12-20T03:00:00Z');   // 11 pagi MY
+  const TT = bacaTetapan({AKTIF: 'ya', MULA: '2026-12-20T00:00:00Z', TERTUNGGAK_SEHARI: '2', HAD_SEKALI: '20'});
+  const awal = {};
+  for(let i = 1; i <= 4; i++) awal[`ahli/${TOK(10 + i)}`] = ahli({kod: 'L' + i, daftarMasa: Date.parse('2026-08-01'), dikemaskini: Date.parse('2026-12-0' + i)});
+  awal[`ahli/${TOK(20)}`] = ahli({kod: 'BARU', daftarMasa: K - MINIT, dikemaskini: K - MINIT});
+  awal[`ahli/${TOK(21)}`] = ahli({kod: 'TOLAK', daftarMasa: Date.parse('2026-08-01'), dikemaskini: Date.parse('2026-12-09'), setujuWA: false});
+  // mod cubaan: tiada mesej, kuota tidak dikira
+  const db0 = palsu(awal), wa0 = waPalsu();
+  const r0 = await jalan(db0, {wa: wa0, t: {...TT, aktif: false}, kini: K, log: senyap});
+  assert.equal(wa0.dihantar.length, 0); assert.equal(r0.kira.cubaan, 3); assert.equal(db0.data['kad_wa/harian'], undefined);
+  const db = palsu(awal), wa = waPalsu();
+  const r = await jalan(db, {wa, t: TT, kini: K, log: senyap});
+  assert.equal(r.tertunggak, 2);
+  assert.deepEqual(wa.dihantar.map(b => b.template.components[0].parameters[2].text), ['BARU', 'L4', 'L3']);   // baharu dahulu, kemudian terbaharu datang
+  assert.equal(db.data['kad_wa/harian'].bil, 2);
+  const r2 = await jalan(db, {wa, t: TT, kini: K + 2 * MINIT, log: senyap});         // kuota hari ini habis
+  assert.equal(r2.tertunggak, 0); assert.equal(wa.dihantar.length, 3);
+  const malam = Date.parse('2026-12-20T14:00:00Z');                                      // 10 malam MY
+  assert.equal((await jalan(db, {wa, t: TT, kini: malam, log: senyap})).tertunggak, 0);
+  const esok = Date.parse('2026-12-21T02:00:00Z');                                       // hari baharu → kuota baharu
+  assert.equal((await jalan(db, {wa, t: TT, kini: esok, log: senyap})).tertunggak, 2);
+  assert.equal(db.data[`ahli/${TOK(21)}`].kadDihantar, undefined);                     // tolak WhatsApp tidak dihantar
+  assert.equal(db.log.at(-1).butiran, 'WhatsApp automatik (tertunggak)');
+  // Semua tertunggak sudah dihantar → hari berikutnya ditanda habis, tidak baca semula koleksi
+  const lusa = Date.parse('2026-12-22T02:00:00Z');
+  assert.equal((await jalan(db, {wa, t: TT, kini: lusa, log: senyap})).tertunggak, 0);
+  assert.equal(db.data['kad_wa/harian'].habis, true);
 });
 
 test('mod cubaan (AKTIF bukan ya): tiada mesej & tiada perubahan pada ahli', async () => {

@@ -1,8 +1,11 @@
 // =====================================================================
 // hantar.js — logik penghantaran kad Lion Members ke WhatsApp (WhatsApp Business Platform / Cloud API)
-//   • Cari ahli BAHARU yang didaftar di kaunter / Akaun (bukan daftar sendiri) & kad belum dihantar.
+//   • Ahli BAHARU (didaftar selepas MULA, dalam TETINGKAP_JAM): kaunter, Geng Lion, Pentadbiran & daftar sendiri
+//     (DAFTAR_SENDIRI=tidak untuk kecualikan daftar sendiri).
+//   • TERTUNGGAK (pilihan, TERTUNGGAK_SEHARI > 0): ahli lama yang belum terima kad, yang datang / didaftar dalam
+//     TERTUNGGAK_HARI terakhir (lalai 180), terbaharu dahulu, had sehari (keputusan Dato': 100/hari), dalam JAM_HANTAR sahaja.
 //   • Tuntut ahli dalam transaksi (elak hantar dua kali), hantar templat, tanda kadDihantar.
-//   • Ahli yang didaftar sebelum MULA TIDAK PERNAH dihantar (senarai lama 906 kekal keputusan Dato').
+//   • Langkau ahli yang pilih 'tidak mahu WhatsApp' (setujuWA false) & yang kadnya sudah ditanda (manual / gagal).
 //   • AKTIF !== 'ya' → mod cubaan: tiada mesej dihantar, tiada perubahan pada ahli (log sahaja).
 // =====================================================================
 
@@ -10,6 +13,8 @@ export const MINIT = 60e3;
 export const telefonSah = t => /^601\d{8,9}$/.test(String(t || ''));
 const NAMA_CAW = {'mama-lion': 'Mama Lion', 'lion-king': 'Lion King'};
 export const TOKEN_SAH = /^[A-Za-z0-9]{20,40}$/;
+const JAM_MY = kini => new Date(kini + 8 * 3600e3);                       // Malaysia UTC+8
+export const tarikhMY = kini => JAM_MY(kini).toISOString().slice(0, 10);
 
 /** Teks parameter templat: Meta menolak baris baharu, tab & > 4 ruang berturut. */
 export function bersih(s, had = 60){
@@ -26,22 +31,49 @@ export function bacaTetapan(env = process.env){
     tetingkapJam: Math.max(1, Number(env.TETINGKAP_JAM) || 24),
     hadSekali: Math.max(1, Math.min(50, Number(env.HAD_SEKALI) || 20)),
     templat: env.WA_TEMPLAT || 'kad_lion_members',
-    // Isian badan templat, ikut susunan {{1}}, {{2}}, …: nama, kod, cawangan (lalai: nama,kod — ayat 2 isian Lion Members)
-    param: String(env.WA_PARAM || 'nama,kod').split(',').map(x => x.trim()).filter(x => ['nama', 'kod', 'cawangan'].includes(x)),
+    // Isian badan templat, ikut susunan {{1}}, {{2}}, …. Templat kad_lion_members (dihantar ke Meta 27 Dis 2026):
+    // {{1}} nama, {{2}} cawangan, {{3}} no. ahli → lalai 'nama,cawangan,kod'
+    param: String(env.WA_PARAM || 'nama,cawangan,kod').split(',').map(x => x.trim()).filter(x => ['nama', 'kod', 'cawangan'].includes(x)),
+    daftarSendiri: env.DAFTAR_SENDIRI !== 'tidak',
+    tertunggakSehari: Math.max(0, Math.min(1000, Number(env.TERTUNGGAK_SEHARI) || 0)),   // 0 = tidak hantar tertunggak
+    tertunggakHari: Math.max(1, Number(env.TERTUNGGAK_HARI) || 180),
+    jamHantar: (String(env.JAM_HANTAR || '9-21').match(/^(\d{1,2})-(\d{1,2})$/) || [0, 9, 21]).slice(1, 3).map(Number),
     bahasa: env.WA_BAHASA || 'ms',
     cubaanMaks: Math.max(1, Number(env.CUBAAN_MAKS) || 3)
   };
 }
 
-/** Patutkah ahli ini dihantar sekarang? Pulangkan sebab jika tidak. */
-export function layak(a, t, kini){
+/** Semakan sepunya (ahli baharu & tertunggak). */
+function semakAsas(a, t, kini){
   if(!a) return 'tiada';
   if(a.kadDihantar) return 'sudah-dihantar';
-  if(!a.daftarOleh || a.daftarOleh === 'pelanggan') return 'daftar-sendiri';
-  if(t.mula == null || !(a.daftarMasa >= t.mula)) return 'sebelum-mula';
-  if(a.daftarMasa < kini - t.tetingkapJam * 3600e3) return 'terlalu-lama';
+  if(!t.daftarSendiri && (!a.daftarOleh || a.daftarOleh === 'pelanggan')) return 'daftar-sendiri';
   if(!telefonSah(a.telefon)) return 'telefon-tidak-sah';
   if(a.setujuWA === false || a.persetujuan?.wa === false) return 'tolak-whatsapp';   // pelanggan pilih 'tidak mahu WhatsApp'
+  return null;
+}
+
+/** Patutkah ahli BAHARU ini dihantar sekarang? Pulangkan sebab jika tidak. */
+export function layak(a, t, kini){
+  if(!a) return 'tiada';
+  if(t.mula == null || !(a.daftarMasa >= t.mula)) return a.kadDihantar ? 'sudah-dihantar' : 'sebelum-mula';
+  if(a.daftarMasa < kini - t.tetingkapJam * 3600e3) return a.kadDihantar ? 'sudah-dihantar' : 'terlalu-lama';
+  return semakAsas(a, t, kini) || semakWaAuto(a, t, kini);
+}
+
+/** Ahli TERTUNGGAK (bukan baharu) — pernah datang / didaftar dalam tertunggakHari, kad belum pernah dihantar. */
+export function layakTertunggak(a, t, kini){
+  if(!a) return 'tiada';
+  if(!t.tertunggakSehari) return 'tertunggak-mati';
+  const baharu = t.mula != null && a.daftarMasa >= t.mula && a.daftarMasa >= kini - t.tetingkapJam * 3600e3;
+  if(baharu) return 'ahli-baharu';
+  const akhir = Math.max(a.daftarMasa || 0, a.dikemaskini || 0);
+  if(akhir < kini - t.tertunggakHari * 86400e3) return 'tidak-aktif';
+  return semakAsas(a, t, kini) || semakWaAuto(a, t, kini);
+}
+export const dalamJamHantar = (t, kini) => { const j = JAM_MY(kini).getUTCHours(); return j >= t.jamHantar[0] && j < t.jamHantar[1]; };
+
+function semakWaAuto(a, t, kini){
   const w = a.waAuto;
   if(w){
     if(w.status === 'menghantar') return (kini - (w.masa || 0) > 10 * MINIT) ? 'tergantung' : 'sedang-dihantar';
@@ -58,7 +90,7 @@ export function layak(a, t, kini){
 const isian = {
   nama: a => bersih(a.nama) || 'Pelanggan',
   kod: a => bersih(a.kod, 20) || '-',
-  cawangan: a => NAMA_CAW[a.cawanganUtama] || 'Mama Lion & Lion King'
+  cawangan: a => NAMA_CAW[a.cawanganUtama] || NAMA_CAW[(String(a.daftarOleh || '').match(/\((?:MO )?([a-z-]+)\)/) || [])[1]] || 'Mama Lion & Lion King'
 };
 /** Badan permintaan Cloud API (templat utiliti). Butang URL: .../pelanggan/?k={{1}} → {{1}} = token kad. */
 export function binaMesej(id, a, t){
@@ -66,7 +98,7 @@ export function binaMesej(id, a, t){
   return {
     messaging_product: 'whatsapp', recipient_type: 'individual', to: a.telefon, type: 'template',
     template: {name: t.templat, language: {code: t.bahasa}, components: [
-      {type: 'body', parameters: (t.param?.length ? t.param : ['nama', 'kod']).map(p => ({type: 'text', text: isian[p](a)}))},
+      {type: 'body', parameters: (t.param?.length ? t.param : ['nama', 'cawangan', 'kod']).map(p => ({type: 'text', text: isian[p](a)}))},
       {type: 'button', sub_type: 'url', index: '0', parameters: [{type: 'text', text: id}]}]}
   };
 }
@@ -88,12 +120,13 @@ export class RalatTetapan extends Error {}
  * Hantar kad kepada SATU ahli. Pulangkan {id, hasil}.
  * wa.hantar(body) → {mesejId} atau throw {kod, http, mesej, rangkaian}
  */
-export async function hantarSatu(db, id, {wa, t, kini = Date.now(), log = console}){
+export async function hantarSatu(db, id, {wa, t, kini = Date.now(), log = console, jenis = 'baharu'}){
+  const semak = jenis === 'tertunggak' ? layakTertunggak : layak;
   const ref = db.collection('ahli').doc(id);
   // 1) Tuntut dalam transaksi
   const tuntut = await db.runTransaction(async tx => {
     const s = await tx.get(ref); if(!s.exists) return {sebab: 'tiada'};
-    const a = s.data(), sebab = layak(a, t, kini);
+    const a = s.data(), sebab = semak(a, t, kini);
     if(sebab === 'tergantung' && t.aktif){
       // Proses sebelum ini terhenti semasa menghantar — mungkin sudah sampai. Jangan hantar lagi; staf semak.
       tx.update(ref, {'waAuto.status': 'tidak-pasti', 'waAuto.sebab': 'terhenti semasa menghantar', 'waAuto.masa': kini});
@@ -105,7 +138,7 @@ export async function hantarSatu(db, id, {wa, t, kini = Date.now(), log = consol
   });
   if(!tuntut.a) return {id, hasil: 'langkau', sebab: tuntut.sebab};
   const a = tuntut.a, cubaan = (a.waAuto?.cubaan || 0) + 1, body = binaMesej(id, a, t);
-  if(!t.aktif){ log.info?.(`[cubaan] akan hantar kad ${a.kod || ''} (${NAMA_CAW[a.cawanganUtama] || 'tiada cawangan'})`); return {id, hasil: 'cubaan'}; }
+  if(!t.aktif){ log.info?.(`[cubaan] akan hantar kad ${a.kod || ''} (${isian.cawangan(a)}${jenis === 'tertunggak' ? ', tertunggak' : ''})`); return {id, hasil: 'cubaan'}; }
 
   // 2) Hantar
   try{
@@ -114,7 +147,7 @@ export async function hantarSatu(db, id, {wa, t, kini = Date.now(), log = consol
     // Sama dengan model statusKad (pelanggan-lib.js): {masa, oleh, cara, status, bil, mesejId}
     await ref.update({kadDihantar: {masa, oleh: 'WhatsApp automatik', cara: 'api', status: 'dihantar', bil: (a.kadDihantar?.bil || 0) + 1, mesejId: mesejId || ''},
       waAuto: {status: 'dihantar', masa, cubaan, mesejId: mesejId || ''}});
-    await db.collection('ahli_log').add({ahliId: id, kod: a.kod || '', tindakan: 'Hantar kad', butiran: 'WhatsApp automatik', oleh: 'WhatsApp automatik', masa});
+    await db.collection('ahli_log').add({ahliId: id, kod: a.kod || '', tindakan: 'Hantar kad', butiran: jenis === 'tertunggak' ? 'WhatsApp automatik (tertunggak)' : 'WhatsApp automatik', oleh: 'WhatsApp automatik', masa});
     return {id, hasil: 'dihantar'};
   }catch(e){
     const kelas = kelasRalat(e), masa = kini, sebab = bersih(`${e?.kod ?? ''} ${e?.mesej ?? e?.message ?? ''}`, 200);
@@ -130,20 +163,48 @@ export async function hantarSatu(db, id, {wa, t, kini = Date.now(), log = consol
   }
 }
 
-/** Satu pusingan (dipanggil Cloud Scheduler). */
+/** Satu pusingan (dipanggil Cloud Scheduler). Ahli baharu dahulu; baki kapasiti untuk tertunggak. */
 export async function jalan(db, {wa, t, kini = Date.now(), log = console}){
   if(t.mula == null) return {ok: false, mesej: 'MULA belum ditetapkan — tiada apa dihantar'};
   const dari = Math.max(t.mula, kini - t.tetingkapJam * 3600e3);
   const s = await db.collection('ahli').where('daftarMasa', '>=', dari).get();
-  const calon = s.docs.filter(d => !layak(d.data(), t, kini) || layak(d.data(), t, kini) === 'tergantung')
+  const calon = s.docs.filter(d => { const x = layak(d.data(), t, kini); return !x || x === 'tergantung'; })
     .sort((x, y) => (x.data().daftarMasa || 0) - (y.data().daftarMasa || 0)).slice(0, t.hadSekali);
   const hasil = [];
-  for(const d of calon){
-    try{ hasil.push(await hantarSatu(db, d.id, {wa, t, kini, log})); }
-    catch(e){ if(e instanceof RalatTetapan){ log.error?.(e.message); return {ok: false, mesej: e.message, hasil}; } throw e; }
+  const satu = async (id, jenis) => {
+    try{ hasil.push({...await hantarSatu(db, id, {wa, t, kini, log, jenis}), jenis}); return true; }
+    catch(e){ if(e instanceof RalatTetapan){ log.error?.(e.message); ralat = e.message; return false; } throw e; }
+  };
+  let ralat = '';
+  for(const d of calon) if(!await satu(d.id, 'baharu')) return {ok: false, mesej: ralat, hasil};
+
+  // Tertunggak: had sehari (dikira hanya bila benar-benar dihantar), dalam waktu hantar sahaja
+  let tertunggak = 0;
+  const baki = t.hadSekali - calon.length;
+  if(t.tertunggakSehari > 0 && baki > 0 && dalamJamHantar(t, kini)){
+    const meta = db.collection('kad_wa').doc('harian'), hari = tarikhMY(kini);
+    const m = (await meta.get()).data?.() || {};
+    const sudah = m.tarikh === hari ? (m.bil || 0) : 0;
+    const kuota = Math.min(baki, t.tertunggakSehari - sudah);
+    // habis = tiada lagi calon hari ini → jangan baca semula koleksi ahli setiap 2 minit (jimat bacaan Firestore)
+    if(kuota > 0 && !(m.tarikh === hari && m.habis)){
+      const dariT = kini - t.tertunggakHari * 86400e3, peta = new Map();
+      for(const medan of ['dikemaskini', 'daftarMasa'])
+        for(const d of (await db.collection('ahli').where(medan, '>=', dariT).get()).docs) peta.set(d.id, d);
+      const senarai = [...peta.values()].filter(d => !layakTertunggak(d.data(), t, kini))
+        .sort((x, y) => Math.max(y.data().dikemaskini || 0, y.data().daftarMasa || 0) - Math.max(x.data().dikemaskini || 0, x.data().daftarMasa || 0))
+        .slice(0, kuota);
+      for(const d of senarai){
+        const n = hasil.length;
+        if(!await satu(d.id, 'tertunggak')) return {ok: false, mesej: ralat, hasil};
+        if(hasil[n]?.hasil === 'dihantar') tertunggak++;
+      }
+      const habis = senarai.length < kuota;
+      if(t.aktif && (tertunggak || habis)) await meta.set({tarikh: hari, bil: sudah + tertunggak, habis, dikemaskini: kini});
+    }
   }
   const kira = hasil.reduce((m, h) => (m[h.hasil] = (m[h.hasil] || 0) + 1, m), {});
-  return {ok: true, aktif: t.aktif, calon: calon.length, kira};
+  return {ok: true, aktif: t.aktif, calon: calon.length, kira, ...(t.tertunggakSehari ? {tertunggak} : {})};
 }
 
 /** Senarai status dari webhook: format Meta / 360dialog (entry→changes→value→statuses) atau YCloud (whatsapp.message.updated). */
