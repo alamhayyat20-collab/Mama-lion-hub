@@ -5,16 +5,38 @@
 //        mod: 'akaun'|'kaunter', buka(html), tutup(), toast, pengguna(), cawangan(), pautanKad(id),
 //        lihatKad?(a), buatOrder?(plat, ahli), tebusFW?(plat, ahli), selepasUbah?()}
 // =====================================================================
-import { normPlat, paparTelefon, normTelefon, telefonSah, keadaanKad, kadAktif, KAD, buatToken, ahliBaru, kunciMasuk, tambahCop, profilKurang, MEDAN_PROFIL, muatShardLama, muatSemuaLama, peringkatAhli, statLawatan, PERINGKAT, perluSahPeringkat, pindahKadLama, KAD_LAMA_TAMAT } from './safari-lib.js?v=2026.12.26-4';
+import { normPlat, paparTelefon, normTelefon, telefonSah, keadaanKad, kadAktif, KAD, buatToken, ahliBaru, kunciMasuk, tambahCop, profilKurang, MEDAN_PROFIL, muatShardLama, muatSemuaLama, peringkatAhli, statLawatan, PERINGKAT, perluSahPeringkat, pindahKadLama, KAD_LAMA_TAMAT } from './safari-lib.js?v=2026.12.27-1';
 
 // ---------------- 📤 Status kad digital Lion Members (Fasa 1, 26 Dis 2026) ----------------
 // ahli.kadDihantar = {masa, oleh, cara: 'manual'|'api'|'tanda', status: 'dihantar'|'sampai'|'dibaca'|'gagal', bil, sebab?}
 // Rekod lama {masa, oleh} = dihantar manual; oleh "… (tanda manual)" = ditanda tanpa mesej.
 export const NAMA_PROGRAM = 'Lion Members';
+// 🤖 Kad automatik (kad-wa, Cloud Run) — tetapan_ahli/kadWa ditulis oleh perkhidmatan kad-wa: {aktif, mula, tetingkapJam, daftarSendiri}.
+// Bila aktif, ahli baharu yang layak dipapar "🤖 Kad akan dihantar automatik" (bukan "Belum dihantar") dan butang manual jadi sandaran (T8).
+export const KAD_WA = {aktif: false, mula: null, tetingkapJam: 24, daftarSendiri: true};
+export function terapKadWa(d){
+  const m = Number(d?.mula);
+  Object.assign(KAD_WA, {aktif: d?.aktif === true && Number.isFinite(m), mula: Number.isFinite(m) ? m : null,
+    tetingkapJam: Math.max(1, Number(d?.tetingkapJam) || 24), daftarSendiri: d?.daftarSendiri !== false});
+  return KAD_WA;
+}
+/** Ahli ini dalam giliran kad automatik (belum dihantar, layak, dalam tetingkap) atau sedang dihantar oleh kad-wa. */
+export function menungguAuto(a, kini = Date.now()){
+  if(!a || a.kadDihantar) return false;
+  const w = a.waAuto?.status;
+  if(w === 'menghantar' || w === 'cuba-lagi') return true;
+  if(w) return false;   // gagal / tidak-pasti → staf hantar manual
+  if(!KAD_WA.aktif || KAD_WA.mula == null || !(a.daftarMasa >= KAD_WA.mula) || a.daftarMasa < kini - KAD_WA.tetingkapJam * 3600e3) return false;
+  if(!telefonSah(a.telefon) || a.setujuWA === false || a.persetujuan?.wa === false) return false;
+  return KAD_WA.daftarSendiri || (!!a.daftarOleh && a.daftarOleh !== 'pelanggan');
+}
 const fmtKad = ms => { try{ return ms ? new Intl.DateTimeFormat('ms-MY', {timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false}).format(ms) : ''; }catch(_){ return ''; } };
 export function statusKad(a){
   const k = a?.kadDihantar, s = (id, ikon, label, ringkas, warna, belum = false) => ({id, ikon, label, ringkas, warna, belum});
   if(!k){
+    if(menungguAuto(a)) return s('auto', '🤖', 'Kad akan dihantar automatik melalui WhatsApp (beberapa minit)', 'Kad automatik', '#1d4ed8');
+    if(['gagal', 'tidak-pasti', 'gagal-sampai'].includes(a?.waAuto?.status) && telefonSah(a?.telefon))
+      return s('belum', '⚠', `Kad automatik tidak berjaya${a.waAuto.sebab ? ' — ' + a.waAuto.sebab : ''} — hantar manual`, 'Auto gagal — hantar manual', '#b91c1c', true);
     if(a?.daftarOleh === 'pelanggan') return s('sendiri', '📱', 'Daftar sendiri dalam apps — kad ada dalam telefon pelanggan', 'Kad: daftar sendiri', '#0f766e');
     if(!telefonSah(a?.telefon)) return s('tiadatel', '☎', 'Kad belum dihantar — no. telefon tidak sah', 'No. tel tidak sah', '#b91c1c');
     return s('belum', '⏳', 'Kad belum dihantar', 'Kad belum dihantar', '#b45309', true);
@@ -33,6 +55,8 @@ export function teksKadAhli({nama = '', kod = '', pautan = '', kedai = 'Mama Lio
   const g1 = KAD.ganjaranPada[0], g2 = KAD.ganjaranPada[1] || KAD.saiz;
   return `Salam ${nama}, ini kad digital ${NAMA_PROGRAM} anda (${kod}) — ${kedai} Premium Car Wash.\nBuka & pasang apps: ${pautan}\n\nSetiap cucian yang layak = 1 cop. Cop ke-${g1} = Free Wash 1, cop ke-${g2} = Free Wash 2!`;
 }
+// T8: pengesahan sebelum hantar manual bila kad dalam giliran automatik (elak pelanggan terima 2 mesej)
+export const SAH_AUTO = a => `🤖 Kad ${a?.nama || ''} akan dihantar AUTOMATIK melalui WhatsApp dalam beberapa minit.\n\nHantar manual juga? (pelanggan mungkin terima 2 mesej)`;
 const escT = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const tagKad = a => { const s = statusKad(a); return `<span class="cp-tag" title="${escT(s.label)}" style="background:${s.warna}1a;color:${s.warna}">${s.ikon} ${escT(s.ringkas)}</span>`; };
 
@@ -82,7 +106,7 @@ export function modulPelanggan(ctx){
     return fs.updateDoc(fs.doc(store, 'ahli', a.id), {kadDihantar: d}).catch(e => console.warn('tandaKad', e)); };
   const kemasStatusProfil = a => { const s = statusKad(a), el = document.querySelector('[data-cp-statuskad]'), bt = document.querySelector('[data-cp-x="hantar"]');
     if(el){ el.style.color = s.warna; el.textContent = '📤 ' + s.ikon + ' ' + s.label; } if(bt) bt.textContent = '🔁 Hantar semula kad'; };
-  const sahHantarSemula = a => !a.kadDihantar || confirm(`Kad ${a.nama || ''} sudah dihantar:\n${statusKad(a).label}\n\nHantar semula?`);
+  const sahHantarSemula = a => menungguAuto(a) ? confirm(SAH_AUTO(a)) : (!a.kadDihantar || confirm(`Kad ${a.nama || ''} sudah dihantar:\n${statusKad(a).label}\n\nHantar semula?`));
   const log = (a, tindakan, butiran = '') => (AKAUN || ctx.log) && fs.setDoc(fs.doc(fs.collection(store, 'ahli_log')), {ahliId: a.id, kod: a.kod || '', tindakan, butiran, oleh: ctx.pengguna(), masa: Date.now()}).catch(() => {});
 
   // ---------------- CARIAN ----------------

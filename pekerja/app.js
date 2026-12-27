@@ -10,16 +10,16 @@ import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc
 import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.20-1';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
-import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK, htmlNotisSetuju, htmlAkuan, htmlTerimaBaik, rekodAkuan } from '../safari-lib.js?v=2026.12.26-4';
-import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.26-4';
-import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.26-4';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.26-4';
+import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK, htmlNotisSetuju, htmlAkuan, htmlTerimaBaik, rekodAkuan } from '../safari-lib.js?v=2026.12.27-1';
+import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.27-1';
+import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.27-1';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.27-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { modulParol } from '../parol-lib.js?v=2026.12.13-1';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
-import { modulPelanggan } from '../pelanggan-lib.js?v=2026.12.26-4';   // ⭐ Pindah kad lama & +1 Cop dari Queue (kuasa 🎁)
+import { modulPelanggan, terapKadWa } from '../pelanggan-lib.js?v=2026.12.27-1';   // ⭐ Pindah kad lama & +1 Cop dari Queue (kuasa 🎁)
 import { KAMUS_UMUM, KAMUS_PEKERJA } from '../kamus-en.js?v=2026.12.08-1';
 pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA], kunci: 'bahasa', tempat: '#bahasaBox', ringkas: true});
 
@@ -232,6 +232,7 @@ function masuk(st){
   // 🧳 Pendahuluan perjalanan saya (akaun/syarikat/pendahuluan — baca sahaja)
   pjSaya = []; unsubSaya.push(onSnapshot(query(collection(store, 'akaun', 'syarikat', 'pendahuluan'), where('stafId','==',st.id), where('penerimaJenis','==','pekerja')), s => { pjSaya = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (b.tarikh||'').localeCompare(a.tarikh||'')); render(); }, e => console.warn('pendahuluan', e)));
   unsubSaya.push(onSnapshot(doc(store, 'tetapan_ahli', 'kad'), s => terapTetapanKad(s.data()), () => {}));
+  unsubSaya.push(onSnapshot(doc(store, 'tetapan_ahli', 'kadWa'), s => terapKadWa(s.data()), () => {}));   // 🤖 kad automatik (T8)
   for(const cw of CAW) unsubSaya.push(onSnapshot(doc(store, 'lionsafari', cw.id, 'tetapan', 'umum'), s => { TKall[cw.id] = s.exists() ? s.data() : {}; if(cw.id === cawO){ TK = TKall[cw.id]; if(tab === 'Harga') render(); } }, () => {}));
   setCawO(cawKini());
   unsubSaya.push(onSnapshot(K(c,'info'), s => { infoList = s.docs.map(d => ({id:d.id, ...d.data()})).filter(x => x.aktif !== false); renderNav(); if(tab === 'Info') render(); }, () => {}));

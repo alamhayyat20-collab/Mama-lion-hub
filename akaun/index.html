@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.26-4">
+<meta name="app-versi" content="2026.12.27-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -167,16 +167,16 @@ import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, 
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.18-1';   // 📒 Fasa B lejar
 import { segarCaruman, kiraCaruman, majikanPenyata, agensiPotongan, ringkasCaruman, tarikhAkhirCaruman, tarikhLahirIC } from '../caruman-lib.js?v=2026.12.16-1';   // 🏛 KWSP / PERKESO / SIP ikut jadual rasmi
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.26-4';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.27-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.08-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
 import { bukaPaparan, bukaCetak, kemasModal, lepasModal, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran } from '../paparan-lib.js?v=2026.12.08-1';
-import { modulPelanggan, teksKadAhli, rekodKadDihantar, statusKad } from '../pelanggan-lib.js?v=2026.12.26-4';
-import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.26-4';
+import { modulPelanggan, teksKadAhli, rekodKadDihantar, statusKad, terapKadWa, menungguAuto, SAH_AUTO } from '../pelanggan-lib.js?v=2026.12.27-1';
+import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.27-1';
 import { kadPromoHtml, pasangCssKad, TEMA_KAD, LENCANA_KAD, KAD_ASAL, bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
-import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.26-4';
-import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.26-4';
+import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.27-1';
+import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.27-1';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
@@ -2897,6 +2897,8 @@ function mulaHR(){
   unsubHR.forEach(f => f && f()); unsubHR = []; hrError = ''; stafKaunter = []; pekerjaInfo = {}; infoPekerjaSiap = false; tetapanKaunter = {}; kadarKomisen = {}; fotoStaf = {};
   modulPK.mula(bulan);
   unsubHR.push(onSnapshot(doc(store, 'tetapan_ahli', 'kad'), s => { tetapanAhli = s.data() || {}; terapTetapanKad(s.data()); refresh(); }, () => {}));
+  // 🤖 Status kad automatik (kad-wa) — tetapan_ahli/kadWa (T8: ahli dalam giliran automatik bukan tunggakan staf)
+  unsubHR.push(onSnapshot(doc(store, 'tetapan_ahli', 'kadWa'), s => { terapKadWa(s.data()); tapisKadBaru(); notisKat(); }, () => {}));
   unsubHR.push(onSnapshot(doc(store, 'lionsafari', cawangan, 'tetapan', 'umum'), s => { tetapanKaunter = s.exists() ? s.data() : {}; refresh(); }, onErrHR));
   unsubHR.push(onSnapshot(doc(store, 'lionsafari', cawangan, 'tetapan', 'komisen'), s => { kadarKomisen = s.exists() ? (s.data().kadar || {}) : {}; refresh(); }, onErrHR));
   unsubHR.push(onSnapshot(stafCol(), s => { stafKaunter = s.docs.map(d => { const x = {id:d.id, ...d.data()}; x.peranan = PERANAN_LAMA[x.peranan] || x.peranan; return x; }); segerakCrew(); refresh(); }, onErrHR));
@@ -4075,15 +4077,16 @@ const RMk = n => 'RM' + (+n || 0).toFixed((+n || 0) % 1 ? 2 : 0);
 // ================================================================
 // 🔴 NOTIFIKASI TAB ATAS (11 Dis 2026) — nombor = perkara perlu tindakan Dato' / Datin; hilang sendiri bila selesai
 // ================================================================
-let mohonTunggu = [], kadBaru = [], unsubNotis = [];
+let mohonTunggu = [], kadBaru = [], kadBaruMentah = [], unsubNotis = [];
 const HARI_KAD = 7, LEWAT_KAD = 2 * 3600e3;   // ahli baharu 7 hari terakhir; merah jika > 2 jam belum dihantar
-const kadBelumHantar = a => !a.kadDihantar && a.daftarOleh && a.daftarOleh !== 'pelanggan' && telefonSah(a.telefon);
+const kadBelumHantar = a => !a.kadDihantar && a.daftarOleh && a.daftarOleh !== 'pelanggan' && telefonSah(a.telefon) && !menungguAuto(a);   // 🤖 dalam giliran kad automatik = bukan tunggakan staf
+const tapisKadBaru = () => { kadBaru = kadBaruMentah.filter(kadBelumHantar).sort((a, b) => (a.daftarMasa || 0) - (b.daftarMasa || 0)); };
 function mulaNotis(){
   unsubNotis.forEach(f => f()); unsubNotis = [];
   if(bolehHR()) unsubNotis.push(onSnapshot(query(collection(store, 'kakitangan', PUSAT, 'permohonan'), where('status', '==', 'menunggu')), s => {
     mohonTunggu = s.docs.map(d => ({id: d.id, ...d.data()})).filter(m => !JENIS_PJ[m.jenis]); notisKat(); }, e => console.warn('notis mohon', e)));
   if(isOwner) unsubNotis.push(onSnapshot(query(collection(store, 'ahli'), where('daftarMasa', '>=', Date.now() - HARI_KAD * 864e5)), s => {
-    kadBaru = s.docs.map(d => ({id: d.id, ...d.data()})).filter(kadBelumHantar).sort((a, b) => (a.daftarMasa || 0) - (b.daftarMasa || 0)); notisKat(); if(tab === 'Pelanggan') refresh(); }, e => console.warn('notis kad', e)));
+    kadBaruMentah = s.docs.map(d => ({id: d.id, ...d.data()})); tapisKadBaru(); notisKat(); if(tab === 'Pelanggan') refresh(); }, e => console.warn('notis kad', e)));
 }
 const bilQueueAk = () => CAW.reduce((t, c) => t + (bayarPelAk[c.id] || []).length + (queueAk[c.id] || []).filter(o => o.diskaunMinta && !o.diskaunBeri).length, 0);
 function bilKat(id){
@@ -5113,7 +5116,7 @@ function pasangPelanggan(){
 function pasangSenaraiAhli(){
   $$('[data-plsah]').forEach(b => b.onclick = () => MP.bukaProfil({ahli: b.dataset.plsah}));
   $$('[data-plhantar]').forEach(b => b.onclick = () => { const a = ahliSemua.find(x => x.id === b.dataset.plhantar); if(!a) return;
-    if(a.kadDihantar && !confirm(`Kad ${a.nama} sudah dihantar:\n${statusKad(a).label}\n\nHantar semula?`)) return;
+    if(menungguAuto(a) ? !confirm(SAH_AUTO(a)) : (a.kadDihantar && !confirm(`Kad ${a.nama} sudah dihantar:\n${statusKad(a).label}\n\nHantar semula?`))) return;
     const teks = teksKadAhli({nama: a.nama, kod: a.kod, pautan: pautanKad(a.id)});
     window.open(`https://wa.me/${a.telefon}?text=${encodeURIComponent(teks)}`, '_blank');
     a.kadDihantar = rekodKadDihantar(a, {oleh: nama}); b.textContent = '🔁 Hantar semula';
