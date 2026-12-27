@@ -190,10 +190,33 @@ Tetapan lain (env): `TETINGKAP_JAM` (lalai 24 — ahli lebih lama dibiar untuk s
 gcloud run services update kad-wa --region asia-southeast1 --update-env-vars TERTUNGGAK_SEHARI=100
 ```
 
+## Fasa 3 — notis Free Wash automatik (v1.4.0, `fw.js`)
+
+Hidup hanya bila **`AKTIF=ya` dan `FW_AKTIF=ya`**; tanpa `FW_MULA` tiada apa dibuat. Mod cubaan = log `[cubaan] akan hantar notis Free Wash …` sahaja.
+
+| Notis | Bila | Templat Meta (Utility, ms) | Isian |
+|---|---|---|---|
+| **Layak** | Free Wash baharu daripada cop (sebab "Cop ke-N"), diperoleh selepas `FW_MULA`, dalam `FW_LAYAK_HARI` (3) hari, belum ditebus | `free_wash_layak` | {{1}} nama · {{2}} cop ke-N · {{3}} tarikh luput · butang URL `pelanggan/?k={{1}}` |
+| **Peringatan** | Free Wash belum ditebus yang luput dalam `FW_INGAT_HARI` (14) hari; imbasan sekali sehari; had `FW_INGAT_SEHARI` (50) | `free_wash_peringatan` | {{1}} nama · {{2}} tarikh luput · butang URL |
+
+- Dilangkau: ahli "tidak mahu WhatsApp", telefon tidak sah, Free Wash pindah kad lama (pelanggan di kaunter), sudah dinotis. Dalam `JAM_HANTAR` sahaja.
+- Sekali sahaja setiap Free Wash setiap jenis (tuntutan transaksi). Gagal kekal = tidak dicuba lagi; ralat tetapan (cth templat belum lulus) = berhenti & dicuba semula.
+- Env: `FW_AKTIF`, `FW_MULA`, `WA_TEMPLAT_FW`, `WA_TEMPLAT_INGAT`, `FW_INGAT_HARI`, `FW_INGAT_SEHARI`, `FW_LAYAK_HARI`, `FW_HAD_SEKALI`.
+
+```bash
+# HIDUPKAN notis Free Wash (selepas kedua-dua templat diluluskan Meta & kad ahli stabil)
+gcloud run services update kad-wa --region asia-southeast1 --update-env-vars FW_AKTIF=ya,FW_MULA=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+# MATIKAN notis Free Wash sahaja
+gcloud run services update kad-wa --region asia-southeast1 --update-env-vars FW_AKTIF=tidak
+```
+
 ## Medan Firestore yang ditulis
 
 - `ahli/{token}.kadDihantar` = `{masa, oleh: 'WhatsApp automatik', cara: 'api', status: 'dihantar' → 'sampai' / 'dibaca' / 'gagal', bil, mesejId, sebab?}` — dibaca oleh `statusKad()` dalam `pelanggan-lib.js`.
 - `kad_wa/harian = {tarikh, bil, habis, dikemaskini}` — kuota tertunggak harian (Admin SDK; tiada perubahan Firestore Rules).
+- `ahli/{token}.notisFW.{fwId}.{layak|ingat}` = `{status: 'menghantar' → 'dihantar' → 'sampai' / 'dibaca' / 'gagal-sampai', masa, mesejId?, sebab?}` — ditulis perkhidmatan ini sahaja.
+- `kad_wa_mesej/{mesejId}` = `{ahliId, fwId, jenis, masa}` — untuk webhook status notis; `kad_wa/fw` (tanda air) & `kad_wa/fw_ingat` (imbasan harian).
+- `tetapan_ahli/kadWa` = `{aktif, mula, tetingkapJam, daftarSendiri, fwAktif, versi, dikemaskini}` — dibaca apps untuk status 🤖 "Kad automatik" (T8); bila berubah / 6 jam sekali.
 - `ahli/{token}.waAuto = {status, masa, cubaan, mesejId?, sebab?}` — keadaan dalaman perkhidmatan: `menghantar`, `dihantar`, `sampai`, `dibaca`,
 `cuba-lagi`, `gagal`, `gagal-sampai`, `tidak-pasti`.
 

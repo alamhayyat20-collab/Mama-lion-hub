@@ -12,9 +12,10 @@
 import http from 'node:http';
 import { timingSafeEqual, createHash, createHmac } from 'node:crypto';
 import { bacaTetapan, jalan, terimaStatus } from './hantar.js';
+import { bacaTetapanFW, jalanFW, statusNotisFW } from './fw.js';
 import { klienWA } from './wa.js';
 
-export const VERSI = '1.3.0';
+export const VERSI = '1.4.0';
 const cincang = x => createHash('sha256').update(String(x)).digest();
 export const samaSelamat = (a, b) => !!a && !!b && timingSafeEqual(cincang(a), cincang(b));
 /** YCloud-Signature: t=<saat>,s=<hex HMAC-SHA256(rahsia, "<t>.<badan mentah>")>; tolak jika > 300 s. */
@@ -31,6 +32,18 @@ export function tandatanganSah(raw, header, rahsia){
   return samaSelamat(header, jangka);
 }
 
+// 🤖 tetapan_ahli/kadWa — dibaca apps (Kaunter, Akaun, Geng Lion) untuk status "Kad automatik" (T8). Ditulis bila berubah
+// atau setiap 6 jam (jimat tulisan). Tiada data peribadi: hidup/mati, MULA & tetingkap sahaja.
+let statusAkhir = '', statusMasa = 0;
+export async function tulisStatus(db, t, tf, log = console, kini = Date.now()){
+  const d = {aktif: !!(t.aktif && t.mula != null), mula: t.mula, tetingkapJam: t.tetingkapJam, daftarSendiri: t.daftarSendiri,
+    fwAktif: !!(t.aktif && tf?.fwAktif && tf?.fwMula != null), versi: VERSI};
+  const k = JSON.stringify(d);
+  if(k === statusAkhir && kini - statusMasa < 6 * 3600e3) return false;
+  try{ await db.collection('tetapan_ahli').doc('kadWa').set({...d, dikemaskini: kini}); statusAkhir = k; statusMasa = kini; return true; }
+  catch(e){ log.warn?.('status kadWa: ' + e.message); return false; }
+}
+
 export function binaHttp(db, {kunci, appSecret, wa, penyedia = 'meta', env = process.env, log = console}){
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
@@ -40,9 +53,13 @@ export function binaHttp(db, {kunci, appSecret, wa, penyedia = 'meta', env = pro
       if(url.pathname === '/jalan'){
         if(req.method !== 'POST') return balas(405, {error: 'POST sahaja'});
         if(!samaSelamat(req.headers['x-kunci'], kunci)) return balas(401, {error: 'unauthorized'});
-        const r = await jalan(db, {wa, t: bacaTetapan(env), log});
+        const t = bacaTetapan(env), tf = bacaTetapanFW(env);
+        await tulisStatus(db, t, tf, log);
+        const r = await jalan(db, {wa, t, log});
+        // Fasa 3: notis Free Wash — hanya jika kad tidak berhenti kerana ralat tetapan
+        if(r.ok || r.mesej?.startsWith('MULA')){ try{ Object.assign(r, await jalanFW(db, {wa, tk: t, tf, log})); }catch(e){ log.error?.(e); r.fw = 'ralat'; } }
         log.info?.(JSON.stringify(r));
-        return balas(r.ok ? 200 : 500, r);
+        return balas(r.ok || r.mesej?.startsWith('MULA') ? 200 : 500, r);
       }
       if(url.pathname === '/webhook'){
         if(req.method === 'GET'){
@@ -61,7 +78,7 @@ export function binaHttp(db, {kunci, appSecret, wa, penyedia = 'meta', env = pro
         let j; try{ j = JSON.parse(raw.toString('utf8')); }catch(_){ return balas(400, {error: 'bad json'}); }
         // Balas 200 serta-merta (360dialog mahu jawapan < ~80 ms), kemudian proses status
         balas(200, {ok: true});
-        try{ await terimaStatus(db, j, {log}); }catch(e){ log.error?.(e); }
+        try{ await terimaStatus(db, j, {log, statusLain: statusNotisFW}); }catch(e){ log.error?.(e); }
         return;
       }
       return balas(404, {error: 'tiada'});

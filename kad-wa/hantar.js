@@ -217,11 +217,13 @@ export function senaraiStatus(payload){
 }
 
 /** Webhook status: 'failed' → kad dianggap BELUM dihantar (kembali ke senarai staf). */
-export async function terimaStatus(db, payload, {log = console} = {}){
+export async function terimaStatus(db, payload, {log = console, statusLain} = {}){
   const st = senaraiStatus(payload);
   let n = 0;
   for(const x of st){
     if(!x?.id || !['failed', 'delivered', 'read'].includes(x.status)) continue;
+    // Notis Free Wash (fw.js) — mesej direkod dalam kad_wa_mesej/{mesejId}
+    if(statusLain && await statusLain(db, x)){ n++; continue; }
     const s = await db.collection('ahli').where('waAuto.mesejId', '==', x.id).limit(1).get();
     const d = s.docs[0]; if(!d) continue;
     const a = d.data(), masa = Date.now();
