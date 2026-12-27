@@ -66,7 +66,13 @@ Kesan coexistence pada WhatsApp kedai (YCloud & 360dialog), ikut syarat Meta: me
 Senarai Siaran menjadi baca sahaja; peranti terpaut perlu dipaut semula; WhatsApp untuk Windows tidak disokong
 (guna WhatsApp Web); apps telefon perlu dibuka sekurang-kurangnya setiap 13 hari. Kelayakan nombor diketahui semasa sambungan.
 
-**Laluan YCloud — perbezaan semasa menerbit (Cloud Shell):**
+**Laluan YCloud — skrip sekali (disyorkan):** di Cloud Shell
+```bash
+git clone --depth 1 -b claude/project-thread-o4d5ax https://github.com/alamhayyat20-collab/Mama-lion-hub.git && cd Mama-lion-hub/kad-wa && bash sedia-ycloud.sh
+```
+Skrip `sedia-ycloud.sh` menjalankan langkah di bawah (API, akaun servis, rahsia, terbit MOD CUBAAN, Scheduler) dan selamat diulang.
+
+**Laluan YCloud — perbezaan semasa menerbit (Cloud Shell, manual):**
 1. Konsol YCloud → Developers → **API Keys**: salin kunci API. → **Webhooks**: tambah endpoint `…/webhook`
    (URL dipapar selepas `gcloud run deploy`), langgan **whatsapp.message.updated**, salin *signing secret*.
 2. Templat `kad_lion_members` dicipta dalam konsol YCloud (WhatsApp → Templates) seperti langkah 5 di atas.
