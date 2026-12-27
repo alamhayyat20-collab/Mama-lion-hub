@@ -158,6 +158,18 @@ langgan medan **messages**. App mesti dalam mod *Live* untuk menerima webhook se
 
 **Semak mod cubaan:** Cloud Run → kad-wa → Logs: setiap ahli baharu tertulis `[cubaan] akan hantar kad …`.
 
+## Terbit automatik dari GitHub (selepas persediaan sekali)
+
+Selepas `sedia-ycloud.sh` dijalankan sekali, setiap perubahan dalam `kad-wa/` yang di-merge ke `main`
+(selepas kelulusan Dato') diterbitkan automatik oleh `.github/workflows/deploy-kad-wa.yml`:
+ujian `node --test` dahulu, kemudian `gcloud run deploy kad-wa --source .`.
+Tetapan Cloud Run (AKTIF, MULA, WA_*, rahsia, akaun servis) **tidak diubah** oleh Action — hidup/mati kekal manual.
+Boleh juga dijalankan manual: GitHub → Actions → "Terbit kad-wa (Cloud Run)" → Run workflow.
+
+Akaun servis GitHub (`github-deploy@lion-safari`, secret `FIREBASE_SERVICE_ACCOUNT`) diberi:
+`roles/run.sourceDeveloper`, `roles/serviceusage.serviceUsageConsumer`, dan
+`roles/iam.serviceAccountUser` pada `kad-wa@` dan akaun servis Compute lalai (pembina) sahaja.
+
 ## Hidup / matikan
 
 ```bash
