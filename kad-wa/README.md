@@ -225,3 +225,27 @@ gcloud run services update kad-wa --region asia-southeast1 --update-env-vars FW_
 ```bash
 npm install && npm test   # Firestore & WhatsApp palsu — tiada sambungan ke Firebase, Meta, YCloud atau 360dialog
 ```
+
+## Fasa 4 — 🔔 Notifikasi push Apps Lion Members (v1.5.0)
+Percuma (Firebase Cloud Messaging). Bebas daripada WhatsApp — tidak bergantung `AKTIF`.
+
+**Aliran:** pelanggan tekan **🔔 Hidupkan notifikasi** (tab Kad) → token FCM → `POST /push/daftar` → pelayan sahkan `ahli/{k}` → `ahli_push/{k}.peranti` (maks 3 peranti; Admin SDK sahaja, **tiada perubahan Firestore Rules**).
+Setiap `/jalan`: ahli `dikemaskini` sejak tanda air (`kad_wa/push.wm`) yang ada `ahli_push` → sejarah terbaru (`masa` > `akhir`) → SATU notifikasi: ⭐ cop n/saiz · 🎉 dapat Free Wash · 🎁 Free Wash digunakan. Token mati dibuang automatik.
+
+| Env | Nilai |
+|---|---|
+| `PUSH_AKTIF` | `tidak` (lalai) · `perintis` (telefon `PUSH_TELEFON` sahaja; butang dipapar hanya selepas buka apps dengan `?ujipush=1`) · `ya` |
+| `PUSH_MULA` | ISO — sejarah sebelum ini tidak dinotis |
+| `PUSH_VAPID` | Kunci **awam** Web Push (Firebase Console → Project settings → Cloud Messaging → Web Push certificates) |
+| `PUSH_URL` | URL Cloud Run kad-wa (cth `https://kad-wa-689208481630.asia-southeast1.run.app`) |
+| `PUSH_TELEFON` | Senarai telefon perintis, dipisah koma (60…) |
+| `PUSH_ASAL` | Asal CORS dibenarkan (lalai `https://alamhayyat20-collab.github.io`) |
+
+**Persediaan sekali (Cloud Shell):**
+```
+gcloud services enable fcm.googleapis.com fcmregistrations.googleapis.com firebaseinstallations.googleapis.com
+gcloud projects add-iam-policy-binding lion-safari --member=serviceAccount:kad-wa@lion-safari.iam.gserviceaccount.com --role=roles/firebasecloudmessaging.admin
+gcloud run services update kad-wa --region asia-southeast1 --update-env-vars PUSH_AKTIF=perintis,PUSH_MULA=<ISO>,PUSH_VAPID=<kunci awam>,PUSH_URL=<url>,PUSH_TELEFON=<60…,60…>
+```
+Jika kunci API web ada sekatan, benarkan *FCM Registration API* & *Firebase Installations API*.
+iPhone: iOS 16.4+ dan apps dipasang ke Skrin Utama. Android Chrome: terus.
