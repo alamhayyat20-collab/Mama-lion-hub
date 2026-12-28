@@ -1,0 +1,37 @@
+name: Suis push Lion Members (kad-wa)
+
+# Tukar suis notifikasi push Apps Lion Members tanpa Cloud Shell.
+# Hanya PUSH_AKTIF diubah; tetapan lain (AKTIF, MULA, WA_*, PUSH_VAPID, PUSH_URL, rahsia) kekal.
+# Dijalankan secara manual (Actions → Run workflow) atas arahan Dato' sahaja.
+
+on:
+  workflow_dispatch:
+    inputs:
+      push_aktif:
+        description: 'PUSH_AKTIF'
+        required: true
+        type: choice
+        options: [ya, perintis, tidak]
+
+concurrency:
+  group: kad-wa-deploy
+  cancel-in-progress: false
+
+jobs:
+  suis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Tukar PUSH_AKTIF
+        env:
+          NILAI: ${{ inputs.push_aktif }}
+        run: |
+          set -euo pipefail
+          case "$NILAI" in ya|perintis|tidak) ;; *) echo "nilai tidak sah"; exit 1;; esac
+          gcloud run services update kad-wa --project lion-safari --region asia-southeast1 \
+            --update-env-vars "PUSH_AKTIF=$NILAI" --quiet
+          gcloud run services describe kad-wa --project lion-safari --region asia-southeast1 \
+            --format='value(spec.template.spec.containers[0].env)' | tr ';' '\n' | grep -o "'name': 'PUSH_AKTIF', 'value': '[^']*'"
