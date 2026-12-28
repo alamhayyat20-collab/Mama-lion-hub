@@ -279,7 +279,7 @@ import { getFirestore, collection, doc, getDoc, getDocs, onSnapshot, updateDoc, 
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.05-1';
 import { kadPromoHtml, pasangCssKad } from '../promo-kad.js?v=2026.12.05-1';
-import { KAMUS, POLA } from './kamus-en.js?v=2026.12.05-1';
+import { KAMUS, POLA } from './kamus-en.js?v=2026.12.28-1';
 import { KAD, keadaanKad, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, hargaPakejK, hargaAddonK, HARGA_RASMI, STATUS_ORDER, gambarAsal, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, kunciMasuk, dokMasukAhli, terapTetapanKad, MEDAN_PROFIL, peringkatAhli, kemajuanPeringkat, PERINGKAT, SUSUNAN_PERINGKAT, layakCop, BIKE_JENIS, BIKE_ASAL, hargaBikeK } from '../safari-lib.js?v=2026.12.27-1';
 
 const CAWANGAN = [
@@ -310,6 +310,8 @@ pasangLogoApps(db, 'pelanggan');
 let token = null, ahli = null, sejarah = [], promosi = [], tab = 'Utama', cawPakej = 'mama-lion', unsubAhli = null;
 let statusKend = [], unsubStatus = null, tempahanSaya = {}, unsubTp = [];
 const tetapan = {}, gambarPakej = {};
+// 🔔 Push cop & resit (kad-wa → FCM). Maklumat awam dari tetapan_ahli/kadWa: pushMod, pushVapid, pushUrl
+let pushT = {pushMod: 'tidak'};
 
 // Pautan kad dari kaunter: .../pelanggan/#k=TOKEN
 // Pautan kad dari WhatsApp automatik (butang templat Meta): .../pelanggan/?k=TOKEN — Meta hanya benarkan pemboleh ubah di hujung URL
@@ -325,6 +327,7 @@ const lihatSahaja = () => { if(!LIHAT) return false; toast('👁 Mod lihat (Admi
 const _LSset = LS.set; LS.set = (k, v) => { if(MOD_ADMIN && (k === 'sm_token' || k === 'sm_bayar')) return; _LSset(k, v); };
 // Pautan / QR umum: ?c=mama-lion|lion-king  &buka=bayar|daftar|masuk
 const QS = new URLSearchParams(location.search), bukaQS = QS.get('buka');
+if(QS.get('ujipush') === '1') LS.set('sm_ujipush', '1');   // perintis: butang notifikasi untuk telefon Dato'/Datin sahaja
 let promoQS = QS.get('p');
 pasangCssKad();
 if(['mama-lion', 'lion-king'].includes(QS.get('c'))){ cawPakej = QS.get('c'); }
@@ -794,11 +797,11 @@ function viewKad(){
   muatTetapan(ahli.cawanganUtama || 'mama-lion');
   $('#app').innerHTML = `<h1 style="margin-top:12px">Kad ahli</h1>${kadHtml()}${aktifKadHtml()}
     <h2>Peringkat kad</h2>${peringkatHtml()}
-    <h2>Cop anda</h2>${dulangHtml()}${reviewHtml(ahli.cawanganUtama || 'mama-lion')}${infoKadHtml()}
+    <h2>Cop anda</h2>${dulangHtml()}${pushHtml()}${reviewHtml(ahli.cawanganUtama || 'mama-lion')}${infoKadHtml()}
     ${baucarHtml()}
     <div class="panel"><h3>Cara kad berfungsi</h3><div class="muted">Setiap cucian pakej layak memberi 1 cop (maksimum 1 cop bagi satu kenderaan sehari). Pakej layak cop: <b>${esc(namaPakejCop())}</b>. Cuci Luar & servis tambahan (add-on) tidak dicop. Cop ke-${KAD.ganjaranPada[0]} dan ke-${KAD.saiz} memberi 1 Free Wash — pakej ${esc(namaPakejFW())} untuk semua jenis kenderaan (2 Free Wash bagi setiap kad ${KAD.saiz} cop). Selepas cop ke-${KAD.saiz}, kad bermula semula. Cop pertama perlu pakej ${esc(namaPakejAktif())} untuk mengaktifkan kad. Cop dan Free Wash sah selama 12 bulan.</div></div>
     <h2>Sejarah cucian</h2><div class="panel sejarah">${sejarah.length ? sejarah.map(h => `<div><span>${tarikhBM(h.tarikh + 'T12:00:00')}<br><span class="muted">${esc(CAWANGAN.find(c => c.id === h.cawangan)?.nama || '')} · ${esc(h.plat)}</span></span><span style="text-align:right">${esc(h.pakej)}<br><span class="muted">${h.freeWash ? 'Free Wash' : '+1 cop'}</span></span></div>`).join('') : '<p class="muted" style="margin:0">Belum ada rekod cucian.</p>'}</div>`;
-  pasangKad();
+  pasangKad(); pasangPush();
   $$('[data-keprofil]').forEach(b => b.onclick = () => { tab = 'Profil'; render(); window.scrollTo({top:0}); });
 }
 
@@ -933,6 +936,57 @@ async function gambarProfil(fail){
 }
 const barisKenderaan = (k, i) => `<div class="kenderaan-baris" style="margin-top:8px"><input data-p placeholder="No. plat" value="${esc(k.plat)}" style="text-transform:uppercase" aria-label="No. plat"><input data-m placeholder="Jenama & model" value="${esc(k.model)}" aria-label="Jenama dan model"><button type="button" data-buang aria-label="Buang kenderaan">✕</button></div>`;
 
+// ---------- 🔔 Notifikasi push cop & resit ----------
+const pushDisokong = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushDibuka = () => !MOD_ADMIN && !!(pushT.pushVapid && pushT.pushUrl) && (pushT.pushMod === 'ya' || (pushT.pushMod === 'perintis' && LS.get('sm_ujipush') === '1'));
+const pushHidup = () => !!LS.get('sm_pushfcm') && 'Notification' in window && Notification.permission === 'granted';
+function pushHtml(){
+  if(!pushDibuka()) return '';
+  if(pushHidup()) return `<div class="panel" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>🔔 Notifikasi cop & resit: HIDUP</b><div class="muted">Anda akan dimaklumkan setiap kali menerima cop atau Free Wash.</div></div>
+    <button class="btn btn-garis" id="btnPushMati" style="width:auto;padding:8px 14px">Matikan</button></div>`;
+  if(iOS && !standalone()) return `<div class="panel"><b>🔔 Notifikasi cop & resit</b><div class="muted">iPhone: pasang Lion Members ke Skrin Utama dahulu (Safari → Kongsi → Add to Home Screen), kemudian buka apps dari ikon dan hidupkan di sini.</div></div>`;
+  if(!pushDisokong()) return '';
+  if(Notification.permission === 'denied') return `<div class="panel"><b>🔔 Notifikasi disekat</b><div class="muted">Benarkan notifikasi untuk apps ini dalam tetapan telefon, kemudian cuba semula.</div></div>`;
+  return `<div class="panel"><b>🔔 Terima notifikasi cop & resit</b><div class="muted">Dapat makluman terus ke telefon setiap kali cop diberi atau Free Wash diperoleh. Percuma.</div>
+    <button class="btn btn-emas" id="btnPushHidup" style="margin-top:10px;padding:12px">🔔 Hidupkan notifikasi</button></div>`;
+}
+async function tokenFCM(){
+  const { getMessaging, getToken, isSupported } = await import('https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging.js');
+  if(!await isSupported()) throw new Error('tidak disokong');
+  const reg = await navigator.serviceWorker.ready;
+  return getToken(getMessaging(app), {vapidKey: pushT.pushVapid, serviceWorkerRegistration: reg});
+}
+async function hantarDaftarPush(fcm, buang = false){
+  const r = await fetch(pushT.pushUrl + '/push/daftar', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({k: token, fcm, ...(buang ? {buang: true} : {})})});
+  if(!r.ok) throw new Error('pelayan ' + r.status);
+}
+function pasangPush(){
+  const h = $('#btnPushHidup');
+  if(h) h.onclick = async () => {
+    if(lihatSahaja() || !token) return;
+    h.disabled = true; h.textContent = 'Sedang menghidupkan…';
+    try{
+      if(await Notification.requestPermission() !== 'granted'){ toast('Notifikasi tidak dibenarkan.'); return render(); }
+      const fcm = await tokenFCM(); if(!fcm) throw new Error('tiada token');
+      await hantarDaftarPush(fcm); LS.set('sm_pushfcm', fcm); LS.set('sm_pushmasa', String(Date.now()));
+      toast('🔔 Notifikasi cop & resit dihidupkan.');
+    }catch(e){ console.error(e); toast('Tidak dapat menghidupkan notifikasi. Cuba lagi sebentar.'); }
+    render();
+  };
+  const m = $('#btnPushMati');
+  if(m) m.onclick = async () => {
+    const fcm = LS.get('sm_pushfcm'); LS.set('sm_pushfcm', null);
+    try{ if(fcm) await hantarDaftarPush(fcm, true); const { getMessaging, deleteToken } = await import('https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging.js'); await deleteToken(getMessaging(app)); }catch(_){}
+    toast('Notifikasi dimatikan.'); render();
+  };
+}
+// Segar semula token setiap 7 hari (token FCM boleh berubah) — senyap, tanpa tanya pelanggan
+async function segarPush(){
+  if(!token || MOD_ADMIN || !pushDibuka() || !pushHidup()) return;
+  if(Date.now() - Number(LS.get('sm_pushmasa') || 0) < 7 * 864e5) return;
+  try{ const fcm = await tokenFCM(); if(fcm){ await hantarDaftarPush(fcm); LS.set('sm_pushfcm', fcm); LS.set('sm_pushmasa', String(Date.now())); } }catch(_){}
+}
+
 // ---------- Pasang apps ----------
 let pasangPrompt = null;
 const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -959,6 +1013,9 @@ if(bukaQS) history.replaceState(null, '', location.pathname + location.hash);
 mulaAhli();
 muatPromosi();
 onSnapshot(doc(db, 'tetapan_ahli', 'kad'), s => { terapTetapanKad(s.data()); if(!sedangIsiBorang()) render(); }, () => {});
+onSnapshot(doc(db, 'tetapan_ahli', 'kadWa'), s => { const d = s.data() || {}, lama = JSON.stringify(pushT);
+  pushT = {pushMod: d.pushMod || 'tidak', pushVapid: d.pushVapid || '', pushUrl: /^https:\/\//.test(d.pushUrl || '') ? d.pushUrl : ''};
+  if(JSON.stringify(pushT) !== lama){ segarPush(); if(tab === 'Kad' && !sedangIsiBorang()) render(); } }, () => {});
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Butang 🔄 Sync: tarik data kad terkini & pastikan apps pelanggan versi terbaru

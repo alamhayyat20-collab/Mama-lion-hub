@@ -3,6 +3,7 @@
 //   Hos: Google Cloud Run (projek lion-safari). Firestore melalui akaun servis Cloud Run (kad-wa).
 //   POST /jalan     ← Cloud Scheduler setiap 2 minit, header  X-Kunci: <KAD_WA_KUNCI>
 //   GET  /webhook   ← pengesahan webhook Meta (hub.verify_token = KAD_WA_KUNCI)
+//   POST /push/daftar ← Apps Lion Members: daftar/buang peranti notifikasi push (CORS: PUSH_ASAL sahaja)
 //   POST /webhook   ← status mesej: Meta terus (X-Hub-Signature-256 + WA_APP_SECRET)
 //                     atau 360dialog (header X-Kunci yang ditetapkan dalam konfigurasi webhook 360dialog)
 //                     atau YCloud (YCloud-Signature + WA_APP_SECRET = signing secret endpoint webhook YCloud)
@@ -14,8 +15,9 @@ import { timingSafeEqual, createHash, createHmac } from 'node:crypto';
 import { bacaTetapan, jalan, terimaStatus } from './hantar.js';
 import { bacaTetapanFW, jalanFW, statusNotisFW } from './fw.js';
 import { klienWA } from './wa.js';
+import { bacaTetapanPush, statusPush, daftarPush, jalanPush, klienFCM } from './push.js';
 
-export const VERSI = '1.4.0';
+export const VERSI = '1.5.0';
 const cincang = x => createHash('sha256').update(String(x)).digest();
 export const samaSelamat = (a, b) => !!a && !!b && timingSafeEqual(cincang(a), cincang(b));
 /** YCloud-Signature: t=<saat>,s=<hex HMAC-SHA256(rahsia, "<t>.<badan mentah>")>; tolak jika > 300 s. */
@@ -35,29 +37,53 @@ export function tandatanganSah(raw, header, rahsia){
 // 🤖 tetapan_ahli/kadWa — dibaca apps (Kaunter, Akaun, Geng Lion) untuk status "Kad automatik" (T8). Ditulis bila berubah
 // atau setiap 6 jam (jimat tulisan). Tiada data peribadi: hidup/mati, MULA & tetingkap sahaja.
 let statusAkhir = '', statusMasa = 0;
-export async function tulisStatus(db, t, tf, log = console, kini = Date.now()){
+export async function tulisStatus(db, t, tf, log = console, kini = Date.now(), tp = null){
   const d = {aktif: !!(t.aktif && t.mula != null), mula: t.mula, tetingkapJam: t.tetingkapJam, daftarSendiri: t.daftarSendiri,
-    fwAktif: !!(t.aktif && tf?.fwAktif && tf?.fwMula != null), versi: VERSI};
+    fwAktif: !!(t.aktif && tf?.fwAktif && tf?.fwMula != null), ...statusPush(tp || bacaTetapanPush({})), versi: VERSI};
   const k = JSON.stringify(d);
   if(k === statusAkhir && kini - statusMasa < 6 * 3600e3) return false;
   try{ await db.collection('tetapan_ahli').doc('kadWa').set({...d, dikemaskini: kini}); statusAkhir = k; statusMasa = kini; return true; }
   catch(e){ log.warn?.('status kadWa: ' + e.message); return false; }
 }
 
-export function binaHttp(db, {kunci, appSecret, wa, penyedia = 'meta', env = process.env, log = console}){
+// Had kadar ringkas /push/daftar: 20 permintaan / minit / IP (memori sahaja; cukup untuk satu instance Cloud Run)
+const kadar = new Map();
+export function lepasHad(ip, kini = Date.now()){
+  const x = kadar.get(ip); if(!x || kini - x.t > 60e3){ kadar.set(ip, {t: kini, n: 1}); if(kadar.size > 5000) kadar.clear(); return true; }
+  return ++x.n <= 20;
+}
+
+export function binaHttp(db, {kunci, appSecret, wa, fcm = null, penyedia = 'meta', env = process.env, log = console}){
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
-    const balas = (k, o, jenis = 'application/json') => { res.writeHead(k, {'content-type': jenis}); res.end(typeof o === 'string' ? o : JSON.stringify(o)); };
+    const kors = {};
+    const balas = (k, o, jenis = 'application/json') => { res.writeHead(k, {'content-type': jenis, ...kors}); res.end(typeof o === 'string' ? o : JSON.stringify(o)); };
     try{
       if(url.pathname === '/' || url.pathname === '/sihat') return balas(200, 'ok', 'text/plain');
+      if(url.pathname === '/push/daftar'){
+        const tp = bacaTetapanPush(env), asal = req.headers.origin || '';
+        if(!tp.asal.includes(asal)) return balas(403, {error: 'asal tidak dibenarkan'});
+        Object.assign(kors, {'access-control-allow-origin': asal, 'vary': 'Origin', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400'});
+        if(req.method === 'OPTIONS'){ res.writeHead(204, kors); return res.end(); }
+        if(req.method !== 'POST') return balas(405, {error: 'POST sahaja'});
+        const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+        if(!lepasHad(ip)) return balas(429, {error: 'terlalu banyak cubaan'});
+        const bah = []; let n = 0;
+        for await (const c of req){ n += c.length; if(n > 8192) return balas(413, {error: 'terlalu besar'}); bah.push(c); }
+        let b; try{ b = JSON.parse(Buffer.concat(bah).toString('utf8')); }catch(_){ return balas(400, {error: 'bad json'}); }
+        const r = await daftarPush(db, b, tp);
+        return balas(r.kod, r.badan);
+      }
       if(url.pathname === '/jalan'){
         if(req.method !== 'POST') return balas(405, {error: 'POST sahaja'});
         if(!samaSelamat(req.headers['x-kunci'], kunci)) return balas(401, {error: 'unauthorized'});
-        const t = bacaTetapan(env), tf = bacaTetapanFW(env);
-        await tulisStatus(db, t, tf, log);
+        const t = bacaTetapan(env), tf = bacaTetapanFW(env), tp = bacaTetapanPush(env);
+        await tulisStatus(db, t, tf, log, Date.now(), tp);
         const r = await jalan(db, {wa, t, log});
         // Fasa 3: notis Free Wash — hanya jika kad tidak berhenti kerana ralat tetapan
         if(r.ok || r.mesej?.startsWith('MULA')){ try{ Object.assign(r, await jalanFW(db, {wa, tk: t, tf, log})); }catch(e){ log.error?.(e); r.fw = 'ralat'; } }
+        // 🔔 Push Lion Members — bebas daripada WhatsApp (tidak bergantung AKTIF)
+        if(fcm){ try{ Object.assign(r, await jalanPush(db, {fcm, tp, log})); }catch(e){ log.error?.(e); r.push = 'ralat'; } }
         log.info?.(JSON.stringify(r));
         return balas(r.ok || r.mesej?.startsWith('MULA') ? 200 : 500, r);
       }
@@ -99,6 +125,7 @@ if(process.argv[1] && import.meta.url === `file://${process.argv[1]}`){
   try{ wa = klienWA({penyedia, token: (process.env.WA_TOKEN || '').trim(), phoneId: (process.env.WA_PHONE_ID || '').trim(), dari: (process.env.WA_DARI || '').trim(), versi: process.env.WA_VERSI || undefined}); }
   catch(e){ console.warn(e.message); wa = {hantar: async () => { throw {kod: 190, mesej: e.message}; }}; }
   const port = Number(process.env.PORT) || 8080;
-  binaHttp(getFirestore(), {kunci, appSecret: (process.env.WA_APP_SECRET || '').trim(), wa, penyedia})
+  let fcm = null; try{ fcm = await klienFCM(); }catch(e){ console.warn('FCM: ' + e.message); }
+  binaHttp(getFirestore(), {kunci, appSecret: (process.env.WA_APP_SECRET || '').trim(), wa, fcm, penyedia})
     .listen(port, () => console.log(`Kad WA v${VERSI} (${penyedia}) di port ${port} · ${t.aktif ? 'AKTIF' : 'mod cubaan (tiada mesej dihantar)'} · mula ${t.mula ? new Date(t.mula).toISOString() : 'BELUM DITETAPKAN'}`));
 }

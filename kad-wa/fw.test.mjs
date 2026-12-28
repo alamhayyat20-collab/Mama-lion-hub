@@ -152,7 +152,7 @@ test('tulisStatus: tetapan_ahli/kadWa untuk apps (T8) — ditulis bila berubah s
   const db = palsu({});
   assert.equal(await tulisStatus(db, TK, TF, senyap, KINI), true);
   assert.deepEqual({...db.data['tetapan_ahli/kadWa'], dikemaskini: 0, versi: ''},
-    {aktif: true, mula: TK.mula, tetingkapJam: 24, daftarSendiri: true, fwAktif: true, versi: '', dikemaskini: 0});
+    {aktif: true, mula: TK.mula, tetingkapJam: 24, daftarSendiri: true, fwAktif: true, pushMod: 'tidak', pushVapid: '', pushUrl: '', versi: '', dikemaskini: 0});
   assert.equal(await tulisStatus(db, TK, TF, senyap, KINI + MINIT), false);
   assert.equal(await tulisStatus(db, bacaTetapan({AKTIF: 'tidak', MULA: '2026-12-19'}), TF, senyap, KINI + 2 * MINIT), true);
   assert.equal(db.data['tetapan_ahli/kadWa'].aktif, false); assert.equal(db.data['tetapan_ahli/kadWa'].fwAktif, false);
