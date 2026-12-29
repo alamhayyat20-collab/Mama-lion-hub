@@ -52,6 +52,13 @@ Laporan Harian → tekan tarikh → kad **✏️ Betulkan kaedah bayaran** (pemi
 - Jejak audit: laporan asal disimpan sekali dalam `laporanAsal`; setiap pembetulan ditambah ke `pembetulan[]` (siapa, bila, sebab, kereta, sebelum/selepas). Status *Disahkan* kekal. Rekod pembetulan dipapar pada laporan, cetakan A4 & teks WhatsApp.
 - Logik kiraan: `pembetulan-lib.js` (ujian: `node --test pembetulan-lib.test.mjs`).
 
+## 🗂 Dokumen diimport & TEKUN (30 Dis 2026)
+Tetapan → Import data (pintasan: Tetapan Apps → Kaunter). Kod: `import-dokumen.js`, logik `../dokumen-lib.js` (ujian: `node --test dokumen-lib.test.mjs`).
+- **Fail ikut templat transaksi**: diimport seperti biasa; fail asal disimpan dan setiap rekod ada `fail` & `dokId`.
+- **Fail lain** (lejar, Imbangan Duga dan sebagainya): semua helaian dipaparkan dan boleh disimpan sebagai rujukan. Tidak menyentuh akaun.
+- **Templat TEKUN** (`tarikh, urusan, jumlah, pokok, caj, bayar, rujukan, catatan`): disemak dahulu, kemudian masuk `akaun/syarikat/jurnal/tekun-…` (Dr/Kr 2040; caj ke 6130). ID tetap, jadi import semula tidak berganda.
+- Simpanan: maklumat dalam `akaun/syarikat/memo/imp-…`, isi fail dalam `akaun/pejabat/entri_dok/imp-…__n`. Pemilik & pegawai kewangan sahaja. Had 5 MB. Tiada perubahan Firestore Rules.
+
 ## Sebelum mengubah kod
 1. Kerja dalam branch, kemudian pull request ke `main`. `main` terus menjadi versi live.
 2. Jalankan ujian di akar repo: `node --test *.test.mjs`
