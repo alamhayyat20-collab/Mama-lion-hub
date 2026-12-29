@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.30-1">
+<meta name="app-versi" content="2026.12.30-2">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
@@ -177,8 +177,8 @@ import { modulHebahanAkaun } from '../hebahan-lib.js?v=2026.12.27-1';
 import { kadPromoHtml, pasangCssKad, TEMA_KAD, LENCANA_KAD, KAD_ASAL, bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.27-1';
 import { cariRekodLama, htmlRekodLama, buatToken, ahliBaru, kunciMasuk, hariOperasi, lepasTengahMalam, keadaanKad, normTelefon, telefonSah, paparTelefon, normPlat, KAD, HARGA_RASMI, hargaPakejK, BANK_MY, htmlTerimaBayar, adaTerimaBayar, pasangTerimaBayar, dataAwam, itemOrder, tambahCop, BIKE_JENIS, BIKE_ASAL, perluSahPeringkat, peringkatAhli as peringkatSah, statLawatan, terapTetapanKad, MEDAN_PROFIL, kadAktif } from '../safari-lib.js?v=2026.12.27-1';
-import { modulDokumen, CSS_DOKIMP } from './import-dokumen.js?v=2026.12.30-1';   // 📂 paparan & simpanan dokumen Excel / CSV, import TEKUN
-import { jenisFail } from '../dokumen-lib.js?v=2026.12.30-1';
+import { modulDokumen, CSS_DOKIMP } from './import-dokumen.js?v=2026.12.30-2';   // 📂 paparan & simpanan dokumen Excel / CSV, import TEKUN
+import { jenisFail } from '../dokumen-lib.js?v=2026.12.30-2';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, query, where, getDocs, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot as onSnapshotAsal, serverTimestamp, writeBatch, arrayUnion, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
@@ -2652,11 +2652,11 @@ const KOL_IMPORT = ['tarikh','jenis','kategori','perkara','pembekal','invois','b
 let importRows = [], importFail = null;   // importFail: fail asal {nama, buf, helaian}
 
 function toolImport(){
-  return `<div class="card noprint"><h3 style="margin-top:0">📥 Import dari Excel</h3>
+  return `<div class="card noprint"><h3 style="margin-top:0">📥 Import Excel, CSV & PDF</h3>
     <p class="muted">Masukkan banyak rekod sekali gus (cth rekod lama). Guna templat supaya lajur betul. Fail CSV yang dimuat turun dari apps ini juga boleh diimport semula.</p>
-    <p class="muted">Fail lain (cth lejar atau Imbangan Duga) akan dipaparkan sahaja dan boleh disimpan sebagai rujukan.</p>
+    <p class="muted">Fail lain (cth lejar atau Imbangan Duga) akan dipaparkan sahaja dan boleh disimpan sebagai rujukan. <b>Penyata TEKUN (PDF)</b> dibaca automatik untuk disemak.</p>
     <div class="row"><button id="btnTemplat">⬇ Muat turun templat Excel</button>${bolehKew() ? '<button id="btnTemplatTekun">⬇ Templat TEKUN</button>' : ''}
-    <label class="primary" style="padding:10px 12px;border-radius:9px;cursor:pointer;background:#1F3A68;color:#fff;font-size:14px">📂 Pilih fail Excel / CSV<input type="file" id="fImport" accept=".xlsx,.xls,.csv" style="display:none"></label></div>
+    <label class="primary" style="padding:10px 12px;border-radius:9px;cursor:pointer;background:#1F3A68;color:#fff;font-size:14px">📂 Pilih fail Excel / CSV / PDF<input type="file" id="fImport" accept=".xlsx,.xls,.csv,.pdf,application/pdf" style="display:none"></label></div>
     <div id="importBox"></div></div>${DOKIMP.html()}`;
 }
 // 📂 Dokumen diimport & TEKUN (import-dokumen.js)
@@ -2664,7 +2664,8 @@ document.head.appendChild(Object.assign(document.createElement('style'), {textCo
 const DOKIMP = modulDokumen({store, fs: {collection, doc, query, where, getDoc, getDocs, setDoc, deleteDoc, serverTimestamp, writeBatch, arrayUnion}, esc, RM, toast, fmtTarikh, muatXLSX, bacaCSVBaris, tarikhImport, muatTurun,
   nama: () => nama, uid: () => user.uid, bolehSimpan: () => bolehKew(),
   tetapanLejar: async () => { const d = await getDoc(REF_TETAPAN_LJ()); return d.exists() ? d.data() : {}; },
-  bulanDikunci: t => tarikh => bulanDikunci(tarikh, t.kunciHingga), lejarBerubah: () => { LJ.D = null; }});
+  bulanDikunci: t => tarikh => bulanDikunci(tarikh, t.kunciHingga), lejarBerubah: () => { LJ.D = null; },
+  entriJulat: async (a, b) => (await Promise.all(UNIT_TK().map(u => getDocs(query(colFor(u.id), where('bulan', '>=', a), where('bulan', '<=', b)))))).flatMap(s => s.docs.map(d => d.data()))});
 
 const CONTOH = [
   {tarikh:'2026-11-01', jenis:'jualan', tunai:450, qr:320, kad:0, ewallet:0, lain:0, kereta:30, catatan:'Contoh jualan harian'},
@@ -2783,7 +2784,9 @@ async function bacaFailImport(fail){
   const box = $('#importBox'); box.innerHTML = '<p class="muted">Membaca fail…</p>'; importFail = null;
   try{
     let rows;
-    const buf = await fail.arrayBuffer(), F = {nama: fail.name, buf, ...await DOKIMP.bacaHelaian(fail.name, buf)}, jenisF = jenisFail(F.helaian);
+    const buf = await fail.arrayBuffer(), F = {nama: fail.name, buf, ...await DOKIMP.bacaHelaian(fail.name, buf)}, jenisF = F.jenis || jenisFail(F.helaian);
+    if(jenisF === 'tekun-pdf') return await DOKIMP.paparTekunPdf(box, F);
+    if(jenisF === 'pdf') return DOKIMP.paparDokumen(box, F, {nota: '<div class="notice" style="margin-top:10px">Buat masa ini hanya penyata TEKUN dibaca automatik. PDF ini dipaparkan sahaja.</div>'});
     if(jenisF === 'tekun') return await DOKIMP.paparTekun(box, F);
     if(jenisF !== 'transaksi') return DOKIMP.paparDokumen(box, F, {nota: '<div class="notice" style="margin-top:10px">Fail ini tidak ikut templat transaksi, jadi ia dipaparkan sahaja. Tiada rekod akan dimasukkan ke akaun.</div>'});
     importFail = F;
@@ -4402,7 +4405,7 @@ function viewTetapanApps(){
   const kadSenarai = Object.entries(JENIS_TK).map(([j, J]) => `<div class="card"><div class="section-title"><h3>${J.ikon} ${J.label}${tkDua ? ' — serentak' : ''}</h3><button class="primary" data-tkubah="${j}">Ubah</button></div>
     ${tkDua && Object.keys(tetapanSemua).length && !samaSenarai(j) ? `<div class="notice" style="margin:0 0 8px">⚠ Senarai ini <b>berbeza</b> antara ${CAW.map(c => esc(c.nama)).join(' & ')}. Bila disimpan di sini, kedua-dua cawangan akan guna senarai yang sama seperti di bawah.</div>` : tkDua ? '<div class="notice" style="margin:0 0 8px;background:#dcfce7">✅ Sama di kedua-dua cawangan</div>' : ''}<div>${ringkas(j)}</div></div>`).join('');
   if(tkDua) return head + akhir + kadSenarai;
-  const kadDok = `<div class="card"><div class="section-title"><h3>🗂 Dokumen diimport (Excel / CSV)</h3><button class="primary" data-ketab="Import">Buka</button></div><p class="muted" style="margin:0">Muat naik, lihat & simpan fail Excel atau CSV.</p></div>`;
+  const kadDok = `<div class="card"><div class="section-title"><h3>🗂 Dokumen diimport</h3><button class="primary" data-ketab="Import">Buka</button></div><p class="muted" style="margin:0">Muat naik, lihat & simpan fail Excel, CSV atau PDF.</p></div>`;
   return head + akhir + kadDok + kadSenarai
     + kadLatihan(T) + kadCctv() + kadTetapanAhli() + kadTerimaBayar(T) + kadQrMembers()
     + `<div class="card"><div class="section-title"><h3>🏪 Maklumat kedai & Lion Members</h3><button class="primary" id="tkKedai">Ubah</button></div>

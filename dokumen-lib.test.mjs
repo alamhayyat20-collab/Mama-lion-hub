@@ -48,3 +48,27 @@ test('TEKUN: pendua, bulan dikunci & tarikh potong', () => {
   assert.equal(bakiTekun({pembukaan: [{kod: '2040', cr: 2000}], baru: s.baru}), 100000);
 });
 test('potong & cantum fail', () => { const s = 'x'.repeat(2500001); const p = potong(s); assert.equal(p.length, 3); assert.equal(p.join(''), s); });
+
+// ---------- Penyata TEKUN PDF (data rekaan) ----------
+import { ialahTekunPdf, bacaTekunPdf, pecahTekun, jurnalTekunResit, mungkinSama } from './dokumen-lib.js';
+const PDF = ['TEKUN Nasional', "CONTOH BINTI UJIAN NO. AKAUN 12345678901234", 'NO 1, JALAN CONTOH PEMBIAYAAN RM 1,000.00', 'KUANTAN JUMLAH CAJ RM 200.00', 'PAHANG SIMPANAN RM 250.00', 'PINJ. KESELURUHAN RM 1,450.00', 'AMAUN ANSURAN RM 100.00 BAKI PEMBIAYAAN RM 1,150.00 AMAUN TUNGGAKAN RM 0.00', 'KEKERAPAN ANSURAN MONTHLY JUMLAH PEMBAYARAN RM 300.00 BILANGAN TUNGGAKAN 0',
+  'TARIKH NO. RESIT NO. CEK KETERANGAN TRANSAKSI AMAUN RESIT BAKI PEMBIAYAAN', '01-02-2026 DISB1 PEMBIAYAAN 1,000.00 1,450.00', '01-02-2026 ADV1 BAYARAN TUNAI 100.00 1,350.00', '01-04-2026 RHB1 000007 BAYARAN CEK 100.00 1,250.00', '01-05-2026 RHB2 000008 BAYARAN CEK 100.00 1,150.00', 'JUMLAH PEMBAYARAN TELAH DIBUAT : RM 300.00'];
+test('TEKUN PDF: dibaca & disahkan dengan baki', () => {
+  assert.equal(ialahTekunPdf(PDF), true); assert.equal(ialahTekunPdf(['INVOIS']), false);
+  const P = bacaTekunPdf(PDF); assert.deepEqual(P.ralat, []); assert.deepEqual([P.nama, P.akhir, P.pokok, P.caj, P.simpanan, P.tx.length, P.tx[1].cek, P.tx[1].tarikh], ['CONTOH BINTI UJIAN', '1234', 100000, 20000, 25000, 3, '000007', '2026-04-01']);
+});
+test('TEKUN PDF: baris hilang atau angka salah disekat', () => {
+  assert.ok(bacaTekunPdf(PDF.filter(b => !b.includes('RHB1'))).ralat.length); assert.ok(bacaTekunPdf(PDF.map(b => b.replace('100.00 1,250.00', '101.00 1,250.00'))).ralat.length);
+  assert.ok(bacaTekunPdf(PDF.filter(b => !b.includes('SIMPANAN'))).ralat.length); assert.ok(bacaTekunPdf(PDF.filter(b => !b.includes('DISB1'))).ralat.length);
+});
+test('TEKUN PDF: pecahan genap ke sen & jurnal seimbang', () => {
+  const P = bacaTekunPdf(PDF), penuh = pecahTekun({...P, tx: Array.from({length: 29}, (_, i) => ({...P.tx[1], jumlah: 5000}))});
+  assert.deepEqual(['pokok', 'caj', 'simpanan'].map(k => penuh.reduce((t, x) => t + x[k], 0)), [100000, 20000, 25000]);
+  const x = pecahTekun(P)[1]; assert.deepEqual(semakManual(jurnalTekunResit(x, 'syarikat')), []);
+  assert.deepEqual(jurnalTekunResit(x, 'pengarah').baris.map(b => [b.kod, b.dr, b.cr]), [['2060', 100, 0], ['1030', 0, 100]]);
+  assert.equal(tekunSedia({tarikh: '2026-04-01', urusan: 'bayar', pokok: 1, rujukan: 'rhb1'}, [{tarikh: '2026-04-01', rujukan: 'RHB1', sumberImport: 'tekun-pdf', baris: []}]), true);
+});
+test('TEKUN PDF: rekod belanja sedia ada dikesan', () => {
+  const x = bacaTekunPdf(PDF).tx[1], e = {jenis: 'belanja', tarikh: '2026-04-03', bulan: '2026-04', amaun: 100, perkara: 'Bayaran'};
+  assert.ok(mungkinSama(x, [e])); assert.ok(!mungkinSama(x, [{...e, amaun: 90}])); assert.ok(mungkinSama(x, [{...e, amaun: 90, perkara: 'Tekun April'}])); assert.ok(!mungkinSama(x, [{...e, batal: true}]));
+});

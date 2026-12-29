@@ -57,6 +57,7 @@ Tetapan → Import data (pintasan: Tetapan Apps → Kaunter). Kod: `import-dokum
 - **Fail ikut templat transaksi**: diimport seperti biasa; fail asal disimpan dan setiap rekod ada `fail` & `dokId`.
 - **Fail lain** (lejar, Imbangan Duga dan sebagainya): semua helaian dipaparkan dan boleh disimpan sebagai rujukan. Tidak menyentuh akaun.
 - **Templat TEKUN** (`tarikh, urusan, jumlah, pokok, caj, bayar, rujukan, catatan`): disemak dahulu, kemudian masuk `akaun/syarikat/jurnal/tekun-…` (Dr/Kr 2040; caj ke 6130). ID tetap, jadi import semula tidak berganda.
+- **Penyata TEKUN (PDF)**: `baca-pdf.js` (pdf.js dalam `../vendor/pdfjs`, fail tidak keluar dari peranti). Setiap baris disemak dengan baki berjalan; jika tidak sepadan, import disekat. Pengguna pilih siapa menanggung bayaran (syarikat → 2040 / 6130 / 1070, pengarah → 2060, peribadi → rujukan sahaja). Pecahan pokok / caj / simpanan ialah anggaran ikut nisbah. Bayaran sebelum tarikh potong tidak diimport.
 - Simpanan: maklumat dalam `akaun/syarikat/memo/imp-…`, isi fail dalam `akaun/pejabat/entri_dok/imp-…__n`. Pemilik & pegawai kewangan sahaja. Had 5 MB. Tiada perubahan Firestore Rules.
 
 ## Sebelum mengubah kod
