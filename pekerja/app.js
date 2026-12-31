@@ -7,7 +7,7 @@ import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo b
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateCurrentUser } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, bolehTamatSyif, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.31-1';
+import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, bolehTamatSyif, NAMA_STAF, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.31-1';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK, htmlNotisSetuju, htmlAkuan, htmlTerimaBaik, rekodAkuan } from '../safari-lib.js?v=2026.12.27-1';
@@ -258,7 +258,7 @@ function kepala(){
   const caw = infoCaw();
   $('#hLogo').src = PAROL ? PR.logoKepala() : caw.logo; $('#hLogo').classList.remove('hidden');   // Lion Parol: logo rasmi (10 Dis 2026)
   // 11 Dis 2026 (Dato'): ikon kuasa dibuang dari kepala — papar nama & jawatan (kuasa disenarai dalam tab ID)
-  $('#hSub').textContent = `${saya.nama} · ${saya.jawatan || saya.peranan || 'Pekerja'} · ${caw.nama}`;
+  $('#hSub').textContent = `${saya.nama} · ${saya.jawatan || saya.peranan || 'Pekerja'} · ${NAMA_STAF}`;
   $('#hKanan').innerHTML = `<button id="btnAv" title="Kad ID saya" style="border:0;background:none;padding:0;cursor:pointer">${avatar(fotoSaya, saya.nama, 34)}</button><button class="btn" id="btnKeluar" style="padding:8px 10px;font-size:12px">Log keluar</button>${btnKeAkaun()}`;
   $('#btnKeluar').onclick = () => { if(confirm('Log keluar?')) keluar(); };
   if($('#btnKeAkaun')) $('#btnKeAkaun').onclick = keAkaun;
@@ -511,7 +511,7 @@ function viewSejarah(){
 // ---------------- KAD ID STAF ----------------
 function viewID(){
   const caw = infoCaw();
-  $('#app').innerHTML = `<div style="padding:8px 0 4px">${kadID({foto: fotoSaya, nama: saya.nama, idStaf: saya.idStaf, peranan: saya.peranan, cawangan: `${caw.nama} Premium Carwash`, logo: caw.logo, warna: '#14532d'})}</div>
+  $('#app').innerHTML = `<div style="padding:8px 0 4px">${kadID({foto: fotoSaya, nama: saya.nama, idStaf: saya.idStaf, peranan: saya.peranan, cawangan: NAMA_STAF, logo: caw.logo, warna: '#14532d'})}</div>
     ${ikonKuasa(saya) ? `<div class="card" style="margin-top:14px"><b>Kuasa anda</b>${saya.mo ? '<div class="item"><span>🧾 MO — ambil order</span></div>' : ''}${KUASA.filter(x => adaKuasa(saya, x.k)).map(x => `<div class="item"><span>${x.ikon} ${esc(x.label)}</span><small>${esc(x.ket)}</small></div>`).join('')}</div>` : ''}
     <p class="muted center" style="margin-top:14px">${fotoSaya ? 'Tunjukkan kad ini jika diminta. Gambar profil ditetapkan oleh pihak pengurusan.' : 'Belum ada gambar profil. Minta pengurus ambil gambar anda di apps Akaun → Pekerja → Urus.'}</p>`;
 }
@@ -1471,8 +1471,7 @@ function viewKehadiran(){
   $('#app').innerHTML = `<div class="card center"><div class="muted">${fTarikhPendek(hariIni())} ${hariIni().slice(0,4)}</div><div class="jam" id="jamBesar"></div>
       <div class="muted">Syif hari ini: <b>${sy ? esc(sy.nama) + (sy.mula ? ` ${sy.mula}–${sy.tamat}` : '') : 'tiada dalam roster'}</b>${tempatHari(hariIni()) ? `<br>Tempat bertugas: <b>${esc(labelTempat(tetapan, tempatHari(hariIni())))}</b>` : ''}</div></div>
     ${k.masihMasuk ? `${tamat ? `<button class="punch keluar" id="btnTamat">🌇 TAMAT SYIF<small>${caraPunch}</small></button><p class="muted center" style="margin:8px 0">Tekan semasa balik. Jika terlupa, punch out direkod automatik pada 12:00 malam.</p>`
-        : `<div class="card center"><h3 style="margin:0">✅ Anda sudah punch in</h3><p class="muted" style="margin:6px 0 0">🕛 Punch out direkod automatik pada 12:00 malam. Jika balik awal, maklumkan pengurus.</p></div>`}
-      ${punchBebas() ? '' : `<button class="btn big" id="btnPunch">🔁 Pindah cawangan — punch in di cawangan lain</button>`}`
+        : `<div class="card center"><h3 style="margin:0">✅ Anda sudah punch in</h3><p class="muted" style="margin:6px 0 0">🕛 Punch out direkod automatik pada 12:00 malam. Jika balik awal, maklumkan pengurus.</p></div>`}`
       : malam ? `<div class="card center"><h3 style="margin:0">🕛 Punch out sudah direkod automatik</h3><p class="muted" style="margin:6px 0 0">Punch in dibuka semula pada 4:00 pagi.</p></div>`
       : k.keluar ? `<div class="card center"><h3 style="margin:0">✅ Syif tamat ${fJam(masaMs(k.keluar))}</h3><p class="muted" style="margin:6px 0 0">Terima kasih. Rekod hari ini sudah lengkap.</p></div><button class="btn big" id="btnPunch">📸 Punch in semula (syif kedua)</button>`
       : `<button class="punch masuk" id="btnPunch">📸 PUNCH IN<small>${caraPunch}</small></button>`}
@@ -1511,7 +1510,6 @@ async function mulaPunch(jenis){
   if(!q) return;
   const stesen = (tetapan.stesen || []).find(x => x.id === q.id);
   if(!stesen || stesen.kunci !== q.kunci) return toast('⚠ QR stesen tidak sah atau sudah ditukar. Minta pengurus cetak QR terkini.');
-  if(jenis === 'masuk' && jamKerja(hadirHariIni).masihMasuk && stesen.c === cawKini()) return toast(`Anda sudah punch in di ${namaCaw(stesen.c)}. Punch out automatik pada 12:00 malam.`);
   const tp = tempatHari(hariIni()), lain = tp?.c && (tp.s ? tp.s !== stesen.id : tp.c !== stesen.c);
   $('#app').dataset.sibuk = '1';
   $('#app').innerHTML = `<div class="card center"><h3>✅ Stesen dikenal pasti</h3><div class="syif">${esc(namaCaw(stesen.c))} · ${esc(stesen.nama)}</div>

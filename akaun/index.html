@@ -163,7 +163,7 @@ pasangCssIkon();
 bannerPelayarDalaman({nama: 'Pentadbiran'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.31-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, NAMA_STAF, GAJI_OBB_BULANAN, MULA_OBB_JAM, kadarSejamTepat, obbIkutJam, minitDibayar, asasIkutJam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.31-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.18-1';   // 📒 Fasa B lejar
 import { segarCaruman, kiraCaruman, majikanPenyata, agensiPotongan, ringkasCaruman, tarikhAkhirCaruman, tarikhLahirIC } from '../caruman-lib.js?v=2026.12.16-1';   // 🏛 KWSP / PERKESO / SIP ikut jadual rasmi
@@ -2975,6 +2975,7 @@ let penyata = [], unsubPenyata = null;
 // 🍳 Tabung Dapur, ✅ pengesahan slip & ⚙ kaedah gaji OBB (13 Dis 2026)
 let dapurBulan = [], dapurSahL = [], gajiSahL = [], unsubDapur = [], tetapanOBB = {};
 const prorataOBB = () => tetapanOBB.kaedah === 'prorata' && (!tetapanOBB.mula || bulan >= tetapanOBB.mula);
+const obbJam = () => obbIkutJam(tetapanOBB, bulan), gajiOBB = () => Number(tetapanOBB.gajiBulanan) || GAJI_OBB_BULANAN;   // 💵 OBB ikut jam (31 Dis 2026)
 const gajiCol = () => collection(store, 'akaun', BRANCH_ID, 'gaji');
 function langganHRBulan(){
   if(unsubPenyata) unsubPenyata();
@@ -3003,7 +3004,7 @@ async function hashPin(id, pin){
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`lionsafari:${id}:${pin}`));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
 }
-const awalanId = () => cawangan === 'lion-king' ? 'LK' : 'ML';
+const awalanId = () => 'ML';   // semua staf Mama Lion Premium Carwash (31 Dis 2026); ID lama LK… kekal sah
 function idSeterus(){
   const a = awalanId(), n = Math.max(0, ...stafKaunter.map(x => { const m = String(x.idStaf||'').match(new RegExp('^' + a + '-?(\\d+)$', 'i')); return m ? +m[1] : 0; }));
   return a + String(n + 1).padStart(3,'0');
@@ -3014,9 +3015,12 @@ const senaraiPekerja = () => stafKaunter.map(s => ({...s, info: {telefon: s.tele
 const jenisPekerja = info => info.jenisPekerja || (info.jenisGaji === 'Harian' ? 'harian' : 'tetap');
 // Kategori pekerja: 🧑‍💼 Pengurusan · 👷 Tetap (orang awam) · ⏱ Part-time (orang awam) · 🏛 Kontrak OBB
 const TAG_JENIS = {pengurusan: ['🧑‍💼 Pengurusan', '#e0e7ff', '#3730a3'], tetap: ['👷 Tetap · orang awam', '#dcfce7', '#166534'], parttime: ['⏱ Part-time · orang awam', '#fef3c7', '#92400e'], obb: ['🏛 Kontrak OBB', '#ede9fe', '#5b21b6'], harian: ['Harian (lama)', '#f1f5f9', '#475569']};
+// Senarai staf ikut 3 kategori pekerja + Pengurusan (31 Dis 2026)
+const KUMP_PK = [['tetap', '👷 Tetap'], ['parttime', '⏱ Part-time'], ['obb', '🏛 Kontrak OBB'], ['pengurusan', '🧑‍💼 Pengurusan'], ['lain', 'Lain-lain (kategori lama)']];
 const tagJenis = info => { const t = TAG_JENIS[jenisPekerja(info)]; return t ? ` <span class="tag" style="background:${t[1]};color:${t[2]}">${t[0]}</span>` : ''; };
 function teksKadar(i){
   const j = jenisPekerja(i);
+  if(j === 'obb' && obbJam()) return ` · ${RM(gajiOBB())} ÷ 30 ÷ 8 = ${RM(kadarSejamTepat(gajiOBB()))}/jam · dibayar bulanan`;
   if(j === 'obb' || j === 'harian') return ' · ' + RM(i.kadarHarian) + '/hari' + (j === 'obb' ? ' · dibayar bulanan' : '');
   if(j === 'parttime') return ' · ' + RM(i.kadarJam) + '/jam';
   return (Number(i.gajiBulanan) ? ' · ' + RM(i.gajiBulanan) + '/bulan' : '') + (j === 'pengurusan' && Number(i.elaunTetap) ? ' + elaun ' + RM(i.elaunTetap) : '');
@@ -3026,12 +3030,13 @@ function amaranKontrak(i){
   if(jenisPekerja(i) !== 'obb') return '';
   const bil = [];
   if(!['PBSL', 'CSI'].includes(String(i.obb || '').toUpperCase())) bil.push('program PBSL / CSI belum ditanda');
-  if(!Number(i.kadarHarian)) bil.push('kadar harian belum diisi');
+  if(!obbJam() && !Number(i.kadarHarian)) bil.push('kadar harian belum diisi');
   if(!i.obbTamat) bil.push('tarikh bebas belum diisi');
   else { const baki = Math.round((new Date(i.obbTamat + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 86400000);
     if(baki < 0) bil.push(`tarikh bebas sudah lepas ${-baki} hari — gaji selepas tarikh ini tidak dikira`); else if(baki <= 30) bil.push(`bebas dalam ${baki} hari — sediakan penyata akhir`); }
   return bil.length ? `<br><span class="tag warn">⚠ ${esc(bil.join(' · '))}</span>` : '';
 }
+// 💵 Kontrak OBB mulai MULA_OBB_JAM: jam bekerja × (gaji sebulan ÷ 30 ÷ 8), dari tarikh mula hingga tarikh bebas sahaja.
 // Gaji: tetap = jam bekerja × (pokok ÷ 30 ÷ 8); part-time = jam × kadar sejam; pengurusan = bulanan + elaun, tiada OT
 function kiraGaji(p){
   const r = hrBulan.filter(h => h.stafId === p.id), j = k => sum(r.filter(h => h.jenis === k), h => h.amaun);
@@ -3040,13 +3045,13 @@ function kiraGaji(p){
   // 🏛 Kontrak OBB: hari dari punch (≥ jamPenuh = 1 hari, kurang = ½), hanya dari tarikh mula hingga tarikh bebas
   const hk = kontrak ? hariKontrak(pk.hariMinit || {}, {jamPenuh: Number(info.jamPenuh) || 4, mula: info.tarikhMula || '', tamat: info.obbTamat || '', prorata: prorataOBB(), jamSehari: Number(tetapanOBB.jamSehari) || 8}) : null;
   const hari = kontrak ? hk.hari : sum(r.filter(h => h.jenis === 'hari'), h => h.hari);
-  const kadar = jenis === 'tetap' ? kadarSejam(info.gajiBulanan) : jenis === 'parttime' ? (Number(info.kadarJam)||0) : kontrak ? Math.round((Number(info.kadarHarian)||0) / 8 * 100) / 100 : 0;
-  const jamBayar = Math.round((pk.minitBayar || 0) / 60 * 100) / 100;
-  const asas = (harian || kontrak) ? Math.round((Number(info.kadarHarian)||0) * hari * 100)/100
+  const ikutJam = kontrak && obbJam(), kadar = ikutJam ? kadarSejamTepat(gajiOBB()) : jenis === 'tetap' ? kadarSejamTepat(info.gajiBulanan) : jenis === 'parttime' ? (Number(info.kadarJam)||0) : kontrak ? Math.round((Number(info.kadarHarian)||0) / 8 * 100) / 100 : 0;
+  const minitGaji = ikutJam ? sum(hk.butiran, x => minitDibayar(x.minit)) : (pk.minitBayar || 0), jamBayar = Math.round(minitGaji / 60 * 100) / 100;
+  const asas = ikutJam ? asasIkutJam(minitGaji, kadar) : (harian || kontrak) ? Math.round((Number(info.kadarHarian)||0) * hari * 100)/100
     : jenis === 'pengurusan' ? (Number(info.gajiBulanan)||0)
-    : Math.round(jamBayar * kadar * 100) / 100;
+    : asasIkutJam(minitGaji, kadar);
   const tiadaOT = jenis === 'pengurusan';
-  const kadarOTk = kontrak ? (Number(info.kadarOT) || kadarOTKontrak(info.kadarHarian)) : (Number(info.kadarOT) || kadar);
+  const kadarOTk = kontrak ? (Number(info.kadarOT) || (ikutJam ? kadar * 1.5 : kadarOTKontrak(info.kadarHarian))) : (Number(info.kadarOT) || kadar);
   const otApps = tiadaOT ? 0 : Math.round(pk.otJam * kadarOTk * 100)/100;
   const moOrder = orderBulan.filter(o => o.mo?.id === p.id && o.status === 'Selesai');
   const komisenMO = Math.round(moOrder.reduce((t,o) => t + (Number(o.komisen)||0), 0) * 100) / 100;
@@ -3055,7 +3060,7 @@ function kiraGaji(p){
   const dl = dibayarAwal(tutupBulan)[p.id], laci = dl ? Math.round((dl.komisen + dl.pt) * 100) / 100 : 0;
   const dapurL = dapurBulan.filter(d => (d.peserta || []).includes(p.id)), dapur = r2(dapurL.reduce((t, d) => t + bahagianDapur(d), 0));
   const dapurSah = dapurL.filter(d => dapurSahL.some(x => x.id === idDapurSah(d.id, p.id) && x.status === 'sah')).length;
-  return {r, harian, kontrak, hk, bebasBulanIni: kontrak && !!info.obbTamat && info.obbTamat.slice(0, 7) === bulan, jenis, kadar, kadarOT: kadarOTk, jamBayar, hari, asas, ot, otJam: tiadaOT ? 0 : sum(r.filter(h => h.jenis === 'ot'), h => h.jam) + pk.otJam, elaun, komisen, komisenMO, orderMO: moOrder.length, claim, potongan, advance, kasar, laci, laciButiran: dl?.butiran || [], bersih: kasar - potongan - advance - laci - dapur, dapur, dapurL, dapurSah, potonganJ: potongan + dapur, pcPotong: peratusPotongan(potongan + dapur + advance, kasar), pk};
+  return {r, harian, kontrak, ikutJam, hk, bebasBulanIni: kontrak && !!info.obbTamat && info.obbTamat.slice(0, 7) === bulan, jenis, kadar, kadarOT: kadarOTk, jamBayar, hari, asas, ot, otJam: tiadaOT ? 0 : sum(r.filter(h => h.jenis === 'ot'), h => h.jam) + pk.otJam, elaun, komisen, komisenMO, orderMO: moOrder.length, claim, potongan, advance, kasar, laci, laciButiran: dl?.butiran || [], bersih: kasar - potongan - advance - laci - dapur, dapur, dapurL, dapurSah, potonganJ: potongan + dapur, pcPotong: peratusPotongan(potongan + dapur + advance, kasar), pk};
 }
 
 const HR_TIADA = [];   // Admin Gaji: semua fungsi Pekerja (kecuali lulus penyata gaji — pemilik sahaja)
@@ -3077,12 +3082,12 @@ function viewPekerja(){
   if(pkMod === 'Kadar Komisen') return sub + err + viewKomisen();
   if(pkMod === 'Info Pekerja') return sub + err + viewInfoPK();
   if(pkMod === 'Log Pengelola') return sub + err + viewLogPK();
-  if(pkMod === 'Senarai') return sub + err + `<div class="card"><div class="section-title"><h3>👥 Pekerja Mama Lion &amp; Lion King</h3><span class="muted">${list.filter(p=>p.aktif!==false).length} aktif</span></div>
-    <p class="muted" style="margin-top:0">Pekerja <b>dikongsi Mama Lion & Lion King</b>: ID & PIN yang sama untuk kedua-dua kaunter dan Apps Pekerja. Maklumat gaji hanya boleh dilihat oleh pemilik & Admin Gaji.</p><div id="gabungBox"></div>
-    ${list.length ? list.map(p => { const g = kiraGaji(p); return `<div class="pk ${p.aktif===false?'off':''}">${avatar(fotoStaf[p.id], p.nama, 44)}<div style="flex:1"><b>${esc(p.idStaf||'— tiada ID')}</b> · ${esc(p.nama)} <span class="tag">${esc(p.peranan)}</span>${p.manager ? ' <span class="tag ok">👔 Manager</span>' : ''}${tagJenis(p.info)}${p.punchBebas ? ' <span class="tag" title="Punch selfie lokasi semasa, tanpa stesen">📍 Punch bebas</span>' : ''}${ikonKuasa(p)?` <span class="tag" style="background:#fef3c7" title="${esc([p.mo?'MO':'', ...KUASA.filter(x => adaKuasa(p,x.k)).map(x => x.label)].filter(Boolean).join(', '))}">${ikonKuasa(p)}</span>`:''}${p.aktif===false?' <span class="tag warn">tidak aktif</span>':''}
+  if(pkMod === 'Senarai') return sub + err + `<div class="card"><div class="section-title"><h3>👥 Staf ${NAMA_STAF}</h3><span class="muted">${list.filter(p=>p.aktif!==false).length} aktif</span></div>
+    <p class="muted" style="margin-top:0">Semua pekerja satu kumpulan, tanpa tanda cawangan: ID & PIN yang sama untuk semua kaunter dan Apps Pekerja. Maklumat gaji hanya boleh dilihat oleh pemilik & Admin Gaji.</p><div id="gabungBox"></div>
+    ${list.length ? KUMP_PK.map(([kj, kl]) => { const L = list.filter(p => (KUMP_PK.some(x => x[0] === jenisPekerja(p.info)) ? jenisPekerja(p.info) : 'lain') === kj); return L.length ? `<h4 style="margin:14px 0 6px">${kl} <span class="muted">(${L.filter(p => p.aktif !== false).length} aktif)</span></h4>` + L.map(p => { const g = kiraGaji(p); return `<div class="pk ${p.aktif===false?'off':''}">${avatar(fotoStaf[p.id], p.nama, 44)}<div style="flex:1"><b>${esc(p.idStaf||'— tiada ID')}</b> · ${esc(p.nama)} <span class="tag">${esc(p.peranan)}</span>${p.manager ? ' <span class="tag ok">👔 Manager</span>' : ''}${tagJenis(p.info)}${p.punchBebas ? ' <span class="tag" title="Punch selfie lokasi semasa, tanpa stesen">📍 Punch bebas</span>' : ''}${ikonKuasa(p)?` <span class="tag" style="background:#fef3c7" title="${esc([p.mo?'MO':'', ...KUASA.filter(x => adaKuasa(p,x.k)).map(x => x.label)].filter(Boolean).join(', '))}">${ikonKuasa(p)}</span>`:''}${p.aktif===false?' <span class="tag warn">tidak aktif</span>':''}
         <br><span class="muted">${esc(p.info.jawatan||'')}${p.info.telefon?' · '+esc(p.info.telefon):''}${teksKadar(p.info)}</span>
         ${g.advance ? `<br><span class="tag warn">Advance ${fmtBulan(bulan)}: ${RM(g.advance)}</span>` : ''}${p.info.obb ? ` <span class="tag" style="background:#ede9fe;color:#5b21b6">🏛 OBB ${esc(p.info.obb)}${p.info.obbTamat ? ' · bebas ' + esc(fmtTarikh(p.info.obbTamat)) : ''}</span>` : ''}${amaranKontrak(p.info)}</div>
-        <div class="aksi">${jenisPekerja(p.info) === 'parttime' ? `<button class="small" data-pkpt="${p.id}" title="Borang kehadiran part-time">🧾 PT</button><button class="small" data-pkpt="${p.id}" data-wa="1" title="WhatsApp">📤</button>` : ''}<button class="small" data-pkharian="${p.id}" title="Semakan harian gaji bulan ini">📅</button><button class="small primary" data-pkrekod="${p.id}">+ Rekod</button><button class="small" data-pkurus="${p.id}">Urus</button></div></div>`; }).join('')
+        <div class="aksi">${jenisPekerja(p.info) === 'parttime' ? `<button class="small" data-pkpt="${p.id}" title="Borang kehadiran part-time">🧾 PT</button><button class="small" data-pkpt="${p.id}" data-wa="1" title="WhatsApp">📤</button>` : ''}<button class="small" data-pkharian="${p.id}" title="Semakan harian gaji bulan ini">📅</button><button class="small primary" data-pkrekod="${p.id}">+ Rekod</button><button class="small" data-pkurus="${p.id}">Urus</button></div></div>`; }).join('') : ''; }).join('')
       : '<p class="muted">Belum ada pekerja. Tekan "+ Pekerja baru".</p>'}</div>`;
 
   if(pkMod === 'Gaji Bulanan'){
@@ -3090,9 +3095,9 @@ function viewPekerja(){
     const rows = aktif.map(p => ({p, g: kiraGaji(p)}));
     const T = k => sum(rows, x => x.g[k]);
     return sub + err + `<div class="row noprint" style="margin-bottom:10px"><button class="primary" id="btnCsvGaji">⬇ CSV Gaji (Excel)</button><button id="btnPrintGaji">🖨 Cetak / PDF</button></div>
-    <div class="card"><h3 style="margin:0">Ringkasan Gaji — Mama Lion &amp; Lion King</h3><p class="muted" style="margin-top:4px">${fmtBulan(bulan)} · Pekerja dikongsi kedua-dua cawangan. Tetap: jam bekerja (maks 8 jam sehari) × gaji pokok ÷ 30 ÷ 8. Part-time: jam × kadar sejam. Pengurusan: bulanan + elaun, tiada OT. Kontrak OBB: kadar harian × hari punch (≥ jam minimum = 1 hari, kurang = ½), dibayar bulanan, berhenti pada tarikh bebas. Bersih = Asas + OT + Elaun + Komisen + Claim − Potongan − Advance − Dibayar laci (komisen / part-time harian & mingguan yang sudah dibayar semasa tutup kaunter).</p>
+    <div class="card"><h3 style="margin:0">Ringkasan Gaji — ${NAMA_STAF}</h3><p class="muted" style="margin-top:4px">${fmtBulan(bulan)} · Tetap: jam bekerja (maks 8 jam sehari) × gaji pokok ÷ 30 ÷ 8. Part-time: jam × kadar sejam. Pengurusan: bulanan + elaun, tiada OT. Kontrak OBB: ${obbJam() ? `jam bekerja (maks 8 jam sehari) × ${RM(gajiOBB())} ÷ 30 ÷ 8` : 'kadar harian × hari punch (≥ jam minimum = 1 hari, kurang = ½)'}, dibayar bulanan, berhenti pada tarikh bebas. Bersih = Asas + OT + Elaun + Komisen + Claim − Potongan − Advance − Dibayar laci (komisen / part-time harian & mingguan yang sudah dibayar semasa tutup kaunter).</p>
     <div class="scroll"><table><tr><th>Pekerja</th><th class="r">Asas</th><th class="r">OT</th><th class="r">Elaun</th><th class="r">Komisen</th><th class="r">Claim</th><th class="r">Potongan</th><th class="r">Advance</th><th class="r">Dibayar laci</th><th class="r">Bersih</th><th class="noprint"></th></tr>
-    ${rows.map(({p,g}) => { const ada = entri.some(e => e.id === `gaji-${p.id}-${bulan}`); return `<tr><td><b>${esc(p.idStaf||'')}</b> ${esc(p.nama)}<br><span class="muted">${g.kontrak ? `🏛 Kontrak OBB · ${g.hari} hari × ${RM(p.info.kadarHarian)}${g.bebasBulanIni ? ' · <b>penyata akhir</b>' : ''}${g.hk.tiadaKeluar.length ? ` · ⚠ ${g.hk.tiadaKeluar.length} hari tiada punch keluar` : ''}` : g.harian ? `${g.hari} hari × ${RM(p.info.kadarHarian)}` : g.jenis === 'pengurusan' ? 'Pengurusan · bulanan' : `${g.jenis === 'parttime' ? 'Part-time' : 'Tetap'} · ${g.jamBayar} jam × ${RM(g.kadar)}`}${g.otJam?` · OT ${g.otJam} jam`:''}${Object.keys(g.pk.ikutCaw||{}).length > 1 ? ` · ${CAW.map(c => `${c.kod} ${fMinit(g.pk.ikutCaw[c.id]||0)}`).join(' / ')}` : ''}${g.pk.hariHadir ? `<br>Hadir ${g.pk.hariHadir} hari · ${fMinit(g.pk.minit)}${g.pk.lewatKali ? ` · lewat ${g.pk.lewatKali}×` : ''}` : ''}${g.orderMO ? `<br>MO: ${g.orderMO} order → komisen ${RM(g.komisenMO)}` : ''}</span></td>
+    ${rows.map(({p,g}) => { const ada = entri.some(e => e.id === `gaji-${p.id}-${bulan}`); return `<tr><td><b>${esc(p.idStaf||'')}</b> ${esc(p.nama)}<br><span class="muted">${g.kontrak ? `🏛 Kontrak OBB · ${g.ikutJam ? `${g.jamBayar} jam × ${RM(g.kadar)}` : `${g.hari} hari × ${RM(p.info.kadarHarian)}`}${g.bebasBulanIni ? ' · <b>penyata akhir</b>' : ''}${g.hk.tiadaKeluar.length ? ` · ⚠ ${g.hk.tiadaKeluar.length} hari tiada punch keluar` : ''}` : g.harian ? `${g.hari} hari × ${RM(p.info.kadarHarian)}` : g.jenis === 'pengurusan' ? 'Pengurusan · bulanan' : `${g.jenis === 'parttime' ? 'Part-time' : 'Tetap'} · ${g.jamBayar} jam × ${RM(g.kadar)}`}${g.otJam?` · OT ${g.otJam} jam`:''}${Object.keys(g.pk.ikutCaw||{}).length > 1 ? ` · ${CAW.map(c => `${c.kod} ${fMinit(g.pk.ikutCaw[c.id]||0)}`).join(' / ')}` : ''}${g.pk.hariHadir ? `<br>Hadir ${g.pk.hariHadir} hari · ${fMinit(g.pk.minit)}${g.pk.lewatKali ? ` · lewat ${g.pk.lewatKali}×` : ''}` : ''}${g.orderMO ? `<br>MO: ${g.orderMO} order → komisen ${RM(g.komisenMO)}` : ''}</span></td>
       <td class="r">${RM(g.asas)}</td><td class="r">${RM(g.ot)}</td><td class="r">${RM(g.elaun)}</td><td class="r">${RM(g.komisen)}</td><td class="r">${RM(g.claim)}</td><td class="r neg" title="${g.dapur ? 'Termasuk bahagian dapur ' + RM(g.dapur) : ''}">${g.potonganJ?'('+RM(g.potonganJ)+')':'-'}${g.pcPotong > 50 ? `<br><span class="tag warn" title="Advance + dapur + potongan berbanding gaji kasar">⚠ ${g.pcPotong}% gaji</span>` : ''}</td><td class="r neg">${g.advance?'('+RM(g.advance)+')':'-'}</td><td class="r neg" title="${esc(g.laciButiran.join('\n'))}">${g.laci?'('+RM(g.laci)+')':'-'}</td>
       <td class="r"><b>${RM(g.bersih)}</b></td><td class="r noprint"><button class="small" data-pkharian="${p.id}" title="Semakan harian: kehadiran, OT, komisen, potongan">📅 Harian</button> </td></tr>`; }).join('')}
     <tr class="tot"><td>Jumlah</td><td class="r">${RM(T('asas'))}</td><td class="r">${RM(T('ot'))}</td><td class="r">${RM(T('elaun'))}</td><td class="r">${RM(T('komisen'))}</td><td class="r">${RM(T('claim'))}</td><td class="r">(${RM(T('potonganJ'))})</td><td class="r">(${RM(T('advance'))})</td><td class="r">(${RM(T('laci'))})</td><td class="r">${RM(T('bersih'))}</td><td class="noprint"></td></tr></table></div>
@@ -3211,16 +3216,16 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
     else { k.disabled = false; n.innerHTML = k.value === 'ya' ? '' : '<span style="color:#b45309">⚠ Pekerja tetap / part-time / pengurusan orang awam biasanya wajib dicarum KWSP — tanda "Ya" atau simpan sebab dalam Catatan.</span>'; } };
   if($('#pKwsp')) $('#pKwsp').addEventListener('change', kunciKwsp);
   const gaji = () => { const jn = val('#pJenis'); kunciKwsp();
-    $('#pGajiBox').innerHTML = jn === 'obb' ? `<label>Kadar harian (RM)</label><input id="pGaji" type="number" inputmode="decimal" step="0.01" value="${i.kadarHarian??''}">
+    $('#pGajiBox').innerHTML = jn === 'obb' ? `<div class="notice" style="margin-bottom:8px">💵 Mulai gaji ${fmtBulan(tetapanOBB.jamMula || MULA_OBB_JAM)}: ikut jam bekerja, ${RM(gajiOBB())} ÷ 30 ÷ 8 = <b>${RM(kadarSejamTepat(gajiOBB()))}/jam</b> (maks 8 jam sehari). Kadar harian & jam minimum di bawah hanya untuk bulan sebelum itu.</div><label>Kadar harian (RM)</label><input id="pGaji" type="number" inputmode="decimal" step="0.01" value="${i.kadarHarian??''}">
         <label>Jam minimum sehari penuh</label><input id="pJamPenuh" type="number" inputmode="decimal" step="0.5" min="0" value="${i.jamPenuh ?? 4}">
-        <label>Kadar OT sejam (RM, kosong = 1.5 × kadar harian ÷ 8)</label><input id="pOT" type="number" inputmode="decimal" step="0.01" value="${i.kadarOT || ''}">
+        <label>Kadar OT sejam (RM, kosong = 1.5 × kadar sejam)</label><input id="pOT" type="number" inputmode="decimal" step="0.01" value="${i.kadarOT || ''}">
         <div class="muted" id="pKadarInfo"></div>`
       : jn === 'harian' ? `<label>Kadar harian (RM)</label><input id="pGaji" type="number" inputmode="decimal" step="0.01" value="${i.kadarHarian??''}">`
       : jn === 'parttime' ? `<label>Kadar sejam (RM)</label><input id="pKadarJam" type="number" inputmode="decimal" step="0.01" value="${i.kadarJam??''}"><label>Kadar OT sejam (RM, kosong = kadar biasa)</label><input id="pOT" type="number" inputmode="decimal" step="0.01" value="${i.kadarOT??''}">`
       : jn === 'pengurusan' ? `<label>Gaji bulanan (RM)</label><input id="pGaji" type="number" inputmode="decimal" step="0.01" value="${i.gajiBulanan??''}"><label>Elaun tetap bulanan (RM)</label><input id="pElaun" type="number" inputmode="decimal" step="0.01" value="${i.elaunTetap??''}"><div class="muted">Tiada OT.</div>`
       : `<label>Gaji pokok bulanan (RM)</label><input id="pGaji" type="number" inputmode="decimal" step="0.01" value="${i.gajiBulanan??''}"><div class="muted" id="pKadarInfo"></div><label>Kadar OT sejam (RM, kosong = kadar biasa)</label><input id="pOT" type="number" inputmode="decimal" step="0.01" value="${i.kadarOT??''}">`;
     const info = () => { const e = $('#pKadarInfo'); if(!e) return;
-      e.textContent = jn === 'obb' ? `Gaji = kadar harian × hari hadir (dari punch). Hari ≥ ${num('#pJamPenuh') || 4} jam = 1 hari, kurang = ½ hari. Dibayar bulanan; hari selepas tarikh bebas tidak dikira. OT lalai ${RM(kadarOTKontrak(num('#pGaji')))}/jam. Isi Program & Tarikh bebas di bahagian 🏛 OBB.`
+      e.textContent = jn === 'obb' ? `Sebelum itu: gaji = kadar harian × hari hadir (dari punch). Hari ≥ ${num('#pJamPenuh') || 4} jam = 1 hari, kurang = ½ hari. Dibayar bulanan; hari selepas tarikh bebas tidak dikira. Isi Program & Tarikh bebas di bahagian 🏛 OBB.`
         : `Kadar sejam: ${RM(kadarSejam(num('#pGaji')))} (pokok ÷ 30 ÷ 8). Dibayar ikut jam punch, maks 8 jam sehari.`; };
     ['#pGaji', '#pJamPenuh'].forEach(x => { if($(x)) $(x).oninput = info; }); info(); };
   const ket = () => $('#pKet').textContent = KET_PERANAN[val('#pPeranan')] || '';
@@ -3348,12 +3353,13 @@ function semakanHarian(p){
     if(d.lewat) b.nota.push(`lewat ${d.lewat} min`);
     if(g.kontrak){
       const x = (g.hk.butiran || []).find(y => y.tarikh === d.tarikh);
-      if(x){ b.hari = x.hari; b.asas = r2(x.hari * (Number(info.kadarHarian) || 0)); if(x.hari < 1) b.nota.push('½ hari'); }
+      if(x && g.ikutJam) b.asas = minitDibayar(x.minit) / 60 * g.kadar;
+      else if(x){ b.hari = x.hari; b.asas = r2(x.hari * (Number(info.kadarHarian) || 0)); if(x.hari < 1) b.nota.push('½ hari'); }
       else if(info.obbTamat && d.tarikh > info.obbTamat) b.nota.push('🚫 selepas tarikh bebas — tidak dibayar');
       else if(info.tarikhMula && d.tarikh < info.tarikhMula) b.nota.push('sebelum tarikh mula — tidak dibayar');
       else if(!bayarHari.has(d.tarikh)) b.nota.push('⚠ tiada punch keluar — pinda jam dahulu');
     } else if(jenis === 'tetap' || jenis === 'parttime'){
-      b.asas = r2(Math.min(d.minit, JAM_SEHARI_GAJI) / 60 * g.kadar);
+      b.asas = minitDibayar(d.minit) / 60 * g.kadar;   // dibundarkan pada jumlah sahaja
       if(d.minit > JAM_SEHARI_GAJI && (!d.auto || d.dipinda)) b.nota.push(`lebih 8 jam (${fMinit(d.minit - JAM_SEHARI_GAJI)}) — perlu OT diluluskan`);
       if(!d.minit) b.nota.push('⚠ tiada punch keluar');
     }
@@ -3383,17 +3389,18 @@ function htmlSemakanHarian(p){
   const {g, rows, jumlah: J} = semakanHarian(p), info = p.info || {};
   const jamT = ms => ms ? new Date(ms).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '—';
   const rm = n => n ? RM(n) : '';
-  const asasLabel = g.kontrak ? 'Hari × kadar' : g.jenis === 'pengurusan' ? 'Asas' : 'Jam × kadar';
-  const kaedah = g.kontrak ? `🏛 Kontrak OBB · ${RM(info.kadarHarian)}/hari · ≥ ${Number(info.jamPenuh) || 4} jam = 1 hari, kurang = ½ · OT ${RM(g.kadarOT)}/jam${info.obbTamat ? ' · tarikh bebas ' + fmtTarikh(info.obbTamat) : ''}`
+  const lajurHari = g.kontrak && !g.ikutJam, asasLabel = lajurHari ? 'Hari × kadar' : g.jenis === 'pengurusan' ? 'Asas' : 'Jam × kadar';
+  const kaedah = g.ikutJam ? `🏛 Kontrak OBB · ikut jam: ${RM(gajiOBB())} ÷ 30 ÷ 8 = ${RM(g.kadar)}/jam · maks 8 jam sehari · OT ${RM(g.kadarOT)}/jam${info.obbTamat ? ' · tarikh bebas ' + fmtTarikh(info.obbTamat) : ''}`
+    : g.kontrak ? `🏛 Kontrak OBB · ${RM(info.kadarHarian)}/hari · ≥ ${Number(info.jamPenuh) || 4} jam = 1 hari, kurang = ½ · OT ${RM(g.kadarOT)}/jam${info.obbTamat ? ' · tarikh bebas ' + fmtTarikh(info.obbTamat) : ''}`
     : g.jenis === 'pengurusan' ? `🧑‍💼 Pengurusan · gaji bulanan ${RM(info.gajiBulanan)}${Number(info.elaunTetap) ? ' + elaun ' + RM(info.elaunTetap) : ''} · tiada OT`
     : g.jenis === 'parttime' ? `⏱ Part-time · ${RM(g.kadar)}/jam · maks 8 jam sehari · OT ${RM(g.kadarOT)}/jam`
     : g.harian ? `Harian (lama) · ${RM(info.kadarHarian)}/hari (hari diisi manual)`
     : `👷 Tetap · ${RM(g.kadar)}/jam (pokok ${RM(info.gajiBulanan)} ÷ 30 ÷ 8) · maks 8 jam sehari · OT ${RM(g.kadarOT)}/jam`;
   return `<div class="muted" style="margin-bottom:6px">${esc(kaedah)}</div>
-    <div class="scroll"><table style="font-size:12.5px"><tr><th>Tarikh</th><th>Masuk–Keluar</th><th class="r">Jam</th>${g.kontrak ? '<th class="r">Hari</th>' : ''}<th class="r">${asasLabel}</th><th class="r">OT</th><th class="r">Komisen</th><th class="r">Potongan</th><th class="r">Advance</th><th class="r">Dibayar laci</th><th>Catatan</th></tr>
-    ${rows.map(b => `<tr><td>${esc(fmtTarikh(b.tarikh))}</td><td>${b.masuk ? `${jamT(b.masuk)}–${jamT(b.keluar)}` : '—'}</td><td class="r">${b.minit ? fMinit(b.minit) : ''}</td>${g.kontrak ? `<td class="r">${b.hari || ''}</td>` : ''}
+    <div class="scroll"><table style="font-size:12.5px"><tr><th>Tarikh</th><th>Masuk–Keluar</th><th class="r">Jam</th>${lajurHari ? '<th class="r">Hari</th>' : ''}<th class="r">${asasLabel}</th><th class="r">OT</th><th class="r">Komisen</th><th class="r">Potongan</th><th class="r">Advance</th><th class="r">Dibayar laci</th><th>Catatan</th></tr>
+    ${rows.map(b => `<tr><td>${esc(fmtTarikh(b.tarikh))}</td><td>${b.masuk ? `${jamT(b.masuk)}–${jamT(b.keluar)}` : '—'}</td><td class="r">${b.minit ? fMinit(b.minit) : ''}</td>${lajurHari ? `<td class="r">${b.hari || ''}</td>` : ''}
       <td class="r">${g.jenis === 'pengurusan' || g.harian ? '' : rm(b.asas)}</td><td class="r">${b.otJam ? `${b.otJam}j · ${RM(b.ot)}` : ''}</td><td class="r">${rm(b.komisen)}</td><td class="r neg">${rm(b.potong)}</td><td class="r neg">${rm(b.advance)}</td><td class="r neg">${rm(b.laci)}</td><td><small>${esc(b.nota.join(' · '))}</small></td></tr>`).join('') || `<tr><td colspan="11" class="muted">Tiada rekod bulan ini.</td></tr>`}
-    <tr class="tot"><td>Jumlah</td><td></td><td class="r">${fMinit(J.minit)}</td>${g.kontrak ? `<td class="r">${J.hari}</td>` : ''}<td class="r">${RM(J.asas)}</td><td class="r">${RM(J.ot)}</td><td class="r">${RM(J.komisen)}</td><td class="r">${RM(J.potong)}</td><td class="r">${RM(J.advance)}</td><td class="r">${RM(J.laci)}</td><td></td></tr></table></div>
+    <tr class="tot"><td>Jumlah</td><td></td><td class="r">${fMinit(J.minit)}</td>${lajurHari ? `<td class="r">${J.hari}</td>` : ''}<td class="r">${RM(J.asas)}</td><td class="r">${RM(J.ot)}</td><td class="r">${RM(J.komisen)}</td><td class="r">${RM(J.potong)}</td><td class="r">${RM(J.advance)}</td><td class="r">${RM(J.laci)}</td><td></td></tr></table></div>
     ${[['asas', 'Asas'], ['ot', 'OT'], ['komisen', 'Komisen'], ['potong', 'Potongan', 'potongan'], ['advance', 'Advance'], ['laci', 'Dibayar laci']].some(([k, , kg]) => Math.abs(J[k] - r2(g[kg || k])) > 0.1)
       ? `<div class="tag warn" style="margin-top:6px">⚠ Ada perbezaan dengan kiraan gaji (rekod tanpa tarikh atau di luar bulan ini). Semak sebelum lulus.</div>`
       : `<div class="tag ok" style="margin-top:6px">✅ Jumlah harian selari dengan kiraan gaji bulan ini</div>`}`;
@@ -3418,7 +3425,7 @@ function claimPecah(g){
 }
 function barisAuto(p){
   const g = kiraGaji(p), info = p.info || {};
-  const asasKet = g.kontrak ? `${g.hari} hari × ${RM(info.kadarHarian)} (${prorataOBB() ? `pro-rata jam: ${g.hk.penuh} hari penuh${g.hk.separuh ? ` + ${g.hk.separuh} hari separa` : ''}, ${Number(tetapanOBB.jamSehari) || 8} jam = 1 hari` : `${g.hk.penuh} penuh${g.hk.separuh ? ` + ${g.hk.separuh} × ½` : ''}`})${g.hk.selepasBebas ? ` · ${g.hk.selepasBebas} hari selepas tarikh bebas tidak dikira` : ''}` : g.harian ? `${g.hari} hari × ${RM(info.kadarHarian)}` : g.jenis === 'pengurusan' ? 'Gaji bulanan' : `${g.jamBayar} jam × ${RM(g.kadar)}/jam`;
+  const asasKet = g.ikutJam ? `${g.jamBayar} jam × (${RM(gajiOBB())} ÷ 30 hari ÷ 8 jam)${g.hk.selepasBebas ? ` · ${g.hk.selepasBebas} hari selepas tarikh bebas tidak dikira` : ''}` : g.jenis === 'tetap' ? `${g.jamBayar} jam × (${RM(info.gajiBulanan)} ÷ 30 hari ÷ 8 jam)` : g.kontrak ? `${g.hari} hari × ${RM(info.kadarHarian)} (${prorataOBB() ? `pro-rata jam: ${g.hk.penuh} hari penuh${g.hk.separuh ? ` + ${g.hk.separuh} hari separa` : ''}, ${Number(tetapanOBB.jamSehari) || 8} jam = 1 hari` : `${g.hk.penuh} penuh${g.hk.separuh ? ` + ${g.hk.separuh} × ½` : ''}`})${g.hk.selepasBebas ? ` · ${g.hk.selepasBebas} hari selepas tarikh bebas tidak dikira` : ''}` : g.harian ? `${g.hari} hari × ${RM(info.kadarHarian)}` : g.jenis === 'pengurusan' ? 'Gaji bulanan' : `${g.jamBayar} jam × ${RM(g.kadar)}/jam`;
   const b = [
     {k: 'asas', label: 'Gaji asas', ket: asasKet, amaun: r2(g.asas), jenis: '+'},
     {k: 'ot', label: 'Overtime (OT)', ket: g.otJam ? `${g.otJam} jam${g.kontrak ? ' × ' + RM(g.kadarOT) : ''}` : '', amaun: r2(g.ot), jenis: '+'},
@@ -3446,11 +3453,11 @@ function dataPenyataBaru(p, lama){
     .concat((lama?.baris || []).filter(x => !x.auto));
   const sc = segarCaruman(baris.filter(x => x.auto ? (Number(x.amaun) || x.diubah || ['asas'].includes(x.k)) : true), infoCaruman(info), opsCaruman(bulan));   // 🏛 KWSP / PERKESO / SIP / LINDUNG
   return {bulan, stafId: p.id, idStaf: p.idStaf || '', nama: p.nama, jawatan: info.jawatan || '', telefon: info.telefon || p.telefon || '', jenisPK: jenisPekerja(info),
-    jenisLabel: LABEL_JENIS_PK[jenisPekerja(info)] || '', ringkas: g.kontrak ? `Hari dibayar ${g.hari} · Hari punch ${g.pk.hariHadir || 0}${info.obb ? ' · OBB ' + info.obb : ''}${info.obbTamat ? ' · Tarikh bebas ' + fmtTarikh(info.obbTamat) : ''}${g.bebasBulanIni ? ' · PENYATA AKHIR' : ''}${g.hk.tiadaKeluar.length ? ` · ⚠ ${g.hk.tiadaKeluar.length} hari tiada punch keluar (tidak dibayar)` : ''}`
+    jenisLabel: LABEL_JENIS_PK[jenisPekerja(info)] || '', ringkas: g.kontrak ? `${g.ikutJam ? `Jam dibayar ${g.jamBayar}` : `Hari dibayar ${g.hari}`} · Hari punch ${g.pk.hariHadir || 0}${info.obb ? ' · OBB ' + info.obb : ''}${info.obbTamat ? ' · Tarikh bebas ' + fmtTarikh(info.obbTamat) : ''}${g.bebasBulanIni ? ' · PENYATA AKHIR' : ''}${g.hk.tiadaKeluar.length ? ` · ⚠ ${g.hk.tiadaKeluar.length} hari tiada punch keluar (tidak dibayar)` : ''}`
       : `Hari hadir ${g.pk.hariHadir || g.hari || 0} · Jam ${g.jamBayar || 0}${info.obb ? ' · OBB ' + info.obb : ''}`, penyataAkhir: !!g.bebasBulanIni,
     advanceL: [...(g.pk.permohonan || []).filter(m => m.jenis === 'advance').map(m => ({t: m.tarikh || '', a: r2(m.amaunLulus ?? m.amaun), s: 'apps', mohon: m.masa?.seconds ? m.masa.seconds * 1000 : 0, oleh: m.diprosesOleh || '', p: m.perantiId || ''})),
       ...(g.r || []).filter(h => h.jenis === 'advance').map(h => ({t: h.tarikh || '', a: r2(h.amaun), s: 'manual', ket: String(h.catatan || h.perkara || '').slice(0, 80)}))].sort((a, b) => String(a.t).localeCompare(String(b.t))),
-    harian: (g.pk.harian || []).map(h => { const b = g.hk?.butiran.find(x => x.tarikh === h.tarikh); return {t: h.tarikh, m: h.masuk || 0, k: h.keluar || 0, min: Math.round(h.minit || 0), lw: h.lewat || 0, pd: !!h.dipinda, au: !!h.auto && !h.dipinda, ...(g.kontrak ? {h: b ? b.hari : 0} : {})}; }),
+    harian: (g.pk.harian || []).map(h => { const b = g.hk?.butiran.find(x => x.tarikh === h.tarikh); return {t: h.tarikh, m: h.masuk || 0, k: h.keluar || 0, min: Math.round(h.minit || 0), lw: h.lewat || 0, pd: !!h.dipinda, au: !!h.auto && !h.dipinda, ...(g.kontrak && !g.ikutJam ? {h: b ? b.hari : 0} : {})}; }),
     caruman: sc.caruman, perkesoMajikan: r2((sc.caruman.perkeso?.m || 0) + (sc.caruman.sip?.m || 0)), ikutCaw: g.pk.ikutCaw || {}, claimButiran: claimPecah(g).butiran, baris: sc.baris};
 }
 const logP = (s, apa, sebab = '') => [...(s?.log || []), {t: Date.now(), oleh: nama, apa, sebab}].slice(-60);
@@ -3715,14 +3722,18 @@ function tagSahGaji(x){
 // ⚙ Kaedah gaji OBB (akaun/mama-lion/hr/tetapan-obb) — pemilik sahaja
 function kadTetapanOBB(){
   const k = tetapanOBB.kaedah === 'prorata' ? 'prorata' : 'ambang';
+  const jm = tetapanOBB.jamMula || MULA_OBB_JAM;
   return `<div class="card"><h3 style="margin-top:0">⚙ Kaedah gaji Kontrak OBB</h3>
-    <p class="muted" style="margin-top:0">Sekarang: <b>${k === 'prorata' ? `Pro-rata ikut jam (${Number(tetapanOBB.jamSehari) || 8} jam = 1 hari)${tetapanOBB.mula ? ' mulai ' + fmtBulan(tetapanOBB.mula) : ''}` : 'Hari penuh / ½ hari (ambang jam minimum setiap pekerja, lalai 4 jam)'}</b>${prorataOBB() ? '' : k === 'prorata' ? ' — belum berkuat kuasa untuk ' + fmtBulan(bulan) : ''}.</p>
+    <p style="margin-top:0">💵 <b>Ikut jam bekerja</b> mulai gaji ${fmtBulan(jm)}: ${RM(gajiOBB())} ÷ 30 hari ÷ 8 jam = <b>${RM(kadarSejamTepat(gajiOBB()))}/jam</b>, maks 8 jam sehari, OT diluluskan × 1.5. ${obbJam() ? '✅ Berkuat kuasa untuk ' + fmtBulan(bulan) + '.' : fmtBulan(bulan) + ' masih guna kaedah lama di bawah.'}</p>
+    ${isOwner ? `<div class="row" style="flex-wrap:wrap;gap:8px;align-items:end"><div><label>Gaji sebulan (RM)</label><input id="obbGaji" type="number" min="1" step="0.01" value="${gajiOBB()}" style="width:120px"></div>
+      <div><label>Mula bulan gaji</label><input id="obbJamMula" type="month" value="${esc(jm)}"></div><button class="primary" id="obbJamSimpan">💾 Simpan</button></div>` : ''}
+    <details style="margin-top:10px"><summary class="muted">Kaedah lama (untuk bulan sebelum ${fmtBulan(jm)})</summary><p class="muted" style="margin-top:6px">Kaedah lama: <b>${k === 'prorata' ? `Pro-rata ikut jam (${Number(tetapanOBB.jamSehari) || 8} jam = 1 hari)${tetapanOBB.mula ? ' mulai ' + fmtBulan(tetapanOBB.mula) : ''}` : 'Hari penuh / ½ hari (ambang jam minimum setiap pekerja, lalai 4 jam)'}</b>${prorataOBB() ? '' : k === 'prorata' ? ' — belum berkuat kuasa untuk ' + fmtBulan(bulan) : ''}.</p>
     ${isOwner ? `<div class="row" style="flex-wrap:wrap;gap:8px;align-items:end">
       <div><label>Kaedah</label><select id="obbKaedah"><option value="ambang" ${k === 'ambang' ? 'selected' : ''}>Hari penuh / ½ hari</option><option value="prorata" ${k === 'prorata' ? 'selected' : ''}>Pro-rata ikut jam</option></select></div>
       <div><label>Jam = 1 hari</label><input id="obbJam" type="number" min="4" max="12" step="0.5" value="${Number(tetapanOBB.jamSehari) || 8}" style="width:90px"></div>
       <div><label>Mula bulan</label><input id="obbMula" type="month" value="${esc(tetapanOBB.mula || '')}"></div>
       <button class="primary" id="obbSimpan">💾 Simpan</button></div>
-      <p class="muted" style="font-size:12px">Pro-rata: jam punch (maks satu hari) ÷ jam sehari × kadar harian — lewat & keluar awal ditolak mengikut minit, selaras SOP potongan jam. Penyata yang telah dihantar / diluluskan tidak berubah.</p>` : ''}</div>`;
+      <p class="muted" style="font-size:12px">Pro-rata: jam punch (maks satu hari) ÷ jam sehari × kadar harian — lewat & keluar awal ditolak mengikut minit, selaras SOP potongan jam. Penyata yang telah dihantar / diluluskan tidak berubah.</p>` : ''}</details></div>`;
 }
 // 🏛 CARUMAN BERKANUN BULAN INI — dari penyata lulus / dibayar; liabiliti 2030 dikosongkan bila dibayar kepada agensi
 // akaun/mama-lion/entri/caruman-{bulanGaji}-{KWSP|PERKESO|LHDN}: Dr 2030 / Cr 1030
@@ -3793,10 +3804,15 @@ function viewPenyata(){
     <p class="muted noprint" style="font-size:12px">Komisen & part-time yang dibayar harian / mingguan dari laci (Tutup Kaunter) ditolak sebagai "Telah dibayar". <b>KWSP, PERKESO, SIP &amp; LINDUNG 24 Jam dikira automatik</b> ikut tetapan 🏛 Caruman dalam borang pekerja (Akaun → Pekerja). PCB boleh ditambah sebagai baris manual (butang + PCB).</p></div>${kadCaruman(L)}`;
 }
 function pasangPenyata(){
+  if($('#obbJamSimpan')) $('#obbJamSimpan').onclick = async () => {
+    const gajiBulanan = r2($('#obbGaji').value), jamMula = $('#obbJamMula').value;
+    if(!(gajiBulanan > 0) || !/^\d{4}-\d{2}$/.test(jamMula)) return toast('Isi gaji sebulan & bulan mula');
+    if(!confirm(`Gaji OBB ikut jam: ${RM(gajiBulanan)} ÷ 30 ÷ 8 = ${RM(kadarSejamTepat(gajiBulanan))}/jam mulai gaji ${fmtBulan(jamMula)}?\n\nPenyata draf perlu dijana semula.`)) return;
+    try{ await setDoc(doc(store, 'akaun', PUSAT, 'hr', 'tetapan-obb'), {gajiBulanan, jamMula, oleh: nama, dikemaskini: serverTimestamp()}, {merge: true}); toast('✅ Disimpan'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } };
   if($('#obbSimpan')) $('#obbSimpan').onclick = async () => {
     const d = {kaedah: $('#obbKaedah').value, jamSehari: Number($('#obbJam').value) || 8, mula: $('#obbMula').value || '', oleh: nama, dikemaskini: serverTimestamp()};
     if(!confirm(`Simpan kaedah gaji OBB: ${d.kaedah === 'prorata' ? `pro-rata ikut jam (${d.jamSehari} jam = 1 hari)` : 'hari penuh / ½ hari'}${d.mula ? ' mulai ' + fmtBulan(d.mula) : ' (serta-merta)'}?\n\nPenyata draf perlu dijana semula untuk mengikut kaedah ini.`)) return;
-    try{ await setDoc(doc(store, 'akaun', PUSAT, 'hr', 'tetapan-obb'), d); toast('✅ Kaedah gaji OBB disimpan'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } };
+    try{ await setDoc(doc(store, 'akaun', PUSAT, 'hr', 'tetapan-obb'), d, {merge: true}); toast('✅ Kaedah gaji OBB disimpan'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } };
   if($('#pnyJana')) $('#pnyJana').onclick = janaPenyata;
   pasangCaruman();
   if($('#pnyXL')) $('#pnyXL').onclick = () => eksportPenyataXLSX(penyata, `penyata-gaji-${bulan}.xlsx`, `Penyata gaji ${fBulanGaji(bulan)}`);
@@ -3973,7 +3989,7 @@ async function rekodClaimBelanja(x, kaedah, tarikh, jumlah){   // kaedah = cara 
 function csvGaji(){
   const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
   const kol = ['ID','Nama','Jawatan','Jenis gaji','Hari hadir','Jam kerja','Lewat (kali)','Gaji asas','OT jam','OT','Elaun','Komisen','Claim','Potongan','Advance','Bersih','Bank'];
-  const rows = senaraiPekerja().filter(p => p.aktif !== false || kiraGaji(p).r.length).map(p => { const g = kiraGaji(p); return [p.idStaf, p.nama, p.info.jawatan, LABEL_JENIS_PK[jenisPekerja(p.info)] || p.info.jenisGaji || 'Bulanan', g.kontrak ? g.hari : (g.pk.hariHadir || g.hari || ''), (g.pk.minit/60).toFixed(1), g.pk.lewatKali, g.asas, g.otJam||'', g.ot, g.elaun, g.komisen, g.claim, g.potonganJ, g.advance, g.bersih, p.info.bank]; });
+  const rows = senaraiPekerja().filter(p => p.aktif !== false || kiraGaji(p).r.length).map(p => { const g = kiraGaji(p); return [p.idStaf, p.nama, p.info.jawatan, LABEL_JENIS_PK[jenisPekerja(p.info)] || p.info.jenisGaji || 'Bulanan', g.kontrak && !g.ikutJam ? g.hari : (g.pk.hariHadir || g.hari || ''), (g.pk.minit/60).toFixed(1), g.pk.lewatKali, g.asas, g.otJam||'', g.ot, g.elaun, g.komisen, g.claim, g.potonganJ, g.advance, g.bersih, p.info.bank]; });
   const csv = '﻿' + kol.join(',') + '\n' + rows.map(r => r.map(q).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); a.download = `gaji-${cawangan}-${bulan}.csv`;
   document.body.appendChild(a); a.click(); a.remove();

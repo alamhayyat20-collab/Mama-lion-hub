@@ -48,3 +48,10 @@ test('senarai advance dalam slip & peratus potongan (14 Dis 2026)', () => {
   assert.equal(m.htmlSenaraiAdvance({}), '');
   assert.equal(m.peratusPotongan(600, 1000), 60); assert.equal(m.peratusPotongan(0, 0), 0); assert.equal(m.peratusPotongan(50, 0), 100);
 });
+test('gaji ikut jam (31 Dis 2026): RM1,700 ÷ 30 ÷ 8, bundar pada jumlah sahaja', () => {
+  const k = m.kadarSejamTepat(1700); assert.equal(Math.round(k * 1e4) / 1e4, 7.0833);
+  assert.equal(m.asasIkutJam(480, k), 56.67); assert.equal(m.asasIkutJam(300, k), 35.42);
+  assert.equal(m.asasIkutJam(26 * 480, k), 1473.33); assert.equal(m.asasIkutJam(30 * 480, k), 1700);
+  assert.equal(m.minitDibayar(900), 480); assert.equal(m.minitDibayar(-5), 0);
+  assert.equal(m.obbIkutJam({}, '2026-12'), false); assert.equal(m.obbIkutJam({}, '2027-01'), true); assert.equal(m.obbIkutJam({jamMula: '2026-12'}, '2026-12'), true);
+});

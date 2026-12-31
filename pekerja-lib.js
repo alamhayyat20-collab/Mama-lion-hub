@@ -79,6 +79,14 @@ export const bacaQRStesen = teks => { const m = String(teks || '').match(/MLPUNC
 // Gaji ikut jam: kadar sejam = gaji pokok bulanan ÷ 30 ÷ 8
 export const kadarSejam = pokok => Math.round((Number(pokok) || 0) / 30 / 8 * 100) / 100;
 export const JAM_BIASA_SEHARI = 8;
+export const NAMA_STAF = 'Mama Lion Premium Carwash';   // semua pekerja satu kumpulan (31 Dis 2026) — tiada tanda ML / LK
+// 💵 Gaji ikut jam bekerja (keputusan Dato' 31 Dis 2026): gaji sebulan ÷ 30 hari ÷ 8 jam × jam punch (maks 8 jam sehari).
+// Kadar TIDAK dibundarkan; hanya jumlah akhir dibundarkan (RM1,700 → RM7.0833/jam; 240 jam = RM1,700.00).
+export const GAJI_OBB_BULANAN = 1700, MULA_OBB_JAM = '2027-01';   // lalai; boleh ditukar di Penyata Gaji → ⚙ Kaedah gaji Kontrak OBB
+export const kadarSejamTepat = pokok => (Number(pokok) || 0) / 30 / 8;
+export const obbIkutJam = (tetapan, bulan) => bulan >= (tetapan?.jamMula || MULA_OBB_JAM);
+export const minitDibayar = minit => Math.min(Math.max(0, Number(minit) || 0), JAM_BIASA_SEHARI * 60);
+export const asasIkutJam = (minit, kadar) => Math.round(minit / 60 * kadar * 100 + 1e-6) / 100;
 // Jenis pekerja (Akaun → Pekerja → Urus):
 //  tetap     — gaji pokok bulanan; dibayar ikut jam bekerja (pokok ÷ 30 ÷ 8 sejam), OT diluluskan
 //  pengurusan— gaji bulanan tetap + elaun; tiada OT; boleh "punch bebas"
@@ -745,7 +753,7 @@ export function jumlahGaji(baris = []){
   const claimOps = r2g(baris.filter(x => x.jenis === '+' && x.kos === 'claim').reduce((s, x) => s + (Number(x.amaun) || 0), 0));
   return {kasar, potong, bersih: r2g(kasar - potong), kos: r2g(kasar - kurangKos - claimOps), claimOps};
 }
-export function htmlSlipGaji(s, {syarikat = 'Petunjuk Pictures Sdn. Bhd.', noSyarikat = '202101007513 (1407812-P)', unit = 'Mama Lion · Lion King'} = {}){
+export function htmlSlipGaji(s, {syarikat = 'Petunjuk Pictures Sdn. Bhd.', noSyarikat = '202101007513 (1407812-P)', unit = NAMA_STAF} = {}){
   const t = jumlahGaji(s.baris), st = STATUS_GAJI[s.status] || STATUS_GAJI.draf;
   const baris = j => (s.baris || []).filter(x => x.jenis === j && Number(x.amaun)).map(x => `<tr><td>${escg(x.label)}${x.ket ? `<br><small style="color:#64748b">${escg(x.ket)}</small>` : ''}</td><td style="text-align:right">${RMg(x.amaun)}</td></tr>`).join('') || '<tr><td colspan="2" style="color:#94a3b8">—</td></tr>';
   return `<div class="slip-gaji" style="max-width:640px;margin:0 auto;font-family:system-ui,sans-serif;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff">
@@ -795,5 +803,5 @@ export const bahagianDapur = d => { const n = (d?.peserta || []).length; return 
 export const idDapurSah = (dapurId, stafId) => `${dapurId}__${stafId}`;
 export function teksSlipGaji(s){
   const t = jumlahGaji(s.baris), l = j => (s.baris || []).filter(x => x.jenis === j && Number(x.amaun)).map(x => `  • ${x.label}: ${RMg(x.amaun)}`).join('\n');
-  return `🧾 *SLIP GAJI — ${fBulanGaji(s.bulan)}*\nPetunjuk Pictures Sdn. Bhd. (Mama Lion · Lion King)\n\nNama: ${s.nama} (${s.idStaf || ''})\n\n*Pendapatan*\n${l('+') || '  -'}\nJumlah kasar: ${RMg(t.kasar)}\n\n*Potongan*\n${l('-') || '  -'}\nJumlah potongan: ${RMg(t.potong)}\n\n*GAJI BERSIH: ${RMg(t.bersih)}*\n${s.bayar ? `Dibayar ${s.bayar.tarikh || ''} (${s.bayar.kaedah || ''})` : 'Status: ' + (STATUS_GAJI[s.status]?.label || '')}\n\nSlip penuh juga boleh dilihat dalam Apps Pekerja → 📊 Rekod → Slip gaji.`;
+  return `🧾 *SLIP GAJI — ${fBulanGaji(s.bulan)}*\nPetunjuk Pictures Sdn. Bhd. (${NAMA_STAF})\n\nNama: ${s.nama} (${s.idStaf || ''})\n\n*Pendapatan*\n${l('+') || '  -'}\nJumlah kasar: ${RMg(t.kasar)}\n\n*Potongan*\n${l('-') || '  -'}\nJumlah potongan: ${RMg(t.potong)}\n\n*GAJI BERSIH: ${RMg(t.bersih)}*\n${s.bayar ? `Dibayar ${s.bayar.tarikh || ''} (${s.bayar.kaedah || ''})` : 'Status: ' + (STATUS_GAJI[s.status]?.label || '')}\n\nSlip penuh juga boleh dilihat dalam Apps Pekerja → 📊 Rekod → Slip gaji.`;
 }
