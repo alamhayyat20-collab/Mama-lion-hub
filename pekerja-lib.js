@@ -836,3 +836,25 @@ export function teksSlipGaji(s){
   const t = jumlahGaji(s.baris), l = j => (s.baris || []).filter(x => x.jenis === j && Number(x.amaun)).map(x => `  • ${x.label}: ${RMg(x.amaun)}`).join('\n');
   return `🧾 *SLIP GAJI — ${fBulanGaji(s.bulan)}*\nPetunjuk Pictures Sdn. Bhd. (${NAMA_STAF})\n\nNama: ${s.nama} (${s.idStaf || ''})\n\n*Pendapatan*\n${l('+') || '  -'}\nJumlah kasar: ${RMg(t.kasar)}\n\n*Potongan*\n${l('-') || '  -'}\nJumlah potongan: ${RMg(t.potong)}\n\n*GAJI BERSIH: ${RMg(t.bersih)}*\n${s.bayar ? `Dibayar ${s.bayar.tarikh || ''} (${s.bayar.kaedah || ''})` : 'Status: ' + (STATUS_GAJI[s.status]?.label || '')}\n\nSlip penuh juga boleh dilihat dalam Apps Pekerja → 📊 Rekod → Slip gaji.`;
 }
+
+// =====================================================================
+// 📁 FAIL PEKERJA (arahan Dato' 31 Dis 2026) — jenis dokumen & carian ikut nama / No. IC / ID (termasuk pekerja yang sudah berhenti)
+// Dokumen: dokumen_staf/{id} {stafId, kategori, dari, hingga, catatan, nama, jenis, data, saiz, oleh, masa}
+// =====================================================================
+export const KAT_DOKUMEN = {
+  ic: {label: 'Salinan IC', ikon: '🪪'},
+  lesen: {label: 'Lesen PBSL / surat OBB', ikon: '🏛', tarikh: 'Tarikh lesen', hingga: 'Tamat lesen'},
+  cuti: {label: 'Surat cuti', ikon: '🌴', tarikh: 'Cuti dari', hingga: 'Hingga'},
+  mc: {label: 'MC (sijil sakit)', ikon: '🏥', tarikh: 'MC dari', hingga: 'Hingga'},
+  kontrak: {label: 'Kontrak / surat tawaran', ikon: '📝', tarikh: 'Tarikh surat'},
+  lain: {label: 'Lain-lain', ikon: '📎'}
+};
+export const katDokumen = d => KAT_DOKUMEN[d?.kategori] ? d.kategori : 'lain';
+// Dokumen wajib yang belum ada (IC untuk semua; lesen PBSL untuk OBB)
+export const dokumenKurang = (dok = [], jenis = '') => ['ic', ...(jenis === 'obb' ? ['lesen'] : [])].filter(k => !dok.some(d => katDokumen(d) === k));
+export function cariPekerja(senarai, teks){
+  const t = String(teks || '').toLowerCase().trim(); if(!t) return [...senarai];
+  const nombor = t.replace(/[\s-]/g, ''), kata = t.split(/\s+/), rapat = x => String(x || '').toLowerCase().replace(/[\s-]/g, '');
+  return senarai.filter(p => { const n = String(p.nama || '').toLowerCase(), id = rapat(p.idStaf);
+    return kata.every(k => n.includes(k)) || (id && id.includes(nombor)) || (nombor.length >= 3 && rapat(p.info?.ic).includes(nombor)); });
+}

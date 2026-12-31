@@ -161,8 +161,9 @@ service cloud.firestore {
     }
 
     // Dokumen peribadi pekerja (IC, kontrak, sijil) — pemilik Akaun sahaja
-    match /dokumen_staf/{id} {
-      allow read, write: if pemilikAkaun() || hrAdmin();
+    match /dokumen_staf/{id} {   // 📁 Fail Pekerja: IC, lesen PBSL, surat cuti, MC — padam: Dato' / Datin sahaja (31 Dis 2026)
+      allow read, create, update: if pemilikAkaun() || hrAdmin();
+      allow delete: if pemilikAkaun();
     }
     match /branches/{branchId} {
       allow read, write: if dalaman();

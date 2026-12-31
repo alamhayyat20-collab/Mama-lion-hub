@@ -163,7 +163,7 @@ pasangCssIkon();
 bannerPelayarDalaman({nama: 'Pentadbiran'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, NAMA_STAF, GAJI_OBB_BULANAN, MULA_OBB_JAM, MULA_KELUAR_AUTO, kadarSejamTepat, obbIkutJam, minitDibayar, asasIkutJam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.31-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, KAT_DOKUMEN, katDokumen, dokumenKurang, cariPekerja, NAMA_STAF, GAJI_OBB_BULANAN, MULA_OBB_JAM, MULA_KELUAR_AUTO, kadarSejamTepat, obbIkutJam, minitDibayar, asasIkutJam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.31-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.18-1';   // 📒 Fasa B lejar
 import { segarCaruman, kiraCaruman, majikanPenyata, agensiPotongan, ringkasCaruman, tarikhAkhirCaruman, tarikhLahirIC } from '../caruman-lib.js?v=2026.12.16-1';   // 🏛 KWSP / PERKESO / SIP ikut jadual rasmi
@@ -3076,7 +3076,7 @@ function viewPekerja(){
   if(!bolehHR()) return '';
   if(!isOwner && HR_TIADA.includes(pkMod)) pkMod = 'Senarai';
   const list = senaraiPekerja();
-  const sub = `<div class="subnav noprint">${['Senarai','Gaji Bulanan','Rekod Gaji Harian','Penyata Gaji','Tabung Dapur','Rekod Bulan Ini', ...MOD_KM, ...MOD_EXTRA].filter(m => isOwner || !HR_TIADA.includes(m)).map(m => `<button class="${m===pkMod?'on':''}" data-pkmod="${m}">${m}${m==='Permohonan' && modulPK.st.menunggu.length ? ` (${modulPK.st.menunggu.length})` : ''}</button>`).join('')}
+  const sub = `<div class="subnav noprint">${['Senarai','Fail Pekerja','Gaji Bulanan','Rekod Gaji Harian','Penyata Gaji','Tabung Dapur','Rekod Bulan Ini', ...MOD_KM, ...MOD_EXTRA].filter(m => isOwner || !HR_TIADA.includes(m)).map(m => `<button class="${m===pkMod?'on':''}" data-pkmod="${m}">${m}${m==='Permohonan' && modulPK.st.menunggu.length ? ` (${modulPK.st.menunggu.length})` : ''}</button>`).join('')}
     <button class="primary" data-pkbaru="1" style="margin-left:auto">+ Pekerja baru</button></div>`;
   const err = hrError ? `<div class="notice">⚠ ${esc(hrError)}</div>` : '';
   if(MOD_KM.includes(pkMod)) return sub + modulPK.html(pkMod, []);
@@ -3085,6 +3085,7 @@ function viewPekerja(){
     if(!mdaMula){ mdaMula = true; MDA.mula(); }
     return sub + MDA.html();
   }
+  if(pkMod === 'Fail Pekerja') return sub + err + viewFailPekerja();
   if(pkMod === 'Rekod Gaji Harian') return sub + err + viewGajiHarian();
   if(pkMod === 'Penyata Gaji') return sub + err + viewPenyata();
   if(pkMod === 'Tabung Dapur') return sub + err + viewDapur();
@@ -3096,7 +3097,7 @@ function viewPekerja(){
     ${list.length ? KUMP_PK.map(([kj, kl]) => { const L = list.filter(p => (KUMP_PK.some(x => x[0] === jenisPekerja(p.info)) ? jenisPekerja(p.info) : 'lain') === kj); return L.length ? `<h4 style="margin:14px 0 6px">${kl} <span class="muted">(${L.filter(p => p.aktif !== false).length} aktif)</span></h4>` + L.map(p => { const g = kiraGaji(p); return `<div class="pk ${p.aktif===false?'off':''}">${avatar(fotoStaf[p.id], p.nama, 44)}<div style="flex:1"><b>${esc(p.idStaf||'— tiada ID')}</b> · ${esc(p.nama)} <span class="tag">${esc(p.peranan)}</span>${p.manager ? ' <span class="tag ok">👔 Manager</span>' : ''}${tagJenis(p.info)}${p.punchBebas ? ' <span class="tag" title="Punch selfie lokasi semasa, tanpa stesen">📍 Punch bebas</span>' : ''}${ikonKuasa(p)?` <span class="tag" style="background:#fef3c7" title="${esc([p.mo?'MO':'', ...KUASA.filter(x => adaKuasa(p,x.k)).map(x => x.label)].filter(Boolean).join(', '))}">${ikonKuasa(p)}</span>`:''}${p.aktif===false?' <span class="tag warn">tidak aktif</span>':''}
         <br><span class="muted">${esc(p.info.jawatan||'')}${p.info.telefon?' · '+esc(p.info.telefon):''}${teksKadar(p.info)}</span>
         ${g.advance ? `<br><span class="tag warn">Advance ${fmtBulan(bulan)}: ${RM(g.advance)}</span>` : ''}${p.info.obb ? ` <span class="tag" style="background:#ede9fe;color:#5b21b6">🏛 OBB ${esc(p.info.obb)}${p.info.obbTamat ? ' · bebas ' + esc(fmtTarikh(p.info.obbTamat)) : ''}</span>` : ''}${amaranKontrak(p.info)}</div>
-        <div class="aksi">${jenisPekerja(p.info) === 'parttime' ? `<button class="small" data-pkpt="${p.id}" title="Borang kehadiran part-time">🧾 PT</button><button class="small" data-pkpt="${p.id}" data-wa="1" title="WhatsApp">📤</button>` : ''}<button class="small" data-pkharian="${p.id}" title="Semakan harian gaji bulan ini">📅</button><button class="small primary" data-pkrekod="${p.id}">+ Rekod</button><button class="small" data-pkurus="${p.id}">Urus</button></div></div>`; }).join('') : ''; }).join('')
+        <div class="aksi">${jenisPekerja(p.info) === 'parttime' ? `<button class="small" data-pkpt="${p.id}" title="Borang kehadiran part-time">🧾 PT</button><button class="small" data-pkpt="${p.id}" data-wa="1" title="WhatsApp">📤</button>` : ''}<button class="small" data-pkharian="${p.id}" title="Semakan harian gaji bulan ini">📅</button><button class="small primary" data-pkrekod="${p.id}">+ Rekod</button><button class="small" data-pkfail="${p.id}" title="Dokumen & semua slip gaji">📁 Fail</button><button class="small" data-pkurus="${p.id}">Urus</button></div></div>`; }).join('') : ''; }).join('')
       : '<p class="muted">Belum ada pekerja. Tekan "+ Pekerja baru".</p>'}</div>`;
 
   if(pkMod === 'Gaji Bulanan'){
@@ -3122,6 +3123,8 @@ function viewPekerja(){
 }
 
 function pasangPekerja(){
+  if(pkMod === 'Fail Pekerja') pasangFailPekerja();
+  $$('[data-pkfail]').forEach(b => b.onclick = () => bukaFail(b.dataset.pkfail));
   if(pkMod === 'Penyata Gaji') pasangPenyata();
   if(pkMod === 'Tabung Dapur') pasangDapur();
   if(pkMod === 'Kadar Komisen') pasangKomisen();
@@ -3207,12 +3210,13 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
       ${(() => { const c = kiraCaruman([{k: 'asas', jenis: '+', amaun: 1500}], {...i, carumanMod: i.carumanMod || 'auto'}, {bulan}); const R = x => 'RM' + (x || 0).toFixed(2);
         return (i.kwsp === 'ya' || i.perkeso === 'ya') ? `<div class="muted" style="font-size:12px;margin-top:6px">Contoh jika gaji RM1,500 (${fmtBulan(bulan)}${c.umur ? ', umur ' + c.umur : ''}): KWSP ${R(c.kwsp.p)} / majikan ${R(c.kwsp.m)} · PERKESO ${R(c.perkeso.p)} / majikan ${R(c.perkeso.m)} · SIP ${R(c.sip.p)} / ${R(c.sip.m)} · LINDUNG 24 Jam ${R(c.lindung.p)}</div>` : ''; })()}</div>
     <label>Catatan</label><textarea id="pCatatan" rows="2">${esc(i.catatan||'')}</textarea>
-    ${p ? `<div class="card" style="background:#f8fafc;box-shadow:none"><b>📎 Dokumen pekerja</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Salinan IC, kontrak / surat tawaran, <b>surat OBB (PBSL / CSI Penjara)</b>, sijil, lesen, slip bank dll. Dilihat oleh pemilik & Admin Gaji sahaja.</div>
+    ${p ? `<div class="card" style="background:#f8fafc;box-shadow:none"><b>📎 Dokumen pekerja</b> <button type="button" class="small" data-pkfail2="${p.id}">📁 Buka Fail Pekerja</button><div class="muted" style="font-size:12px;margin:2px 0 6px">Salinan IC, kontrak / surat tawaran, <b>surat OBB (PBSL / CSI Penjara)</b>, sijil, lesen, slip bank dll. Dilihat oleh pemilik & Admin Gaji sahaja.</div>
       <div id="pDokSenarai"><div class="muted">Memuatkan…</div></div>${htmlNaikLampiran('dokstaf')}</div>` : '<div class="muted" style="margin:8px 0">📎 Dokumen pekerja boleh dimuat naik selepas pekerja disimpan.</div>'}
     <button class="primary" style="width:100%;padding:14px" id="pSimpan">SIMPAN</button>`);
+  if($('[data-pkfail2]')) $('[data-pkfail2]').onclick = () => { tutupModal(); bukaFail(p.id); };
   if(p){
     let dok = [];
-    const lukisDok = () => { const el = $('#pDokSenarai'); if(!el) return; el.innerHTML = htmlSenaraiLampiran(dok, {padam: true, kosong: 'Belum ada dokumen.'});
+    const lukisDok = () => { const el = $('#pDokSenarai'); if(!el) return; el.innerHTML = htmlSenaraiLampiran(dok, {padam: isOwner, kosong: 'Belum ada dokumen.'});
       pasangSenaraiLampiran(el, dok, {tajuk: p.nama, onPadam: async x => { try{ await deleteDoc(doc(store, 'dokumen_staf', x.id)); dok = dok.filter(y => y.id !== x.id); lukisDok(); toast('🗑 Dokumen dipadam'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } }}); };
     getDocs(query(collection(store, 'dokumen_staf'), where('stafId', '==', p.id))).then(r => { dok = r.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => (a.masa||0) - (b.masa||0)); lukisDok(); })
       .catch(e => { const el = $('#pDokSenarai'); if(el) el.innerHTML = `<div class="muted">⚠ ${e.code === 'permission-denied' ? 'Hanya pemilik boleh melihat dokumen pekerja.' : esc(e.message)}</div>`; });
@@ -3293,6 +3297,81 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
       tutupModal(); toast(`✅ ${idStaf} ${nama_} disimpan${pin ? ' — beri ID & PIN kepada pekerja' : ''}`);
     }catch(e){ onErrHR(e); toast('⚠ Gagal simpan: ' + (e.code || e.message)); $('#pSimpan').disabled = false; }
   };
+}
+
+// ================================================================
+// 📁 FAIL PEKERJA — satu fail bagi setiap pekerja: maklumat, IC, lesen PBSL, surat cuti, MC, kontrak, cuti diluluskan & semua slip gaji.
+// Pekerja yang berhenti kekal di sini. Pemilik & Admin Gaji sahaja; dokumen hanya boleh dipadam oleh Dato' / Datin (Firestore Rules).
+// ================================================================
+let fp = {cari: '', tapis: 'semua', id: '', muat: false, ralat: '', dok: [], slip: [], cuti: [], draf: {kategori: 'ic', dari: '', hingga: '', catatan: ''}, sibuk: false};
+function bukaFail(id){ fp = {...fp, id, muat: true, ralat: '', dok: [], slip: [], cuti: [], draf: {kategori: 'ic', dari: '', hingga: '', catatan: ''}}; pkMod = 'Fail Pekerja'; tab = 'Pekerja'; renderShell(); muatFail(id); }
+async function muatFail(id){
+  try{
+    const [d, s, m] = await Promise.all([getDocs(query(collection(store, 'dokumen_staf'), where('stafId', '==', id))), getDocs(query(gajiCol(), where('stafId', '==', id))),
+      getDocs(query(collection(store, 'kakitangan', PUSAT, 'permohonan'), where('stafId', '==', id)))]);
+    if(fp.id !== id) return; const L = x => x.docs.map(y => ({id: y.id, ...y.data()}));
+    fp.dok = L(d).sort((a, b) => (b.masa || 0) - (a.masa || 0)); fp.slip = L(s).sort((a, b) => String(b.bulan).localeCompare(String(a.bulan)));
+    fp.cuti = L(m).filter(x => x.jenis === 'cuti' && x.status === 'lulus').sort((a, b) => String(b.tarikh).localeCompare(String(a.tarikh)));
+  }catch(e){ if(fp.id === id) fp.ralat = e.code || e.message; }
+  if(fp.id === id){ fp.muat = false; refresh(); }
+}
+const failSenarai = () => cariPekerja(senaraiPekerja(), fp.cari).filter(p => fp.tapis === 'semua' || (p.aktif !== false) === (fp.tapis === 'aktif'));
+function htmlHasilFail(){
+  const L = failSenarai();
+  return `<div class="muted" style="margin:4px 0 8px">${L.length} pekerja</div>${L.map(p => `<div class="pk ${p.aktif === false ? 'off' : ''}">${avatar(fotoStaf[p.id], p.nama, 44)}<div style="flex:1"><b>${esc(p.idStaf || '— tiada ID')}</b> · ${esc(p.nama)}${tagJenis(p.info)}${p.aktif === false ? ' <span class="tag warn">tidak aktif / berhenti</span>' : ''}
+      <br><span class="muted">IC: ${esc(p.info.ic || 'belum diisi')}${p.info.jawatan ? ' · ' + esc(p.info.jawatan) : ''}</span></div><div class="aksi"><button class="small primary" data-fpbuka="${p.id}">📁 Buka fail</button></div></div>`).join('') || '<p class="muted">Tiada pekerja dengan nama / No. IC itu.</p>'}`;
+}
+function viewFailPekerja(){
+  const p = fp.id && senaraiPekerja().find(x => x.id === fp.id);
+  if(!p) return `<div class="card"><h3 style="margin-top:0">📁 Fail Pekerja — ${NAMA_STAF}</h3>
+    <p class="muted" style="margin-top:0">Cari ikut <b>nama, No. IC</b> atau ID. Pekerja yang sudah berhenti kekal dalam arkib ini.</p>
+    <input id="fpCari" type="search" data-kekal="1" value="${esc(fp.cari)}" placeholder="🔎 Nama atau No. IC" autocomplete="off">
+    <div class="subnav">${[['semua', 'Semua'], ['aktif', 'Aktif'], ['berhenti', 'Tidak aktif / berhenti']].map(([k, l]) => `<button class="${fp.tapis === k ? 'on' : ''}" data-fptapis="${k}">${l}</button>`).join('')}</div>
+    <div id="fpHasil">${htmlHasilFail()}</div></div>`;
+  const i = p.info, kurang = fp.muat || fp.ralat ? [] : dokumenKurang(fp.dok, jenisPekerja(i)), f = fp.draf, K = KAT_DOKUMEN[f.kategori];
+  const baris = (l, v) => v ? `<div><span class="muted">${l}</span><br><b>${esc(v)}</b></div>` : '';
+  const tempoh = d => d.dari ? `${fmtTarikh(d.dari)}${d.hingga && d.hingga !== d.dari ? ' – ' + fmtTarikh(d.hingga) : ''}` : d.hingga ? 'hingga ' + fmtTarikh(d.hingga) : '';
+  return `<div class="card"><button class="small" id="fpBalik">← Senarai fail</button>
+    <div class="row" style="gap:12px;margin-top:10px;align-items:center">${avatar(fotoStaf[p.id], p.nama, 64)}<div style="flex:1"><h3 style="margin:0">${esc(p.idStaf || '')} ${esc(p.nama)}</h3>${tagJenis(i)}${p.aktif === false ? ' <span class="tag warn">tidak aktif / berhenti</span>' : ' <span class="tag ok">aktif</span>'}</div><button class="small" data-pkurus="${p.id}">✏️ Urus</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:10px">${baris('No. IC / Pasport', i.ic)}${baris('No. telefon', i.telefon)}${baris('Jawatan', i.jawatan)}${baris('Tarikh mula', i.tarikhMula ? fmtTarikh(i.tarikhMula) : '')}${baris('Program', i.obb)}${baris('Tarikh bebas', i.obbTamat ? fmtTarikh(i.obbTamat) : '')}${baris('Kenalan kecemasan', i.kecemasan)}</div>
+    ${kurang.length ? `<div class="notice" style="margin-top:10px">⚠ Belum ada: ${kurang.map(k => KAT_DOKUMEN[k].label).join(', ')}</div>` : ''}${fp.ralat ? `<div class="notice" style="margin-top:10px">⚠ Fail tidak dapat dimuat: ${esc(fp.ralat)} <button class="small" id="fpCuba">Cuba lagi</button></div>` : ''}</div>
+  <div class="card"><h3 style="margin-top:0">📎 Tambah dokumen</h3>
+    <div class="two"><div><label>Jenis dokumen</label><select id="fpKat">${Object.entries(KAT_DOKUMEN).map(([k, v]) => `<option value="${k}" ${k === f.kategori ? 'selected' : ''}>${v.ikon} ${v.label}</option>`).join('')}</select></div>
+      ${K.tarikh ? `<div><label>${K.tarikh}</label><input type="date" id="fpDari" value="${esc(f.dari)}"></div>` : ''}${K.hingga ? `<div><label>${K.hingga}</label><input type="date" id="fpHingga" value="${esc(f.hingga)}"></div>` : ''}
+      <div><label>Catatan (pilihan)</label><input id="fpCatatan" data-kekal="1" value="${esc(f.catatan)}"></div></div>
+    ${fp.sibuk ? '<p class="muted">☁ Memuat naik…</p>' : htmlNaikLampiran('failpk')}</div>
+  <div class="card"><h3 style="margin-top:0">📂 Dokumen (${fp.dok.length})</h3>${fp.muat ? '<p class="muted">⏳ Memuatkan…</p>' : Object.entries(KAT_DOKUMEN).map(([k, v]) => { const D = fp.dok.filter(d => katDokumen(d) === k); return `<details ${D.length ? 'open' : ''} style="border-top:1px solid #e2e8f0;padding:8px 0"><summary><b>${v.ikon} ${v.label}</b> <span class="muted">(${D.length})</span></summary>
+      ${D.map(d => `<div data-fpdok="${d.id}">${tempoh(d) || d.catatan ? `<div class="muted" style="font-size:12.5px;margin-top:6px">${esc([tempoh(d), d.catatan].filter(Boolean).join(' · '))}</div>` : ''}${htmlSenaraiLampiran([d], {padam: isOwner})}${k === 'lain' ? `<select data-fptukar="${d.id}" style="width:auto;font-size:12px"><option value="">Pindah ke jenis…</option>${Object.entries(KAT_DOKUMEN).filter(([x]) => x !== 'lain').map(([x, y]) => `<option value="${x}">${y.label}</option>`).join('')}</select>` : ''}</div>`).join('') || '<div class="muted" style="font-size:12.5px;margin-top:4px">Tiada.</div>'}</details>`; }).join('')}</div>
+  <div class="card"><h3 style="margin-top:0">🧾 Slip gaji (${fp.slip.length})</h3>${fp.muat ? '<p class="muted">⏳ Memuatkan…</p>' : fp.slip.length ? `<button id="fpSlipSemua" style="margin-bottom:8px">🖨 Cetak / PDF semua slip</button><div class="scroll"><table><tr><th>Bulan</th><th class="r">Kasar</th><th class="r">Potongan</th><th class="r">Bersih</th><th>Status</th><th></th></tr>
+      ${fp.slip.map(x => { const t = jumlahGaji(x.baris), s = STATUS_GAJI[x.status] || STATUS_GAJI.draf; return `<tr><td><b>${fmtBulan(x.bulan)}</b>${x.penyataAkhir ? '<br><span class="tag">penyata akhir</span>' : ''}</td><td class="r">${RM(t.kasar)}</td><td class="r">${RM(t.potong)}</td><td class="r"><b>${RM(t.bersih)}</b></td><td><span class="tag" style="color:${s.warna};background:${s.bg}">${s.label}</span></td><td class="r"><button class="small" data-fpslip="${x.id}">👁 Lihat</button></td></tr>`; }).join('')}</table></div>` : '<p class="muted">Belum ada slip gaji.</p>'}</div>
+  <div class="card"><h3 style="margin-top:0">🌴 Cuti diluluskan (${fp.cuti.length})</h3>${fp.cuti.map(m => `<div style="border-top:1px solid #e2e8f0;padding:6px 0"><b>${fmtTarikh(m.tarikh)}${m.hingga && m.hingga !== m.tarikh ? ' – ' + fmtTarikh(m.hingga) : ''}</b><br><span class="muted">${esc(m.sebab || '')}${m.diprosesOleh ? ' · lulus ' + esc(m.diprosesOleh) : ''}</span></div>`).join('') || `<p class="muted">${fp.muat ? '⏳ Memuatkan…' : 'Tiada.'}</p>`}</div>`;
+}
+const cetakSlip = (L, tajuk, nm) => bukaCetak(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(tajuk)}</title><style>@media print{.slip-gaji{page-break-after:always}}body{padding:12px}</style></head><body>${L.map(x => htmlSlipGaji(x) + '<div style="height:16px"></div>').join('')}</body></html>`, {tajuk, nama: nm});
+function pasangFailPekerja(){
+  const pasangHasil = () => $$('[data-fpbuka]').forEach(b => b.onclick = () => bukaFail(b.dataset.fpbuka)); pasangHasil();
+  if($('#fpCari')) $('#fpCari').oninput = e => { fp.cari = e.target.value; $('#fpHasil').innerHTML = htmlHasilFail(); pasangHasil(); };
+  $$('[data-fptapis]').forEach(b => b.onclick = () => { fp.tapis = b.dataset.fptapis; refresh(); });
+  if($('#fpBalik')) $('#fpBalik').onclick = () => { fp.id = ''; refresh(); };
+  if($('#fpCuba')) $('#fpCuba').onclick = () => { fp.ralat = ''; fp.muat = true; refresh(); muatFail(fp.id); };
+  if($('#fpKat')) $('#fpKat').onchange = e => { fp.draf.kategori = e.target.value; refresh(); };
+  [['#fpDari', 'dari'], ['#fpHingga', 'hingga'], ['#fpCatatan', 'catatan']].forEach(([s, k]) => { const e = $(s); if(e) e.oninput = () => { fp.draf[k] = e.value; }; });
+  const p = fp.id && senaraiPekerja().find(x => x.id === fp.id); if(!p) return;
+  $$('[data-lp-naik="failpk"]').forEach(x => x.onchange = async () => {
+    const fl = [...x.files], f = {...fp.draf}, K = KAT_DOKUMEN[f.kategori]; x.value = ''; if(!fl.length) return;
+    if(K.hingga && f.dari && f.hingga && f.hingga < f.dari) return toast('Tarikh "hingga" mesti selepas tarikh mula');
+    if(['cuti', 'mc'].includes(f.kategori) && !f.dari) return toast(`Isi ${K.tarikh} dahulu`);
+    fp.sibuk = true; refresh(); let n = 0;
+    for(const g of fl){ try{ const d = await bacaLampiran(g), ref = doc(collection(store, 'dokumen_staf'));
+      const r = {...d, stafId: p.id, stafNama: p.nama, kategori: f.kategori, dari: K.tarikh ? f.dari : '', hingga: K.hingga ? f.hingga : '', catatan: f.catatan.trim().slice(0, 200), oleh: nama, masa: Date.now()};
+      await setDoc(ref, r); if(fp.id === p.id) fp.dok.unshift({id: ref.id, ...r}); n++; }catch(e){ toast('⚠ ' + (e.code || e.message)); } }
+    fp.sibuk = false; if(n){ if(fp.id === p.id) fp.draf = {kategori: f.kategori, dari: '', hingga: '', catatan: ''}; toast(`📎 ${n} dokumen disimpan dalam fail ${p.nama}`); } refresh();
+  });
+  $$('[data-fpdok]').forEach(el => { const d = fp.dok.find(x => x.id === el.dataset.fpdok); if(d) pasangSenaraiLampiran(el, [d], {tajuk: p.nama, onPadam: async x => {
+    try{ await deleteDoc(doc(store, 'dokumen_staf', x.id)); fp.dok = fp.dok.filter(y => y.id !== x.id); refresh(); toast('🗑 Dokumen dipadam'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } }}); });
+  $$('[data-fptukar]').forEach(s => s.onchange = async () => { const d = fp.dok.find(x => x.id === s.dataset.fptukar); if(!d || !s.value) return;
+    try{ await updateDoc(doc(store, 'dokumen_staf', d.id), {kategori: s.value}); d.kategori = s.value; toast('✅ Dipindahkan'); refresh(); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+  $$('[data-fpslip]').forEach(b => b.onclick = () => { const x = fp.slip.find(y => y.id === b.dataset.fpslip); if(x) cetakSlip([x], `Slip gaji ${p.nama} ${fBulanGaji(x.bulan)}`, `Slip-gaji-${p.idStaf || ''}-${x.bulan}`); });
+  if($('#fpSlipSemua')) $('#fpSlipSemua').onclick = () => cetakSlip([...fp.slip].reverse(), `Semua slip gaji ${p.nama}`, `Slip-gaji-${p.idStaf || ''}-semua`);
 }
 
 function borangHR(id){
@@ -4071,7 +4150,7 @@ const KATEGORI = [
   {id:'kew', nama:'💰 Kewangan & Akaun', pendek:'💰 Kewangan', w:'biru', item:[
     {t:'Laporan Harian', i:'📅'}, {t:'Jualan', i:'🧾'}, {t:'Pembelian', i:'📦'}, {t:'Belanja', i:'💸'}, {t:'Petty Cash', i:'🪙'}, {t:'Laporan', i:'📊', l:'Laporan untung rugi'}, {t:'Laporan Tahunan', i:'📘', l:'Laporan tahun kewangan'}, {t:'Lejar', i:'📒', l:'Lejar & Imbangan Duga'}, {t:'Pendahuluan Perjalanan', i:'🧳', l:'Pendahuluan perjalanan', b:'badgePJ'}, {t:'Bank-in Tunai', i:'🏦', l:'Bank-in tunai (CDM)', b:'badgeBK'}, {t:'Pinjaman Pihak Berkaitan', i:'🤝', l:'Pinjaman pihak berkaitan'}, {t:'Daftar Aset', i:'🚗', l:'Daftar aset & susut nilai'}, {t:'Memo Akaun', i:'📝', l:'Memo perakaunan & audit'}]},
   {id:'pek', nama:'👷 Pekerja', pendek:'👷 Pekerja', w:'jingga', item:[
-    {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
+    {t:'Pekerja', pk:'Senarai', i:'👥', l:'Senarai & urus'}, {t:'Pekerja', pk:'Fail Pekerja', i:'📁', l:'Fail pekerja'}, {t:'Arahan', i:'💬', l:'Arahan & tugasan', b:'badgeArahan'}, {t:'Pekerja', pk:'Gaji Bulanan', i:'💰', l:'Gaji'},
     {t:'Pekerja', pk:'Rekod Gaji Harian', i:'🗓', l:'Gaji harian'}, {t:'Pekerja', pk:'Penyata Gaji', i:'🧾', l:'Penyata gaji'}, {t:'Pekerja', pk:'Kehadiran', i:'🕘', l:'Kehadiran'}, {t:'Pekerja', pk:'Roster', i:'📅', l:'Roster'}, {t:'Pekerja', pk:'Permohonan', i:'📝', l:'Permohonan'},
     {t:'Pekerja', pk:'Laporan Duty', i:'🗒', l:'Laporan Duty'}, {t:'Pekerja', pk:'Info Pekerja', i:'📢', l:'Info & SOP'}, {t:'Pekerja', pk:'Kadar Komisen', i:'🏷', l:'Komisen'},
     {t:'Pekerja', pk:'Log Pengelola', i:'📜', l:'Log pengelola'}]},

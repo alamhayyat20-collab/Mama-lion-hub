@@ -55,3 +55,10 @@ test('gaji ikut jam (31 Dis 2026): RM1,700 ÷ 30 ÷ 8, bundar pada jumlah sahaja
   assert.equal(m.minitDibayar(900), 480); assert.equal(m.minitDibayar(-5), 0);
   assert.equal(m.obbIkutJam({}, '2026-12'), false); assert.equal(m.obbIkutJam({}, '2027-01'), true); assert.equal(m.obbIkutJam({jamMula: '2026-12'}, '2026-12'), true);
 });
+test('Fail Pekerja: carian nama / No. IC / ID & dokumen kurang', () => {
+  const L = [{idStaf: 'ML001', nama: 'Ahmad Bin Ali', info: {ic: '900101-06-5555'}}, {idStaf: 'LK002', nama: 'Siti Aminah', aktif: false, info: {ic: '880202065123'}}, {nama: 'Tanpa IC', info: {}}];
+  const C = t => m.cariPekerja(L, t).map(x => x.nama);
+  assert.deepEqual(C('ali ahmad'), ['Ahmad Bin Ali']); assert.deepEqual(C('900101065555'), ['Ahmad Bin Ali']); assert.deepEqual(C('900101-06-55'), ['Ahmad Bin Ali']);
+  assert.deepEqual(C('880202-06'), ['Siti Aminah']); assert.deepEqual(C('lk002'), ['Siti Aminah']); assert.equal(C('').length, 3); assert.deepEqual(C('zzz'), []);
+  assert.deepEqual(m.dokumenKurang([{kategori: 'ic'}], 'obb'), ['lesen']); assert.deepEqual(m.dokumenKurang([{}], 'tetap'), ['ic']); assert.equal(m.katDokumen({}), 'lain');
+});
