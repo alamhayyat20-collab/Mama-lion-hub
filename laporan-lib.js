@@ -760,14 +760,14 @@ export function modulDuty(ctx){
 // ATTENDANCE RECORD FOR PART TIME STAFF (bulanan) — dari punch card
 // p = {nama, idStaf, info:{jawatan, ic, bank, telefon, alamat, kadarJam}}, hadir = rekod kehadiran bulan itu
 // =====================================================================
-export function hariPT(hadir, pinda = {}){   // pinda = {"tarikh__stafId": {minit}} (pinda_jam)
+export function hariPT(hadir, pinda = {}, ot = {}){   // pinda = {"tarikh__stafId": {minit}} (pinda_jam)
   const ikut = {};
   for(const h of hadir) (ikut[h.tarikh] = ikut[h.tarikh] || []).push(h);
   return Object.entries(ikut).sort(([a],[b]) => a.localeCompare(b)).map(([t, l]) => {
     const x = lengkapKeluar(l), pd = pinda[idPinda(t, l[0].stafId)]; let buka = null, m = 0, pertama = null, akhir = null; const caw = new Set();
     for(const r of x){ caw.add(r.cawangan === 'lion-king' ? 'LK' : 'ML'); if(r.jenis === 'masuk'){ if(!buka) buka = r; if(!pertama) pertama = r; } else if(r.jenis === 'keluar' && buka){ m += (masaMs(r) - masaMs(buka)) / 60000; akhir = r; buka = null; } }
     if(pd) m = Number(pd.minit) || 0;
-    return {tarikh: t, masuk: pertama ? masaJ(masaMs(pertama)) : '', keluar: akhir ? masaJ(masaMs(akhir)) + (akhir.auto ? ' (auto)' : '') : '', jam: r2(Math.min(m, JAM_MAKS_MINIT) / 60), tempat: [...caw].join('/'), stesen: (x.find(r => r.stesenNama)?.stesenNama || '') + (pd ? ' · jam dipinda' : '')};
+    return {tarikh: t, masuk: pertama ? masaJ(masaMs(pertama)) : '', keluar: akhir ? masaJ(masaMs(akhir)) + (akhir.auto ? ' (auto)' : '') : '', jam: r2(Math.min(m, JAM_MAKS_MINIT) / 60), tempat: [...caw].join('/'), stesen: (x.find(r => r.stesenNama)?.stesenNama || '') + (pd ? ' · jam dipinda' : '') + (ot[t] ? ` · OT ${r2(ot[t] / 60)} jam (dibayar dalam slip)` : '')};
   });
 }
 export function htmlPT(p, hari, bulan){

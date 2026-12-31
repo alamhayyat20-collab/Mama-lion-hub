@@ -61,3 +61,15 @@ test('syif pagi: tamat 6 petang = 9 jam; terlupa → automatik 12 malam', () => 
   const a = m.jamKerja([p('2026-12-31T09:00', 'masuk'), p('2026-12-31T18:00', 'keluar')], esok); assert.equal(a.minit, 540); assert.ok(!a.keluar.auto);
   assert.equal(m.jamKerja([p('2026-12-31T09:00', 'masuk')], esok).keluar.auto, true);
 });
+test('OT automatik syif pagi: 9–6 tamat 9 malam = 3 jam', () => {
+  const S = k => m.SYIF_ROSTER.find(x => x.kod === k), T = '2027-01-05', kini = {kini: ms('2027-01-06T08:00')};
+  const O = (l, sy = S('9-6'), pd) => m.otAutomatik(T, m.jamKerja(l, kini), sy, pd), q = (j, jenis) => p(`${T}T${j}`, jenis);
+  assert.equal(O([q('09:00', 'masuk'), q('21:00', 'keluar')]), 180);
+  assert.equal(O([q('09:00', 'masuk'), q('18:00', 'keluar')]), 0); assert.equal(O([q('09:00', 'masuk'), q('17:00', 'keluar')]), 0);
+  assert.equal(O([q('09:00', 'masuk')]), 0);                                                   // terlupa → automatik 12 malam, tiada OT
+  assert.equal(O([q('09:00', 'masuk')], S('9-6'), {minit: 720}), 180);                          // dipinda pengurus kepada 12 jam
+  assert.equal(O([q('15:00', 'masuk'), q('23:00', 'keluar')], S('3-12')), 0);
+  assert.equal(O([q('09:00', 'masuk'), q('21:00', 'keluar')], null), 180); assert.equal(O([q('15:00', 'masuk'), q('21:00', 'keluar')], null), 0);
+  assert.equal(O([q('09:00', 'masuk'), q('18:00', 'keluar'), q('19:00', 'masuk'), q('22:00', 'keluar')]), 180);
+  assert.equal(m.otAutomatik('2026-12-31', m.jamKerja([p('2026-12-31T09:00', 'masuk'), p('2026-12-31T21:00', 'keluar')], kini), S('9-6')), 0);
+});

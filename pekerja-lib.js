@@ -263,6 +263,20 @@ export function jamKerja(rekod, opsyen){
   return {minit, berjalan, pasangan, masihMasuk: !!buka, masuk: l.find(r => r.jenis === 'masuk'), keluar: [...l].reverse().find(r => r.jenis === 'keluar'), rekod: asal};
 }
 
+// ⏱ OT AUTOMATIK (arahan Dato' 31 Dis 2026): syif yang tamat sebelum 12 malam (cth. pagi 9-6) — kerja selepas waktu tamat syif = OT.
+//   Cth. syif 9–6, TAMAT SYIF 9 malam → 3 jam OT × kadar OT. Dikira tepat ikut minit.
+//   • Hanya sesi yang ditutup dengan butang TAMAT SYIF; terlupa (keluar automatik 12 malam) TIDAK dikira OT.
+//   • Jam dipinda pengurus: OT = minit dipinda − tempoh syif.
+//   • Tiada roster: syif 9-6 dianggap jika punch in sebelum 2 petang.
+export const MULA_OT_AUTO = '2027-01-01', SYIF_PAGI_LALAI = {kod: '', nama: 'Pagi 9-6', mula: '09:00', tamat: '18:00'};
+export function otAutomatik(tarikh, k, syif, pinda = null){   // k = jamKerja(rekod hari itu) → minit OT
+  if(!(tarikh >= MULA_OT_AUTO) || !k?.masuk || !bolehTamatSyif(syif, masaMs(k.masuk))) return 0;
+  const s = syif?.tamat ? syif : SYIF_PAGI_LALAI, mnt = t => { const [h, m] = String(t || '').split(':').map(Number); return h * 60 + (m || 0); };
+  if(pinda) return s.mula ? Math.max(0, Math.round((Number(pinda.minit) || 0) - (mnt(s.tamat) - mnt(s.mula)))) : 0;
+  const d = new Date(tarikh + 'T00:00:00'); d.setHours(0, mnt(s.tamat), 0, 0); const habis = d.getTime();
+  return Math.round(k.pasangan.filter(([, kl]) => !kl.auto || kl.pindah).reduce((t, [m, kl]) => t + Math.max(0, masaMs(kl) - Math.max(habis, masaMs(m))) / 60000, 0));
+}
+
 // Minit lewat berbanding masa mula syif
 export function minitLewat(masuk, tarikh, syif){
   if(!masuk || !syif?.mula) return 0;
@@ -294,7 +308,7 @@ export function modulPengurusan(ctx){
   const {store, fs, esc, RM} = ctx;
   const C = n => fs.collection(store, 'kakitangan', ctx.cawangan(), n);
   let unsub = [], unsubTarikh = null, unsubMinggu = null, unsubBulan = [];
-  const st = {staf:[], tetapan:{}, menunggu:[], mohonBulan:[], hadir:[], hadirBulan:[], roster:{}, pinda:{}, pindaBulan:{}, pindaBuka:null, tarikh: hariIni(), minggu: isninMinggu(hariIni()), bulan: hariIni().slice(0,7), ralat:''};
+  const st = {staf:[], tetapan:{}, menunggu:[], mohonBulan:[], hadir:[], hadirBulan:[], roster:{}, rosterBulan:{}, pinda:{}, pindaBulan:{}, pindaBuka:null, tarikh: hariIni(), minggu: isninMinggu(hariIni()), bulan: hariIni().slice(0,7), ralat:''};
   const gambar = {};
   const err = e => { console.error(e); st.ralat = e.code === 'permission-denied' ? 'Firebase menolak akses data kakitangan — Firestore Rules perlu dikemas kini (blok "kakitangan").' : 'Ralat: ' + (e.message || e); ctx.refresh(); };
   const stop = () => { [...unsub, unsubTarikh, unsubMinggu, ...unsubBulan].forEach(f => f && f()); unsub = []; unsubTarikh = unsubMinggu = null; unsubBulan = []; };
@@ -324,31 +338,34 @@ export function modulPengurusan(ctx){
   function langganBulan(){
     unsubBulan.forEach(f => f && f()); unsubBulan = [];
     unsubBulan.push(fs.onSnapshot(fs.query(C('permohonan'), fs.where('bulan','==',st.bulan)), s => { st.mohonBulan = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => masaMs(b) - masaMs(a)); ctx.refresh(); }, err));
-    if(ctx.kehadiranBulan){ unsubBulan.push(fs.onSnapshot(fs.query(C('kehadiran'), fs.where('bulan','==',st.bulan)), s => { st.hadirBulan = s.docs.map(d => ({id:d.id, ...d.data()})); ctx.refresh(); }, err));
+    if(ctx.kehadiranBulan){ st.rosterBulan = {};
+      unsubBulan.push(fs.onSnapshot(fs.query(C('roster'), fs.where('bulan','==',st.bulan)), s => { st.rosterBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, err));   // syif sebulan penuh: OT automatik & lewat
+      unsubBulan.push(fs.onSnapshot(fs.query(C('kehadiran'), fs.where('bulan','==',st.bulan)), s => { st.hadirBulan = s.docs.map(d => ({id:d.id, ...d.data()})); ctx.refresh(); }, err));
       unsubBulan.push(fs.onSnapshot(fs.query(C('pinda_jam'), fs.where('bulan','==',st.bulan)), s => { st.pindaBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, e => console.warn('pinda_jam', e))); }
   }
   function setBulan(b){ if(b && b !== st.bulan){ st.bulan = b; langganBulan(); } }
 
   const namaStaf = id => { const s = st.staf.find(x => x.id === id); return s ? `${s.idStaf ? s.idStaf + ' ' : ''}${s.nama}` : '(tiada)'; };
-  const syifStaf = (tarikh, id) => st.roster[tarikh]?.syif?.[id] || '';
+  const syifStaf = (tarikh, id) => (st.roster[tarikh] || st.rosterBulan[tarikh])?.syif?.[id] || '';
   const stesenCaw = c => (st.tetapan.stesen || []).filter(x => x.c === c);
 
   // Ringkasan bulan seorang staf (untuk gaji di Akaun)
   function ringkasStaf(id){
     const lulus = st.mohonBulan.filter(m => m.stafId === id && m.status === 'lulus');
-    const j = k => lulus.filter(m => m.jenis === k);
+    const j = k => lulus.filter(m => m.jenis === k), otMohon = new Set(j('ot').map(m => m.tarikh));   // OT yang dimohon & diluluskan menggantikan OT automatik hari itu
     const hari = {}; st.hadirBulan.filter(r => r.stafId === id).forEach(r => (hari[r.tarikh] ||= []).push(r));
-    let minit = 0, lewatKali = 0, lewatMinit = 0, minitBayar = 0; const ikutCaw = {}, hariMinit = {}, harian = [];
+    let minit = 0, lewatKali = 0, lewatMinit = 0, minitBayar = 0; const ikutCaw = {}, hariMinit = {}, hariOT = {}, harian = [];
     for(const [t, l] of Object.entries(hari)){
       const k = jamKerja(l), pd = st.pindaBulan[idPinda(t, id)], mHari = pd ? Number(pd.minit) || 0 : k.minit;   // ⏱ pindaan manager / pemilik
-      minit += mHari; minitBayar += Math.min(mHari, JAM_BIASA_SEHARI * 60); hariMinit[t] = mHari;
-      harian.push({tarikh: t, masuk: k.masuk ? masaMs(k.masuk) : 0, keluar: k.keluar ? masaMs(k.keluar) : 0, minit: mHari, dipinda: !!pd, auto: !!k.keluar?.auto, masihMasuk: k.masihMasuk, cawangan: [...new Set(l.map(r => r.cawangan || PUSAT))]});
+      const ot = otAutomatik(t, k, syifDari(st.tetapan, syifStaf(t, id)), pd);
+      minit += mHari; minitBayar += minitDibayar(mHari - ot); hariMinit[t] = mHari; if(ot) hariOT[t] = ot;
+      harian.push({tarikh: t, masuk: k.masuk ? masaMs(k.masuk) : 0, keluar: k.keluar ? masaMs(k.keluar) : 0, minit: mHari, dipinda: !!pd, auto: !!k.keluar?.auto, otMinit: ot, ot: otMohon.has(t) ? 0 : ot, masihMasuk: k.masihMasuk, cawangan: [...new Set(l.map(r => r.cawangan || PUSAT))]});
       for(const [m, kl, mm] of k.pasangan){ const c = m.cawangan || PUSAT; ikutCaw[c] = (ikutCaw[c] || 0) + mm; }
       const lw = minitLewat(k.masuk, t, syifDari(st.tetapan, syifStaf(t, id))); if(lw > 5){ lewatKali++; lewatMinit += lw; harian[harian.length - 1].lewat = lw; }
     }
     const pindaan = Object.values(st.pindaBulan).filter(p => p.stafId === id);
     return {pindaan, advance: j('advance').reduce((t,m) => t + (Number(m.amaunLulus ?? m.amaun)||0), 0), claim: j('claim').reduce((t,m) => t + (Number(m.amaunLulus ?? m.amaun)||0), 0),
-      otJam: j('ot').reduce((t,m) => t + (Number(m.jamLulus ?? m.jam)||0), 0), hariHadir: Object.keys(hari).length, minit, minitBayar, hariMinit, harian: harian.sort((a, b) => a.tarikh.localeCompare(b.tarikh)), ikutCaw, lewatKali, lewatMinit, permohonan: lulus};
+      otJam: j('ot').reduce((t,m) => t + (Number(m.jamLulus ?? m.jam)||0), 0), hariHadir: Object.keys(hari).length, minit, minitBayar, hariMinit, hariOT, harian: harian.sort((a, b) => a.tarikh.localeCompare(b.tarikh)), ikutCaw, lewatKali, lewatMinit, permohonan: lulus};
   }
 
   // ---------------- Paparan ----------------
@@ -370,6 +387,7 @@ export function modulPengurusan(ctx){
         ${l.length ? '' : (sy?.mula ? '<span class="km-tag km-bad">Belum / tidak hadir</span>' : '')}
         ${lw > 5 ? `<span class="km-tag km-warn">Lewat ${lw} min</span>` : ''}
         ${k.masihMasuk && st.tarikh === hariIni() ? '<span class="km-tag km-ok">Sedang bekerja</span>' : ''}
+        ${(o => o ? `<span class="km-tag km-ok">⏱ OT ${fMinit(o)}</span>` : '')(otAutomatik(st.tarikh, k, sy, pd))}
         ${k.keluar?.auto ? '<span class="km-tag">🕛 Keluar automatik 12:00 malam</span>' : ''}
         ${l.length && !pd ? `<small>Jam kerja: <b>${fMinit(k.minit + (st.tarikh === hariIni() ? k.berjalan : 0))}</b>${k.masihMasuk && st.tarikh === hariIni() ? ' (termasuk sesi sedang berjalan)' : ''}</small>` : ''}
         ${pd ? `<small>Jam kerja: <b>${fMinit(pd.minit)}</b> <span class="km-tag km-warn">⏱ dipinda</span> asal ${fMinit(pd.minitAsal)} · oleh ${esc(pd.oleh || '')}<br>Sebab: ${esc(pd.sebab || '')}</small>` : ''}
@@ -783,7 +801,7 @@ export function htmlLampiranHarian(s){
   const jumMin = L.reduce((t, x) => t + (Number(x.min) || 0), 0), jumH = Math.round(L.reduce((t, x) => t + (Number(x.h) || 0), 0) * 100) / 100;
   return `<div style="padding:10px 16px;border-top:1px solid #e2e8f0"><b style="font-size:13px">📅 Lampiran kehadiran harian</b>
     <table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:4px"><tr style="background:#f1f5f9"><th style="text-align:left;padding:3px">Tarikh</th><th>Masuk</th><th>Keluar</th><th>Jam</th>${L.some(x => x.h != null) ? '<th>Hari dibayar</th>' : ''}<th style="text-align:left">Catatan</th></tr>
-    ${L.map(x => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:3px">${escg(x.t)}</td><td style="text-align:center">${j(x.m)}</td><td style="text-align:center">${x.k ? j(x.k) + (x.au ? ' (auto)' : '') : (x.min ? '—' : '<b style="color:#b91c1c">tiada punch keluar</b>')}</td><td style="text-align:center">${jm(x.min)}</td>${L.some(y => y.h != null) ? `<td style="text-align:center">${x.h ?? 0}</td>` : ''}<td>${[x.lw > 5 ? `lewat ${x.lw} min` : '', x.au ? 'keluar automatik 12:00 malam' : '', x.pd ? 'jam dipinda (sebab direkod)' : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}
+    ${L.map(x => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:3px">${escg(x.t)}</td><td style="text-align:center">${j(x.m)}</td><td style="text-align:center">${x.k ? j(x.k) + (x.au ? ' (auto)' : '') : (x.min ? '—' : '<b style="color:#b91c1c">tiada punch keluar</b>')}</td><td style="text-align:center">${jm(x.min)}</td>${L.some(y => y.h != null) ? `<td style="text-align:center">${x.h ?? 0}</td>` : ''}<td>${[x.lw > 5 ? `lewat ${x.lw} min` : '', x.au ? 'keluar automatik 12:00 malam' : '', x.ot ? `OT ${jm(x.ot)}` : '', x.pd ? 'jam dipinda (sebab direkod)' : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}
     <tr style="border-top:2px solid #cbd5e1;font-weight:700"><td style="padding:3px">${L.length} hari punch</td><td></td><td></td><td style="text-align:center">${jm(jumMin)}</td>${L.some(x => x.h != null) ? `<td style="text-align:center">${jumH}</td>` : ''}<td></td></tr></table></div>`;
 }
 // 💵 Senarai pendahuluan (advance) gaji dalam slip (14 Dis 2026): {t tarikh, a amaun, s sumber 'apps'|'manual', mohon ms, oleh pelulus, p kod telefon, ket}
