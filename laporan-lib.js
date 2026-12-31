@@ -1,6 +1,6 @@
 import { bukaPaparan, bukaCetak, BAR_KEMBALI_CETAK, htmlNaikLampiran, htmlSenaraiLampiran, pasangSenaraiLampiran, bacaLampiran, simpanFail } from './paparan-lib.js?v=2026.12.05-1';
 import { hariOperasi } from './safari-lib.js?v=2026.12.27-1';
-import { lengkapKeluar, idPinda } from './pekerja-lib.js?v=2026.12.31-1';   // 🕛 punch out automatik 12 malam
+import { lengkapKeluar, idPinda, jamHarian, fMinit } from './pekerja-lib.js?v=2026.12.31-1';   // 🕛 punch out automatik 12 malam
 import { KAEDAH_PENUH, kaedahBaris, padanOrder, pindaKaedahLaporan, angkaLaporan, jualanHariDariOrder } from './pembetulan-lib.js?v=2026.12.23-1';
 // =====================================================================
 // laporan-lib.js — Tutup Kaunter / Daily Sales Report (format borang manual Mama Lion & Lion King)
@@ -274,14 +274,15 @@ export function modulTutup(ctx){
     try{
       const t = st.tarikh, c = st.c, dari7 = tambahHariT(t, -6);
       const g = async q => (await fs.getDocs(q)).docs.map(x => ({id: x.id, ...x.data()}));
-      const [orders, petty, staf, tp, kehadiran, adv, pinda] = await Promise.all([
+      const [orders, petty, staf, tp, kehadiran, adv, pinda, rosterHari] = await Promise.all([
         g(fs.query(col(c, 'order'), fs.where('tarikhBayar', '==', t))),
         g(fs.query(col(c, 'petty'), fs.where('tarikh', '==', t))).catch(() => []),
         g(col('mama-lion', 'staf')),
         fs.getDoc(fs.doc(K('tetapan'), 'umum')).then(s => s.exists() ? s.data() : {}).catch(() => ({})),
         g(fs.query(K('kehadiran'), fs.where('tarikh', '==', t))).catch(() => []),
         g(fs.query(K('permohonan'), fs.where('jenis', '==', 'advance'))).catch(() => []),
-        g(fs.query(K('pinda_jam'), fs.where('bulan', 'in', [...new Set([dari7.slice(0,7), t.slice(0,7)])]))).catch(() => [])
+        g(fs.query(K('pinda_jam'), fs.where('bulan', 'in', [...new Set([dari7.slice(0,7), t.slice(0,7)])]))).catch(() => []),
+        fs.getDoc(fs.doc(K('roster'), t)).then(s => s.exists() ? s.data() : {}).catch(() => ({}))
       ]);
       const mingguan = new Date(t + 'T00:00:00').getDay() === Number(tp.hariBayarMingguan ?? 0) && staf.some(s => s.kaedahBayar === 'mingguan');
       const [ordersMinggu, kehadiranMinggu] = mingguan ? await Promise.all([
@@ -289,11 +290,25 @@ export function modulTutup(ctx){
         g(fs.query(K('kehadiran'), fs.where('tarikh', '>=', dari7), fs.where('tarikh', '<=', t))).catch(() => [])]) : [[], []];
       const namaStaf = id => staf.find(s => s.id === id)?.nama || '';
       const advance = adv.filter(a => a.status === 'lulus' && (!a.dibayar || (a.dibayar.tarikh === t && a.dibayar.cawangan === c))).map(a => ({...a, nama: a.nama || namaStaf(a.stafId)}));
-      st.data = {tarikh: t, c, orders, ordersMinggu, petty, staf: staf.filter(s => s.aktif !== false), tetapanPK: tp, kehadiran, kehadiranMinggu, advance, pinda};
+      st.data = {tarikh: t, c, orders, ordersMinggu, petty, staf: staf.filter(s => s.aktif !== false), tetapanPK: tp, kehadiran, kehadiranMinggu, advance, pinda, rosterHari};
     }catch(e){ console.error(e); st.ralat = 'Gagal memuat data: ' + (e.code || e.message); }
     st.muat = false; ctx.refresh();
   }
   const laporan = () => st.rekod?.laporan && st.rekod.status !== 'draf' ? st.rekod.laporan : (st.data ? kiraLaporan({...st.data, rekod: st.rekod || {}}) : null);
+  // 👷 Jam pekerja hari ini (semua pekerja, kedua-dua kedai) — tiada kadar / RM di kaunter
+  const jamHari = d => d ? jamHarian({tarikh: d.tarikh, staf: d.staf, kehadiran: d.kehadiran, pinda: d.pinda, syifStaf: d.rosterHari?.syif || {}, tetapan: d.tetapanPK}) : [];
+  function htmlJamHari(){
+    const J = jamHari(st.data); if(!J.length) return '';
+    const belum = J.filter(x => x.belumTamat);
+    return `<div class="lt-card"><h3>👷 Jam pekerja hari ini (${J.length})</h3><div class="lt-muted">Direkod ke Pentadbiran semasa kaunter ditutup. Semak sebelum tutup.</div>
+      ${belum.length ? `<div class="lt-notice">⚠ Syif pagi belum tekan TAMAT SYIF: ${belum.map(x => esc(x.nama)).join(', ')}</div>` : ''}
+      ${J.map(x => `<div class="lt-chk"><span><b>${esc(x.idStaf)} ${esc(x.nama)}</b> <small>${x.masuk ? masaJ(x.masuk) : ''}–${x.semasa ? 'sedang bekerja' : x.keluar ? masaJ(x.keluar) : ''}${x.auto ? ' (auto)' : ''}${x.dipinda ? ' · jam dipinda' : ''}</small></span><b>${fMinit(x.biasa)}${x.ot ? ` + OT ${fMinit(x.ot)}` : ''}</b></div>`).join('')}</div>`;
+  }
+  async function rekodJamHari(){
+    const d = st.data; if(!d) return;
+    const kh = await fs.getDocs(fs.query(K('kehadiran'), fs.where('tarikh', '==', d.tarikh))).then(s => s.docs.map(x => ({id: x.id, ...x.data()}))).catch(() => d.kehadiran);   // punch terkini
+    await fs.setDoc(fs.doc(K('gaji_harian'), d.tarikh), {tarikh: d.tarikh, bulan: d.tarikh.slice(0,7), jam: jamHari({...d, kehadiran: kh}), tutup: {[d.c]: {oleh: ctx.pengguna(), masa: Date.now()}}, dikemaskini: fs.serverTimestamp(), ...T()}, {merge: true});
+  }
   const kunci = () => ['dihantar', 'disahkan'].includes(st.rekod?.status);
   const simpanRekod = async d => fs.setDoc(fs.doc(col(st.c, 'tutup'), st.tarikh), {tarikh: st.tarikh, bulan: st.tarikh.slice(0,7), cawangan: st.c, ...d, dikemaskini: Date.now(), ...T()}, {merge: true});
 
@@ -338,7 +353,7 @@ export function modulTutup(ctx){
       ${L.petty.length ? `<div class="lt-muted" style="margin-top:6px">Petty cash hari ini (dana berasingan, sudah direkod): RM ${RMx(L.jumPetty)}</div>` : ''}</div>`;
     const sk = semakan(L, r), siap = sk.every(x => x.ok || !x.wajib);
     const semakHtml = ed ? `<div class="lt-card lt-semak"><h3>✅ Senarai semak tutup kaunter</h3>${sk.map((x, i) => `<div class="lt-langkah ${x.ok ? 'ok' : x.wajib ? 'belum' : 'info'}"><span class="lt-no">${x.ok ? '✓' : i + 1}</span><div><b>${x.t}</b>${x.k ? `<small>${x.k}</small>` : ''}</div></div>`).join('')}</div>` : '';
-    return kepala + semakHtml + jadual + htmlPembetulan(L, r) + ringkasHtml(L, r) + bayaranHtml + kiraanBox + fotoBox + lampiranBox +
+    return kepala + semakHtml + jadual + htmlPembetulan(L, r) + ringkasHtml(L, r) + (ctx.mod === 'kaunter' ? htmlJamHari() : '') + bayaranHtml + kiraanBox + fotoBox + lampiranBox +
       `<div class="lt-card"><label>Nota / catatan${L.beza != null && Math.abs(L.beza) >= 1 && !sorokBOP ? ' (terangkan beza tunai jika tahu)' : ''}</label>${ed ? `<textarea data-lt-catatan rows="3" placeholder="Catatan juruwang / supervisor">${e(r.catatan || '')}</textarea>` : `<div class="lt-nota">${r.catatan ? e(r.catatan) : '<span class="lt-muted">Tiada nota daripada kaunter.</span>'}</div>`}
       ${ed ? `<button class="lt-btn lt-pri lt-bigbtn" data-lt-hantar ${siap ? '' : 'disabled'}>✅ TUTUP KAUNTER & HANTAR</button>${siap ? '' : '<div class="lt-muted" style="text-align:center">Lengkapkan langkah bertanda dalam senarai semak dahulu.</div>'}` : ''}
       ${r.lewat ? `<div class="lt-notice">🕐 Ditutup lewat${r.lewatSebab ? ' — ' + e(r.lewatSebab) : ''}</div>` : ''}
@@ -605,6 +620,7 @@ export function modulTutup(ctx){
         perkara: `Bayaran staf dari laci ${fT(st.tarikh)}: ` + [...L.bayaran.filter(b => b.dibayar), ...L.advance.filter(a => a.dibayar).map(a => ({...a, jenis: 'Advance'}))].map(b => `${b.nama} (${b.jenis}) RM${RMx(b.amaun)}`).join(', '),
         baris: [{kod: '1060', dr: jumStaf}, {kod: '1010', cr: jumStaf}], sumber: 'lionsafari', auto: true, oleh: ctx.pengguna(), dikemaskini: fs.serverTimestamp(), ...T()}).catch(e => console.warn('bayaran staf akaun', e));
       else await fs.deleteDoc(refS).catch(() => {});
+      await rekodJamHari().catch(e => { console.warn('jam harian', e); ctx.toast('⚠ Jam pekerja tidak dapat direkod: ' + (e.code || e.message)); });   // 👷 → Pentadbiran: Rekod Gaji Harian
       // Advance dibayar dari laci
       for(const a of L.advance.filter(x => x.dibayar)) await fs.updateDoc(fs.doc(K('permohonan'), a.id), {dibayar: {tarikh: st.tarikh, cawangan: st.c, oleh: ctx.pengguna()}}).catch(e => console.warn('advance', e));
       ctx.toast('✅ Kaunter ditutup — laporan dihantar untuk semakan');

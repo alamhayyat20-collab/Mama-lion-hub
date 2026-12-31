@@ -73,3 +73,13 @@ test('OT automatik syif pagi: 9–6 tamat 9 malam = 3 jam', () => {
   assert.equal(O([q('09:00', 'masuk'), q('18:00', 'keluar'), q('19:00', 'masuk'), q('22:00', 'keluar')]), 180);
   assert.equal(m.otAutomatik('2026-12-31', m.jamKerja([p('2026-12-31T09:00', 'masuk'), p('2026-12-31T21:00', 'keluar')], kini), S('9-6')), 0);
 });
+test('jam harian semasa tutup kaunter: 4 jam = 4 jam sahaja, OT & yang masih bekerja', () => {
+  const T = '2027-01-05', q = (id, j, jenis) => ({...p(`${T}T${j}`, jenis), stafId: id}), staf = ['A', 'B', 'C', 'D'].map(id => ({id, idStaf: id, nama: id}));
+  const asal = Date.now; Date.now = () => ms(`${T}T23:30`);
+  try{
+    const J = m.jamHarian({tarikh: T, staf, tetapan: {syif: m.SYIF_ROSTER}, syifStaf: {A: '9-6', B: '9-6', C: '3-12', D: '9-6'},
+      kehadiran: [q('A', '09:00', 'masuk'), q('A', '13:00', 'keluar'), q('B', '09:00', 'masuk'), q('B', '21:00', 'keluar'), q('C', '17:30', 'masuk')]});
+    assert.deepEqual(J.map(x => [x.stafId, x.biasa, x.ot, x.semasa, x.belumTamat]), [['A', 240, 0, false, false], ['B', 480, 180, false, false], ['C', 360, 0, true, false]]);
+    assert.ok(!JSON.stringify(J).match(/kadar|rm/i));
+  } finally { Date.now = asal; }
+});

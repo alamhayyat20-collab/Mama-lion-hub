@@ -277,6 +277,19 @@ export function otAutomatik(tarikh, k, syif, pinda = null){   // k = jamKerja(re
   return Math.round(k.pasangan.filter(([, kl]) => !kl.auto || kl.pindah).reduce((t, [m, kl]) => t + Math.max(0, masaMs(kl) - Math.max(habis, masaMs(m))) / 60000, 0));
 }
 
+// 🗓 JAM HARIAN semua pekerja (31 Dis 2026) — dirakam semasa TUTUP KAUNTER ke kakitangan/mama-lion/gaji_harian/{tarikh}.
+// Tiada RM di sini (kaunter tidak melihat kadar gaji). Nilai RM dikira & disimpan oleh Pentadbiran.
+// semasa: true = pekerja masih bekerja ketika kaunter ditutup; jam muktamad selepas 12 malam.
+export function jamHarian({tarikh, staf = [], kehadiran = [], pinda = [], syifStaf = {}, tetapan = null}){
+  return staf.map(s => {
+    const l = kehadiran.filter(r => r.stafId === s.id && r.tarikh === tarikh); if(!l.length) return null;
+    const buka = jamKerja(l), k = jamKerja(l, {semasa: true}), pd = pinda.find(p => p.stafId === s.id && p.tarikh === tarikh) || null, syif = syifDari(tetapan, syifStaf[s.id] || '');
+    const minit = Math.round(pd ? Number(pd.minit) || 0 : k.minit), ot = buka.masihMasuk && !pd ? 0 : otAutomatik(tarikh, buka, syif, pd);
+    return {stafId: s.id, idStaf: s.idStaf || '', nama: s.nama || '', masuk: k.masuk ? masaMs(k.masuk) : 0, keluar: buka.keluar && !buka.masihMasuk ? masaMs(buka.keluar) : 0,
+      minit, biasa: Math.round(minitDibayar(minit - ot)), ot, semasa: !pd && buka.masihMasuk, belumTamat: !pd && buka.masihMasuk && bolehTamatSyif(syif, k.masuk ? masaMs(k.masuk) : 0), auto: !!buka.keluar?.auto, dipinda: !!pd};
+  }).filter(Boolean).sort((a, b) => String(a.idStaf || 'zz').localeCompare(String(b.idStaf || 'zz')));
+}
+
 // Minit lewat berbanding masa mula syif
 export function minitLewat(masuk, tarikh, syif){
   if(!masuk || !syif?.mula) return 0;
@@ -308,7 +321,7 @@ export function modulPengurusan(ctx){
   const {store, fs, esc, RM} = ctx;
   const C = n => fs.collection(store, 'kakitangan', ctx.cawangan(), n);
   let unsub = [], unsubTarikh = null, unsubMinggu = null, unsubBulan = [];
-  const st = {staf:[], tetapan:{}, menunggu:[], mohonBulan:[], hadir:[], hadirBulan:[], roster:{}, rosterBulan:{}, pinda:{}, pindaBulan:{}, pindaBuka:null, tarikh: hariIni(), minggu: isninMinggu(hariIni()), bulan: hariIni().slice(0,7), ralat:''};
+  const st = {staf:[], tetapan:{}, menunggu:[], mohonBulan:[], hadir:[], hadirBulan:[], roster:{}, rosterBulan:{}, sedia:{}, pinda:{}, pindaBulan:{}, pindaBuka:null, tarikh: hariIni(), minggu: isninMinggu(hariIni()), bulan: hariIni().slice(0,7), ralat:''};
   const gambar = {};
   const err = e => { console.error(e); st.ralat = e.code === 'permission-denied' ? 'Firebase menolak akses data kakitangan — Firestore Rules perlu dikemas kini (blok "kakitangan").' : 'Ralat: ' + (e.message || e); ctx.refresh(); };
   const stop = () => { [...unsub, unsubTarikh, unsubMinggu, ...unsubBulan].forEach(f => f && f()); unsub = []; unsubTarikh = unsubMinggu = null; unsubBulan = []; };
@@ -320,7 +333,7 @@ export function modulPengurusan(ctx){
     unsub.push(fs.onSnapshot(fs.collection(store, 'lionsafari', ctx.cawangan(), 'staf'), s => {
       st.staf = s.docs.map(d => { const x = {id:d.id, ...d.data()}; x.peranan = LAMA[x.peranan] || x.peranan; return x; })
         .sort((a,b) => String(a.idStaf||'zz').localeCompare(String(b.idStaf||'zz'))); ctx.refresh(); }, err));
-    unsub.push(fs.onSnapshot(fs.doc(C('tetapan'), 'umum'), s => { st.tetapan = s.exists() ? s.data() : {}; ctx.refresh(); }, err));
+    unsub.push(fs.onSnapshot(fs.doc(C('tetapan'), 'umum'), s => { st.tetapanSedia = true; st.tetapan = s.exists() ? s.data() : {}; ctx.refresh(); }, err));
     unsub.push(fs.onSnapshot(fs.query(C('permohonan'), fs.where('status','==','menunggu')), s => { st.menunggu = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => masaMs(a) - masaMs(b)); ctx.refresh(); }, err));
     langganTarikh(); langganMinggu(); langganBulan();
   }
@@ -336,12 +349,12 @@ export function modulPengurusan(ctx){
       st.roster = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, err);
   }
   function langganBulan(){
-    unsubBulan.forEach(f => f && f()); unsubBulan = [];
-    unsubBulan.push(fs.onSnapshot(fs.query(C('permohonan'), fs.where('bulan','==',st.bulan)), s => { st.mohonBulan = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => masaMs(b) - masaMs(a)); ctx.refresh(); }, err));
+    unsubBulan.forEach(f => f && f()); unsubBulan = []; st.sedia = {};
+    unsubBulan.push(fs.onSnapshot(fs.query(C('permohonan'), fs.where('bulan','==',st.bulan)), s => { st.sedia.mohon = true; st.mohonBulan = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => masaMs(b) - masaMs(a)); ctx.refresh(); }, err));
     if(ctx.kehadiranBulan){ st.rosterBulan = {};
-      unsubBulan.push(fs.onSnapshot(fs.query(C('roster'), fs.where('bulan','==',st.bulan)), s => { st.rosterBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, err));   // syif sebulan penuh: OT automatik & lewat
-      unsubBulan.push(fs.onSnapshot(fs.query(C('kehadiran'), fs.where('bulan','==',st.bulan)), s => { st.hadirBulan = s.docs.map(d => ({id:d.id, ...d.data()})); ctx.refresh(); }, err));
-      unsubBulan.push(fs.onSnapshot(fs.query(C('pinda_jam'), fs.where('bulan','==',st.bulan)), s => { st.pindaBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, e => console.warn('pinda_jam', e))); }
+      unsubBulan.push(fs.onSnapshot(fs.query(C('roster'), fs.where('bulan','==',st.bulan)), s => { st.sedia.roster = true; st.rosterBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, err));   // syif sebulan penuh: OT automatik & lewat
+      unsubBulan.push(fs.onSnapshot(fs.query(C('kehadiran'), fs.where('bulan','==',st.bulan)), s => { st.sedia.hadir = true; st.hadirBulan = s.docs.map(d => ({id:d.id, ...d.data()})); ctx.refresh(); }, err));
+      unsubBulan.push(fs.onSnapshot(fs.query(C('pinda_jam'), fs.where('bulan','==',st.bulan)), s => { st.sedia.pinda = true; st.pindaBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, e => console.warn('pinda_jam', e))); }
   }
   function setBulan(b){ if(b && b !== st.bulan){ st.bulan = b; langganBulan(); } }
 
