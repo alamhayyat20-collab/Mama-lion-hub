@@ -270,13 +270,13 @@ setTimeout(function(){
 }, 9000);
 </script>
 <script type="module">
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.05-1';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.31-2';
 bannerPelayarDalaman({nama: 'Lion Members'});
 import { firebaseConfig } from '../firebase-config.js?v=2026.12.05-1';
 import { pasangLogoApps } from '../logo-lib.js?v=2026.12.10-1';   // 🎨 logo boleh ditukar dari Apps Akaun
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getFirestore, collection, doc, getDoc, getDocs, onSnapshot, updateDoc, setDoc, addDoc, writeBatch, query, orderBy, limit, arrayUnion, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
+import { pasangSync } from '../sync-lib.js?v=2026.12.31-2';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.05-1';
 import { kadPromoHtml, pasangCssKad } from '../promo-kad.js?v=2026.12.05-1';
 import { KAMUS, POLA } from './kamus-en.js?v=2026.12.28-1';

@@ -1,6 +1,6 @@
 // Apps Pekerja & Lion Crew — kod apps dikongsi (dipindah dari pekerja/index.html, 10 Dis 2026).
 // Lion Crew (lioncrew/index.html) memuatkan fail yang sama; mod ditentukan oleh laluan URL.
-import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.08-1';
+import { panduanPasang, bannerPelayarDalaman } from '../pasang-lib.js?v=2026.12.31-2';
 bannerPelayarDalaman({nama: /\/lioncrew\//.test(location.pathname) ? 'Lion Crew' : /\/lionparol\//.test(location.pathname) ? 'Lion Parol' : 'Geng Lion'});
 import { firebaseConfig } from '../firebase-config.js?v=2026.12.08-1';
 import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
@@ -11,10 +11,10 @@ import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STA
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK, htmlNotisSetuju, htmlAkuan, htmlTerimaBaik, rekodAkuan } from '../safari-lib.js?v=2026.12.27-1';
-import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.27-1';
+import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.31-2';
 import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.27-1';
 import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.31-1';
-import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
+import { pasangSync } from '../sync-lib.js?v=2026.12.31-2';
 import { modulParol } from '../parol-lib.js?v=2026.12.13-1';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
 pasangCssIkon();

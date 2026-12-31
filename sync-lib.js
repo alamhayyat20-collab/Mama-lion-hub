@@ -31,7 +31,7 @@ const CSS = `
 .sync-btn.gagal{background:#7f1d1d;color:#fecaca}
 @keyframes syncPusing{to{transform:rotate(360deg)}}
 @keyframes syncDenyut{50%{box-shadow:0 0 0 6px #f59e0b44}}
-#syncToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 15px;border-radius:12px;
+#syncToast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 15px;border-radius:12px;
   font-size:14px;z-index:200;max-width:92%;text-align:center;box-shadow:0 6px 24px #0005;display:none;font-family:system-ui,Arial}
 `;
 

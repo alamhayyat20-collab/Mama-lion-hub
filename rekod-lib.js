@@ -48,7 +48,7 @@ export function ringkasSejarah(L){
 const CSS = `
 #rkLapis{position:fixed;inset:0;z-index:99990;background:#f4f1ea;overflow:auto;font-family:inherit;color:#1f2937;-webkit-overflow-scrolling:touch}
 #rkLapis *{box-sizing:border-box}
-#rkLapis .rk-bar{position:sticky;top:0;z-index:2;background:#1f1a14;color:#f3c34a;display:flex;align-items:center;gap:8px;padding:10px 12px}
+#rkLapis .rk-bar{position:sticky;top:0;z-index:2;background:#1f1a14;color:#f3c34a;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
 #rkLapis .rk-bar b{flex:1;font-size:17px}
 #rkLapis button{font:inherit;cursor:pointer;border:1px solid #d6cfbf;background:#fff;color:#1f2937;border-radius:9px;padding:8px 12px}
 #rkLapis .rk-bar button{background:#f3c34a;border:none;color:#1f1a14;font-weight:800}
@@ -76,7 +76,7 @@ const CSS = `
 #rkLapis .rk-v:first-child{border-top:none}
 #rkLapis .rk-th{width:64px;height:64px;border-radius:8px;background:#ddd center/cover;flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px}
 #rkKotak{position:fixed;inset:0;z-index:99995;background:#000e;display:flex;flex-direction:column}
-#rkKotak .rk-kb{display:flex;gap:8px;align-items:center;padding:10px;color:#fff}
+#rkKotak .rk-kb{display:flex;gap:8px;align-items:center;padding:10px;padding-top:max(10px,env(safe-area-inset-top));color:#fff}
 #rkKotak .rk-kb b{flex:1}
 #rkKotak button,#rkKotak a{font:inherit;background:#fff2;color:#fff;border:none;border-radius:9px;padding:8px 12px;text-decoration:none;cursor:pointer}
 #rkKotak .rk-kimg{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px}
