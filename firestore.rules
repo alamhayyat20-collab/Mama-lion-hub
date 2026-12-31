@@ -41,6 +41,10 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/akaun/mama-lion/hr_admin/$(request.auth.token.email.lower()))
         && get(/databases/$(database)/documents/akaun/mama-lion/hr_admin/$(request.auth.token.email.lower())).data.aktif != false;
     }
+    function terkunci(cawangan, t) {
+      let p = /databases/$(database)/documents/kakitangan/$(cawangan)/kunci_hari/$(t);
+      return exists(p) && get(p).data.get('buka', false) != true;
+    }
     match /akaun/mama-lion/hr_admin/{emel} {
       allow get: if request.auth != null && request.auth.token.email != null && request.auth.token.email.lower() == emel;
       allow read, write: if pemilikAkaun();
@@ -422,12 +426,67 @@ service cloud.firestore {
       allow read, write: if pemilikAkaun() || hrAdmin();
     }
     match /akaun/{cawangan}/hr/{id} {
-      allow read, write: if pemilikAkaun() || hrAdmin();
+      allow read, write: if pemilikAkaun();
+      allow read: if hrAdmin();
+      // 🗓 harian-{tarikh}: rekod gaji harian dicipta sekali; pembetulan oleh pemilik sahaja. OT / hari / elaun manual: bukan untuk hari terkunci.
+      allow create: if hrAdmin() && !hrKunci(request.resource.data);
+      allow update: if hrAdmin() && !id.matches('harian-.*') && !hrKunci(resource.data) && !hrKunci(request.resource.data);
+      allow delete: if hrAdmin() && !id.matches('harian-.*') && !hrKunci(resource.data);
+    }
+    function hrKunci(d) {
+      return d.get('jenis', '') in ['ot', 'hari', 'elaun', 'komisen'] && terkunci('mama-lion', d.tarikh);
+    }
+    // 🧑‍💼 Pengesahan kedatangan / hari bekerja Pengurusan — oleh Dato' / Datin sahaja (tidak menghalang tutup kaunter)
+    match /sah_pengurusan/{id} {
+      allow read: if pemilikAkaun() || hrAdmin();
+      allow write: if pemilikAkaun();
     }
 
     // Kakitangan: kehadiran, permohonan, roster (kaunter & Akaun urus semua)
-    match /kakitangan/{cawangan}/{document=**} {
-      allow read, write: if dalaman();
+    match /kakitangan/{cawangan}/{kol}/{id}/{baki=**} {
+      allow read: if dalaman();
+      allow write: if dalaman() && !(kol in ['kehadiran', 'pinda_jam', 'roster', 'permohonan', 'gaji_harian', 'kunci_hari', 'pelarasan']);
+    }
+    // 🔒 KUNCI HARIAN (arahan Dato' 31 Dis 2026): selepas kedua-dua kaunter ditutup, jam pekerja hari itu tidak boleh diubah
+    //    kecuali oleh pemilik (Dato' / Datin) di Pentadbiran. Punch selfie sebenar (masa server) masih diterima.
+    match /kakitangan/{cawangan}/kunci_hari/{t} {
+      allow read: if staffApp();
+      allow create: if dalaman() && request.resource.data.tarikh == t && request.resource.data.get('buka', false) != true;
+      allow update, delete: if pemilikAkaun();
+    }
+    match /kakitangan/{cawangan}/gaji_harian/{t} {
+      allow create, update: if dalaman() && (pemilikAkaun() || !terkunci(cawangan, t));
+      allow delete: if pemilikAkaun();
+    }
+    match /kakitangan/{cawangan}/kehadiran/{id} {
+      allow create: if dalaman() && (pemilikAkaun() || !terkunci(cawangan, request.resource.data.tarikh));
+      allow update, delete: if pemilikAkaun();
+    }
+    match /kakitangan/{cawangan}/pinda_jam/{id} {
+      allow create, update: if dalaman() && id == request.resource.data.tarikh + '__' + request.resource.data.stafId
+        && (pemilikAkaun() || !terkunci(cawangan, request.resource.data.tarikh));
+      allow delete: if pemilikAkaun();
+    }
+    match /kakitangan/{cawangan}/roster/{t} {
+      allow create, update: if dalaman() && (pemilikAkaun() || !terkunci(cawangan, t));
+      allow delete: if pemilikAkaun();
+    }
+    match /kakitangan/{cawangan}/permohonan/{id} {
+      allow create: if dalaman();
+      allow update, delete: if dalaman() && (pemilikAkaun() || !(resource.data.jenis == 'ot' && terkunci(cawangan, resource.data.tarikh)));
+    }
+    // ➕ Tambahan nilai gaji (RM) oleh pengurusan berkuasa — sebab wajib, bukan diri sendiri, maks RM200, sebelum hari dikunci
+    match /kakitangan/{cawangan}/pelarasan/{id} {
+      allow read: if staffApp();
+      allow create: if pelarasanSah() && (pemilikAkaun()
+        || (!terkunci(cawangan, request.resource.data.tarikh) && request.resource.data.amaun <= 200
+          && (dalaman() || (staffApp() && request.resource.data.olehId != request.resource.data.stafId && olehKuasa(cawangan, 'pindaJam')))));
+      allow update, delete: if pemilikAkaun();
+    }
+    function pelarasanSah() {
+      return request.resource.data.masa == request.time && request.resource.data.stafId is string && request.resource.data.tarikh is string
+        && request.resource.data.amaun is number && request.resource.data.amaun > 0
+        && request.resource.data.sebab is string && request.resource.data.sebab.size() >= 5;
     }
     // Apps Pekerja: punch in/out - masa mesti masa server
     match /kakitangan/{cawangan}/kehadiran/{id} {
@@ -448,6 +507,7 @@ service cloud.firestore {
       allow update: if staffApp()
         && resource.data.status == 'menunggu'
         && resource.data.jenis in ['ot', 'cuti', 'tukar']
+        && !(resource.data.jenis == 'ot' && (request.resource.data.olehId == resource.data.stafId || terkunci(cawangan, resource.data.tarikh)))   // bukan OT sendiri; bukan hari terkunci
         && request.resource.data.status in ['lulus', 'tolak']
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['status', 'diprosesOleh', 'diproses', 'jamLulus', 'catatanLulus', 'olehId', 'olehCaw'])
@@ -468,7 +528,7 @@ service cloud.firestore {
     }
     match /kakitangan/{cawangan}/roster/{id} {
       allow read: if staffApp();
-      allow create, update: if staffApp() && (olehKuasa(cawangan, 'roster') || olehKuasa(cawangan, 'lulus'));
+      allow create, update: if staffApp() && !terkunci(cawangan, id) && (olehKuasa(cawangan, 'roster') || olehKuasa(cawangan, 'lulus'));
     }
     // ⏱ Pindaan jam kerja oleh manager (kuasa pindaJam) — bukan jam sendiri, sebab wajib
     // 🏦 Bank-in tunai jualan (CDM): pekerja berkuasa 'bankin' rekod + gambar resit (status menunggu); Akaun (dalaman) sahkan / tolak
@@ -507,6 +567,7 @@ service cloud.firestore {
         && request.resource.data.sebab is string && request.resource.data.sebab.size() >= 5
         && request.resource.data.minit is int && request.resource.data.minit >= 0 && request.resource.data.minit <= 960
         && request.resource.data.masa == request.time
+        && !terkunci(cawangan, request.resource.data.tarikh)
         && olehKuasa(cawangan, 'pindaJam');
     }
     // Log tindakan pengelola (dibaca pemilik di Akaun)

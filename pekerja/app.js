@@ -618,6 +618,7 @@ const modulPG = modulPengurusan({store, fs:{collection, doc, query, where, onSna
   tanda, log: logTindakan});
 function bolehLulusPG(m){
   if(m.jenis === 'advance') return adaKuasa(saya,'advance') && m.stafId !== saya.id;
+  if(m.jenis === 'ot' && m.stafId === saya.id) return false;   // OT sendiri diluluskan orang lain
   return MOHON_BUKAN_WANG.includes(m.jenis) && (m.jenis === 'tukar' ? adaKuasa(saya,'roster') : adaKuasa(saya,'lulus'));
 }
 // 🔒 Sahkan tindakan dengan PIN sendiri (akaun Apps Pekerja dikongsi)

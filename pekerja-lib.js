@@ -191,6 +191,7 @@ export const adaKuasa = (st, k) => !!st?.kuasa?.[k];
 // 👔 Manager: satu butang di Akaun → tanda kuasa ini sekali gus (staf.manager = true)
 export const KUASA_MANAGER = ['hadir', 'lulus', 'roster', 'advance', 'pindaJam', 'chat'];
 export const HAD_ADVANCE_BULAN = 200;   // RM sebulan bagi setiap pekerja (kelulusan manager)
+export const HAD_TAMBAHAN = 200;        // ➕ RM maksimum setiap tambahan nilai gaji oleh pengurusan (Dato' / Datin tiada had)
 export const HARI_PINDA = 7;            // manager boleh pinda jam kerja untuk 7 hari terakhir
 // ⏱ Pindaan jam kerja: kakitangan/{c}/pinda_jam/{tarikh}__{stafId} = {stafId, tarikh, bulan, minitAsal, minit, sebab, oleh, olehId, masa}
 export const idPinda = (tarikh, stafId) => `${tarikh}__${stafId}`;
@@ -281,7 +282,7 @@ export function otAutomatik(tarikh, k, syif, pinda = null){   // k = jamKerja(re
 // Tiada RM di sini (kaunter tidak melihat kadar gaji). Nilai RM dikira & disimpan oleh Pentadbiran.
 // semasa: true = pekerja masih bekerja ketika kaunter ditutup; jam muktamad selepas 12 malam.
 export function jamHarian({tarikh, staf = [], kehadiran = [], pinda = [], syifStaf = {}, tetapan = null}){
-  return staf.map(s => {
+  return staf.filter(s => s.jenisPekerja !== 'pengurusan').map(s => {   // Pengurusan disahkan berasingan oleh Dato' / Datin
     const l = kehadiran.filter(r => r.stafId === s.id && r.tarikh === tarikh); if(!l.length) return null;
     const buka = jamKerja(l), k = jamKerja(l, {semasa: true}), pd = pinda.find(p => p.stafId === s.id && p.tarikh === tarikh) || null, syif = syifDari(tetapan, syifStaf[s.id] || '');
     const minit = Math.round(pd ? Number(pd.minit) || 0 : k.minit), ot = buka.masihMasuk && !pd ? 0 : otAutomatik(tarikh, buka, syif, pd);
@@ -321,7 +322,7 @@ export function modulPengurusan(ctx){
   const {store, fs, esc, RM} = ctx;
   const C = n => fs.collection(store, 'kakitangan', ctx.cawangan(), n);
   let unsub = [], unsubTarikh = null, unsubMinggu = null, unsubBulan = [];
-  const st = {staf:[], tetapan:{}, menunggu:[], mohonBulan:[], hadir:[], hadirBulan:[], roster:{}, rosterBulan:{}, sedia:{}, pinda:{}, pindaBulan:{}, pindaBuka:null, tarikh: hariIni(), minggu: isninMinggu(hariIni()), bulan: hariIni().slice(0,7), ralat:''};
+  const st = {staf:[], tetapan:{}, menunggu:[], mohonBulan:[], hadir:[], hadirBulan:[], roster:{}, rosterBulan:{}, sedia:{}, kunci:null, kunciBulan:{}, tambah:[], tambahBulan:[], pinda:{}, pindaBulan:{}, pindaBuka:null, tarikh: hariIni(), minggu: isninMinggu(hariIni()), bulan: hariIni().slice(0,7), ralat:''};
   const gambar = {};
   const err = e => { console.error(e); st.ralat = e.code === 'permission-denied' ? 'Firebase menolak akses data kakitangan — Firestore Rules perlu dikemas kini (blok "kakitangan").' : 'Ralat: ' + (e.message || e); ctx.refresh(); };
   const stop = () => { [...unsub, unsubTarikh, unsubMinggu, ...unsubBulan].forEach(f => f && f()); unsub = []; unsubTarikh = unsubMinggu = null; unsubBulan = []; };
@@ -341,7 +342,10 @@ export function modulPengurusan(ctx){
     if(unsubTarikh) unsubTarikh();
     const u1 = fs.onSnapshot(fs.query(C('kehadiran'), fs.where('tarikh','==',st.tarikh)), s => { st.hadir = s.docs.map(d => ({id:d.id, ...d.data()})); ctx.refresh(); }, err);
     const u2 = fs.onSnapshot(fs.query(C('pinda_jam'), fs.where('tarikh','==',st.tarikh)), s => { st.pinda = Object.fromEntries(s.docs.map(d => [d.data().stafId, d.data()])); ctx.refresh(); }, e => console.warn('pinda_jam', e));
-    unsubTarikh = () => { u1(); u2(); };
+    st.kunci = null; st.tambah = [];
+    const u3 = fs.onSnapshot(fs.doc(C('kunci_hari'), st.tarikh), s => { st.kunci = s.exists() ? s.data() : null; ctx.refresh(); }, e => console.warn('kunci_hari', e));   // 🔒 hari dikunci selepas kedua-dua kaunter ditutup
+    const u4 = fs.onSnapshot(fs.query(C('pelarasan'), fs.where('tarikh','==',st.tarikh)), s => { st.tambah = s.docs.map(d => ({id: d.id, ...d.data()})); ctx.refresh(); }, e => console.warn('pelarasan', e));
+    unsubTarikh = () => { u1(); u2(); u3(); u4(); };
   }
   function langganMinggu(){
     if(unsubMinggu) unsubMinggu();
@@ -351,7 +355,9 @@ export function modulPengurusan(ctx){
   function langganBulan(){
     unsubBulan.forEach(f => f && f()); unsubBulan = []; st.sedia = {};
     unsubBulan.push(fs.onSnapshot(fs.query(C('permohonan'), fs.where('bulan','==',st.bulan)), s => { st.sedia.mohon = true; st.mohonBulan = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => masaMs(b) - masaMs(a)); ctx.refresh(); }, err));
-    if(ctx.kehadiranBulan){ st.rosterBulan = {};
+    if(ctx.kehadiranBulan){ st.rosterBulan = {}; st.kunciBulan = {}; st.tambahBulan = [];
+      unsubBulan.push(fs.onSnapshot(fs.query(C('kunci_hari'), fs.where('bulan','==',st.bulan)), s => { st.sedia.kunci = true; st.kunciBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, e => console.warn('kunci_hari', e)));
+      unsubBulan.push(fs.onSnapshot(fs.query(C('pelarasan'), fs.where('bulan','==',st.bulan)), s => { st.sedia.tambah = true; st.tambahBulan = s.docs.map(d => ({id: d.id, ...d.data()})); ctx.refresh(); }, e => console.warn('pelarasan', e)));
       unsubBulan.push(fs.onSnapshot(fs.query(C('roster'), fs.where('bulan','==',st.bulan)), s => { st.sedia.roster = true; st.rosterBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, err));   // syif sebulan penuh: OT automatik & lewat
       unsubBulan.push(fs.onSnapshot(fs.query(C('kehadiran'), fs.where('bulan','==',st.bulan)), s => { st.sedia.hadir = true; st.hadirBulan = s.docs.map(d => ({id:d.id, ...d.data()})); ctx.refresh(); }, err));
       unsubBulan.push(fs.onSnapshot(fs.query(C('pinda_jam'), fs.where('bulan','==',st.bulan)), s => { st.sedia.pinda = true; st.pindaBulan = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ctx.refresh(); }, e => console.warn('pinda_jam', e))); }
@@ -377,7 +383,8 @@ export function modulPengurusan(ctx){
       const lw = minitLewat(k.masuk, t, syifDari(st.tetapan, syifStaf(t, id))); if(lw > 5){ lewatKali++; lewatMinit += lw; harian[harian.length - 1].lewat = lw; }
     }
     const pindaan = Object.values(st.pindaBulan).filter(p => p.stafId === id);
-    return {pindaan, advance: j('advance').reduce((t,m) => t + (Number(m.amaunLulus ?? m.amaun)||0), 0), claim: j('claim').reduce((t,m) => t + (Number(m.amaunLulus ?? m.amaun)||0), 0),
+    const tambahL = st.tambahBulan.filter(x => x.stafId === id && !x.batal);   // ➕ tambahan nilai gaji oleh pengurusan (sebab direkod)
+    return {pindaan, tambahL, tambahan: Math.round(tambahL.reduce((t, x) => t + (Number(x.amaun) || 0), 0) * 100) / 100, advance: j('advance').reduce((t,m) => t + (Number(m.amaunLulus ?? m.amaun)||0), 0), claim: j('claim').reduce((t,m) => t + (Number(m.amaunLulus ?? m.amaun)||0), 0),
       otJam: j('ot').reduce((t,m) => t + (Number(m.jamLulus ?? m.jam)||0), 0), hariHadir: Object.keys(hari).length, minit, minitBayar, hariMinit, hariOT, harian: harian.sort((a, b) => a.tarikh.localeCompare(b.tarikh)), ikutCaw, lewatKali, lewatMinit, permohonan: lulus};
   }
 
@@ -385,6 +392,8 @@ export function modulPengurusan(ctx){
   const tabMod = (mod, mods) => `<div class="km-sub">${mods.map(m => `<button class="${m===mod?'km-on':''}" data-km-mod="${m}">${m}${m==='Permohonan' && st.menunggu.length ? ` <span class="km-badge">${st.menunggu.length}</span>` : ''}</button>`).join('')}</div>`;
   const ralatHtml = () => st.ralat ? `<div class="km-notice km-bad">⚠ ${esc(st.ralat)}</div>` : '';
 
+  const dikunci = () => !!st.kunci && !st.kunci.buka;
+  const bolehUbahHari = () => !dikunci() || !!ctx.pemilik?.();   // selepas dikunci: Dato' / Datin sahaja
   function viewKehadiran(){
     const aktif = st.staf.filter(s => s.aktif !== false);
     const ikut = {}; st.hadir.forEach(r => (ikut[r.stafId] ||= []).push(r));
@@ -393,8 +402,8 @@ export function modulPengurusan(ctx){
     const baris = ids.map(id => {
       const s = st.staf.find(x => x.id === id) || {nama:'(staf dipadam)'}, l = ikut[id] || [], k = jamKerja(l);
       const kod = syifStaf(st.tarikh, id), sy = syifDari(st.tetapan, kod);
-      const lw = minitLewat(k.masuk, st.tarikh, sy), pd = st.pinda[id], bolehP = !!ctx.bolehPinda?.(id, st.tarikh) && (l.length || pd);   // boleh pinda pada hari sama (balik awal) — tiada lagi punch out manual
-      if(!l.length && !pd && (!kod || ['OFF','CUTI'].includes(kod))) return null;
+      const lw = minitLewat(k.masuk, st.tarikh, sy), pd = st.pinda[id], bolehP = !!ctx.bolehPinda?.(id, st.tarikh) && bolehUbahHari() && (l.length || pd), tb = st.tambah.filter(x => x.stafId === id);   // boleh pinda pada hari sama (balik awal) — tiada lagi punch out manual
+      if(!l.length && !pd && !tb.length && (!kod || ['OFF','CUTI'].includes(kod))) return null;
       return `<div class="km-row"><div class="km-nm"><b>${esc(s.idStaf||'')} ${esc(s.nama)}</b>
         <small>${sy ? `${esc(sy.nama)}${sy.mula ? ` ${sy.mula}–${sy.tamat}` : ''}` : 'Tiada syif'}${tempatStaf(st.roster[st.tarikh], id) ? ' @ ' + esc(labelTempat(st.tetapan, tempatStaf(st.roster[st.tarikh], id))) : ''}</small>
         ${l.length ? '' : (sy?.mula ? '<span class="km-tag km-bad">Belum / tidak hadir</span>' : '')}
@@ -404,13 +413,15 @@ export function modulPengurusan(ctx){
         ${k.keluar?.auto ? '<span class="km-tag">🕛 Keluar automatik 12:00 malam</span>' : ''}
         ${l.length && !pd ? `<small>Jam kerja: <b>${fMinit(k.minit + (st.tarikh === hariIni() ? k.berjalan : 0))}</b>${k.masihMasuk && st.tarikh === hariIni() ? ' (termasuk sesi sedang berjalan)' : ''}</small>` : ''}
         ${pd ? `<small>Jam kerja: <b>${fMinit(pd.minit)}</b> <span class="km-tag km-warn">⏱ dipinda</span> asal ${fMinit(pd.minitAsal)} · oleh ${esc(pd.oleh || '')}<br>Sebab: ${esc(pd.sebab || '')}</small>` : ''}
-        ${bolehP ? (st.pindaBuka?.id === id ? borangPinda(id, k, pd) : `<button class="km-btn" data-km-pinda="${id}" style="margin-top:4px">⏱ Pinda jam</button>`) : ''}</div>
+        ${bolehP ? (st.pindaBuka?.id === id ? borangPinda(id, k, pd) : `<button class="km-btn" data-km-pinda="${id}" style="margin-top:4px">⏱ Pinda jam</button> <button class="km-btn" data-km-tambah="${id}" style="margin-top:4px">➕ Tambah nilai gaji</button>`) : ''}
+        ${tb.map(x => `<small${x.batal ? ' style="text-decoration:line-through"' : ''}>➕ <b>${RM(x.amaun)}</b> — ${esc(x.sebab)} · oleh ${esc(x.oleh || '')}${!x.batal && ctx.pemilik?.() ? ` <button class="km-btn" data-km-tbatal="${x.id}">Batal</button>` : ''}</small>`).join('')}</div>
         <div class="km-pics">${k.rekod.map(r => { const jr = r.jarak ?? jarakMeter(r.gps, kedai); const luar = kedai && jr != null && jr > (Number(st.tetapan.radius)||200);
           return `<div class="km-pic"><img data-km-img="${r.id}" alt=""><span class="km-tag ${r.jenis==='masuk'?'km-ok':''}">${r.jenis==='masuk'?'MASUK':'KELUAR'} ${fJam(masaMs(r))}</span>
           <small>${r.stesenNama ? `${esc((CAW.find(c => c.id === r.cawangan)?.kod || '') + ' · ' + r.stesenNama)}${r.bukanJadual ? ' <b class="km-merah">bukan jadual</b>' : ''}<br>` : r.bebas ? 'Punch bebas<br>' : ''}${r.gps ? `📍${jr != null ? jr + 'm' : 'GPS'}${luar && !r.stesenNama ? ' <b class="km-merah">LUAR</b>' : ''}` : '📍 tiada GPS'}${r.perantiId ? '<br>' + tagPeranti(r, petaP).slice(3) : ''}</small></div>`; }).join('')}</div></div>`;
     }).filter(Boolean);
     return `<div class="km-card"><div class="km-between"><h3>🕘 Kehadiran</h3><input type="date" data-km-tarikh value="${st.tarikh}"></div>
       ${!kedai ? '<div class="km-notice">Lokasi kedai belum ditetapkan — jarak GPS tidak dapat disemak (Akaun → Pekerja → Tetapan Pekerja).</div>' : ''}
+      ${dikunci() ? `<div class="km-notice">🔒 Kaunter sudah ditutup — rekod hari ini dikunci. ${ctx.pemilik?.() ? 'Pembetulan anda direkod dengan sebab.' : "Pembetulan hanya oleh Dato' / Datin di Pentadbiran."}</div>` : ''}
       ${baris.join('') || '<p class="km-muted">Tiada rekod / roster untuk tarikh ini.</p>'}</div>`;
   }
 
@@ -431,15 +442,33 @@ export function modulPengurusan(ctx){
     if(jam < 0 || jam > 16 || mn < 0 || mn > 59) return ctx.toast('Jam / minit tidak sah');
     if(sebab.length < 5) return ctx.toast('Sila tulis sebab pindaan');
     if(!ctx.bolehPinda?.(id, st.tarikh)) return ctx.toast('Anda tiada kuasa meminda jam ini');
+    if(!bolehUbahHari()) return ctx.toast("🔒 Hari ini sudah dikunci — pembetulan oleh Dato' / Datin sahaja");
     const l = st.hadir.filter(r => r.stafId === id), pd = st.pinda[id], asal = pd ? pd.minitAsal : minitPunch(jamKerja(l), st.tarikh);
     if(minit === (pd ? pd.minit : asal)) return ctx.toast('Tiada perubahan');
     if(ctx.sahkanPin && !(await ctx.sahkanPin(`Pinda jam ${namaStaf(id)}: ${fMinit(asal)} → ${fMinit(minit)}`))) return;
     try{
       await fs.setDoc(fs.doc(C('pinda_jam'), idPinda(st.tarikh, id)), {stafId: id, tarikh: st.tarikh, bulan: st.tarikh.slice(0,7), minitAsal: asal, minit, sebab,
+        sejarah: [...(pd?.sejarah || []), ...(pd ? [{minit: pd.minit, sebab: pd.sebab || '', oleh: pd.oleh || '', masa: masaMs(pd)}] : [])].slice(-20), selepasKunci: dikunci(),
         arah: minit < asal ? 'kurang' : 'tambah', oleh: ctx.pengguna(), masa: fs.serverTimestamp(), ...(ctx.tanda ? ctx.tanda() : {olehId: 'akaun'})});
       if(ctx.log) ctx.log('Pinda jam kerja', `${namaStaf(id)} · ${st.tarikh} · ${fMinit(asal)} → ${fMinit(minit)} · ${sebab}`);
       st.pindaBuka = null; ctx.toast('✅ Jam kerja dipinda & direkod'); ctx.refresh();
     }catch(e){ err(e); }
+  }
+
+  // ➕ Tambahan nilai gaji (RM) — sebab wajib, PIN (Geng Lion), bukan diri sendiri; had RM200 kecuali Dato' / Datin
+  async function tambahNilai(id){
+    if(!ctx.bolehPinda?.(id, st.tarikh) || !bolehUbahHari()) return ctx.toast('Anda tiada kuasa mengubah rekod hari ini');
+    const a = prompt(`Tambahan nilai gaji (RM) untuk ${namaStaf(id)} pada ${fTarikhPendek(st.tarikh)}:`, ''); if(a === null) return;
+    const amaun = Math.round((parseFloat(a) || 0) * 100) / 100; if(!(amaun > 0)) return ctx.toast('Amaun tidak sah');
+    if(amaun > HAD_TAMBAHAN && !ctx.pemilik?.()) return ctx.toast(`Maksimum RM${HAD_TAMBAHAN} setiap tambahan — lebih daripada itu oleh Dato' / Datin`);
+    const sebab = (prompt('Sebab tambahan (wajib):', '') || '').trim(); if(sebab.length < 5) return ctx.toast('Sila tulis sebab (sekurang-kurangnya 5 aksara)');
+    if(ctx.sahkanPin && !(await ctx.sahkanPin(`Tambah ${RM(amaun)} — ${namaStaf(id)}`))) return;
+    try{ await fs.setDoc(fs.doc(C('pelarasan')), {stafId: id, tarikh: st.tarikh, bulan: st.tarikh.slice(0,7), amaun, sebab: sebab.slice(0, 300), oleh: ctx.pengguna(), selepasKunci: dikunci(), masa: fs.serverTimestamp(), ...(ctx.tanda ? ctx.tanda() : {olehId: 'akaun'})});
+      if(ctx.log) ctx.log('Tambah nilai gaji', `${namaStaf(id)} · ${st.tarikh} · ${RM(amaun)} · ${sebab}`); ctx.toast('✅ Tambahan direkod'); }catch(e){ err(e); }
+  }
+  async function batalTambah(id){
+    const s = (prompt('Sebab dibatalkan (wajib):', '') || '').trim(); if(s.length < 5) return ctx.toast('Sila tulis sebab');
+    try{ await fs.updateDoc(fs.doc(C('pelarasan'), id), {batal: true, batalSebab: s, batalOleh: ctx.pengguna(), batalMasa: Date.now()}); ctx.toast('Tambahan dibatalkan'); }catch(e){ err(e); }
   }
 
   function kadMohon(m, bolehLulus){
@@ -540,6 +569,7 @@ export function modulPengurusan(ctx){
     const m = st.menunggu.find(x => x.id === id); if(!m) return;
     if(JENIS_PJ[m.jenis]) return ctx.toast('Lulus di Akaun → 🧳 Pendahuluan perjalanan');
     if(ctx.bolehLulus && !ctx.bolehLulus(m)) return ctx.toast('Anda tiada kuasa meluluskan permohonan ini');
+    if(m.jenis === 'ot' && !ctx.pemilik?.()){ const k = await fs.getDoc(fs.doc(C('kunci_hari'), m.tarikh)).catch(() => null); if(k?.exists() && !k.data().buka) return ctx.toast("🔒 Hari itu sudah dikunci — OT hanya boleh diproses oleh Dato' / Datin"); }
     const d = {status: lulus ? 'lulus' : 'tolak', diprosesOleh: ctx.pengguna(), diproses: fs.serverTimestamp(), ...(ctx.tanda ? ctx.tanda() : {})};
     const pinOk = async () => !ctx.sahkanPin || await ctx.sahkanPin(`${lulus ? 'Lulus' : 'Tolak'} ${JENIS_MOHON[m.jenis]?.label || m.jenis} — ${namaStaf(m.stafId)}${d.amaunLulus ? ' · RM' + d.amaunLulus : ''}`);
     if(lulus && (m.jenis === 'cuti' || m.jenis === 'tukar')){
@@ -593,6 +623,8 @@ export function modulPengurusan(ctx){
     document.querySelectorAll('[data-km-lulus]').forEach(b => b.onclick = () => proses(b.dataset.kmLulus, true));
     document.querySelectorAll('[data-km-tolak]').forEach(b => b.onclick = () => proses(b.dataset.kmTolak, false));
     document.querySelectorAll('[data-km-pinda]').forEach(b => b.onclick = () => { st.pindaBuka = {id: b.dataset.kmPinda}; ctx.refresh(); });
+    document.querySelectorAll('[data-km-tambah]').forEach(b => b.onclick = () => tambahNilai(b.dataset.kmTambah));
+    document.querySelectorAll('[data-km-tbatal]').forEach(b => b.onclick = () => batalTambah(b.dataset.kmTbatal));
     const kpS = document.querySelector('[data-kp-sebab]'); if(kpS){ kpS.oninput = () => { if(st.pindaBuka) st.pindaBuka.sebab = kpS.value; };
       const sm = () => { if(st.pindaBuka) st.pindaBuka.minit = (parseInt(document.querySelector('[data-kp-jam]').value) || 0) * 60 + (parseInt(document.querySelector('[data-kp-min]').value) || 0); };
       document.querySelector('[data-kp-jam]').oninput = sm; document.querySelector('[data-kp-min]').oninput = sm; }

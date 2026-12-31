@@ -1027,12 +1027,12 @@ function ringkasanTempoh(mingguan){
 
 // ---------- Tutup Kaunter (Daily Sales Report) ----------
 document.head.insertAdjacentHTML('beforeend', `<style>${CSS_TUTUP}</style>`);
-let tutupBulan = [], tutupBuka = null;
+let tutupBulan = [], tutupBuka = null, tutupBulanSiap = '';
 function bukaLaporanTutup(c, t){ tab = 'Laporan Harian'; tutupBuka = {c, t}; MTA.st.c = null; MTA.mula(t); renderShell(); window.scrollTo(0,0); }
 let jualanHarianOrder = {};   // {cawangan: {tarikh: {kereta, jumlah, tunai, qr, kad, tf}}} — terus dari order kaunter
 async function muatTutupBulan(){
   try{ const l = []; for(const c of CAW) l.push(...(await senaraiTutup({collection, doc, query, where, getDocs}, store, c.id, bulan)).map(x => ({...x, cawangan: x.cawangan || c.id})));
-    tutupBulan = l; if(['Laporan Harian','Pekerja',TAB_BK].includes(tab)) refresh(); }catch(e){ console.warn('tutup', e); }
+    tutupBulan = l; tutupBulanSiap = bulan; jadualRekodHarian(); if(['Laporan Harian','Pekerja',TAB_BK].includes(tab)) refresh(); }catch(e){ console.warn('tutup', e); }
   try{ for(const c of CAW){ const s = await getDocs(query(collection(store, 'lionsafari', c.id, 'order'), where('bulanBayar', '==', bulan)));
       const m = {}; s.docs.map(d => d.data()).filter(o => o.status !== 'Batal' && o.bayar).forEach(o => { const x = m[o.tarikhBayar] = m[o.tarikhBayar] || {kereta:0, jumlah:0, tunai:0, qr:0, kad:0, tf:0};
         const j = Number(o.jumlah) || 0, k = o.bayar.kaedah; x.kereta++; x.jumlah += j; if(k === 'Tunai') x.tunai += j; else if(k === 'QR / eWallet') x.qr += j; else if(k === 'Kad') x.kad += j; else x.tf += j; });
@@ -2901,7 +2901,7 @@ const pekerjaCol = () => collection(store, 'akaun', PUSAT, 'pekerja');
 const hrCol = () => collection(store, 'akaun', PUSAT, 'hr');
 const modulPK = modulPengurusan({store, fs:{collection, doc, query, where, onSnapshot, getDoc, getDocs, setDoc, updateDoc, serverTimestamp},
   cawangan: () => PUSAT, pengguna: () => nama, esc, RM, toast, refresh: () => { jadualRekodHarian(); refresh(); }, kehadiranBulan: true,
-  bolehPinda: () => true,   // pemilik: pinda jam bila-bila tarikh (sebab wajib, direkod)
+  bolehPinda: () => true, pemilik: () => isOwner,   // pemilik: pinda jam bila-bila tarikh (sebab wajib, direkod)
   semakPotongan: (stafId, n) => amaranPotonganAdvance(stafId, n)});
 // ⚠ Had potongan 50% (14 Dis 2026): semasa lulus advance, banding jumlah potongan bukan statutori dengan gaji kasar terkumpul bulan ini
 function amaranPotonganAdvance(stafId, n){
@@ -2982,13 +2982,14 @@ function langganHRBulan(){
   if(unsubPenyata) unsubPenyata();
   penyata = [];
   unsubPenyata = onSnapshot(query(gajiCol(), where('bulan','==',bulan)), s => { penyata = s.docs.map(d => ({id:d.id, ...d.data()})); penyataSiap = true; jadualRekodHarian(); refresh(); }, e => console.warn('penyata gaji', e));
-  tetapanOBBSiap = hrBulanSiap = rekodHarianSiap = penyataSiap = false; jamTutup = {}; rekodHarian = {};
+  tetapanOBBSiap = hrBulanSiap = rekodHarianSiap = penyataSiap = dapurSiap = false; sahPgr = {}; sahPgrSiap = false; jamTutup = {}; rekodHarian = {};
   unsubDapur.forEach(f => f()); dapurBulan = []; dapurSahL = []; gajiSahL = [];
-  unsubDapur = [onSnapshot(query(collection(store, 'dapur'), where('bulan','==',bulan)), s => { dapurBulan = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => String(b.tarikh).localeCompare(String(a.tarikh))); refresh(); }, e => console.warn('dapur', e)),
+  unsubDapur = [onSnapshot(query(collection(store, 'dapur'), where('bulan','==',bulan)), s => { dapurSiap = true; dapurBulan = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => String(b.tarikh).localeCompare(String(a.tarikh))); refresh(); }, e => console.warn('dapur', e)),
     onSnapshot(query(collection(store, 'dapur_sah'), where('bulan','==',bulan)), s => { dapurSahL = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, () => {}),
     onSnapshot(query(collection(store, 'gaji_sah'), where('bulan','==',bulan)), s => { gajiSahL = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, () => {}),
     onSnapshot(doc(store, 'akaun', PUSAT, 'hr', 'tetapan-obb'), s => { tetapanOBB = s.exists() ? s.data() : {}; tetapanOBBSiap = true; jadualRekodHarian(); refresh(); }, () => {}),
     onSnapshot(query(collection(store, 'kakitangan', PUSAT, 'gaji_harian'), where('bulan','==',bulan)), s => { jamTutup = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); jadualRekodHarian(); refresh(); }, e => console.warn('gaji_harian', e)),
+    onSnapshot(query(collection(store, 'sah_pengurusan'), where('bulan','==',bulan)), s => { sahPgrSiap = true; sahPgr = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); refresh(); }, e => console.warn('sah pengurusan', e)),
     onSnapshot(query(hrCol(), where('bulanGaji','==',bulan)), s => { rekodHarian = Object.fromEntries(s.docs.map(d => [d.data().tarikh, d.data()])); rekodHarianSiap = true; jadualRekodHarian(); refresh(); }, e => console.warn('rekod harian', e)),
     ...['KWSP', 'PERKESO', 'LHDN'].map(a => onSnapshot(doc(colFor(PUSAT), `caruman-${bulan}-${a}`), s => { if(s.exists()) carumanBayar[a] = {id: s.id, ...s.data()}; else delete carumanBayar[a]; refresh(); }, () => {}))];
   carumanBayar = {};
@@ -3042,13 +3043,15 @@ function amaranKontrak(i){
   return bil.length ? `<br><span class="tag warn">⚠ ${esc(bil.join(' · '))}</span>` : '';
 }
 // 💵 Kontrak OBB mulai MULA_OBB_JAM: jam bekerja × (gaji sebulan ÷ 30 ÷ 8), dari tarikh mula hingga tarikh bebas sahaja.
+// Hari terakhir bekerja: tarikh bebas (OBB) atau tarikh berhenti — yang lebih awal
+const tarikhAkhirPk = info => [jenisPekerja(info) === 'obb' ? info.obbTamat : '', info.tarikhBerhenti].filter(Boolean).sort()[0] || '';
 // Gaji: tetap = jam bekerja × (pokok ÷ 30 ÷ 8); part-time = jam × kadar sejam; pengurusan = bulanan + elaun, tiada OT
 function kiraGaji(p){
   const r = hrBulan.filter(h => h.stafId === p.id), j = k => sum(r.filter(h => h.jenis === k), h => h.amaun);
   const info = p.info, jenis = jenisPekerja(info), harian = jenis === 'harian', kontrak = jenis === 'obb';
   const pk = modulPK.ringkasStaf(p.id);                       // dari Apps Pekerja (diluluskan) & punch in/out
   // 🏛 Kontrak OBB: hari dari punch (≥ jamPenuh = 1 hari, kurang = ½), hanya dari tarikh mula hingga tarikh bebas
-  const hk = kontrak ? hariKontrak(pk.hariMinit || {}, {jamPenuh: Number(info.jamPenuh) || 4, mula: info.tarikhMula || '', tamat: info.obbTamat || '', prorata: prorataOBB(), jamSehari: Number(tetapanOBB.jamSehari) || 8}) : null;
+  const hk = kontrak ? hariKontrak(pk.hariMinit || {}, {jamPenuh: Number(info.jamPenuh) || 4, mula: info.tarikhMula || '', tamat: tarikhAkhirPk(info), prorata: prorataOBB(), jamSehari: Number(tetapanOBB.jamSehari) || 8}) : null;
   const hari = kontrak ? hk.hari : sum(r.filter(h => h.jenis === 'hari'), h => h.hari);
   const ikutJam = kontrak && obbJam(), kadar = ikutJam ? kadarSejamTepat(gajiOBB(info)) : jenis === 'tetap' ? kadarSejamTepat(info.gajiBulanan) : jenis === 'parttime' ? (Number(info.kadarJam)||0) : kontrak ? Math.round((Number(info.kadarHarian)||0) / 8 * 100) / 100 : 0;
   const minitGaji = ikutJam ? sum(hk.butiran, x => minitDibayar(x.minit - (pk.hariOT?.[x.tarikh] || 0))) : (pk.minitBayar || 0), jamBayar = Math.round(minitGaji / 60 * 100) / 100;
@@ -3064,11 +3067,11 @@ function kiraGaji(p){
   const moOrder = orderBulan.filter(o => o.mo?.id === p.id && o.status === 'Selesai');
   const komisenMO = Math.round(moOrder.reduce((t,o) => t + (Number(o.komisen)||0), 0) * 100) / 100;
   const ot = (tiadaOT ? 0 : j('ot')) + otApps, elaun = j('elaun') + (jenis === 'pengurusan' ? (Number(info.elaunTetap)||0) : 0), komisen = j('komisen') + komisenMO, potongan = j('potongan'), advance = j('advance') + pk.advance, claim = pk.claim;
-  const kasar = asas + ot + elaun + komisen + claim;
+  const kasar = asas + ot + elaun + komisen + claim + (pk.tambahan || 0);
   const dl = dibayarAwal(tutupBulan)[p.id], laci = dl ? Math.round((dl.komisen + dl.pt) * 100) / 100 : 0;
   const dapurL = dapurBulan.filter(d => (d.peserta || []).includes(p.id)), dapur = r2(dapurL.reduce((t, d) => t + bahagianDapur(d), 0));
   const dapurSah = dapurL.filter(d => dapurSahL.some(x => x.id === idDapurSah(d.id, p.id) && x.status === 'sah')).length;
-  return {r, harian, kontrak, ikutJam, hk, bebasBulanIni: kontrak && !!info.obbTamat && info.obbTamat.slice(0, 7) === bulan, jenis, kadar, kadarOT: kadarOTk, jamBayar, hari, asas, ot, otJam: tiadaOT ? 0 : r2(sum(r.filter(h => h.jenis === 'ot'), h => h.jam) + pk.otJam + otAutoJam), otAutoL, otAutoJam: r2(otAutoJam), elaun, komisen, komisenMO, orderMO: moOrder.length, claim, potongan, advance, kasar, laci, laciButiran: dl?.butiran || [], bersih: kasar - potongan - advance - laci - dapur, dapur, dapurL, dapurSah, potonganJ: potongan + dapur, pcPotong: peratusPotongan(potongan + dapur + advance, kasar), pk};
+  return {r, harian, kontrak, ikutJam, hk, bebasBulanIni: tarikhAkhirPk(info).slice(0, 7) === bulan, tambahan: pk.tambahan || 0, jenis, kadar, kadarOT: kadarOTk, jamBayar, hari, asas, ot, otJam: tiadaOT ? 0 : r2(sum(r.filter(h => h.jenis === 'ot'), h => h.jam) + pk.otJam + otAutoJam), otAutoL, otAutoJam: r2(otAutoJam), elaun, komisen, komisenMO, orderMO: moOrder.length, claim, potongan, advance, kasar, laci, laciButiran: dl?.butiran || [], bersih: kasar - potongan - advance - laci - dapur, dapur, dapurL, dapurSah, potonganJ: potongan + dapur, pcPotong: peratusPotongan(potongan + dapur + advance, kasar), pk};
 }
 
 const HR_TIADA = [];   // Admin Gaji: semua fungsi Pekerja (kecuali lulus penyata gaji — pemilik sahaja)
@@ -3085,14 +3088,15 @@ function viewPekerja(){
     if(!mdaMula){ mdaMula = true; MDA.mula(); }
     return sub + MDA.html();
   }
+  semakAkhirLama();
   if(pkMod === 'Fail Pekerja') return sub + err + viewFailPekerja();
   if(pkMod === 'Rekod Gaji Harian') return sub + err + viewGajiHarian();
-  if(pkMod === 'Penyata Gaji') return sub + err + viewPenyata();
+  if(pkMod === 'Penyata Gaji') return sub + err + notisAkhir() + viewPenyata();
   if(pkMod === 'Tabung Dapur') return sub + err + viewDapur();
   if(pkMod === 'Kadar Komisen') return sub + err + viewKomisen();
   if(pkMod === 'Info Pekerja') return sub + err + viewInfoPK();
   if(pkMod === 'Log Pengelola') return sub + err + viewLogPK();
-  if(pkMod === 'Senarai') return sub + err + `<div class="card"><div class="section-title"><h3>👥 Staf ${NAMA_STAF}</h3><span class="muted">${list.filter(p=>p.aktif!==false).length} aktif</span></div>
+  if(pkMod === 'Senarai') return sub + err + notisAkhir() + `<div class="card"><div class="section-title"><h3>👥 Staf ${NAMA_STAF}</h3><span class="muted">${list.filter(p=>p.aktif!==false).length} aktif</span></div>
     <p class="muted" style="margin-top:0">Semua pekerja satu kumpulan, tanpa tanda cawangan: ID & PIN yang sama untuk semua kaunter dan Apps Pekerja. Maklumat gaji hanya boleh dilihat oleh pemilik & Admin Gaji.</p><div id="gabungBox"></div>
     ${list.length ? KUMP_PK.map(([kj, kl]) => { const L = list.filter(p => (KUMP_PK.some(x => x[0] === jenisPekerja(p.info)) ? jenisPekerja(p.info) : 'lain') === kj); return L.length ? `<h4 style="margin:14px 0 6px">${kl} <span class="muted">(${L.filter(p => p.aktif !== false).length} aktif)</span></h4>` + L.map(p => { const g = kiraGaji(p); return `<div class="pk ${p.aktif===false?'off':''}">${avatar(fotoStaf[p.id], p.nama, 44)}<div style="flex:1"><b>${esc(p.idStaf||'— tiada ID')}</b> · ${esc(p.nama)} <span class="tag">${esc(p.peranan)}</span>${p.manager ? ' <span class="tag ok">👔 Manager</span>' : ''}${tagJenis(p.info)}${p.punchBebas ? ' <span class="tag" title="Punch selfie lokasi semasa, tanpa stesen">📍 Punch bebas</span>' : ''}${ikonKuasa(p)?` <span class="tag" style="background:#fef3c7" title="${esc([p.mo?'MO':'', ...KUASA.filter(x => adaKuasa(p,x.k)).map(x => x.label)].filter(Boolean).join(', '))}">${ikonKuasa(p)}</span>`:''}${p.aktif===false?' <span class="tag warn">tidak aktif</span>':''}
         <br><span class="muted">${esc(p.info.jawatan||'')}${p.info.telefon?' · '+esc(p.info.telefon):''}${teksKadar(p.info)}</span>
@@ -3123,6 +3127,8 @@ function viewPekerja(){
 }
 
 function pasangPekerja(){
+  if(pkMod === 'Rekod Gaji Harian') pasangGajiHarian();
+  $$('[data-akhirbulan]').forEach(b => b.onclick = () => { bulan = b.dataset.akhirbulan; pkMod = 'Penyata Gaji'; subscribeBulan(); renderShell(); });
   if(pkMod === 'Fail Pekerja') pasangFailPekerja();
   $$('[data-pkfail]').forEach(b => b.onclick = () => bukaFail(b.dataset.pkfail));
   if(pkMod === 'Penyata Gaji') pasangPenyata();
@@ -3169,7 +3175,8 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
       <div><label>Peranan di kaunter</label><select id="pPeranan">${PERANAN_KAUNTER.map(r => `<option ${r===(p?.peranan||'Cashier')?'selected':''}>${r}</option>`).join('')}</select></div></div>
     <div class="muted" id="pKet" style="margin:-6px 0 8px"></div>
     <label>${p?'PIN baru (biar kosong jika tidak tukar)':'PIN / kata laluan (4–6 digit)'}</label><input id="pPin" type="password" inputmode="numeric" maxlength="6">
-    ${p?`<label class="row" style="font-weight:400"><input type="checkbox" id="pAktif" ${p.aktif!==false?'checked':''} style="width:22px;height:22px;margin:0"> Aktif (boleh log masuk kaunter)</label>`:''}</div>
+    ${p?`<label class="row" style="font-weight:400"><input type="checkbox" id="pAktif" ${p.aktif!==false?'checked':''} style="width:22px;height:22px;margin:0"> Aktif (boleh log masuk kaunter)</label>
+      <div id="pBerhentiBox" class="two" style="${p.aktif===false?'':'display:none'}"><div><label>Tarikh berhenti (hari terakhir bekerja)</label><input id="pBerhenti" type="date" value="${esc(i.tarikhBerhenti || '')}"></div><div><label>Sebab berhenti</label><input id="pBerhentiSebab" value="${esc(i.sebabBerhenti || '')}" placeholder="cth: berhenti sendiri, tamat kontrak"></div><div class="muted" style="font-size:12px">Slip akhir dikira automatik selepas hari terakhir & dihantar untuk kelulusan Dato' / Datin. Fail & semua slip kekal dalam 📁 Fail Pekerja.</div></div>`:''}</div>
     <div class="card" style="background:#fffbeb;box-shadow:none"><label class="row" style="font-weight:650;margin:0"><input type="checkbox" id="pMO" ${p?.mo?'checked':''} style="width:22px;height:22px;margin:0"> 🧾 Boleh ambil order (MO / Sales) di Apps Pekerja</label>
       <div class="muted" style="margin-top:4px">Butang Order muncul di Apps Pekerja pekerja ini (selepas punch in). Komisen ikut Kadar Komisen, dikira bila order dibayar & masuk ke gaji.</div>
       <label class="row" style="font-weight:650;margin:10px 0 0"><input type="checkbox" id="pBebas" ${p?.punchBebas?'checked':''} style="width:22px;height:22px;margin:0"> 📍 Punch bebas (tidak perlu imbas QR stesen)</label>
@@ -3213,6 +3220,7 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
     ${p ? `<div class="card" style="background:#f8fafc;box-shadow:none"><b>📎 Dokumen pekerja</b> <button type="button" class="small" data-pkfail2="${p.id}">📁 Buka Fail Pekerja</button><div class="muted" style="font-size:12px;margin:2px 0 6px">Salinan IC, kontrak / surat tawaran, <b>surat OBB (PBSL / CSI Penjara)</b>, sijil, lesen, slip bank dll. Dilihat oleh pemilik & Admin Gaji sahaja.</div>
       <div id="pDokSenarai"><div class="muted">Memuatkan…</div></div>${htmlNaikLampiran('dokstaf')}</div>` : '<div class="muted" style="margin:8px 0">📎 Dokumen pekerja boleh dimuat naik selepas pekerja disimpan.</div>'}
     <button class="primary" style="width:100%;padding:14px" id="pSimpan">SIMPAN</button>`);
+  if($('#pAktif')) $('#pAktif').onchange = e => { $('#pBerhentiBox').style.display = e.target.checked ? 'none' : ''; if(!e.target.checked && !$('#pBerhenti').value) $('#pBerhenti').value = today(); };
   if($('[data-pkfail2]')) $('[data-pkfail2]').onclick = () => { tutupModal(); bukaFail(p.id); };
   if(p){
     let dok = [];
@@ -3268,6 +3276,7 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
     if((!p || pin) && !/^\d{4,6}$/.test(pin)) return toast('PIN mesti 4–6 digit');
     const adminLain = stafKaunter.filter(x => x.peranan === 'Admin' && x.aktif !== false && x.id !== p?.id).length;
     if(p && p.peranan === 'Admin' && (peranan !== 'Admin' || !aktifF) && !adminLain) return toast('Mesti ada sekurang-kurangnya seorang Admin aktif di kaunter');
+    if(p && !aktifF && p.aktif !== false && !val('#pBerhenti')) return toast('Isi tarikh berhenti');
     const ref = p ? doc(stafCol(), p.id) : doc(stafCol());
     const kuasa = Object.fromEntries($$('[data-kuasa]').map(i => [i.dataset.kuasa, KUASA_PEMILIK.includes(i.dataset.kuasa) && !isOwner ? !!p?.kuasa?.[i.dataset.kuasa] : i.checked]));
     const kuasaPemilikUbah = isOwner && KUASA_PEMILIK.some(k => !!kuasa[k] !== !!p?.kuasa?.[k]);
@@ -3279,10 +3288,10 @@ function borangPekerja(id, {pra = null, selepas = null} = {}){
     if(kontrakOBB){
       if(!programCrew({obb: val('#pObb')})) return toast('Kontrak OBB: pilih Program PBSL / CSI di bahagian 🏛 OBB');
       if(!val('#pObbTamat')) return toast('Kontrak OBB: isi Tarikh bebas / tamat program');
-      if(!(num('#pGaji') > 0)) return toast('Kontrak OBB: isi kadar harian');
+      if(!(num('#pPokok') > 0)) return toast('Kontrak OBB: isi gaji pokok (panduan kadar sejam)');
     }
     const info = {nama:nama_, idStaf, jawatan:val('#pJawatan'), telefon:val('#pTel'), ic:val('#pIc'), tarikhMula:val('#pMula'), jenisPekerja: jn, jenisGaji: (harian || kontrakOBB) ? 'Harian' : jn === 'pengurusan' ? 'Bulanan' : 'Jam',
-      gajiBulanan: ['tetap','pengurusan'].includes(jn) ? num('#pGaji') : kontrakOBB ? num('#pPokok') : 0, kadarHarian: (harian || kontrakOBB) ? num('#pGaji') : 0, jamPenuh: kontrakOBB ? (num('#pJamPenuh') || 4) : null, kadarJam: jn === 'parttime' ? num('#pKadarJam') : 0,
+      gajiBulanan: ['tetap','pengurusan'].includes(jn) ? num('#pGaji') : kontrakOBB ? num('#pPokok') : 0, kadarHarian: harian ? num('#pGaji') : kontrakOBB ? (num('#pGaji') || r2(num('#pPokok') / 30)) : 0, tarikhBerhenti: aktifF ? '' : val('#pBerhenti'), sebabBerhenti: aktifF ? '' : val('#pBerhentiSebab'), jamPenuh: kontrakOBB ? (num('#pJamPenuh') || 4) : null, kadarJam: jn === 'parttime' ? num('#pKadarJam') : 0,
       elaunTetap: jn === 'pengurusan' ? num('#pElaun') : 0, kadarOT: $('#pOT') ? num('#pOT') : 0, bank:val('#pBank'), alamat:val('#pAlamat'), kecemasan:val('#pKecemasan'), catatan:val('#pCatatan'),
       obb: val('#pObb'), obbTamat: val('#pObbTamat'), obbRuj: val('#pObbRuj'), perkeso: val('#pPerkeso'), perkesoPekerja: num('#pPerkesoP'), perkesoMajikan: num('#pPerkesoM'),
       kwsp: kontrakOBB ? '' : val('#pKwsp'), kwspNo: val('#pKwspNo'), warganegara: val('#pWarga'), sip: val('#pSip'), tarikhLahir: val('#pLahir'), carumanMod: val('#pCMod') || 'auto', kwspPekerja: num('#pKwspP'), kwspMajikan: num('#pKwspM'),
@@ -3333,7 +3342,7 @@ function viewFailPekerja(){
   const tempoh = d => d.dari ? `${fmtTarikh(d.dari)}${d.hingga && d.hingga !== d.dari ? ' – ' + fmtTarikh(d.hingga) : ''}` : d.hingga ? 'hingga ' + fmtTarikh(d.hingga) : '';
   return `<div class="card"><button class="small" id="fpBalik">← Senarai fail</button>
     <div class="row" style="gap:12px;margin-top:10px;align-items:center">${avatar(fotoStaf[p.id], p.nama, 64)}<div style="flex:1"><h3 style="margin:0">${esc(p.idStaf || '')} ${esc(p.nama)}</h3>${tagJenis(i)}${p.aktif === false ? ' <span class="tag warn">tidak aktif / berhenti</span>' : ' <span class="tag ok">aktif</span>'}</div><button class="small" data-pkurus="${p.id}">✏️ Urus</button></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:10px">${baris('No. IC / Pasport', i.ic)}${baris('No. telefon', i.telefon)}${baris('Jawatan', i.jawatan)}${baris('Tarikh mula', i.tarikhMula ? fmtTarikh(i.tarikhMula) : '')}${baris('Program', i.obb)}${baris('Tarikh bebas', i.obbTamat ? fmtTarikh(i.obbTamat) : '')}${baris('Kenalan kecemasan', i.kecemasan)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:10px">${baris('No. IC / Pasport', i.ic)}${baris('No. telefon', i.telefon)}${baris('Jawatan', i.jawatan)}${baris('Tarikh mula', i.tarikhMula ? fmtTarikh(i.tarikhMula) : '')}${baris('Program', i.obb)}${baris('Tarikh bebas', i.obbTamat ? fmtTarikh(i.obbTamat) : '')}${baris('Tarikh berhenti', i.tarikhBerhenti ? fmtTarikh(i.tarikhBerhenti) + (i.sebabBerhenti ? ' · ' + i.sebabBerhenti : '') : '')}${baris('Kenalan kecemasan', i.kecemasan)}</div>
     ${kurang.length ? `<div class="notice" style="margin-top:10px">⚠ Belum ada: ${kurang.map(k => KAT_DOKUMEN[k].label).join(', ')}</div>` : ''}${fp.ralat ? `<div class="notice" style="margin-top:10px">⚠ Fail tidak dapat dimuat: ${esc(fp.ralat)} <button class="small" id="fpCuba">Cuba lagi</button></div>` : ''}</div>
   <div class="card"><h3 style="margin-top:0">📎 Tambah dokumen</h3>
     <div class="two"><div><label>Jenis dokumen</label><select id="fpKat">${Object.entries(KAT_DOKUMEN).map(([k, v]) => `<option value="${k}" ${k === f.kategori ? 'selected' : ''}>${v.ikon} ${v.label}</option>`).join('')}</select></div>
@@ -3456,6 +3465,7 @@ function semakanHarian(p){
     }
   }
   for(const d of g.otAutoL){ const b = baris(d.tarikh); b.otJam += d.ot / 60; b.ot += d.ot / 60 * g.kadarOT; b.nota.push(`⏱ OT automatik ${fMinit(d.ot)} selepas tamat syif`); }
+  for(const x of (g.pk.tambahL || [])){ const b = baris(x.tarikh); b.tambah = r2((b.tambah || 0) + (Number(x.amaun) || 0)); b.nota.push(`➕ ${RM(x.amaun)}: ${x.sebab} (${x.oleh || ''})`); }
   for(const m of (g.pk.permohonan || [])){
     if(!m.tarikh) continue;
     if(m.jenis === 'ot' && jenis !== 'pengurusan'){ const b = baris(m.tarikh), j = Number(m.jamLulus ?? m.jam) || 0; b.otJam += j; b.ot = r2(b.ot + j * g.kadarOT); }
@@ -3474,7 +3484,7 @@ function semakanHarian(p){
   for(const r of tutupBulan) if(['dihantar', 'disahkan'].includes(r.status)) for(const x of (r.laporan?.bayaran || [])) if(x.dibayar && x.stafId === p.id){ const b = baris(r.tarikh); b.laci = r2(b.laci + (Number(x.amaun) || 0)); }
   const rows = Object.values(H).filter(b => b.tarikh.slice(0, 7) === bulan).sort((a, b) => a.tarikh.localeCompare(b.tarikh));
   const jum = k => r2(sum(rows, b => b[k]));
-  return {g, rows, jumlah: {hari: jum('hari'), minit: sum(rows, b => b.minit), asas: jenis === 'pengurusan' || g.harian ? g.asas : jum('asas'), otJam: jum('otJam'), ot: jum('ot'), komisen: jum('komisen'), potong: jum('potong'), advance: jum('advance'), laci: jum('laci')}};
+  return {g, rows, jumlah: {hari: jum('hari'), minit: sum(rows, b => b.minit), asas: jenis === 'pengurusan' || g.harian ? g.asas : jum('asas'), otJam: jum('otJam'), ot: jum('ot'), tambah: jum('tambah'), komisen: jum('komisen'), potong: jum('potong'), advance: jum('advance'), laci: jum('laci')}};
 }
 const JAM_SEHARI_GAJI = 8 * 60;
 // ================================================================
@@ -3490,11 +3500,12 @@ const ditutupHari = t => Object.keys(jamTutup[t]?.tutup || {}).length > 0 || tut
 function kiraGajiHarian(){
   const H = {};
   for(const p of senaraiPekerja()){
+    if(jenisPekerja(p.info) === 'pengurusan') continue;   // disahkan berasingan oleh Dato' / Datin
     const {g, rows} = semakanHarian(p);
-    for(const b of rows){ if(!b.minit && !b.masuk && !b.otJam) continue;
-      const bulanan = g.jenis === 'pengurusan', asas = bulanan || g.harian ? 0 : r2(b.asas), ot = r2(b.ot);
+    for(const b of rows){ if(!b.minit && !b.masuk && !b.otJam && !b.tambah) continue;
+      const asas = g.harian ? 0 : r2(b.asas), ot = r2(b.ot), tambah = r2(b.tambah);
       (H[b.tarikh] ||= []).push({stafId: p.id, idStaf: p.idStaf || '', nama: p.nama || '', kategori: g.jenis, masuk: b.masuk || 0, keluar: b.keluar || 0, auto: !!b.auto, dipinda: !!b.dipinda,
-        jam: r2((b.biasa || 0) / 60), kadar: Math.round((g.kadar || 0) * 1e4) / 1e4, asas, otJam: r2(b.otJam), kadarOT: Math.round((g.kadarOT || 0) * 1e4) / 1e4, ot, jumlah: r2(asas + ot), ...(b.hari ? {hari: b.hari} : {})}); }
+        jam: r2((b.biasa || 0) / 60), kadar: Math.round((g.kadar || 0) * 1e4) / 1e4, asas, otJam: r2(b.otJam), kadarOT: Math.round((g.kadarOT || 0) * 1e4) / 1e4, ot, tambah, nota: b.nota.filter(x => /^(➕|⏱ jam)/.test(x)).join(' · '), jumlah: r2(asas + ot + tambah), ...(b.hari ? {hari: b.hari} : {})}); }
   }
   Object.values(H).forEach(l => l.sort((a, b) => String(a.idStaf || 'zz').localeCompare(String(b.idStaf || 'zz'))));
   return H;
@@ -3503,34 +3514,104 @@ function barisMuktamad(t, baru){   // penyata sudah lulus / dibayar → kekalkan
   const lama = rekodHarian[t]?.baris || [], kunci = new Set(penyata.filter(x => ['lulus', 'dibayar'].includes(x.status)).map(x => x.stafId));
   return [...baru.map(x => kunci.has(x.stafId) ? lama.find(y => y.stafId === x.stafId) || x : x), ...lama.filter(y => kunci.has(y.stafId) && !baru.some(x => x.stafId === y.stafId))];
 }
-const jadualRekodHarian = () => { clearTimeout(_tRH); _tRH = setTimeout(() => simpanRekodHarian().catch(e => console.warn('rekod gaji harian', e)), 5000); };
+const jadualRekodHarian = () => { clearTimeout(_tRH); _tRH = setTimeout(() => simpanRekodHarian().then(() => janaSlipAkhir()).catch(e => console.warn('rekod gaji harian', e)), 5000); };
+let dapurSiap = false, sahPgr = {}, sahPgrSiap = false, shTarikh = '';
+const terkunciHari = t => !!modulPK.st.kunciBulan[t] && !modulPK.st.kunciBulan[t].buka;
+const gajiSedia = () => { const s = modulPK.st; return bolehHR() && s.bulan === bulan && !!(s.sedia.hadir && s.sedia.pinda && s.sedia.roster && s.sedia.mohon && s.sedia.kunci && s.sedia.tambah && s.tetapanSedia) && !!(infoPekerjaSiap && stafKaunter.length && tetapanOBBSiap && hrBulanSiap && rekodHarianSiap && penyataSiap); };
 async function simpanRekodHarian(){
-  const s = modulPK.st;
-  if(!bolehHR() || s.bulan !== bulan || !(s.sedia.hadir && s.sedia.pinda && s.sedia.roster && s.sedia.mohon && s.tetapanSedia) || !(infoPekerjaSiap && stafKaunter.length && tetapanOBBSiap && hrBulanSiap && rekodHarianSiap && penyataSiap)) return;   // jangan simpan daripada data separuh dimuat
+  if(!gajiSedia()) return;   // jangan simpan daripada data separuh dimuat
   const b0 = bulan, H = kiraGajiHarian();
   for(const [t, baru] of Object.entries(H)){
-    if(t < MULA_KELUAR_AUTO || t >= today() || !ditutupHari(t)) continue;
-    const baris = barisMuktamad(t, baru), jumlah = r2(sum(baris, x => x.jumlah)), lama = rekodHarian[t];
-    if(lama && JSON.stringify(lama.tanda || '') === JSON.stringify(tandaHarian(baris))) continue;
-    await setDoc(doc(hrCol(), 'harian-' + t), {jenis: 'gajiHarian', tarikh: t, bulanGaji: b0, baris, tanda: tandaHarian(baris), jumlah, jam: r2(sum(baris, x => x.jam)), otJam: r2(sum(baris, x => x.otJam)), oleh: nama, masa: Date.now(),
-      sejarah: [...(lama?.sejarah || []), ...(lama ? [{masa: Date.now(), oleh: nama, dari: lama.jumlah, ke: jumlah}] : [])].slice(-30)});
+    if(t < MULA_KELUAR_AUTO || t >= today() || !terkunciHari(t) || rekodHarian[t]) continue;   // dicipta SEKALI selepas dikunci; pembetulan: pemilik → kemasRekodHarian
+    await tulisRekodHarian(t, barisMuktamad(t, baru), b0);
   }
 }
-const tandaHarian = l => l.map(x => [x.stafId, x.jam, x.kadar, x.asas, x.otJam, x.kadarOT, x.ot, x.masuk, x.keluar].join('|')).sort().join(';');
+async function tulisRekodHarian(t, baris, b0, sebab = ''){
+    const jumlah = r2(sum(baris, x => x.jumlah)), lama = rekodHarian[t];
+    await setDoc(doc(hrCol(), 'harian-' + t), {jenis: 'gajiHarian', tarikh: t, bulanGaji: b0, baris, tanda: tandaHarian(baris), jumlah, jam: r2(sum(baris, x => x.jam)), otJam: r2(sum(baris, x => x.otJam)), oleh: nama, masa: Date.now(),
+      sejarah: [...(lama?.sejarah || []), ...(lama ? [{masa: Date.now(), oleh: nama, sebab, dari: lama.jumlah, ke: jumlah, barisLama: lama.baris}] : [])].slice(-15)});
+}
+const rekodBerbeza = (t, baris) => !!rekodHarian[t] && rekodHarian[t].tanda !== tandaHarian(baris);
+const tandaHarian = l => l.map(x => [x.stafId, x.jam, x.kadar, x.asas, x.otJam, x.kadarOT, x.ot, x.tambah || 0, x.masuk, x.keluar].join('|')).sort().join(';');
+// 🧑‍💼 PENGESAHAN PENGURUSAN — kedatangan / hari bekerja disahkan oleh Dato' / Datin setiap hari. Tidak menghalang tutup kaunter & tidak mengubah gaji bulanan.
+const pgrSenarai = t => senaraiPekerja().filter(p => jenisPekerja(p.info) === 'pengurusan' && p.aktif !== false && !(p.info.tarikhMula && t < p.info.tarikhMula));
+const hariPgr = () => { const akhir = bulan === today().slice(0, 7) ? today() : akhirBulanG(bulan); let t = bulan + '-01' < MULA_KELUAR_AUTO ? MULA_KELUAR_AUTO : bulan + '-01'; const L = []; while(t <= akhir && t.slice(0, 7) === bulan && t <= today()){ L.push(t); const d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() + 1); t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; } return L; };
+function htmlSahPengurusan(){
+  const H = hariPgr(); if(!H.length || !senaraiPekerja().some(p => jenisPekerja(p.info) === 'pengurusan' && p.aktif !== false)) return '';
+  if(!H.includes(shTarikh)) shTarikh = H.at(-1);
+  const t = shTarikh, belum = sahPgrSiap ? H.filter(x => pgrSenarai(x).some(p => !sahPgr[`${x}__${p.id}`])) : [], j = ms => ms ? new Date(ms).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '';
+  const L = pgrSenarai(t).map(p => ({p, s: sahPgr[`${t}__${p.id}`], h: modulPK.ringkasStaf(p.id).harian.find(x => x.tarikh === t)}));
+  return `<div class="card" style="border:2px solid ${belum.length ? '#d7b25a' : '#86efac'}"><h3 style="margin:0">🧑‍💼 Pengesahan Pengurusan</h3>
+    <p class="muted" style="margin:4px 0 8px">Kedatangan / hari bekerja disahkan oleh Dato' / Datin. Tidak menghalang tutup kaunter dan tidak mengubah gaji bulanan.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><input type="date" id="shTarikh" value="${t}" min="${H[0]}" max="${H.at(-1)}" style="width:auto;margin:0">${belum.length ? `<span class="tag warn">${belum.length} hari belum disahkan</span>${belum.slice(0, 6).map(x => `<button class="small" data-shpergi="${x}">${fmtTarikh(x)}</button>`).join('')}` : sahPgrSiap ? '<span class="tag ok">✅ Semua hari disahkan</span>' : ''}</div>
+    ${L.map(({p, s, h}) => `<div class="pk"><div style="flex:1"><b>${esc(p.idStaf || '')}</b> ${esc(p.nama)}<br><span class="muted">${h?.masuk ? `Punch in ${j(h.masuk)}${h.keluar ? '–' + j(h.keluar) + (h.auto ? ' (auto)' : '') : ''}` : 'Tiada punch'}</span>
+      ${s ? `<br><span class="tag ${s.status === 'hadir' ? 'ok' : 'warn'}">${s.status === 'hadir' ? '✅ Hadir' : '✕ Tidak bekerja'}</span> <span class="muted" style="font-size:12px">${esc(s.oleh || '')}${s.nota ? ' · ' + esc(s.nota) : ''}</span>` : ''}</div>
+      ${isOwner ? `<div class="aksi"><button class="small ${s?.status === 'hadir' ? '' : 'primary'}" data-shsah="hadir|${p.id}">✅ Hadir</button><button class="small" data-shsah="tidak|${p.id}">✕ Tidak bekerja</button></div>` : ''}</div>`).join('')}
+    ${isOwner && L.filter(x => !x.s).length > 1 ? `<button class="primary" id="shSemua" style="margin-top:8px">✅ Sahkan semua hadir (${L.filter(x => !x.s).length})</button>` : ''}</div>`;
+}
+async function sahkanPgr(ids, status){
+  const t = shTarikh, nota = status === 'tidak' ? (prompt('Sebab / catatan (cth: cuti, urusan luar):', '') ?? null) : ''; if(nota === null) return;
+  try{ for(const id of ids){ const k = `${t}__${id}`, l = sahPgr[k];
+      await setDoc(doc(store, 'sah_pengurusan', k), {stafId: id, tarikh: t, bulan: t.slice(0, 7), status, nota: nota.trim().slice(0, 200), oleh: nama, masa: Date.now(), sejarah: [...(l?.sejarah || []), ...(l ? [{status: l.status, nota: l.nota || '', oleh: l.oleh, masa: l.masa}] : [])].slice(-10)}); }
+    toast('✅ Pengesahan direkod'); }catch(e){ toast('⚠ ' + (e.code || e.message)); }
+}
+function pasangGajiHarian(){
+  if($('#shTarikh')) $('#shTarikh').onchange = e => { if(e.target.value){ shTarikh = e.target.value; refresh(); } };
+  $$('[data-shpergi]').forEach(b => b.onclick = () => { shTarikh = b.dataset.shpergi; refresh(); });
+  $$('[data-shsah]').forEach(b => b.onclick = () => { const [s, id] = b.dataset.shsah.split('|'); sahkanPgr([id], s); });
+  if($('#shSemua')) $('#shSemua').onclick = () => sahkanPgr(pgrSenarai(shTarikh).filter(p => !sahPgr[`${shTarikh}__${p.id}`]).map(p => p.id), 'hadir');
+  const minta = q => { const s = (prompt(q, '') || '').trim(); if(s.length < 5){ toast('Sebab wajib (sekurang-kurangnya 5 aksara)'); return ''; } return s; };
+  $$('[data-rhkemas]').forEach(b => b.onclick = async () => { const t = b.dataset.rhkemas, s = minta(`Sebab pembetulan rekod ${fmtTarikh(t)}:`); if(!s) return;
+    try{ await tulisRekodHarian(t, barisMuktamad(t, kiraGajiHarian()[t] || []), t.slice(0, 7), s); toast('✅ Rekod dikemas kini; rekod lama disimpan'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } });
+  const tukarKunci = async (t, buka) => { const s = minta(`${buka ? 'Buka' : 'Kunci'} rekod ${fmtTarikh(t)} — sebab:`); if(!s) return; const l = modulPK.st.kunciBulan[t];
+    try{ await setDoc(doc(store, 'kakitangan', PUSAT, 'kunci_hari', t), {tarikh: t, bulan: t.slice(0, 7), buka, oleh: nama, masa: Date.now(), sejarah: [...(l?.sejarah || []), {buka, sebab: s, oleh: nama, masa: Date.now()}].slice(-20)}, {merge: true}); toast(buka ? '🔓 Kunci dibuka' : '🔒 Dikunci'); }catch(e){ toast('⚠ ' + (e.code || e.message)); } };
+  $$('[data-rhbuka]').forEach(b => b.onclick = () => tukarKunci(b.dataset.rhbuka, true));
+  $$('[data-rhkunci]').forEach(b => b.onclick = () => tukarKunci(b.dataset.rhkunci, false));
+}
+// 🧾 SLIP AKHIR AUTOMATIK — bila pekerja berhenti atau tarikh bebas OBB berlalu: penyata dikira & dihantar untuk kelulusan Dato' / Datin (sekali sahaja).
+let _slipAkhir = false, akhirLama = {}, akhirLamaKunci = '';
+async function janaSlipAkhir(){
+  if(_slipAkhir || !gajiSedia() || !dapurSiap || !sahPgrSiap || tutupBulanSiap !== bulan) return; _slipAkhir = true;
+  try{
+    for(const p of senaraiPekerja()){
+      const t = tarikhAkhirPk(p.info); if(!t || t.slice(0, 7) !== bulan || t < MULA_KELUAR_AUTO || t >= today()) continue;
+      const lewat2 = new Date(t + 'T12:00:00'); lewat2.setDate(lewat2.getDate() + 2);
+      if(!terkunciHari(t) && Date.now() < lewat2.getTime()) continue;   // tunggu hari terakhir dikunci (atau 2 hari)
+      const x = penyata.find(y => y.stafId === p.id); if(x && (x.status !== 'draf' || x.slipAkhirAuto)) continue;
+      const g = kiraGaji(p); if(!(g.kasar > 0 || g.advance > 0 || g.potongan > 0 || g.dapur > 0)) continue;
+      const ref = doc(gajiCol(), idPenyata(bulan, p.id)), log = logP(x, 'Slip akhir dikira automatik', `hari terakhir ${t}`);
+      await setDoc(ref, {...dataPenyataBaru(p, x), penyataAkhir: true, slipAkhirAuto: true, status: 'draf', log, dijana: {oleh: nama, masa: Date.now()}, dikemaskini: serverTimestamp()}, {merge: true});
+      await updateDoc(ref, {status: 'dihantar', dihantar: {oleh: 'Automatik', masa: Date.now()}});
+      toast(`🧾 Slip akhir ${p.nama} sedia untuk kelulusan Dato' / Datin`);
+    }
+  } finally { _slipAkhir = false; }
+}
+// Pekerja yang tamat dalam bulan lain (≤ 62 hari) tetapi slip akhirnya belum dikira
+function semakAkhirLama(){
+  if(!infoPekerjaSiap || !stafKaunter.length) return;
+  const L = senaraiPekerja().map(p => ({id: p.id, nama: p.nama, t: tarikhAkhirPk(p.info)})).filter(x => x.t >= MULA_KELUAR_AUTO && x.t < today() && x.t.slice(0, 7) !== bulan && (Date.now() - new Date(x.t + 'T12:00:00')) / 864e5 <= 62);
+  const k = bulan + L.map(x => x.id + x.t).join(); if(k === akhirLamaKunci) return; akhirLamaKunci = k; akhirLama = {};
+  L.forEach(x => getDoc(doc(gajiCol(), idPenyata(x.t.slice(0, 7), x.id))).then(s => { if(akhirLamaKunci === k && (!s.exists() || s.data().status === 'draf')){ akhirLama[x.id] = x; refresh(); } }).catch(() => {}));
+}
+function notisAkhir(){
+  const L = Object.values(akhirLama), B = {}; L.forEach(x => (B[x.t.slice(0, 7)] ||= []).push(x.nama));
+  return Object.entries(B).map(([b, n]) => `<div class="notice">🧾 Slip akhir belum siap: <b>${esc(n.join(', '))}</b> (${fmtBulan(b)}). <button class="small primary" data-akhirbulan="${b}">Buka ${fmtBulan(b)}</button></div>`).join('');
+}
 function viewGajiHarian(){
   const H = kiraGajiHarian(), hari = [...new Set([...Object.keys(H), ...Object.keys(rekodHarian)])].filter(t => t.slice(0, 7) === bulan).sort((a, b) => b.localeCompare(a));
-  const D = hari.map(t => ({t, baris: barisMuktamad(t, H[t] || []), rekod: rekodHarian[t], tutup: jamTutup[t]?.tutup || {}})), semua = D.flatMap(x => x.baris);
+  const D = hari.map(t => ({t, kini: barisMuktamad(t, H[t] || []), baris: rekodHarian[t]?.baris || barisMuktamad(t, H[t] || []), rekod: rekodHarian[t], tutup: jamTutup[t]?.tutup || {}})), semua = D.flatMap(x => x.baris);
   const j = ms => ms ? new Date(ms).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) : '';
-  const tag = x => x.t >= today() ? (ditutupHari(x.t) ? '<span class="tag warn">Kaunter ditutup · muktamad selepas 12 malam</span>' : '<span class="tag">Sedang berjalan</span>') : x.rekod ? '<span class="tag ok">✅ Direkod</span>' : ditutupHari(x.t) ? '<span class="tag warn">Belum disimpan</span>' : '<span class="tag warn">⚠ Kaunter belum ditutup</span>';
-  return `<div class="card"><h3 style="margin:0">🗓 Rekod gaji harian — ${fmtBulan(bulan)}</h3>
-    <p class="muted" style="margin-top:4px">Jam bekerja × kadar sejam = nilai diterima. Jam dirakam semasa kaunter ditutup; nilai RM disimpan di sini. Belum ditolak advance, dapur atau caruman.</p>
+  const tag = x => x.rekod && rekodBerbeza(x.t, x.kini) ? '<span class="tag warn">⚠ Ada pembetulan belum dikemas kini</span>' : terkunciHari(x.t) && x.t < today() && x.rekod ? '<span class="tag ok">🔒 Dikunci & direkod</span>' : x.t >= today() ? (ditutupHari(x.t) ? '<span class="tag warn">Kaunter ditutup · muktamad selepas 12 malam</span>' : '<span class="tag">Sedang berjalan</span>') : x.rekod ? '<span class="tag ok">✅ Direkod</span>' : terkunciHari(x.t) ? '<span class="tag">⏳ Sedang disimpan</span>' : ditutupHari(x.t) ? '<span class="tag warn">⚠ Satu kaunter belum ditutup — belum dikunci</span>' : '<span class="tag warn">⚠ Kaunter belum ditutup</span>';
+  return htmlSahPengurusan() + `<div class="card"><h3 style="margin:0">🗓 Rekod gaji harian — ${fmtBulan(bulan)}</h3>
+    <p class="muted" style="margin-top:4px">Jam bekerja × kadar sejam = nilai diterima. Dikunci selepas kedua-dua kaunter ditutup; selepas itu hanya Dato' / Datin boleh membuat pembetulan (Kehadiran → ⏱ Pinda jam / ➕ Tambah nilai gaji, dengan sebab). Pengurusan tidak termasuk. Belum ditolak advance, dapur atau caruman.</p>
     <div class="row" style="gap:16px;flex-wrap:wrap"><div><span class="muted">Jam biasa</span><br><b>${r2(sum(semua, x => x.jam))}</b></div><div><span class="muted">Jam OT</span><br><b>${r2(sum(semua, x => x.otJam))}</b></div><div><span class="muted">Jumlah nilai</span><br><b>${RM(sum(semua, x => x.jumlah))}</b></div></div></div>
     ${D.map((x, i) => `<details class="card" ${i === 0 ? 'open' : ''}><summary><b>${fmtTarikh(x.t)}</b> · ${x.baris.length} pekerja · <b>${RM(sum(x.baris, y => y.jumlah))}</b> ${tag(x)}</summary>
       ${CAW.filter(c => x.tutup[c.id]).map(c => `<div class="muted" style="font-size:12px">🔐 ${c.kod} ditutup ${j(x.tutup[c.id].masa)} oleh ${esc(x.tutup[c.id].oleh || '')}</div>`).join('')}
       <div class="scroll"><table style="font-size:12.5px"><tr><th>Pekerja</th><th>Masuk–Keluar</th><th class="r">Jam</th><th class="r">Kadar/jam</th><th class="r">OT</th><th class="r">Nilai diterima</th></tr>
-      ${x.baris.map(y => `<tr><td><b>${esc(y.idStaf)}</b> ${esc(y.nama)}</td><td>${j(y.masuk)}–${j(y.keluar) || '…'}${y.auto ? ' <small>(auto)</small>' : ''}${y.dipinda ? ' <small>dipinda</small>' : ''}</td><td class="r">${y.jam}</td><td class="r">${y.kategori === 'pengurusan' ? 'bulanan' : y.hari ? `${y.hari} hari` : 'RM' + Number(y.kadar).toFixed(4)}</td><td class="r">${y.otJam ? `${y.otJam}j · ${RM(y.ot)}` : ''}</td><td class="r"><b>${y.kategori === 'pengurusan' ? '—' : RM(y.jumlah)}</b></td></tr>`).join('')}
+      ${x.baris.map(y => `<tr><td><b>${esc(y.idStaf)}</b> ${esc(y.nama)}</td><td>${j(y.masuk)}–${j(y.keluar) || '…'}${y.auto ? ' <small>(auto)</small>' : ''}${y.nota ? `<br><small class="muted">${esc(y.nota)}</small>` : ''}</td><td class="r">${y.jam}</td><td class="r">${y.hari ? `${y.hari} hari` : 'RM' + Number(y.kadar).toFixed(4)}</td><td class="r">${y.otJam ? `${y.otJam}j · ${RM(y.ot)}` : ''}</td><td class="r"><b>${RM(y.jumlah)}</b></td></tr>`).join('')}
       <tr class="tot"><td>Jumlah</td><td></td><td class="r">${r2(sum(x.baris, y => y.jam))}</td><td></td><td class="r">${RM(sum(x.baris, y => y.ot))}</td><td class="r">${RM(sum(x.baris, y => y.jumlah))}</td></tr></table></div>
-      ${(x.rekod?.sejarah || []).length ? `<div class="muted" style="font-size:12px">✏️ Dikemas kini: ${x.rekod.sejarah.map(z => `${new Date(z.masa).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} ${RM(z.dari)} → ${RM(z.ke)} (${esc(z.oleh || '')})`).join(' · ')}</div>` : ''}</details>`).join('') || '<div class="card muted">Tiada kehadiran bulan ini.</div>'}`;
+      ${(x.rekod?.sejarah || []).length ? `<div class="muted" style="font-size:12px">✏️ Dikemas kini: ${x.rekod.sejarah.map(z => `${new Date(z.masa).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} ${RM(z.dari)} → ${RM(z.ke)} (${esc(z.oleh || '')}${z.sebab ? ': ' + esc(z.sebab) : ''})`).join(' · ')}</div>` : ''}
+      ${isOwner && x.t >= MULA_KELUAR_AUTO ? `<div class="row noprint" style="gap:6px;flex-wrap:wrap;margin-top:8px">${x.rekod && rekodBerbeza(x.t, x.kini) ? `<button class="small primary" data-rhkemas="${x.t}">✏️ Kemas kini rekod: ${RM(x.rekod.jumlah)} → ${RM(sum(x.kini, y => y.jumlah))}</button>` : ''}${terkunciHari(x.t) ? `<button class="small" data-rhbuka="${x.t}">🔓 Buka kunci</button>` : `<button class="small" data-rhkunci="${x.t}">🔒 Kunci hari ini</button>`}</div>` : ''}</details>`).join('') || '<div class="card muted">Tiada kehadiran bulan ini.</div>'}`;
 }
 function htmlSemakanHarian(p){
   const {g, rows, jumlah: J} = semakanHarian(p), info = p.info || {};
@@ -3548,7 +3629,7 @@ function htmlSemakanHarian(p){
     ${rows.map(b => `<tr><td>${esc(fmtTarikh(b.tarikh))}</td><td>${b.masuk ? `${jamT(b.masuk)}–${jamT(b.keluar)}` : '—'}</td><td class="r">${b.minit ? fMinit(b.minit) : ''}</td>${lajurHari ? `<td class="r">${b.hari || ''}</td>` : ''}
       <td class="r">${g.jenis === 'pengurusan' || g.harian ? '' : rm(b.asas)}</td><td class="r">${b.otJam ? `${r2(b.otJam)}j · ${RM(b.ot)}` : ''}</td><td class="r">${rm(b.komisen)}</td><td class="r neg">${rm(b.potong)}</td><td class="r neg">${rm(b.advance)}</td><td class="r neg">${rm(b.laci)}</td><td><small>${esc(b.nota.join(' · '))}</small></td></tr>`).join('') || `<tr><td colspan="11" class="muted">Tiada rekod bulan ini.</td></tr>`}
     <tr class="tot"><td>Jumlah</td><td></td><td class="r">${fMinit(J.minit)}</td>${lajurHari ? `<td class="r">${J.hari}</td>` : ''}<td class="r">${RM(J.asas)}</td><td class="r">${RM(J.ot)}</td><td class="r">${RM(J.komisen)}</td><td class="r">${RM(J.potong)}</td><td class="r">${RM(J.advance)}</td><td class="r">${RM(J.laci)}</td><td></td></tr></table></div>
-    ${[['asas', 'Asas'], ['ot', 'OT'], ['komisen', 'Komisen'], ['potong', 'Potongan', 'potongan'], ['advance', 'Advance'], ['laci', 'Dibayar laci']].some(([k, , kg]) => Math.abs(J[k] - r2(g[kg || k])) > 0.1)
+    ${[['asas', 'Asas'], ['ot', 'OT'], ['tambah', 'Tambahan', 'tambahan'], ['komisen', 'Komisen'], ['potong', 'Potongan', 'potongan'], ['advance', 'Advance'], ['laci', 'Dibayar laci']].some(([k, , kg]) => Math.abs(J[k] - r2(g[kg || k])) > 0.1)
       ? `<div class="tag warn" style="margin-top:6px">⚠ Ada perbezaan dengan kiraan gaji (rekod tanpa tarikh atau di luar bulan ini). Semak sebelum lulus.</div>`
       : `<div class="tag ok" style="margin-top:6px">✅ Jumlah harian selari dengan kiraan gaji bulan ini</div>`}`;
 }
@@ -3577,6 +3658,7 @@ function barisAuto(p){
     {k: 'asas', label: 'Gaji asas', ket: asasKet, amaun: r2(g.asas), jenis: '+'},
     {k: 'ot', label: 'Overtime (OT)', ket: g.otJam ? `${g.otJam} jam × ${RM(g.kadarOT)}${g.otAutoJam ? ` (${g.otAutoJam} jam automatik selepas tamat syif, ${g.otAutoL.length} hari)` : ''}` : '', amaun: r2(g.ot), jenis: '+'},
     {k: 'elaun', label: 'Elaun', amaun: r2(g.elaun), jenis: '+'},
+    {k: 'tambahan', label: 'Tambahan gaji (pengurusan)', ket: (g.pk.tambahL || []).map(x => `${fmtTarikh(x.tarikh)}: ${x.sebab}`).join(' · ').slice(0, 300), amaun: r2(g.tambahan), jenis: '+'},
     {k: 'komisen', label: 'Komisen / bonus', ket: g.orderMO ? `${g.orderMO} order MO` : '', amaun: r2(g.komisen), jenis: '+'},
     {k: 'claim', label: 'Bayaran balik tuntutan operasi (resit) — bukan gaji', ket: 'direkod ke Belanja ikut kategori, bukan Gaji & Upah', amaun: r2(claimPecah(g).ops), jenis: '+', kos: 'claim'},
     {k: 'claimPerubatan', label: 'Tuntutan perubatan (faedah pekerja)', amaun: r2(claimPecah(g).perubatan), jenis: '+'},
@@ -3601,7 +3683,7 @@ function dataPenyataBaru(p, lama){
   const sc = segarCaruman(baris.filter(x => x.auto ? (Number(x.amaun) || x.diubah || ['asas'].includes(x.k)) : true), infoCaruman(info), opsCaruman(bulan));   // 🏛 KWSP / PERKESO / SIP / LINDUNG
   return {bulan, stafId: p.id, idStaf: p.idStaf || '', nama: p.nama, jawatan: info.jawatan || '', telefon: info.telefon || p.telefon || '', jenisPK: jenisPekerja(info),
     jenisLabel: LABEL_JENIS_PK[jenisPekerja(info)] || '', ringkas: g.kontrak ? `${g.ikutJam ? `Jam dibayar ${g.jamBayar}` : `Hari dibayar ${g.hari}`} · Hari punch ${g.pk.hariHadir || 0}${info.obb ? ' · OBB ' + info.obb : ''}${info.obbTamat ? ' · Tarikh bebas ' + fmtTarikh(info.obbTamat) : ''}${g.bebasBulanIni ? ' · PENYATA AKHIR' : ''}${g.hk.tiadaKeluar.length ? ` · ⚠ ${g.hk.tiadaKeluar.length} hari tiada punch keluar (tidak dibayar)` : ''}`
-      : `Hari hadir ${g.pk.hariHadir || g.hari || 0} · Jam ${g.jamBayar || 0}${info.obb ? ' · OBB ' + info.obb : ''}`, penyataAkhir: !!g.bebasBulanIni,
+      : (g.jenis === 'pengurusan' ? `Hari disahkan Dato' / Datin: ${Object.values(sahPgr).filter(x => x.stafId === p.id && x.status === 'hadir').length}` : `Hari hadir ${g.pk.hariHadir || g.hari || 0} · Jam ${g.jamBayar || 0}`) + (info.obb ? ' · OBB ' + info.obb : '') + (g.bebasBulanIni ? ` · PENYATA AKHIR · hari terakhir ${fmtTarikh(tarikhAkhirPk(info))}${g.jenis === 'pengurusan' ? ' · semak pro-rata gaji bulanan' : ''}` : ''), penyataAkhir: !!g.bebasBulanIni,
     advanceL: [...(g.pk.permohonan || []).filter(m => m.jenis === 'advance').map(m => ({t: m.tarikh || '', a: r2(m.amaunLulus ?? m.amaun), s: 'apps', mohon: m.masa?.seconds ? m.masa.seconds * 1000 : 0, oleh: m.diprosesOleh || '', p: m.perantiId || ''})),
       ...(g.r || []).filter(h => h.jenis === 'advance').map(h => ({t: h.tarikh || '', a: r2(h.amaun), s: 'manual', ket: String(h.catatan || h.perkara || '').slice(0, 80)}))].sort((a, b) => String(a.t).localeCompare(String(b.t))),
     harian: (g.pk.harian || []).map(h => { const b = g.hk?.butiran.find(x => x.tarikh === h.tarikh); return {t: h.tarikh, m: h.masuk || 0, k: h.keluar || 0, min: Math.round(h.minit || 0), lw: h.lewat || 0, pd: !!h.dipinda, au: !!h.auto && !h.dipinda, ot: h.otMinit || 0, ...(g.kontrak && !g.ikutJam ? {h: b ? b.hari : 0} : {})}; }),

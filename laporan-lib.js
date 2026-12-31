@@ -300,7 +300,7 @@ export function modulTutup(ctx){
   function htmlJamHari(){
     const J = jamHari(st.data); if(!J.length) return '';
     const belum = J.filter(x => x.belumTamat);
-    return `<div class="lt-card"><h3>👷 Jam pekerja hari ini (${J.length})</h3><div class="lt-muted">Direkod ke Pentadbiran semasa kaunter ditutup. Semak sebelum tutup.</div>
+    return `<div class="lt-card"><h3>👷 Jam pekerja hari ini (${J.length})</h3><div class="lt-muted">Direkod ke Pentadbiran semasa kaunter ditutup & dikunci selepas kedua-dua kaunter ditutup. Semak sebelum tutup. Pengurusan disahkan berasingan oleh Dato' / Datin.</div>
       ${belum.length ? `<div class="lt-notice">⚠ Syif pagi belum tekan TAMAT SYIF: ${belum.map(x => esc(x.nama)).join(', ')}</div>` : ''}
       ${J.map(x => `<div class="lt-chk"><span><b>${esc(x.idStaf)} ${esc(x.nama)}</b> <small>${x.masuk ? masaJ(x.masuk) : ''}–${x.semasa ? 'sedang bekerja' : x.keluar ? masaJ(x.keluar) : ''}${x.auto ? ' (auto)' : ''}${x.dipinda ? ' · jam dipinda' : ''}</small></span><b>${fMinit(x.biasa)}${x.ot ? ` + OT ${fMinit(x.ot)}` : ''}</b></div>`).join('')}</div>`;
   }
@@ -308,6 +308,13 @@ export function modulTutup(ctx){
     const d = st.data; if(!d) return;
     const kh = await fs.getDocs(fs.query(K('kehadiran'), fs.where('tarikh', '==', d.tarikh))).then(s => s.docs.map(x => ({id: x.id, ...x.data()}))).catch(() => d.kehadiran);   // punch terkini
     await fs.setDoc(fs.doc(K('gaji_harian'), d.tarikh), {tarikh: d.tarikh, bulan: d.tarikh.slice(0,7), jam: jamHari({...d, kehadiran: kh}), tutup: {[d.c]: {oleh: ctx.pengguna(), masa: Date.now()}}, dikemaskini: fs.serverTimestamp(), ...T()}, {merge: true});
+  }
+  // 🔒 Kunci rekod jam hari itu bila KEDUA-DUA kaunter sudah ditutup (Firestore Rules menghalang pindaan selepas ini kecuali pemilik)
+  async function kunciHari(){
+    const t = st.tarikh, lain = Object.keys(NAMA_CAW).filter(c => c !== st.c), ref = fs.doc(K('kunci_hari'), t);
+    if(st.rekod?.percubaan || (await fs.getDoc(ref)).exists()) return false;
+    for(const c of lain){ const s = await fs.getDoc(fs.doc(col(c, 'tutup'), t)); if(!s.exists() || s.data().percubaan || !['dihantar', 'disahkan'].includes(s.data().status)) return false; }
+    await fs.setDoc(ref, {tarikh: t, bulan: t.slice(0,7), oleh: ctx.pengguna(), masa: Date.now(), ...T()}); return true;
   }
   const kunci = () => ['dihantar', 'disahkan'].includes(st.rekod?.status);
   const simpanRekod = async d => fs.setDoc(fs.doc(col(st.c, 'tutup'), st.tarikh), {tarikh: st.tarikh, bulan: st.tarikh.slice(0,7), cawangan: st.c, ...d, dikemaskini: Date.now(), ...T()}, {merge: true});
@@ -620,10 +627,12 @@ export function modulTutup(ctx){
         perkara: `Bayaran staf dari laci ${fT(st.tarikh)}: ` + [...L.bayaran.filter(b => b.dibayar), ...L.advance.filter(a => a.dibayar).map(a => ({...a, jenis: 'Advance'}))].map(b => `${b.nama} (${b.jenis}) RM${RMx(b.amaun)}`).join(', '),
         baris: [{kod: '1060', dr: jumStaf}, {kod: '1010', cr: jumStaf}], sumber: 'lionsafari', auto: true, oleh: ctx.pengguna(), dikemaskini: fs.serverTimestamp(), ...T()}).catch(e => console.warn('bayaran staf akaun', e));
       else await fs.deleteDoc(refS).catch(() => {});
-      await rekodJamHari().catch(e => { console.warn('jam harian', e); ctx.toast('⚠ Jam pekerja tidak dapat direkod: ' + (e.code || e.message)); });   // 👷 → Pentadbiran: Rekod Gaji Harian
+      if(!(await fs.getDoc(fs.doc(K('kunci_hari'), st.tarikh)).then(s => s.exists() && !s.data().buka).catch(() => false)))
+        await rekodJamHari().catch(e => { console.warn('jam harian', e); ctx.toast('⚠ Jam pekerja tidak dapat direkod: ' + (e.code || e.message)); });   // 👷 → Pentadbiran: Rekod Gaji Harian
       // Advance dibayar dari laci
       for(const a of L.advance.filter(x => x.dibayar)) await fs.updateDoc(fs.doc(K('permohonan'), a.id), {dibayar: {tarikh: st.tarikh, cawangan: st.c, oleh: ctx.pengguna()}}).catch(e => console.warn('advance', e));
-      ctx.toast('✅ Kaunter ditutup — laporan dihantar untuk semakan');
+      const dk = await kunciHari().catch(e => { console.warn('kunci hari', e); return false; });
+      ctx.toast('✅ Kaunter ditutup — laporan dihantar untuk semakan' + (dk ? ' · 🔒 rekod jam pekerja dikunci' : ''));
     }catch(e){ console.error(e); ctx.toast('⚠ Gagal: ' + (e.code || e.message)); }
   }
   async function semak(ok){
