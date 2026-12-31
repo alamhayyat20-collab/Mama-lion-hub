@@ -213,16 +213,46 @@ export function jarakMeter(a, b){
   return Math.round(2 * R * Math.asin(Math.sqrt(h)));
 }
 
-// Jam kerja sehari: pasangkan masuk → keluar ikut masa
-export function jamKerja(rekod){
-  const l = [...rekod].sort((a,b) => masaMs(a) - masaMs(b));
+// 🌇 Butang TAMAT SYIF: hanya syif yang tamat sebelum 12 malam (cth. pagi 9-6). Syif 3-12, 9-12 & SPLIT ditutup automatik.
+// Tiada syif dalam roster → dikira syif pagi jika punch in sebelum 2 petang (sama seperti Laporan Duty).
+export const bolehTamatSyif = (syif, masukMs) => syif?.tamat ? !['24:00', '00:00'].includes(syif.tamat) : !!masukMs && new Date(masukMs).getHours() < 14;
+// 🕛 PUNCH OUT AUTOMATIK 12:00 MALAM (arahan Dato' 31 Dis 2026): selain butang TAMAT SYIF (syif pagi), pekerja hanya punch in. Punch keluar tidak ditulis ke Firestore —
+// ia dikira semasa membaca, jadi tidak bergantung pada telefon / internet pada tengah malam & punch asal tidak diubah.
+//   • masuk tanpa keluar → keluar maya {auto:true} pada 24:00 tarikh itu (hanya selepas 12 malam berlalu)
+//   • masuk di cawangan LAIN semasa masih bekerja → sesi cawangan pertama ditutup pada masa itu {auto:true, pindah:true}
+//   • punch keluar manual yang sudah ada tetap dihormati. Tarikh sebelum MULA_KELUAR_AUTO tidak berubah.
+// semasa = true: sesi yang masih berjalan ditutup pada masa sekarang (bayaran part-time dari laci sebelum 12 malam).
+export const MULA_KELUAR_AUTO = '2026-12-31';
+export const tengahMalamMs = t => { const d = new Date(t + 'T00:00:00'); d.setDate(d.getDate() + 1); return d.getTime(); };
+export function lengkapKeluar(rekod, {kini = Date.now(), semasa = false} = {}){   // rekod: SEORANG pekerja, SATU tarikh
+  const l = [...rekod].sort((a,b) => masaMs(a) - masaMs(b)), out = [];
+  const maya = (buka, ms, x = {}) => ({jenis: 'keluar', auto: true, stafId: buka.stafId, tarikh: buka.tarikh, cawangan: buka.cawangan || PUSAT, masaPeranti: ms, ...x});
+  let buka = null;
+  for(const r of l){
+    const auto = r.tarikh >= MULA_KELUAR_AUTO;
+    if(r.jenis === 'masuk'){
+      if(!buka) buka = r;
+      else if(auto && (r.cawangan || PUSAT) !== (buka.cawangan || PUSAT)){ out.push(maya(buka, masaMs(r), {pindah: true})); buka = r; }
+    } else if(r.jenis === 'keluar') buka = null;
+    out.push(r);
+  }
+  if(buka && buka.tarikh >= MULA_KELUAR_AUTO){
+    const tm = tengahMalamMs(buka.tarikh);
+    if(kini >= tm) out.push(maya(buka, tm)); else if(semasa) out.push(maya(buka, Math.max(kini, masaMs(buka)), {semasa: true}));
+  }
+  return out;
+}
+
+// Jam kerja sehari: pasangkan masuk → keluar ikut masa (keluar automatik 12 malam disertakan). `rekod` = punch sebenar sahaja.
+export function jamKerja(rekod, opsyen){
+  const asal = [...rekod].sort((a,b) => masaMs(a) - masaMs(b)), l = lengkapKeluar(rekod, opsyen);
   let minit = 0, buka = null; const pasangan = [];
   for(const r of l){
     if(r.jenis === 'masuk'){ if(!buka) buka = r; }
     else if(r.jenis === 'keluar' && buka){ const m = (masaMs(r) - masaMs(buka)) / 60000; minit += m; pasangan.push([buka, r, m]); buka = null; }
   }
   const berjalan = buka ? Math.max(0, (Date.now() - masaMs(buka)) / 60000) : 0;   // minit sesi yang masih dibuka
-  return {minit, berjalan, pasangan, masihMasuk: !!buka, masuk: l.find(r => r.jenis === 'masuk'), keluar: [...l].reverse().find(r => r.jenis === 'keluar'), rekod: l};
+  return {minit, berjalan, pasangan, masihMasuk: !!buka, masuk: l.find(r => r.jenis === 'masuk'), keluar: [...l].reverse().find(r => r.jenis === 'keluar'), rekod: asal};
 }
 
 // Minit lewat berbanding masa mula syif
@@ -304,7 +334,7 @@ export function modulPengurusan(ctx){
     for(const [t, l] of Object.entries(hari)){
       const k = jamKerja(l), pd = st.pindaBulan[idPinda(t, id)], mHari = pd ? Number(pd.minit) || 0 : k.minit;   // ⏱ pindaan manager / pemilik
       minit += mHari; minitBayar += Math.min(mHari, JAM_BIASA_SEHARI * 60); hariMinit[t] = mHari;
-      harian.push({tarikh: t, masuk: k.masuk ? masaMs(k.masuk) : 0, keluar: k.keluar ? masaMs(k.keluar) : 0, minit: mHari, dipinda: !!pd, masihMasuk: k.masihMasuk, cawangan: [...new Set(l.map(r => r.cawangan || PUSAT))]});
+      harian.push({tarikh: t, masuk: k.masuk ? masaMs(k.masuk) : 0, keluar: k.keluar ? masaMs(k.keluar) : 0, minit: mHari, dipinda: !!pd, auto: !!k.keluar?.auto, masihMasuk: k.masihMasuk, cawangan: [...new Set(l.map(r => r.cawangan || PUSAT))]});
       for(const [m, kl, mm] of k.pasangan){ const c = m.cawangan || PUSAT; ikutCaw[c] = (ikutCaw[c] || 0) + mm; }
       const lw = minitLewat(k.masuk, t, syifDari(st.tetapan, syifStaf(t, id))); if(lw > 5){ lewatKali++; lewatMinit += lw; harian[harian.length - 1].lewat = lw; }
     }
@@ -325,13 +355,14 @@ export function modulPengurusan(ctx){
     const baris = ids.map(id => {
       const s = st.staf.find(x => x.id === id) || {nama:'(staf dipadam)'}, l = ikut[id] || [], k = jamKerja(l);
       const kod = syifStaf(st.tarikh, id), sy = syifDari(st.tetapan, kod);
-      const lw = minitLewat(k.masuk, st.tarikh, sy), pd = st.pinda[id], bolehP = !!ctx.bolehPinda?.(id, st.tarikh) && (l.length || pd) && !(k.masihMasuk && st.tarikh === hariIni());
+      const lw = minitLewat(k.masuk, st.tarikh, sy), pd = st.pinda[id], bolehP = !!ctx.bolehPinda?.(id, st.tarikh) && (l.length || pd);   // boleh pinda pada hari sama (balik awal) — tiada lagi punch out manual
       if(!l.length && !pd && (!kod || ['OFF','CUTI'].includes(kod))) return null;
       return `<div class="km-row"><div class="km-nm"><b>${esc(s.idStaf||'')} ${esc(s.nama)}</b>
         <small>${sy ? `${esc(sy.nama)}${sy.mula ? ` ${sy.mula}–${sy.tamat}` : ''}` : 'Tiada syif'}${tempatStaf(st.roster[st.tarikh], id) ? ' @ ' + esc(labelTempat(st.tetapan, tempatStaf(st.roster[st.tarikh], id))) : ''}</small>
         ${l.length ? '' : (sy?.mula ? '<span class="km-tag km-bad">Belum / tidak hadir</span>' : '')}
         ${lw > 5 ? `<span class="km-tag km-warn">Lewat ${lw} min</span>` : ''}
         ${k.masihMasuk && st.tarikh === hariIni() ? '<span class="km-tag km-ok">Sedang bekerja</span>' : ''}
+        ${k.keluar?.auto ? '<span class="km-tag">🕛 Keluar automatik 12:00 malam</span>' : ''}
         ${l.length && !pd ? `<small>Jam kerja: <b>${fMinit(k.minit + (st.tarikh === hariIni() ? k.berjalan : 0))}</b>${k.masihMasuk && st.tarikh === hariIni() ? ' (termasuk sesi sedang berjalan)' : ''}</small>` : ''}
         ${pd ? `<small>Jam kerja: <b>${fMinit(pd.minit)}</b> <span class="km-tag km-warn">⏱ dipinda</span> asal ${fMinit(pd.minitAsal)} · oleh ${esc(pd.oleh || '')}<br>Sebab: ${esc(pd.sebab || '')}</small>` : ''}
         ${bolehP ? (st.pindaBuka?.id === id ? borangPinda(id, k, pd) : `<button class="km-btn" data-km-pinda="${id}" style="margin-top:4px">⏱ Pinda jam</button>`) : ''}</div>
@@ -344,13 +375,14 @@ export function modulPengurusan(ctx){
       ${baris.join('') || '<p class="km-muted">Tiada rekod / roster untuk tarikh ini.</p>'}</div>`;
   }
 
+  const minitPunch = (k, t) => Math.round(k.minit + (t === hariIni() ? k.berjalan : 0));   // termasuk sesi yang masih berjalan hari ini
   function borangPinda(id, k, pd){
-    const b = st.pindaBuka, asal = pd ? pd.minitAsal : Math.round(k.minit), kini = b.minit ?? (pd ? pd.minit : asal);
+    const b = st.pindaBuka, asal = pd ? pd.minitAsal : minitPunch(k, st.tarikh), kini = b.minit ?? (pd ? pd.minit : asal);
     return `<div class="km-card" style="margin-top:6px;border:2px solid #d7b25a"><b>⏱ Pinda jam kerja — ${esc(namaStaf(id))} · ${fTarikhPendek(st.tarikh)}</b>
       <div class="km-muted">Jam asal (punch): <b>${fMinit(asal)}</b>. Punch asal tidak dipadam.</div>
       <div class="km-two"><div><label>Jam</label><input data-kp-jam data-kekal="1" type="number" inputmode="numeric" min="0" max="16" value="${Math.floor(kini / 60)}"></div>
         <div><label>Minit</label><input data-kp-min data-kekal="1" type="number" inputmode="numeric" min="0" max="59" step="5" value="${Math.round(kini % 60)}"></div></div>
-      <label>Sebab pindaan *</label><textarea data-kp-sebab rows="2" placeholder="cth: lupa punch out, keluar 6:00 petang / balik awal tanpa kebenaran">${esc(b.sebab || '')}</textarea>
+      <label>Sebab pindaan *</label><textarea data-kp-sebab rows="2" placeholder="cth: syif tamat & balik 6:00 petang / balik awal kerana sakit">${esc(b.sebab || '')}</textarea>
       <div class="km-rowbtn" style="margin-top:6px"><button class="km-btn km-primary" data-kp-simpan="${id}">💾 Simpan pindaan</button><button class="km-btn" data-kp-batal>Batal</button></div></div>`;
   }
   async function simpanPinda(id){
@@ -360,7 +392,7 @@ export function modulPengurusan(ctx){
     if(jam < 0 || jam > 16 || mn < 0 || mn > 59) return ctx.toast('Jam / minit tidak sah');
     if(sebab.length < 5) return ctx.toast('Sila tulis sebab pindaan');
     if(!ctx.bolehPinda?.(id, st.tarikh)) return ctx.toast('Anda tiada kuasa meminda jam ini');
-    const l = st.hadir.filter(r => r.stafId === id), pd = st.pinda[id], asal = pd ? pd.minitAsal : Math.round(jamKerja(l).minit);
+    const l = st.hadir.filter(r => r.stafId === id), pd = st.pinda[id], asal = pd ? pd.minitAsal : minitPunch(jamKerja(l), st.tarikh);
     if(minit === (pd ? pd.minit : asal)) return ctx.toast('Tiada perubahan');
     if(ctx.sahkanPin && !(await ctx.sahkanPin(`Pinda jam ${namaStaf(id)}: ${fMinit(asal)} → ${fMinit(minit)}`))) return;
     try{
@@ -743,7 +775,7 @@ export function htmlLampiranHarian(s){
   const jumMin = L.reduce((t, x) => t + (Number(x.min) || 0), 0), jumH = Math.round(L.reduce((t, x) => t + (Number(x.h) || 0), 0) * 100) / 100;
   return `<div style="padding:10px 16px;border-top:1px solid #e2e8f0"><b style="font-size:13px">📅 Lampiran kehadiran harian</b>
     <table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:4px"><tr style="background:#f1f5f9"><th style="text-align:left;padding:3px">Tarikh</th><th>Masuk</th><th>Keluar</th><th>Jam</th>${L.some(x => x.h != null) ? '<th>Hari dibayar</th>' : ''}<th style="text-align:left">Catatan</th></tr>
-    ${L.map(x => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:3px">${escg(x.t)}</td><td style="text-align:center">${j(x.m)}</td><td style="text-align:center">${x.k ? j(x.k) : (x.min ? '—' : '<b style="color:#b91c1c">tiada punch keluar</b>')}</td><td style="text-align:center">${jm(x.min)}</td>${L.some(y => y.h != null) ? `<td style="text-align:center">${x.h ?? 0}</td>` : ''}<td>${[x.lw > 5 ? `lewat ${x.lw} min` : '', x.pd ? 'jam dipinda (sebab direkod)' : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}
+    ${L.map(x => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:3px">${escg(x.t)}</td><td style="text-align:center">${j(x.m)}</td><td style="text-align:center">${x.k ? j(x.k) + (x.au ? ' (auto)' : '') : (x.min ? '—' : '<b style="color:#b91c1c">tiada punch keluar</b>')}</td><td style="text-align:center">${jm(x.min)}</td>${L.some(y => y.h != null) ? `<td style="text-align:center">${x.h ?? 0}</td>` : ''}<td>${[x.lw > 5 ? `lewat ${x.lw} min` : '', x.au ? 'keluar automatik 12:00 malam' : '', x.pd ? 'jam dipinda (sebab direkod)' : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}
     <tr style="border-top:2px solid #cbd5e1;font-weight:700"><td style="padding:3px">${L.length} hari punch</td><td></td><td></td><td style="text-align:center">${jm(jumMin)}</td>${L.some(x => x.h != null) ? `<td style="text-align:center">${jumH}</td>` : ''}<td></td></tr></table></div>`;
 }
 // 💵 Senarai pendahuluan (advance) gaji dalam slip (14 Dis 2026): {t tarikh, a amaun, s sumber 'apps'|'manual', mohon ms, oleh pelulus, p kod telefon, ket}

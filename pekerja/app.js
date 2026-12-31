@@ -7,13 +7,13 @@ import { pasangLogoApps } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo b
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateCurrentUser } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, arrayUnion, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
-import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.20-1';
+import { JENIS_PEKERJA, perantiSaya, bahagianDapur, idDapurSah, JENIS_MOHON, STATUS_MOHON, hariIni, tambahHari, fTarikhPendek, fJam, fMinit, masaMs, syifDari, jarakMeter, jamKerja, bolehTamatSyif, minitLewat, capGambar, avatar, kadID, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, MOHON_BUKAN_WANG, adaKuasa, HAD_ADVANCE_BULAN, HARI_PINDA, idPinda, ikonKuasa, pengelola, modulPengurusan, CSS_MODUL, PUSAT, CAW, namaCaw, tempatStaf, labelTempat, bacaQRStesen, JENIS_PJ, SUB_PJ, UNIT_PJ, kiraPJ, STATUS_PJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, fBulanGaji, KAT_BELANJA_OPS } from '../pekerja-lib.js?v=2026.12.31-1';
 import { bacaGambarPromo } from '../promo-kad.js?v=2026.12.08-1';
 import { bukaPaparan, htmlSenaraiLampiran, pasangSenaraiLampiran } from '../paparan-lib.js?v=2026.12.08-1';
 import { cariRekodLama, htmlRekodLama, hariOperasi, lepasTengahMalam, normPlat, paparPlat, normTelefon, telefonSah, paparTelefon, buatToken, ahliBaru, keadaanKad, KAD, hargaPakejK, hargaAddonK, gambarAsal, htmlTerimaBayar, pasangTerimaBayar, DISKAUN_KUASA, kunciMasuk, terapTetapanKad, BIKE_JENIS, BIKE_ASAL, hargaBikeK, htmlNotisSetuju, htmlAkuan, htmlTerimaBaik, rekodAkuan } from '../safari-lib.js?v=2026.12.27-1';
 import { bukaGaleri, bukaSejarah } from '../rekod-lib.js?v=2026.12.27-1';
 import { kaunter, KAEDAH_BAYAR } from '../kaunter-lib.js?v=2026.12.27-1';
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.27-1';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, modulDuty } from '../laporan-lib.js?v=2026.12.31-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { modulParol } from '../parol-lib.js?v=2026.12.13-1';
 import { ikB, pasangCssIkon } from '../ikon.js?v=2026.12.11-2';
@@ -224,10 +224,9 @@ function masuk(st){
   saya = st; sesi = {c: st.c, id: st.id};
   if(CREW || PAROL || kuasaParol(st)) PR.mula(); else PR.henti();
   stopAll(unsubSaya); unsubSaya.infoSemua = null; infoSemua = [];
-  const c = st.c, t = hariIni();
+  const c = st.c;
   unsubSaya.push(onSnapshot(doc(K(c,'tetapan'), 'umum'), s => { tetapan = s.exists() ? s.data() : {}; render(); }, () => {}));
-  unsubSaya.push(onSnapshot(query(K(c,'kehadiran'), where('stafId','==',st.id), where('tarikh','==',t)), s => { hadirHariIni = s.docs.map(d => ({id:d.id, ...d.data()})); if(!cawODipilih && cawKini() !== cawO) setCawO(cawKini()); kepala(); render(); }, onErr));
-  unsubSaya.push(onSnapshot(query(K(c,'roster'), where('tarikh','>=',t), where('tarikh','<=',tambahHari(t,13))), s => { roster = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, onErr));
+  langganHariIni();
   unsubSaya.push(onSnapshot(query(K(c,'permohonan'), where('stafId','==',st.id)), s => { mohonSaya = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => masaMs(b) - masaMs(a)); render(); }, onErr));
   // 🧳 Pendahuluan perjalanan saya (akaun/syarikat/pendahuluan — baca sahaja)
   pjSaya = []; unsubSaya.push(onSnapshot(query(collection(store, 'akaun', 'syarikat', 'pendahuluan'), where('stafId','==',st.id), where('penerimaJenis','==','pekerja')), s => { pjSaya = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (b.tarikh||'').localeCompare(a.tarikh||'')); render(); }, e => console.warn('pendahuluan', e)));
@@ -244,6 +243,15 @@ function masuk(st){
   langganBulan();
   kepala();
   renderNav(); render();
+}
+// Punch & roster hari ini — dilanggan semula bila tarikh bertukar (apps yang kekal terbuka melepasi 12 malam)
+let hariLanggan = '', unsubHariIni = [];
+function langganHariIni(){
+  unsubHariIni.forEach(f => f()); const c = saya.c, id = saya.id, t = hariLanggan = hariIni(); hadirHariIni = [];
+  unsubHariIni = [
+    onSnapshot(query(K(c,'kehadiran'), where('stafId','==',id), where('tarikh','==',t)), s => { hadirHariIni = s.docs.map(d => ({id:d.id, ...d.data()})); if(!cawODipilih && cawKini() !== cawO) setCawO(cawKini()); kepala(); render(); }, onErr),
+    onSnapshot(query(K(c,'roster'), where('tarikh','>=',t), where('tarikh','<=',tambahHari(t,13))), s => { roster = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, onErr)];
+  unsubSaya.push(...unsubHariIni);
 }
 function kepala(){
   if(!saya) return;
@@ -756,6 +764,7 @@ function kemasBannerPK(){
 }
 setInterval(() => {
   if(!saya) return;
+  if(hariIni() !== hariLanggan){ langganHariIni(); render(); }   // 🕛 hari baharu: butang PUNCH IN semula
   if(hariOperasi() !== hariTPK) langganTutupPK();
   kemasBannerPK();
   senaraiAmaranPK().filter(x => x.teruk).forEach(x => { const kk = x.teks + hariTPK + (lepasTengahMalam() ? 'm' : ''); if(!maklumTPK[kk]){ maklumTPK[kk] = 1; maklum('📋 Kaunter belum ditutup', x.teks); } });
@@ -1455,17 +1464,29 @@ const tempatHari = t => tempatStaf(roster[t], saya.id);
 const stesenAda = () => (tetapan.stesen || []).length > 0;
 const punchBebas = () => !!saya?.punchBebas || !stesenAda();
 function viewKehadiran(){
-  const k = jamKerja(hadirHariIni), seterus = k.masihMasuk ? 'keluar' : 'masuk', sy = syifHari(hariIni());
+  const k = jamKerja(hadirHariIni), sy = syifHari(hariIni()), malam = lepasTengahMalam();
+  // 🕛 Punch out automatik 12 malam. Syif pagi (tamat sebelum 12 malam) ada butang 🌇 TAMAT SYIF.
+  const tamat = k.masihMasuk && bolehTamatSyif(sy, masaMs(k.masuk)), caraPunch = punchBebas() ? 'Selfie — masa & lokasi semasa direkod' : 'Imbas QR di stesen bertugas, kemudian selfie';
   const lw = minitLewat(k.masuk, hariIni(), sy);
   $('#app').innerHTML = `<div class="card center"><div class="muted">${fTarikhPendek(hariIni())} ${hariIni().slice(0,4)}</div><div class="jam" id="jamBesar"></div>
       <div class="muted">Syif hari ini: <b>${sy ? esc(sy.nama) + (sy.mula ? ` ${sy.mula}–${sy.tamat}` : '') : 'tiada dalam roster'}</b>${tempatHari(hariIni()) ? `<br>Tempat bertugas: <b>${esc(labelTempat(tetapan, tempatHari(hariIni())))}</b>` : ''}</div></div>
-    <button class="punch ${seterus}" id="btnPunch">${seterus === 'masuk' ? '📸 PUNCH IN' : '📸 PUNCH OUT'}<small>${punchBebas() ? 'Selfie — masa & lokasi semasa direkod' : 'Imbas QR di stesen bertugas, kemudian selfie'}</small></button>
+    ${k.masihMasuk ? `${tamat ? `<button class="punch keluar" id="btnTamat">🌇 TAMAT SYIF<small>${caraPunch}</small></button><p class="muted center" style="margin:8px 0">Tekan semasa balik. Jika terlupa, punch out direkod automatik pada 12:00 malam.</p>`
+        : `<div class="card center"><h3 style="margin:0">✅ Anda sudah punch in</h3><p class="muted" style="margin:6px 0 0">🕛 Punch out direkod automatik pada 12:00 malam. Jika balik awal, maklumkan pengurus.</p></div>`}
+      ${punchBebas() ? '' : `<button class="btn big" id="btnPunch">🔁 Pindah cawangan — punch in di cawangan lain</button>`}`
+      : malam ? `<div class="card center"><h3 style="margin:0">🕛 Punch out sudah direkod automatik</h3><p class="muted" style="margin:6px 0 0">Punch in dibuka semula pada 4:00 pagi.</p></div>`
+      : k.keluar ? `<div class="card center"><h3 style="margin:0">✅ Syif tamat ${fJam(masaMs(k.keluar))}</h3><p class="muted" style="margin:6px 0 0">Terima kasih. Rekod hari ini sudah lengkap.</p></div><button class="btn big" id="btnPunch">📸 Punch in semula (syif kedua)</button>`
+      : `<button class="punch masuk" id="btnPunch">📸 PUNCH IN<small>${caraPunch}</small></button>`}
     <div class="card" style="margin-top:12px"><div class="between"><h3 style="margin:0">Hari ini</h3>${k.rekod.length ? `<span class="tag ok" id="jamHari">${fMinit(k.minit + k.berjalan)}${k.masihMasuk ? ' · sedang bekerja' : ''}</span>` : ''}</div>
       ${lw > 5 ? `<div class="notice" style="margin-top:8px">Lewat ${lw} minit</div>` : ''}
       ${k.rekod.map(r => `<div class="item"><div><b>${r.jenis === 'masuk' ? '🟢 MASUK' : '🔴 KELUAR'} ${fJam(masaMs(r))}</b><small>${r.stesenNama ? `🏷 ${esc(namaCaw(r.cawangan))} · ${esc(r.stesenNama)}${r.bukanJadual ? ' · <b style="color:var(--merah)">bukan stesen jadual</b>' : ''} · ` : r.cawangan ? esc(namaCaw(r.cawangan)) + ' · ' : ''}${r.gps ? `📍 ${r.jarak != null && !r.stesenNama ? r.jarak + 'm dari kedai' : 'lokasi direkod'} (±${r.gps.acc}m)` : '📍 tiada GPS'}${r.luarKawasan ? ' · <b style="color:var(--merah)">luar kawasan</b>' : ''}</small></div></div>`).join('') || '<p class="muted">Belum punch in hari ini.</p>'}</div>`;
   const tick = () => { const j = $('#jamBesar'); if(j) j.textContent = new Date().toLocaleTimeString('en-GB'); const h = $('#jamHari'); if(h && k.masihMasuk){ const k2 = jamKerja(hadirHariIni); h.textContent = `${fMinit(k2.minit + k2.berjalan)} · sedang bekerja`; } };
   tick(); clearInterval(window._jam); window._jam = setInterval(tick, 1000);
-  $('#btnPunch').onclick = () => mulaPunch(seterus);
+  if($('#btnPunch')) $('#btnPunch').onclick = () => mulaPunch('masuk');
+  if($('#btnTamat')) $('#btnTamat').onclick = () => {
+    const kini = new Date().toTimeString().slice(0, 5), habis = sy?.tamat || '18:00';
+    if(kini < habis && !confirm(`Syif anda tamat pukul ${habis}. Sekarang ${kini}.\nTamat syif awal? Jam kerja dikira sehingga sekarang sahaja.`)) return;
+    mulaPunch('keluar');
+  };
 }
 
 let gpsJanji = null;
@@ -1486,15 +1507,16 @@ async function mulaPunch(jenis){
   gpsJanji = dapatGPS();                 // mula cari lokasi serentak
   if(punchBebas()) return bukaSelfie(jenis, null);
   // Punch card di stesen: imbas QR yang ditampal di stesen bertugas
-  const q = await imbasQR(`📷 Imbas QR stesen untuk PUNCH ${jenis === 'masuk' ? 'IN' : 'OUT'}`, t => bacaQRStesen(t));
+  const q = await imbasQR(`📷 Imbas QR stesen untuk ${jenis === 'masuk' ? 'PUNCH IN' : 'TAMAT SYIF'}`, t => bacaQRStesen(t));
   if(!q) return;
   const stesen = (tetapan.stesen || []).find(x => x.id === q.id);
   if(!stesen || stesen.kunci !== q.kunci) return toast('⚠ QR stesen tidak sah atau sudah ditukar. Minta pengurus cetak QR terkini.');
+  if(jenis === 'masuk' && jamKerja(hadirHariIni).masihMasuk && stesen.c === cawKini()) return toast(`Anda sudah punch in di ${namaCaw(stesen.c)}. Punch out automatik pada 12:00 malam.`);
   const tp = tempatHari(hariIni()), lain = tp?.c && (tp.s ? tp.s !== stesen.id : tp.c !== stesen.c);
   $('#app').dataset.sibuk = '1';
   $('#app').innerHTML = `<div class="card center"><h3>✅ Stesen dikenal pasti</h3><div class="syif">${esc(namaCaw(stesen.c))} · ${esc(stesen.nama)}</div>
     ${lain ? `<div class="notice" style="margin-top:8px">Jadual anda hari ini: <b>${esc(labelTempat(tetapan, tp))}</b>. Punch di stesen ini akan ditanda "bukan stesen jadual".</div>` : ''}
-    <button class="punch ${jenis}" id="btnSelfie" style="margin-top:12px">📸 AMBIL SELFIE<small>untuk PUNCH ${jenis === 'masuk' ? 'IN' : 'OUT'}</small></button>
+    <button class="punch ${jenis}" id="btnSelfie" style="margin-top:12px">📸 AMBIL SELFIE<small>untuk ${jenis === 'masuk' ? 'PUNCH IN' : 'TAMAT SYIF'}</small></button>
     <button class="btn big" id="btnBatalP" style="margin-top:8px">Batal</button></div>`;
   $('#btnSelfie').onclick = () => bukaSelfie(jenis, stesen);
   $('#btnBatalP').onclick = () => { $('#app').dataset.sibuk = ''; render(); };
@@ -1503,7 +1525,7 @@ async function prosesPunch(jenis, fail, stesen){
   // gambar mesti baru diambil (bukan dari galeri lama)
   if(fail.lastModified && Date.now() - fail.lastModified > 3*60*1000) return toast('⚠ Gambar mesti diambil sekarang dengan kamera, bukan dari galeri.');
   $('#app').dataset.sibuk = '1';
-  $('#app').innerHTML = `<div class="card center"><h3>${jenis === 'masuk' ? 'PUNCH IN' : 'PUNCH OUT'}</h3><p class="muted" id="stat">📍 Mendapatkan lokasi…</p></div>`;
+  $('#app').innerHTML = `<div class="card center"><h3>${jenis === 'masuk' ? 'PUNCH IN' : 'TAMAT SYIF'}</h3><p class="muted" id="stat">📍 Mendapatkan lokasi…</p></div>`;
   try{
     const g = await gpsJanji;
     const gps = g && !g.ralat ? g : null;
@@ -1528,7 +1550,7 @@ async function prosesPunch(jenis, fail, stesen){
     if(jarak != null) d.jarak = jarak;
     await setDoc(ref, d);
     await setDoc(doc(K(saya.c,'kehadiran_gambar'), ref.id), {data:gambar, stafId:saya.id, tarikh:t, masa: serverTimestamp()});
-    $('#app').innerHTML = `<div class="card center"><h3>✅ ${jenis === 'masuk' ? 'Punch in' : 'Punch out'} berjaya</h3><img class="prev" src="${gambar}"><button class="btn pri big" id="btnOk">OK</button></div>`;
+    $('#app').innerHTML = `<div class="card center"><h3>✅ ${jenis === 'masuk' ? 'Punch in' : 'Tamat syif'} berjaya</h3><img class="prev" src="${gambar}"><button class="btn pri big" id="btnOk">OK</button></div>`;
     $('#btnOk').onclick = () => { $('#app').dataset.sibuk = ''; render(); };
   }catch(e){
     $('#app').dataset.sibuk = '';
@@ -1657,7 +1679,7 @@ function viewRekod(){
     <div class="grid2"><div class="card"><div class="muted">Hari hadir</div><div class="metric">${baris.length}</div></div><div class="card"><div class="muted">Jam kerja</div><div class="metric">${fMinit(jumMinit)}</div></div>
       <div class="card"><div class="muted">OT diluluskan</div><div class="metric">${j('ot')} jam</div></div><div class="card"><div class="muted">Advance diluluskan</div><div class="metric">${RM(j('advance'))}</div></div></div>
     ${j('claim') ? `<div class="card"><div class="muted">Claim diluluskan</div><div class="metric">${RM(j('claim'))}</div></div>` : ''}
-    <div class="card"><h3>Kehadiran harian</h3>${baris.map(b => `<div class="item"><div><b>${fTarikhPendek(b.t)}</b><small>${fJam(masaMs(b.k.masuk))} – ${b.k.keluar ? fJam(masaMs(b.k.keluar)) : '…'}${b.lw > 5 ? ` · <b style="color:var(--merah)">lewat ${b.lw} min</b>` : ''}${pindaSaya[b.t] ? `<br>⏱ <b>Jam dipinda</b> dari ${fMinit(pindaSaya[b.t].minitAsal)} oleh ${esc(pindaSaya[b.t].oleh || '')} — ${esc(pindaSaya[b.t].sebab || '')}` : ''}</small></div><b>${fMinit(mH(b))}</b></div>`).join('') || '<p class="muted">Tiada rekod bulan ini.</p>'}</div>`;
+    <div class="card"><h3>Kehadiran harian</h3>${baris.map(b => `<div class="item"><div><b>${fTarikhPendek(b.t)}</b><small>${fJam(masaMs(b.k.masuk))} – ${b.k.keluar ? fJam(masaMs(b.k.keluar)) + (b.k.keluar.auto ? ' (auto)' : '') : '…'}${b.lw > 5 ? ` · <b style="color:var(--merah)">lewat ${b.lw} min</b>` : ''}${pindaSaya[b.t] ? `<br>⏱ <b>Jam dipinda</b> dari ${fMinit(pindaSaya[b.t].minitAsal)} oleh ${esc(pindaSaya[b.t].oleh || '')} — ${esc(pindaSaya[b.t].sebab || '')}` : ''}</small></div><b>${fMinit(mH(b))}</b></div>`).join('') || '<p class="muted">Tiada rekod bulan ini.</p>'}</div>`;
   $('#rBulan').onchange = e => { if(e.target.value){ bulanRekod = e.target.value; langganBulan(); } };
   $('#app').insertAdjacentHTML('beforeend', '<div class="card" id="rDapur"></div><div class="card" id="rSlip"><h3 style="margin-top:0">🧾 Slip gaji saya</h3><div class="muted">Memuatkan…</div></div>');
   muatDapurSaya(); muatSlipSaya();

@@ -17,7 +17,7 @@ Apps untuk telefon peribadi pekerja: kehadiran dengan selfie bercap masa + GPS, 
 ## Fungsi pekerja
 | Tab | Kegunaan |
 |---|---|
-| Kehadiran | PUNCH IN / PUNCH OUT dengan kamera depan. Gambar dicap masa, ID, nama & GPS. Masa direkod ikut **masa server** (tak boleh diubah dengan jam telefon). Gambar dari galeri ditolak. Jarak dari kedai disemak. |
+| Kehadiran | PUNCH IN dengan kamera depan. **Punch out automatik 12:00 malam** (sejak 31 Dis 2026, `lengkapKeluar` dalam `pekerja-lib.js`; dikira semasa membaca, tiada rekod ditulis). Syif yang tamat sebelum 12 malam (cth. pagi 9-6) ada butang 🌇 **TAMAT SYIF** (selfie). Balik awal bagi syif lain: pengurus guna ⏱ Pinda jam. Pindah cawangan: punch in di cawangan kedua. Gambar dicap masa, ID, nama & GPS. Masa direkod ikut **masa server** (tak boleh diubah dengan jam telefon). Gambar dari galeri ditolak. Jarak dari kedai disemak. |
 | Mohon | Advance (amaun + sebab), Claim (amaun + gambar resit), OT (tarikh + jam). Status: Menunggu / Lulus / Ditolak |
 | Roster | Syif 14 hari akan datang & rakan sesyif |
 | Rekod | Hari hadir, jam kerja, lewat, OT/advance/claim diluluskan ikut bulan |

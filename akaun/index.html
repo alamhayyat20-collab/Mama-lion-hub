@@ -163,11 +163,11 @@ pasangCssIkon();
 bannerPelayarDalaman({nama: 'Pentadbiran'});
 import { firebaseConfig, BRANCH_ID } from '../firebase-config.js?v=2026.12.08-1';
 import { pasangLogoApps, SLOT_APPS, LOGO_TERBINA, urlLogo, logoHitamPutih, sediakanLogo } from '../logo-lib.js?v=2026.12.11-1';   // 🎨 logo boleh ditukar dari Apps Pentadbiran
-import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.20-1';
+import { KUASA_MANAGER, modulPengurusan, CSS_MODUL, fMinit, avatar, fotoProfil, CSS_AVATAR, JENIS_INFO, idBaca, teksKeHtml, CSS_DOK, KUASA, ikonKuasa, adaKuasa, PUSAT, CAW, JENIS_PEKERJA, kadarSejam, kodQRStesen, capGambar, KAT_PJ, SUB_PJ, UNIT_PJ, JENIS_PJ, kiraPJ , STATUS_GAJI, jumlahGaji, htmlSlipGaji, teksSlipGaji, fBulanGaji, hariKontrak, kadarOTKontrak, claimOperasi, katBelanjaClaim, bahagianDapur, idDapurSah, peratusPotongan } from '../pekerja-lib.js?v=2026.12.31-1';
 import { pasangSync } from '../sync-lib.js?v=2026.12.17-2';
 import { AKAUN as LJ_AKAUN, PETA_KATEGORI as LJ_KAT, JENIS_LABEL as LJ_JENIS, namaAkaun as LJ_nama, rm as LJ_rm, binaJurnal, imbanganDuga, lejarAm, senaraiIsu, semakManual, kunciKiraKira, bulanDikunci, capBulan, bandingCap, mulaSah, pembukaanAuto, AKAUN_PENYELARAS } from '../lejar-lib.js?v=2026.12.18-1';   // 📒 Fasa B lejar
 import { segarCaruman, kiraCaruman, majikanPenyata, agensiPotongan, ringkasCaruman, tarikhAkhirCaruman, tarikhLahirIC } from '../caruman-lib.js?v=2026.12.16-1';   // 🏛 KWSP / PERKESO / SIP ikut jadual rasmi
-import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.27-1';
+import { modulTutup, CSS_TUTUP, STATUS_TUTUP, senaraiTutup, dibayarAwal, KAEDAH_BAYAR_STAF, modulDuty, hariPT, htmlPT, teksPT, cetak, kongsiWhatsApp } from '../laporan-lib.js?v=2026.12.31-1';
 import { pasangBahasa } from '../i18n-lib.js?v=2026.12.08-1';
 import { KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN } from '../kamus-en.js?v=2026.12.08-1';
 const BHS = pasangBahasa({kamus: [KAMUS_UMUM, KAMUS_PEKERJA, KAMUS_KAUNTER, KAMUS_AKAUN], kunci: 'bahasa', ringkas: true});
@@ -3113,7 +3113,7 @@ function pasangPekerja(){
   if(pkMod === 'Kadar Komisen') pasangKomisen();
   if(pkMod === 'Info Pekerja') pasangInfoPK();
   if(pkMod === 'Laporan Duty' && MDA) MDA.pasang();
-  $$('[data-pkpt]').forEach(b => b.onclick = () => { const p = senaraiPekerja().find(x => x.id === b.dataset.pkpt); if(!p) return; const h = hariPT(modulPK.st.hadirBulan.filter(x => x.stafId === p.id)); if(b.dataset.wa) kongsiWhatsApp(teksPT(p, h, bulan)); else cetak(htmlPT(p, h, bulan)); });
+  $$('[data-pkpt]').forEach(b => b.onclick = () => { const p = senaraiPekerja().find(x => x.id === b.dataset.pkpt); if(!p) return; const h = hariPT(modulPK.st.hadirBulan.filter(x => x.stafId === p.id), modulPK.st.pindaBulan); if(b.dataset.wa) kongsiWhatsApp(teksPT(p, h, bulan)); else cetak(htmlPT(p, h, bulan)); });
   if(MOD_KM.includes(pkMod)) modulPK.pasang(m => { pkMod = m; refresh(); });
   $$('[data-pkmod]').forEach(b => b.onclick = () => { pkMod = b.dataset.pkmod; renderShell(); });
   $$('[data-pkbaru]').forEach(b => b.onclick = () => borangPekerja(null));
@@ -3344,6 +3344,7 @@ function semakanHarian(p){
   for(const d of g.pk.harian || []){
     const b = baris(d.tarikh); Object.assign(b, {masuk: d.masuk, keluar: d.keluar, minit: d.minit});
     if(d.dipinda) b.nota.push('⏱ jam dipinda');
+    else if(d.auto) b.nota.push('🕛 keluar automatik 12 malam');
     if(d.lewat) b.nota.push(`lewat ${d.lewat} min`);
     if(g.kontrak){
       const x = (g.hk.butiran || []).find(y => y.tarikh === d.tarikh);
@@ -3353,7 +3354,7 @@ function semakanHarian(p){
       else if(!bayarHari.has(d.tarikh)) b.nota.push('⚠ tiada punch keluar — pinda jam dahulu');
     } else if(jenis === 'tetap' || jenis === 'parttime'){
       b.asas = r2(Math.min(d.minit, JAM_SEHARI_GAJI) / 60 * g.kadar);
-      if(d.minit > JAM_SEHARI_GAJI) b.nota.push(`lebih 8 jam (${fMinit(d.minit - JAM_SEHARI_GAJI)}) — perlu OT diluluskan`);
+      if(d.minit > JAM_SEHARI_GAJI && (!d.auto || d.dipinda)) b.nota.push(`lebih 8 jam (${fMinit(d.minit - JAM_SEHARI_GAJI)}) — perlu OT diluluskan`);
       if(!d.minit) b.nota.push('⚠ tiada punch keluar');
     }
   }
@@ -3400,7 +3401,7 @@ function htmlSemakanHarian(p){
 function bukaSemakanHarian(id){
   const p = senaraiPekerja().find(x => x.id === id); if(!p) return;
   bukaModal(`<div class="section-title"><h3>📅 Semakan harian — ${esc(p.idStaf || '')} ${esc(p.nama)} · ${fmtBulan(bulan)}</h3><button class="small" id="mTutup">✕</button></div>
-    <p class="muted" style="margin-top:0">Rekod punch dari Apps Pekerja / Lion Crew masuk ke sini secara automatik selepas punch out. Kehadiran → OT → komisen → potongan → bayaran laci, dalam satu format untuk semua kategori pekerja.</p>${htmlSemakanHarian(p)}`);
+    <p class="muted" style="margin-top:0">Rekod punch dari Apps Pekerja / Lion Crew masuk ke sini secara automatik. Syif pagi tekan 🌇 TAMAT SYIF; selain itu punch out direkod automatik pada 12:00 malam. Jika pekerja balik awal, guna ⏱ Pinda jam. Kehadiran → OT → komisen → potongan → bayaran laci, dalam satu format untuk semua kategori pekerja.</p>${htmlSemakanHarian(p)}`);
   $('#mTutup').onclick = tutupModal;
 }
 // 🧾 PENYATA GAJI — Admin Gaji sedia (auto dari kehadiran / OT / advance / komisen), Dato' / Datin lulus, kemudian dibayar
@@ -3449,7 +3450,7 @@ function dataPenyataBaru(p, lama){
       : `Hari hadir ${g.pk.hariHadir || g.hari || 0} · Jam ${g.jamBayar || 0}${info.obb ? ' · OBB ' + info.obb : ''}`, penyataAkhir: !!g.bebasBulanIni,
     advanceL: [...(g.pk.permohonan || []).filter(m => m.jenis === 'advance').map(m => ({t: m.tarikh || '', a: r2(m.amaunLulus ?? m.amaun), s: 'apps', mohon: m.masa?.seconds ? m.masa.seconds * 1000 : 0, oleh: m.diprosesOleh || '', p: m.perantiId || ''})),
       ...(g.r || []).filter(h => h.jenis === 'advance').map(h => ({t: h.tarikh || '', a: r2(h.amaun), s: 'manual', ket: String(h.catatan || h.perkara || '').slice(0, 80)}))].sort((a, b) => String(a.t).localeCompare(String(b.t))),
-    harian: (g.pk.harian || []).map(h => { const b = g.hk?.butiran.find(x => x.tarikh === h.tarikh); return {t: h.tarikh, m: h.masuk || 0, k: h.keluar || 0, min: Math.round(h.minit || 0), lw: h.lewat || 0, pd: !!h.dipinda, ...(g.kontrak ? {h: b ? b.hari : 0} : {})}; }),
+    harian: (g.pk.harian || []).map(h => { const b = g.hk?.butiran.find(x => x.tarikh === h.tarikh); return {t: h.tarikh, m: h.masuk || 0, k: h.keluar || 0, min: Math.round(h.minit || 0), lw: h.lewat || 0, pd: !!h.dipinda, au: !!h.auto && !h.dipinda, ...(g.kontrak ? {h: b ? b.hari : 0} : {})}; }),
     caruman: sc.caruman, perkesoMajikan: r2((sc.caruman.perkeso?.m || 0) + (sc.caruman.sip?.m || 0)), ikutCaw: g.pk.ikutCaw || {}, claimButiran: claimPecah(g).butiran, baris: sc.baris};
 }
 const logP = (s, apa, sebab = '') => [...(s?.log || []), {t: Date.now(), oleh: nama, apa, sebab}].slice(-60);
@@ -4923,7 +4924,7 @@ function borangKedai(){
 // kakitangan/{cawangan}/info/{id}; pengesahan baca: kakitangan/{cawangan}/info_baca/{infoId}__{stafId}
 // ================================================================
 const CONTOH_PERATURAN = [
-  ['1. Waktu kerja & kehadiran', '- Hadir sekurang-kurangnya **10 minit** sebelum syif bermula.\n- Wajib **PUNCH IN** dan **PUNCH OUT** dengan selfie di Apps Pekerja setiap hari.\n- Lewat atau tidak hadir mesti dimaklumkan kepada Supervisor sebelum syif bermula.\n- Pertukaran syif hanya dengan kelulusan Supervisor / Manager.'],
+  ['1. Waktu kerja & kehadiran', '- Hadir sekurang-kurangnya **10 minit** sebelum syif bermula.\n- Wajib **PUNCH IN** dengan selfie di Apps Pekerja setiap hari. Syif pagi (9 pagi – 6 petang) wajib tekan **TAMAT SYIF** semasa balik. Syif lain: punch out direkod automatik pada 12:00 malam; jika balik awal, maklumkan Supervisor supaya jam dipinda.\n- Lewat atau tidak hadir mesti dimaklumkan kepada Supervisor sebelum syif bermula.\n- Pertukaran syif hanya dengan kelulusan Supervisor / Manager.'],
   ['2. Pakaian & penampilan', '- Pakai baju seragam Mama Lion / Lion King yang bersih.\n- Kasut keselamatan / but getah semasa di bay cucian.\n- Kemas dan bersih; tag nama / Kad ID dipaparkan bila diminta.'],
   ['3. Layanan pelanggan', '- Sambut pelanggan dengan senyuman dan salam.\n- Terangkan pakej ikut harga rasmi di Apps Pekerja → Harga. Jangan janji harga atau diskaun sendiri.\n- Ambil gambar plat, emblem dan calar / kemik sedia ada sebelum cucian bermula.\n- Sebarang aduan pelanggan terus dirujuk kepada Supervisor.'],
   ['4. Wang & bayaran', '- Hanya Cashier / Supervisor terima bayaran di kaunter.\n- Pekerja **tidak dibenarkan** menerima wang pelanggan secara peribadi.\n- Tip pelanggan dikendalikan ikut arahan pengurusan.'],
