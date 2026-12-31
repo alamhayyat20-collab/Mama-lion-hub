@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-versi" content="2026.12.30-2">
+<meta name="app-versi" content="2026.12.31-1">
 <meta name="theme-color" content="#1F3A68">
 <title>Pentadbiran — Mama Lion & Lion King</title>
 <link rel="manifest" href="manifest.json?v=20261211">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Akaun ML">
+<meta name="apple-mobile-web-app-title" content="Pentadbiran">
 <link rel="apple-touch-icon" href="icon-192.png?v=20261210">
 <link rel="icon" href="icon-192.png?v=20261210">
 <style>
@@ -127,6 +127,18 @@ nav.kat{flex-direction:column;gap:6px;padding:8px 9px}
 
 .memo-item{border-top:1px solid #eef0f2;padding:10px 0}.memo-item select{max-width:150px;font-size:14px;padding:6px}.memo-item textarea{font:inherit;font-size:14px;padding:8px}.memo-item b{font-weight:600}.memo-item.s-siap b,.memo-item.s-tiada b{color:#6b7280;text-decoration:line-through}.memo-item.s-proses{background:#fffbeb;margin:0 -8px;padding:10px 8px;border-radius:8px}
 #cawBar.empat{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+/* iPhone / iPad (apps dipasang di skrin utama): menu & kotak tidak lagi terlindung di bawah jam / Dynamic Island */
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#1F3A68;z-index:6}
+nav{top:env(safe-area-inset-top)}
+header,nav,main,#cawBar,#bulanBar,footer{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
+nav{padding-left:max(9px,env(safe-area-inset-left))!important;padding-right:max(9px,env(safe-area-inset-right))!important}
+.overlay .box{max-height:min(92dvh,calc(100dvh - env(safe-area-inset-top) - 8px))}
+input,select,textarea{max-width:100%;min-width:0}
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}   /* < 16px = iPhone zum masuk sendiri & paparan kekal besar */
+@media(max-width:600px){#hKananAk a{font-size:13px}}
+@media print{body::before{display:none}}
+#rkLapis .rk-bar{padding-top:max(10px,env(safe-area-inset-top))!important}#rkKotak .rk-kb{padding-top:max(10px,env(safe-area-inset-top))!important}#syncToast{top:max(14px,env(safe-area-inset-top))!important}
+.pl-kotak{max-height:min(88dvh,calc(100dvh - env(safe-area-inset-top) - 8px))!important}
 </style>
 </head>
 <body>
@@ -4537,7 +4549,7 @@ async function simpanLogo(slot, pilihan){   // pilihan: null (asal) | {nama, src
 function galeriLogo(slot){
   const A = SLOT_APPS[logoApp], s = A.slot[slot];
   const L = [...LOGO_TERBINA.map(([n, src]) => ({nama: n, src, url: AKAR_REPO + src, bina: true})), ...logoPustaka.map(x => ({...x, url: x.data}))];
-  const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#0009;z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+  const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#0009;z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:auto';
   let baru = '';
   const lukis = () => {
     w.innerHTML = `<div class="card" style="width:100%;max-width:640px;margin:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🔄 ${esc(A.nama)} — ${esc(s.nama)}</h3><button class="small" id="glTutup">✕ Tutup</button></div>
